@@ -12,6 +12,8 @@ class VocabTestStep {
     this.vocab = 0,
     this.asked = 0,
     this.freeCapped = false,
+    this.answered,
+    this.measured = true,
   });
 
   /// 出題が終わったか。真なら vocab が測定結果。
@@ -32,6 +34,13 @@ class VocabTestStep {
   /// free に落ちると上限で切り下がる値か。結果画面の注意書きに使う。
   final bool freeCapped;
 
+  /// この段より前に答えた問題数。段が飛ぶ（階段 V2）ので、何問目かは
+  /// 段の添字からではなくこれで出す。古いサーバーは送らないので null。
+  final int? answered;
+
+  /// 測れたか。1段も通過せずに「ここで終える」と偽（結果は出さない）。
+  final bool measured;
+
   factory VocabTestStep.fromJson(Map<String, dynamic> json) {
     return VocabTestStep(
       done: json['done'] as bool? ?? false,
@@ -44,6 +53,8 @@ class VocabTestStep {
       vocab: (json['vocab'] as num?)?.toInt() ?? 0,
       asked: (json['asked'] as num?)?.toInt() ?? 0,
       freeCapped: json['free_capped'] as bool? ?? false,
+      answered: (json['answered'] as num?)?.toInt(),
+      measured: json['measured'] as bool? ?? true,
     );
   }
 }

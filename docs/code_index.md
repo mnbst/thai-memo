@@ -237,6 +237,9 @@ test/screenshots/vocab_cap_sheet_mock_app.dart
 test/screenshots/paywall_mock_app.dart
 ペイウォールを Firebase・ストアなしでシミュレーターに出すモック（商品は差し込み、flutter run -t）。
 
+test/screenshots/review_premium_mock_app.dart
+上限到達（free）の訴求画面を出すモック。ボタンから課金画面へ進める（flutter run -t）。
+
 test/screenshots/premium_copy_screenshot.dart
 有料版の説明（ペイウォール・プラン表・体験終了ダイアログ・語彙100シート）を PNG に書き出す見比べ用。
 
@@ -271,7 +274,7 @@ lib/presentation/screens/interview_screen.dart
 初回起動で最初に出すヒアリング4問（この後に使い方ガイド→語彙テスト）（スキップ不可）。前置きの1枚に既存アカウントのサインイン入口。応答は挟まず、最後に1画面だけ回答に寄せた考え方を出す。回答は端末保存＋users docで、level は語彙テストの開始段に使う。
 
 lib/presentation/screens/vocab_test_screen.dart
-語彙テスト。4択を1段（4問）ずつサーバーから受け取り、落ちた段で終わる（初心者は4問）。初回は使い方ガイドの直後（mandatory: 戻る・スキップ無しで必ず測る）、以後は設定から。プレミアム限定。
+語彙テスト。4択を1段（6問）ずつサーバーから受け取る（階段 V2：飛ばし・戻りあり）。「ここで終える」で通過した段までで測る。初回は使い方ガイドの直後（mandatory: 戻る・スキップ無しで必ず測る）、以後は設定から。プレミアム限定。
 
 lib/presentation/screens/tone_guide_screen.dart
 タイ語声調システムのチュートリアル。
@@ -588,7 +591,7 @@ functions/go/update_uvm.go
 updateUvm の Go 版。クイズ結果からUVMを更新する。uvm_handlers.py と等価。
 
 functions/go/vocabtest.go
-startVocabTest / submitVocabTest。語彙テストの出題・採点と estimated_vocab の書き込み。全員1段目から出題。プレミアム限定＋月1回（開始時刻を起点に30日、中断のやり直しのみ同一期間内3回まで）。
+startVocabTest / submitVocabTest。語彙テストの出題・採点・途中終了（quit）と estimated_vocab の書き込み。階段の版（V1/V2）はクライアントの宣言で決めセッションに残す。全員1段目から出題。プレミアム限定＋月1回（開始時刻を起点に30日、中断のやり直しのみ同一期間内3回まで）。
 
 functions/go/cmd/dedupsentences/main.go
 同じ key_word・同じ本文の例文 doc が複数ある人について、新しい1本を残して残りに削除印を付ける一回きりの掃除（既定は dry run）。
@@ -621,7 +624,7 @@ functions/go/internal/uvm/freqrank.go
 GCSからfreq_rank_top10000.jsonを読みキャッシュする。
 
 functions/go/internal/uvm/vocabtest.go
-語彙テストの純ロジック。段の昇降・早期終了・スコア変換・出題の組み立て・測定値が支える下限。11段（上限3000）／1段6問・5問通過。語ごとのPには触らない。
+語彙テストの純ロジック。段の昇降・早期終了・スコア変換・出題の組み立て・測定値が支える下限。階段 V1（11段・上限3000）と V2（15段・上限4000、5問で1段・全問で2段飛ばし＋戻り）、途中終了の採点。1段6問・5問通過。語ごとのPには触らない。
 
 functions/go/internal/uvm/vocabtest_items.go
 GCSから vocab_test_items_<lang>.json（出題語と訳）を読みキャッシュする。
@@ -1168,6 +1171,9 @@ functions/go/vocabtest_session_test.go
 
 functions/go/internal/uvm/scoresim_test.go
 語彙テストの測定精度シミュレーション（SIM=1 で実行）。段の階段・1段の問題数・通過本数・世界側の推測率/slip を差し替えて誤差と到達率を比べる。TestStages 等を触る前に回す。
+
+functions/go/internal/uvm/skipsim_test.go
+語彙テストの段の飛ばし・戻り・段構成（上限4000）の比較シミュレーション（SIM=1）。TestLadderV2 を決めた根拠。
 
 functions/go/internal/uvm/irtsim_test.go
 IRT（3PL・θ=logランク・適応出題）で測った場合の精度を、いまの階段と同条件で比べるシミュレーション（SIM=1）。世界モデル（pKnowの形）を線形/logで差し替えられる。本番コードは使わない検証専用。

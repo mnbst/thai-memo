@@ -476,10 +476,14 @@ class BackendApiService {
   /// [level] はヒアリングの level 回答。開始段が決まるだけで結果には効かない。
   /// プレミアム限定・1日の回数上限があるので、断られたときは
   /// [VocabTestUnavailableException] にサーバーの文言が入る。
+  /// [vocabTestLadder] は扱える階段の版。サーバーは段を飛ばす・戻る V2 で
+  /// 出す（宣言しない旧クライアントには段を順に上がる V1 のまま）。
   Future<VocabTestStep> startVocabTest() => _vocabTestCall(
     FirebaseConfig.startVocabTestFunctionName,
-    {'lang': _lang()},
+    {'lang': _lang(), 'ladder': vocabTestLadder},
   );
+
+  static const vocabTestLadder = 2;
 
   /// 1段ぶんの回答を送り、次の段か最終結果を受け取る。
   /// [answers] は出題順の選択肢 index。未回答は -1。
@@ -490,6 +494,14 @@ class BackendApiService {
       _vocabTestCall(FirebaseConfig.submitVocabTestFunctionName, {
         'answers': answers,
         if (stage != null) 'stage': stage,
+      });
+
+  /// 途中で終える。いま出ている段は採点せず、それまでに通過した段で測る。
+  Future<VocabTestStep> quitVocabTest({int? stage}) =>
+      _vocabTestCall(FirebaseConfig.submitVocabTestFunctionName, {
+        'answers': const <int>[],
+        if (stage != null) 'stage': stage,
+        'quit': true,
       });
 
   Future<VocabTestStep> _vocabTestCall(

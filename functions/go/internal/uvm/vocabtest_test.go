@@ -234,3 +234,141 @@ func TestBuildStageQuestionsStaysInBand(t *testing.T) {
 		}
 	}
 }
+
+// runLadder は正答数の並びを与えて V2 の段を進め、出した段の履歴を返す。
+// 並びが尽きたら残りは 6 問正解で埋める。
+func runLadder(l TestLadder, corrects ...int) []StageResult {
+	var history []StageResult
+	stage, done := 0, false
+	for i := 0; !done; i++ {
+		c := TestItemsPerStage
+		if i < len(corrects) {
+			c = corrects[i]
+		}
+		history = append(history, StageResult{Stage: stage, Correct: c})
+		stage, done = l.Next(history)
+	}
+	return history
+}
+
+func stagesOf(history []StageResult) []int {
+	out := make([]int, 0, len(history))
+	for _, r := range history {
+		out = append(out, r.Stage)
+	}
+	return out
+}
+
+func TestLadderV2Next(t *testing.T) {
+	cases := []struct {
+		name     string
+		corrects []int
+		want     []int
+	}{
+		{"1段目で落ちる", []int{4}, []int{0}},
+		{"5問で1段飛ばし→落ちて戻りも落ちる", []int{5, 4, 4}, []int{0, 2, 1}},
+		{"5問で1段飛ばし→落ちて戻りは通る", []int{5, 4, 5}, []int{0, 2, 1}},
+		{"全問で2段飛ばし→落ちて下の戻りで落ちる", []int{6, 3, 4}, []int{0, 3, 1}},
+		{"全問で2段飛ばし→落ちて戻りを両方通る", []int{6, 3, 5, 5}, []int{0, 3, 1, 2}},
+		{"戻りの下は通り上で落ちる", []int{6, 3, 5, 2}, []int{0, 3, 1, 2}},
+		{"飛んだ先を5問で通れば1段飛ばし→落ちて戻る", []int{6, 5, 4, 4}, []int{0, 3, 5, 4}},
+		// 12 段目（添字）で全問 → 飛ぶと 15 を越えるので 1 段だけ飛ばす。
+		{"最上段の手前は飛び過ぎない", []int{6, 6, 6, 6, 6}, []int{0, 3, 6, 9, 12, 14}},
+	}
+	for _, c := range cases {
+		got := stagesOf(runLadder(TestLadderV2, c.corrects...))
+		if fmt.Sprint(got) != fmt.Sprint(c.want) {
+			t.Errorf("%s: 段 = %v, want %v", c.name, got, c.want)
+		}
+	}
+}
+
+func TestLadderV2Score(t *testing.T) {
+	// 0 を全問 → 3 段目（301-450）で 3/6 → 戻り 1,2 を通過。
+	// 落ちた一番下は 3 段目（301-450）。c=(0.5-0.35)/0.65≈0.2308 → 300+35=335。
+	h := runLadder(TestLadderV2, 6, 3, 5, 5)
+	if got := TestLadderV2.Score(h); got != 335 {
+		t.Errorf("戻りを通過: Score = %d, want 335", got)
+	}
+	// 戻りの 1 段目（51-150）で 4/6 → そこで採点。c≈0.4872 → 50+49=99。
+	h = runLadder(TestLadderV2, 6, 3, 4)
+	if got := TestLadderV2.Score(h); got != 99 {
+		t.Errorf("戻りで落ちる: Score = %d, want 99", got)
+	}
+	// 全段通過は最上段の上限。
+	if got := TestLadderV2.Score(runLadder(TestLadderV2)); got != 4000 {
+		t.Errorf("全段通過: Score = %d, want 4000", got)
+	}
+}
+
+func TestLadderV2QuitScore(t *testing.T) {
+	cases := []struct {
+		name    string
+		history []StageResult
+		want    int
+	}{
+		{"何も通過していない", nil, 0},
+		{"1段目で落ちた", []StageResult{{0, 3}}, 0},
+		// 0 を全問で通過し 3 段目を出したところで終える。1,2 は未確認。
+		{"飛ばした段は数えない", []StageResult{{0, 6}}, 50},
+		{"飛んだ先を通過すれば下も通過", []StageResult{{0, 6}, {3, 5}}, 450},
+		{"戻りの途中", []StageResult{{0, 6}, {3, 2}, {1, 5}}, 150},
+	}
+	for _, c := range cases {
+		if got := TestLadderV2.QuitScore(c.history); got != c.want {
+			t.Errorf("%s: QuitScore = %d, want %d", c.name, got, c.want)
+		}
+	}
+}
+
+// どの正答の並びでも、出す段は 9 段（54 問）以内で終わり、同じ段を 2 度出さない。
+func TestLadderV2Bounded(t *testing.T) {
+	var walk func(history []StageResult)
+	worst := 0
+	walk = func(history []StageResult) {
+		stage, done := TestLadderV2.Next(history)
+		if done {
+			worst = max(worst, len(history))
+			seen := map[int]bool{}
+			for _, r := range history {
+				if seen[r.Stage] {
+					t.Fatalf("同じ段を 2 度出した: %v", history)
+				}
+				seen[r.Stage] = true
+			}
+			return
+		}
+		if len(history) > len(TestStagesV2) {
+			t.Fatalf("終わらない: %v", history)
+		}
+		for _, c := range []int{4, 5, 6} {
+			walk(append(append([]StageResult{}, history...), StageResult{stage, c}))
+		}
+	}
+	walk(nil)
+	if worst > 9 {
+		t.Errorf("最大の段数 = %d, want <= 9", worst)
+	}
+}
+
+func TestTestLadderFor(t *testing.T) {
+	if TestLadderFor(2).Version != 2 || TestLadderFor(0).Version != 1 || TestLadderFor(9).Version != 1 {
+		t.Error("TestLadderFor の版の解決が違う")
+	}
+}
+
+func TestLadderHasItems(t *testing.T) {
+	var items []TestItem
+	for _, st := range TestStages {
+		for i := range minItemsPerStage {
+			items = append(items, TestItem{Word: fmt.Sprint("w", st.Low+i), Gloss: fmt.Sprint("g", st.Low+i), Rank: st.Low + i})
+		}
+	}
+	if !LadderHasItems(items, TestLadderV1) {
+		t.Error("V1 の段を埋めているのに false")
+	}
+	// V1 の段の頭にしか語が無いので、V2 の 801-1000 などが空く。
+	if LadderHasItems(items, TestLadderV2) {
+		t.Error("V2 の段が空いているのに true")
+	}
+}

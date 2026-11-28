@@ -1147,7 +1147,7 @@
   "@quotaUpsellTitleMidSet": {
     "description": "セットの途中で上限に当たったとき。「完了」と言うと上の進捗と食い違う"
   },
-  "quotaUpsellBody": "この調子で、もう少し続けませんか？",
+  "quotaUpsellBody": "プレミアムなら、苦手な単語を\n覚えるまで繰り返し復習できます。",
   "quotaUpsellCta": "Premiumで無制限に学ぶ",
   "quotaUpsellResetHours": "あと{hours}時間{minutes}分でリセット",
   "@quotaUpsellResetHours": {
@@ -1452,11 +1452,15 @@
   },
   "settingsVocabTestPremium": "プレミアム限定",
   "vocabTestTitle": "語彙力を測る",
-  "vocabTestIntroBody": "タイ語の単語を4択で答えてもらい、いまの語彙量を測ります。わからない単語が続いたらそこで終わりです。早ければ6問、語彙が多い人ほど長くなります。",
+  "vocabTestIntroBody": "タイ語の単語を4択で答えてもらい、いまの語彙量を測ります。わからない単語が続いたらそこで終わりです。早ければ6問、語彙が多い人ほど長くなります。途中で終えても、そこまでの結果で測れます。",
   "vocabTestIntroNote": "結果は例文とクイズの難易度に反映されます。設定画面から月1回まで受け直せます。",
   "vocabTestStart": "はじめる",
   "vocabTestQuestion": "この単語の意味は？",
   "vocabTestDontKnow": "わからない",
+  "vocabTestQuit": "ここで終える",
+  "@vocabTestQuit": {
+    "description": "語彙テストの途中で、それまでに通過した段だけで測って終えるボタン"
+  },
   "vocabTestProgress": "{current} 問目",
   "@vocabTestProgress": {
     "placeholders": {

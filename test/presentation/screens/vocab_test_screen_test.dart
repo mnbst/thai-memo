@@ -41,6 +41,14 @@ class _FakeApi extends Fake implements BackendApiService {
     stages.add(stage);
     return _next();
   }
+
+  final List<int?> quitStages = [];
+
+  @override
+  Future<VocabTestStep> quitVocabTest({int? stage}) async {
+    quitStages.add(stage);
+    return _next();
+  }
 }
 
 VocabTestStep _stage(int stage) => VocabTestStep(
@@ -51,7 +59,12 @@ VocabTestStep _stage(int stage) => VocabTestStep(
         4,
         (i) => VocabTestQuestion(
           word: 'คำ$stage$i',
-          choices: ['訳$stage${i}a', '訳$stage${i}b', '訳$stage${i}c', '訳$stage${i}d'],
+          choices: [
+            '訳$stage${i}a',
+            '訳$stage${i}b',
+            '訳$stage${i}c',
+            '訳$stage${i}d'
+          ],
         ),
       ),
     );
@@ -163,7 +176,8 @@ void main() {
   // 通信断で段の送信が落ちただけなら、最初からやり直さずその段を送り直す。
   // _start に戻すと 1日3回の枠が 1 つ減る。
   testWidgets('段の送信が失敗したら、同じ段の送信を再試行する', (tester) async {
-    final api = _FakeApi([_stage(0), const VocabTestStep(done: true, vocab: 50)]);
+    final api =
+        _FakeApi([_stage(0), const VocabTestStep(done: true, vocab: 50)]);
     await tester.pumpWidget(_app(api));
     await _start(tester);
 
@@ -283,5 +297,71 @@ void main() {
 
     expect(find.text('はじめる'), findsNothing);
     expect(find.text('開く'), findsOneWidget);
+  });
+
+  testWidgets('ここで終えると、いまの段を送らずに結果へ着く', (tester) async {
+    final api = _FakeApi([
+      _stage(0),
+      _stage(1),
+      const VocabTestStep(done: true, vocab: 50),
+    ]);
+    await tester.pumpWidget(_app(api));
+    await _start(tester);
+    await _answerStage(tester, 0);
+
+    await tester.tap(find.text('ここで終える'));
+    await tester.pumpAndSettle();
+
+    expect(api.quitStages, [1]);
+    expect(api.submitted, hasLength(1));
+    expect(find.text('約 50 語'), findsOneWidget);
+  });
+
+  testWidgets('1段も通らずに終えたら結果を出さずに閉じる', (tester) async {
+    int? finished = -1;
+    final api = _FakeApi([
+      _stage(0),
+      const VocabTestStep(done: true, measured: false),
+    ]);
+    await tester.pumpWidget(_app(api, onFinished: (v) => finished = v));
+    await _start(tester);
+
+    await tester.tap(find.text('ここで終える'));
+    // 本番は onFinished が画面を閉じる。ここでは閉じないので読み込み表示が残る。
+    await tester.pump();
+    await tester.pump();
+
+    expect(finished, isNull);
+    expect(find.textContaining('約'), findsNothing);
+  });
+
+  testWidgets('段が飛んでも何問目かはサーバーの数で出し、戻ってもバーは下げない', (tester) async {
+    VocabTestStep at(int stage, int answered) => VocabTestStep(
+          done: false,
+          stage: stage,
+          totalStages: 15,
+          answered: answered,
+          questions: _stage(stage).questions,
+        );
+    final api = _FakeApi([
+      at(0, 0),
+      at(3, 4),
+      at(1, 8),
+      const VocabTestStep(done: true, vocab: 200),
+    ]);
+    await tester.pumpWidget(_app(api));
+    await _start(tester);
+    await _answerStage(tester, 0);
+    expect(find.text('5 問目'), findsOneWidget);
+    final before = tester
+        .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+        .value!;
+
+    await _answerStage(tester, 3);
+    expect(find.text('9 問目'), findsOneWidget);
+    final after = tester
+        .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+        .value!;
+    expect(after, greaterThanOrEqualTo(before));
   });
 }

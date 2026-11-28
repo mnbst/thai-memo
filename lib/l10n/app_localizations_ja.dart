@@ -1771,7 +1771,7 @@ class L10nJa extends L10n {
   String get quotaUpsellTitleMidSet => '今日の無料枠を使い切りました';
 
   @override
-  String get quotaUpsellBody => 'この調子で、もう少し続けませんか？';
+  String get quotaUpsellBody => 'プレミアムなら、苦手な単語を\n覚えるまで繰り返し復習できます。';
 
   @override
   String get quotaUpsellCta => 'Premiumで無制限に学ぶ';
@@ -2376,7 +2376,7 @@ class L10nJa extends L10n {
 
   @override
   String get vocabTestIntroBody =>
-      'タイ語の単語を4択で答えてもらい、いまの語彙量を測ります。わからない単語が続いたらそこで終わりです。早ければ6問、語彙が多い人ほど長くなります。';
+      'タイ語の単語を4択で答えてもらい、いまの語彙量を測ります。わからない単語が続いたらそこで終わりです。早ければ6問、語彙が多い人ほど長くなります。途中で終えても、そこまでの結果で測れます。';
 
   @override
   String get vocabTestIntroNote => '結果は例文とクイズの難易度に反映されます。設定画面から月1回まで受け直せます。';
@@ -2389,6 +2389,9 @@ class L10nJa extends L10n {
 
   @override
   String get vocabTestDontKnow => 'わからない';
+
+  @override
+  String get vocabTestQuit => 'ここで終える';
 
   @override
   String vocabTestProgress(int current) {

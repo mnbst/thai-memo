@@ -3121,7 +3121,7 @@ abstract class L10n {
   /// No description provided for @quotaUpsellBody.
   ///
   /// In ja, this message translates to:
-  /// **'この調子で、もう少し続けませんか？'**
+  /// **'プレミアムなら、苦手な単語を\n覚えるまで繰り返し復習できます。'**
   String get quotaUpsellBody;
 
   /// No description provided for @quotaUpsellCta.
@@ -4231,7 +4231,7 @@ abstract class L10n {
   /// No description provided for @vocabTestIntroBody.
   ///
   /// In ja, this message translates to:
-  /// **'タイ語の単語を4択で答えてもらい、いまの語彙量を測ります。わからない単語が続いたらそこで終わりです。早ければ6問、語彙が多い人ほど長くなります。'**
+  /// **'タイ語の単語を4択で答えてもらい、いまの語彙量を測ります。わからない単語が続いたらそこで終わりです。早ければ6問、語彙が多い人ほど長くなります。途中で終えても、そこまでの結果で測れます。'**
   String get vocabTestIntroBody;
 
   /// No description provided for @vocabTestIntroNote.
@@ -4257,6 +4257,12 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'わからない'**
   String get vocabTestDontKnow;
+
+  /// 語彙テストの途中で、それまでに通過した段だけで測って終えるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'ここで終える'**
+  String get vocabTestQuit;
 
   /// No description provided for @vocabTestProgress.
   ///

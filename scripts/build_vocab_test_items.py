@@ -28,6 +28,11 @@ usage:
   # 目視で確認してから
   GCLOUD_PROJECT=thai-memo-prod python scripts/build_vocab_test_items.py \
       --upload-only --lang ja,en --out scripts/bank_out
+  # 15 段（STAGES_V2）で足りない段にだけ語を足す。既存の語は動かさない
+  GCLOUD_PROJECT=thai-memo-67139 python scripts/build_vocab_test_items.py \
+      --download --lang ja,en,ko --out scripts/bank_out
+  GEMINI_API_KEY=... python scripts/build_vocab_test_items.py \
+      --augment --lang ja,en,ko --per-stage 20 --out scripts/bank_out
 """
 
 import argparse
@@ -62,6 +67,27 @@ STAGES = [
     (2601, 3000),
 ]
 
+# functions/go/internal/uvm/vocabtest.go の TestStagesV2 と同じ並び（上限 4000・15 段）。
+# 新しいクライアントはこちらで出る。旧クライアント（STAGES）と同じファイルを使うので、
+# 語は足すだけで消さない。
+STAGES_V2 = [
+    (1, 50),
+    (51, 150),
+    (151, 300),
+    (301, 450),
+    (451, 600),
+    (601, 800),
+    (801, 1000),
+    (1001, 1250),
+    (1251, 1500),
+    (1501, 1800),
+    (1801, 2100),
+    (2101, 2500),
+    (2501, 3000),
+    (3001, 3500),
+    (3501, 4000),
+]
+
 FREQ_RANK_PATH = Path(__file__).parent / "corpus" / "freq_rank_top10000.json"
 
 # gemini-2.5 系は新規APIキーから使えない（internal/gemini/quiz.go と同じ理由）。
@@ -78,6 +104,8 @@ PROMPT = """\
 条件:
 - 訳は名詞または動詞の短い句（最大8文字程度）。説明文にしない
 - 単独では意味が立たない語（接辞・助詞・数詞の一部・固有名詞）は skip: true
+- 英語などの音をそのまま写した外来語（ออดิชั่น・บอดี้การ์ด 等）は skip: true
+  （タイ文字が読めれば意味がわかり、知らなくても当たる）
 - 同じ訳を2つ以上の語に付けない（4択の誤答に使うため）
 
 JSON配列だけを返す。形式:
@@ -296,6 +324,107 @@ def build_from_ja(
     return out
 
 
+def augment(
+    langs: list[str], out_dir: Path, per_stage: int, seed: int, api_key: str
+) -> dict[str, list[dict]]:
+    """STAGES_V2 で per_stage に届かない段にだけ語を足す。
+
+    既存の語・訳・rank は 1 語も動かさない（旧クライアントの STAGES も同じ
+    ファイルで測っているので、入れ替えると旧い階段の測定値まで変わる）。
+    足す語は全言語で訳が付き、どの階段の段の中でも訳が重ならないものだけ。
+    """
+    existing: dict[str, list[dict]] = {}
+    for lang in langs:
+        path = out_dir / f"vocab_test_items_{lang}.json"
+        if not path.exists():
+            raise SystemExit(f"{path} が要ります（--download で GCS から取る）")
+        existing[lang] = json.loads(path.read_text(encoding="utf-8"))
+    words0 = [it["word"] for it in existing[langs[0]]]
+    for lang in langs[1:]:
+        if [it["word"] for it in existing[lang]] != words0:
+            raise SystemExit(f"{lang} の出題語が {langs[0]} とずれている")
+    have = set(words0)
+
+    rnd = random.Random(seed)
+    freq_rank = load_freq_rank()
+    rank_of: dict[str, int] = {}
+    for low, high in STAGES_V2:
+        n = sum(1 for it in existing[langs[0]] if low <= it["rank"] <= high)
+        need = per_stage - n
+        if need <= 0:
+            continue
+        band = sorted(
+            (w, r) for w, r in freq_rank.items()
+            if low <= r <= high and len(w) >= 2 and w not in have
+        )
+        # 訳が付かない・重なる語で目減りするので多めに引く。
+        for w, r in rnd.sample(band, min(len(band), need * 2)):
+            rank_of[w] = r
+        print(f"  段 [{low},{high}]: 既存 {n} 語 → {need} 語を足す（候補 {min(len(band), need * 2)}）",
+              file=sys.stderr)
+    words = list(rank_of)
+    if not words:
+        print("  足りない段はありません", file=sys.stderr)
+        return existing
+
+    glosses: dict[str, dict[str, str]] = {lang: {} for lang in langs}
+    for lang in langs:
+        for i in range(0, len(words), 40):
+            for entry in ask_gloss(words[i : i + 40], lang, api_key):
+                word = entry.get("word", "")
+                g = (entry.get("gloss") or "").strip()
+                if entry.get("skip") or not g or word not in rank_of:
+                    continue
+                glosses[lang][word] = g
+
+    # どれかの言語で訳が無い語、どちらかの階段の同じ段で訳が重なる語は落とす。
+    def bands_of(rank: int) -> list[tuple[int, int]]:
+        return [b for b in STAGES + STAGES_V2 if b[0] <= rank <= b[1]]
+
+    added: list[str] = []
+    for low, high in STAGES_V2:
+        n = sum(1 for it in existing[langs[0]] if low <= it["rank"] <= high)
+        for w in sorted((w for w in words if low <= rank_of[w] <= high), key=lambda w: rank_of[w]):
+            if n >= per_stage:
+                break
+            if any(w not in glosses[lang] for lang in langs):
+                continue
+            clash = False
+            for lang in langs:
+                g = glosses[lang][w].lower()
+                for blo, bhi in bands_of(rank_of[w]):
+                    used = {it["gloss"].lower() for it in existing[lang] if blo <= it["rank"] <= bhi}
+                    used |= {glosses[lang][a].lower() for a in added if blo <= rank_of[a] <= bhi}
+                    if g in used:
+                        clash = True
+            if clash:
+                continue
+            added.append(w)
+            n += 1
+
+    out: dict[str, list[dict]] = {}
+    for lang in langs:
+        items = existing[lang] + [
+            {"word": w, "rank": rank_of[w], "gloss": glosses[lang][w]} for w in added
+        ]
+        items.sort(key=lambda x: x["rank"])
+        out[lang] = items
+    for low, high in STAGES_V2:
+        n = sum(1 for it in out[langs[0]] if low <= it["rank"] <= high)
+        mark = "" if n >= per_stage else "  ← 不足"
+        print(f"  段 [{low},{high}]: {n} 語{mark}", file=sys.stderr)
+    return out
+
+
+def download(project_id: str, lang: str, path: Path) -> None:
+    from google.cloud import storage
+
+    name = f"vocab_test_items_{lang}.json"
+    blob = storage.Client(project=project_id).bucket(f"{project_id}-uvm-data").blob(name)
+    blob.download_to_filename(str(path))
+    print(f"downloaded ← gs://{project_id}-uvm-data/{name}")
+
+
 def upload(project_id: str, lang: str, path: Path) -> None:
     from google.cloud import storage
 
@@ -318,6 +447,12 @@ def main() -> None:
         action="store_true",
         help="既存の ja を正として他言語の訳だけ埋める（出題語と rank を変えない）",
     )
+    p.add_argument(
+        "--augment",
+        action="store_true",
+        help="STAGES_V2 で足りない段にだけ語を足す（既存の語は動かさない）",
+    )
+    p.add_argument("--download", action="store_true", help="GCS の出題語を --out へ取るだけ")
     a = p.parse_args()
 
     out_dir = Path(a.out)
@@ -329,6 +464,11 @@ def main() -> None:
         if lang not in LANG_NAME:
             raise SystemExit(f"未対応の言語: {lang}")
 
+    if a.download:
+        for lang in langs:
+            download(project_id, lang, out_dir / f"vocab_test_items_{lang}.json")
+        return
+
     if a.upload_only:
         for lang in langs:
             upload(project_id, lang, out_dir / f"vocab_test_items_{lang}.json")
@@ -338,7 +478,9 @@ def main() -> None:
     if not api_key:
         raise SystemExit("GEMINI_API_KEY が要ります")
     print(f"{','.join(langs)}: 生成中", file=sys.stderr)
-    if a.from_ja:
+    if a.augment:
+        built = augment(langs, out_dir, a.per_stage, a.seed, api_key)
+    elif a.from_ja:
         built = build_from_ja(langs, out_dir, api_key)
     else:
         built = build_all(langs, a.per_stage, a.seed, api_key)

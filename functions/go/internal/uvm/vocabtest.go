@@ -157,15 +157,7 @@ func (r StageResult) Passed() bool { return r.Correct >= TestPassThreshold }
 // 上げていた頃は「申告が高すぎた人をスコア 0 にしない」ための下降があったが、
 // 申告を使うのをやめたので消した。
 func NextStage(history []StageResult) (stage int, done bool) {
-	if len(history) == 0 {
-		return 0, false
-	}
-	last := history[len(history)-1]
-
-	if last.Passed() && last.Stage+1 < len(TestStages) {
-		return last.Stage + 1, false
-	}
-	return 0, true
+	return TestLadderV1.Next(history)
 }
 
 // ScoreVocab は履歴を estimated_vocab へ変換する。
@@ -177,16 +169,130 @@ func NextStage(history []StageResult) (stage int, done bool) {
 //
 // 全段通過なら最上段の上限。通過済みの段の上限は下回らせない。
 func ScoreVocab(history []StageResult) int {
-	passedHigh := 0
-	failed := -1
+	return TestLadderV1.Score(history)
+}
+
+// TestStagesV2 は上限 4000・15 段の階段（TestLadderV2 が使う）。
+//
+// 600 より上を TestStages より細かく刻んだ。飛ばし（TestLadderV2.Skip）で
+// 出題数を抑えられるぶん、帯を狭めて推測による上振れを削る（skipsim_test.go：
+// 推測率 0.55 の真値1200 で +377±529 → +238±296）。
+// 3000 より上は低頻度語で誤答の選択肢が作りにくいので、出題語を足したら
+// 問題の質を目で確かめること。
+var TestStagesV2 = []TestStage{
+	{1, 50},
+	{51, 150},
+	{151, 300},
+	{301, 450},
+	{451, 600},
+	{601, 800},
+	{801, 1000},
+	{1001, 1250},
+	{1251, 1500},
+	{1501, 1800},
+	{1801, 2100},
+	{2101, 2500},
+	{2501, 3000},
+	{3001, 3500},
+	{3501, 4000},
+}
+
+// TestLadder は語彙テストの階段 1 本ぶんの決まり。
+//
+// 版はセッション doc に残す。受験の途中で版が変わると段の添字の意味が
+// ずれるので、開始時に決めた版で最後まで進める。
+type TestLadder struct {
+	Version int
+	Stages  []TestStage
+	// Skip は段を通過したときの正答数 → その上で飛ばす段数。
+	// 飛ばした先で落ちたら、飛ばした段を下から順に出し直す（戻り）。
+	Skip map[int]int
+}
+
+// TestLadderV1 は旧クライアント向け（11 段・上限 3000・飛ばしなし）。
+// 新方式に対応を宣言しないクライアントには、これまでどおりこれで出す。
+var TestLadderV1 = TestLadder{Version: 1, Stages: TestStages}
+
+// TestLadderV2 は 15 段・上限 4000。6 問中 5 問で 1 段、全問で 2 段飛ばす。
+//
+// skipsim_test.go（各 4000 試行）で、飛ばしなしの 15 段より中央値は変わらず、
+// 最大の出題数が 66〜72 → 48〜54 問に縮む。理論上の最大も 9 段 54 問
+// （5 問以上で必ず 1 段は飛ぶため）。飛ばすだけで戻らないと +200〜500 上振れる。
+// 連続全問正解で飛ばしを増やす案は、戻りが膨らんで出題数が減らなかった。
+var TestLadderV2 = TestLadder{
+	Version: 2,
+	Stages:  TestStagesV2,
+	Skip:    map[int]int{TestItemsPerStage: 2, TestPassThreshold: 1},
+}
+
+// TestLadderFor は版の番号から階段を返す。知らない版は V1。
+func TestLadderFor(version int) TestLadder {
+	if version == TestLadderV2.Version {
+		return TestLadderV2
+	}
+	return TestLadderV1
+}
+
+// skipped は段 r を通過したあとに飛ばす段の添字。飛んだ先が無くなる
+// （最上段を越える）ぶんは飛ばさない。
+func (l TestLadder) skipped(r StageResult) []int {
+	var out []int
+	for k := 1; k <= l.Skip[r.Correct] && r.Stage+k+1 < len(l.Stages); k++ {
+		out = append(out, r.Stage+k)
+	}
+	return out
+}
+
+// Next は履歴から次に出す段を返す。done が真なら出題は終わり。
+//
+//   - 通過: Skip の段数だけ飛ばして上へ。最上段を通過したら終了
+//   - 不通過で、直前に飛ばした段がある: 飛ばした段を下から順に出す（戻り）。
+//     戻りで落ちたら終了。戻りを全部通過したら、飛んだ先で落ちたので終了
+//   - 不通過で、飛ばした段が無い: 終了
+//
+// 状態は持たず、履歴を頭から辿り直して決める（セッション doc は履歴だけ持つ）。
+func (l TestLadder) Next(history []StageResult) (stage int, done bool) {
+	if len(history) == 0 {
+		return 0, false
+	}
+	var skipped, backfill []int
+	next := 0
 	for _, r := range history {
+		if len(backfill) > 0 {
+			backfill = backfill[1:]
+			if !r.Passed() || len(backfill) == 0 {
+				return 0, true
+			}
+			next = backfill[0]
+			continue
+		}
 		if r.Passed() {
-			if TestStages[r.Stage].High > passedHigh {
-				passedHigh = TestStages[r.Stage].High
+			skipped = l.skipped(r)
+			next = r.Stage + 1 + len(skipped)
+			if next >= len(l.Stages) {
+				return 0, true
 			}
 			continue
 		}
-		if failed < 0 || r.Stage < failed {
+		if len(skipped) == 0 {
+			return 0, true
+		}
+		backfill, skipped = skipped, nil
+		next = backfill[0]
+	}
+	return next, false
+}
+
+// Score は履歴を estimated_vocab へ変換する（ScoreVocab と同じ式）。
+//
+// 落ちた段のうち一番下を、推測補正した正答率で内挿する。通過した段の上限は
+// 下回らせない。飛ばした先で落ちて戻りを全部通過した場合は、飛んだ先の段が
+// 一番下の不通過になる。
+func (l TestLadder) Score(history []StageResult) int {
+	passedHigh := l.passedHigh(history)
+	failed := -1
+	for _, r := range history {
+		if !r.Passed() && (failed < 0 || r.Stage < failed) {
 			failed = r.Stage
 		}
 	}
@@ -194,7 +300,7 @@ func ScoreVocab(history []StageResult) int {
 		return applyScoreBias(passedHigh)
 	}
 
-	band := TestStages[failed]
+	band := l.Stages[failed]
 	rate := float64(0)
 	if TestItemsPerStage > 0 {
 		rate = float64(historyCorrect(history, failed)) / float64(TestItemsPerStage)
@@ -205,6 +311,31 @@ func ScoreVocab(history []StageResult) int {
 	width := band.High - band.Low + 1
 	vocab := band.Low - 1 + int(math.Round(c*float64(width)))
 	return applyScoreBias(max(vocab, passedHigh))
+}
+
+// QuitScore は途中で終えたときの測定値。実際に通過した段の上限だけを使う。
+//
+// 答えかけの段は採点しない。飛ばした段は、履歴に通過として載るまで
+// （飛んだ先を通過するか、戻りで出して通過するまで）数えない。
+// 1 段も通過していなければ 0（測れていない）。
+func (l TestLadder) QuitScore(history []StageResult) int {
+	high := l.passedHigh(history)
+	if high == 0 {
+		return 0
+	}
+	return applyScoreBias(high)
+}
+
+// passedHigh は通過した段の上限の最大。飛んだ先を通過していれば、
+// その下の飛ばした段も通ったとみなせるので、これで足りる。
+func (l TestLadder) passedHigh(history []StageResult) int {
+	high := 0
+	for _, r := range history {
+		if r.Passed() && l.Stages[r.Stage].High > high {
+			high = l.Stages[r.Stage].High
+		}
+	}
+	return high
 }
 
 // applyScoreBias は上振れ補正を掛ける（ScoreBias を参照）。
@@ -292,4 +423,25 @@ func BuildStageQuestions(items []TestItem, stage TestStage, n int, rnd *rand.Ran
 		})
 	}
 	return out
+}
+
+// minItemsPerStage は 1 段に要る出題語の数。6 問に加え、誤答の選択肢も同じ段の
+// 訳から引くので余裕を見る（scripts/build_vocab_test_items.py と同じ目安）。
+const minItemsPerStage = 10
+
+// LadderHasItems は出題語がその階段のどの段も埋めているか。
+// 段を足したのに GCS の出題語を更新していないと、途中の段で出題できなくなる。
+func LadderHasItems(items []TestItem, l TestLadder) bool {
+	for _, st := range l.Stages {
+		n := 0
+		for _, it := range items {
+			if it.Rank >= st.Low && it.Rank <= st.High && it.Word != "" && it.Gloss != "" {
+				n++
+			}
+		}
+		if n < minItemsPerStage {
+			return false
+		}
+	}
+	return true
 }
