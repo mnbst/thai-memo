@@ -1779,7 +1779,7 @@ class L10nKo extends L10n {
   String get quotaUpsellTitleMidSet => '오늘의 무료 예문을 다 사용했어요';
 
   @override
-  String get quotaUpsellBody => '이 기세로 조금 더 해볼까요?';
+  String get quotaUpsellBody => '프리미엄이라면 어려운 단어를 외울 때까지 반복해서 복습할 수 있어요.';
 
   @override
   String get quotaUpsellCta => 'Premium으로 무제한 학습하기';
@@ -2397,7 +2397,7 @@ class L10nKo extends L10n {
 
   @override
   String get vocabTestIntroBody =>
-      '태국어 단어의 뜻을 4지선다로 답해 현재 어휘량을 측정해요. 모르는 단어가 연이어 나오면 종료돼요. 빠르면 6문제로 끝나며, 어휘량이 많을수록 더 오래 걸려요.';
+      '태국어 단어의 뜻을 4지선다로 답해 현재 어휘량을 측정해요. 모르는 단어가 연이어 나오면 종료돼요. 빠르면 6문제로 끝나며, 어휘량이 많을수록 더 오래 걸려요. 중간에 끝내도 그때까지의 결과로 측정해요.';
 
   @override
   String get vocabTestIntroNote =>
@@ -2411,6 +2411,9 @@ class L10nKo extends L10n {
 
   @override
   String get vocabTestDontKnow => '모르겠어요';
+
+  @override
+  String get vocabTestQuit => '여기서 끝내기';
 
   @override
   String vocabTestProgress(int current) {

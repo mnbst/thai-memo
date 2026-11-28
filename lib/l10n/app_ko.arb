@@ -1092,7 +1092,7 @@
   },
   "quotaUpsellTitle": "오늘의 {sets}세트 완료!",
   "quotaUpsellTitleMidSet": "오늘의 무료 예문을 다 사용했어요",
-  "quotaUpsellBody": "이 기세로 조금 더 해볼까요?",
+  "quotaUpsellBody": "프리미엄이라면 어려운 단어를 외울 때까지 반복해서 복습할 수 있어요.",
   "quotaUpsellCta": "Premium으로 무제한 학습하기",
   "quotaUpsellResetHours": "{hours}시간 {minutes}분 후 초기화",
   "quotaUpsellResetMinutes": "{minutes}분 후 초기화",
@@ -1361,11 +1361,12 @@
   },
   "settingsVocabTestPremium": "Premium 전용",
   "vocabTestTitle": "어휘력 측정",
-  "vocabTestIntroBody": "태국어 단어의 뜻을 4지선다로 답해 현재 어휘량을 측정해요. 모르는 단어가 연이어 나오면 종료돼요. 빠르면 6문제로 끝나며, 어휘량이 많을수록 더 오래 걸려요.",
+  "vocabTestIntroBody": "태국어 단어의 뜻을 4지선다로 답해 현재 어휘량을 측정해요. 모르는 단어가 연이어 나오면 종료돼요. 빠르면 6문제로 끝나며, 어휘량이 많을수록 더 오래 걸려요. 중간에 끝내도 그때까지의 결과로 측정해요.",
   "vocabTestIntroNote": "결과는 예문과 퀴즈 난이도에 반영돼요. 설정 화면에서 한 달에 한 번 다시 응시할 수 있어요.",
   "vocabTestStart": "시작",
   "vocabTestQuestion": "이 단어의 뜻은?",
   "vocabTestDontKnow": "모르겠어요",
+  "vocabTestQuit": "여기서 끝내기",
   "vocabTestProgress": "{current}번 문제",
   "@vocabTestProgress": {
     "placeholders": {

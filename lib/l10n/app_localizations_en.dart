@@ -1866,7 +1866,8 @@ class L10nEn extends L10n {
   String get quotaUpsellTitleMidSet => 'You\'ve used today\'s free sentences';
 
   @override
-  String get quotaUpsellBody => 'You\'re on a roll. Keep going?';
+  String get quotaUpsellBody =>
+      'With Premium, you can review tricky words again and again until they stick.';
 
   @override
   String get quotaUpsellCta => 'Learn unlimited with Premium';
@@ -2510,7 +2511,7 @@ class L10nEn extends L10n {
 
   @override
   String get vocabTestIntroBody =>
-      'Choose each Thai word\'s meaning from four options. The test ends after several misses in a row, starting at six questions and continuing if you know more.';
+      'Choose each Thai word\'s meaning from four options. The test ends after several misses in a row, starting at six questions and continuing if you know more. You can stop anytime and get a result from what you\'ve answered.';
 
   @override
   String get vocabTestIntroNote =>
@@ -2524,6 +2525,9 @@ class L10nEn extends L10n {
 
   @override
   String get vocabTestDontKnow => 'I don\'t know';
+
+  @override
+  String get vocabTestQuit => 'Stop here';
 
   @override
   String vocabTestProgress(int current) {

@@ -974,7 +974,7 @@
   },
   "quotaUpsellTitle": "You finished today's {sets} sets!",
   "quotaUpsellTitleMidSet": "You've used today's free sentences",
-  "quotaUpsellBody": "You're on a roll. Keep going?",
+  "quotaUpsellBody": "With Premium, you can review tricky words again and again until they stick.",
   "quotaUpsellCta": "Learn unlimited with Premium",
   "quotaUpsellResetHours": "Resets in {hours}h {minutes}m",
   "quotaUpsellResetMinutes": "Resets in {minutes} min",
@@ -1249,11 +1249,12 @@
   },
   "settingsVocabTestPremium": "Premium only",
   "vocabTestTitle": "Vocabulary test",
-  "vocabTestIntroBody": "Choose each Thai word's meaning from four options. The test ends after several misses in a row, starting at six questions and continuing if you know more.",
+  "vocabTestIntroBody": "Choose each Thai word's meaning from four options. The test ends after several misses in a row, starting at six questions and continuing if you know more. You can stop anytime and get a result from what you've answered.",
   "vocabTestIntroNote": "Your result sets sentence and quiz difficulty. Retake it in Settings up to once a month.",
   "vocabTestStart": "Start",
   "vocabTestQuestion": "What does this word mean?",
   "vocabTestDontKnow": "I don't know",
+  "vocabTestQuit": "Stop here",
   "vocabTestProgress": "Question {current}",
   "@vocabTestProgress": {
     "placeholders": {

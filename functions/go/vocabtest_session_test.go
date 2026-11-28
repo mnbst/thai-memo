@@ -35,9 +35,14 @@ func TestStoredStageResponseHidesAnswer(t *testing.T) {
 		{Word: "กิน", Rank: 12, Choices: []string{"食べる", "行く", "見る", "寝る"}, AnswerIndex: 2},
 	}))
 
-	res := storedStageResponse(1, stored)
+	res := storedStageResponse(uvm.TestLadderV2, 1, 6, stored)
 	if res["done"] != false || res["stage"] != 1 {
 		t.Errorf("done/stage = %v/%v, want false/1", res["done"], res["stage"])
+	}
+	// 段数と答えた数は、版ごとの進捗表示に使う。
+	if res["total_stages"] != len(uvm.TestStagesV2) || res["answered"] != 6 {
+		t.Errorf("total_stages/answered = %v/%v, want %d/6",
+			res["total_stages"], res["answered"], len(uvm.TestStagesV2))
 	}
 	out, ok := res["questions"].([]vocabTestQuestionOut)
 	if !ok || len(out) != 1 {
@@ -50,5 +55,17 @@ func TestStoredStageResponseHidesAnswer(t *testing.T) {
 	// フィールド数を見ておく。
 	if n := reflect.TypeOf(vocabTestQuestionOut{}).NumField(); n != 2 {
 		t.Errorf("vocabTestQuestionOut のフィールド数 = %d, want 2（正解を足していないか）", n)
+	}
+}
+
+// 1 段も通過せずに終えた回は測れていない。free の上限案内も出さない。
+func TestVocabTestDoneResponse(t *testing.T) {
+	res := vocabTestDoneResponse(0, 3, false)
+	if res["measured"] != false || res["free_capped"] != false {
+		t.Errorf("測れていない回 = %v", res)
+	}
+	res = vocabTestDoneResponse(uvm.FreeTierMaxVocab+1, 30, true)
+	if res["measured"] != true || res["free_capped"] != true {
+		t.Errorf("測れた回 = %v", res)
 	}
 }
