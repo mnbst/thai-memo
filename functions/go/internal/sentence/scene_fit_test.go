@@ -3,6 +3,7 @@ package sentence
 import (
 	"context"
 	"errors"
+	"math/rand"
 	"testing"
 )
 
@@ -104,7 +105,8 @@ func TestAssignScenesFit(t *testing.T) {
 
 // 作り直しも同じ選び方。使った場面は候補から外れ、合う場面が残らなければ作り直さない。
 func TestFreshSceneTargetFit(t *testing.T) {
-	s := &TargetWordSelector{Scenes: fitCands, Fit: fakeFitter{scores: map[string]float64{
+	// 媒体は抽選で決まり、会話以外が当たると場面を使わない。乱数を 0 に固定して会話を引かせる。
+	s := &TargetWordSelector{Rand: rand.New(zeroSource{}), Scenes: fitCands, Fit: fakeFitter{scores: map[string]float64{
 		"shop_389": 0.06, "shop_260": 0.91, "shop_391": 0.40,
 	}}}
 	tw, ok := s.FreshSceneTarget("แว่น", Topics[5], map[string]bool{"品物を選ぶ": true}, 0)
@@ -137,3 +139,9 @@ func TestAssignScenesFitSkipsWrittenMedium(t *testing.T) {
 		t.Errorf("媒体を決めて残す: %+v", got[0])
 	}
 }
+
+// zeroSource は常に 0 を返す乱数源。drawMedium が先頭の媒体（対面の会話）を引く。
+type zeroSource struct{}
+
+func (zeroSource) Int63() int64 { return 0 }
+func (zeroSource) Seed(int64)   {}
