@@ -108,7 +108,7 @@ var classes = map[string]Class{
 	"classifier": {
 		Label:        "類別詞",
 		FunctionWord: true,
-		Rule:         "単独で使わない。数詞・指示詞と組にする",
+		Rule:         "単独で使わない。数詞・指示詞と組にする。ชิ้น は大きな物から切り分けた・割れた一片に使い、部品・道具など一般の物は อัน で数える",
 		Words: []string{
 			"อัน",
 			"ตัว",
