@@ -129,6 +129,9 @@ type unseenWordSelector interface {
 
 // PickReused は帯の既出語から count 本ぶん、本人の過去の例文を選ぶ。skip の語は使わない。
 // LLM は呼ばないので生成の失敗に左右されない。
+// テーマ指定（req.Params の topic）があれば、そのテーマ（まとめたテーマは中身）で
+// 作った例文だけを出し直す。おまかせや前のテーマの文で埋めると、頼まれたテーマと
+// 違う文が出る。足りないぶんは呼び出し側がテーマどおりに作る。
 func (s *TargetWordSelector) PickReused(
 	ctx context.Context, db *firestore.Client, freqRank uvm.FreqRank,
 	req ProduceRequest, count int, skip map[string]bool,
@@ -148,6 +151,7 @@ func (s *TargetWordSelector) PickReused(
 		return nil, err
 	}
 
+	topics := reuseTopicSet(strParam(req.Params, "topic"))
 	var out []*Produced
 	tried := 0
 	for _, word := range words {
@@ -162,7 +166,7 @@ func (s *TargetWordSelector) PickReused(
 		if err != nil {
 			return out, err
 		}
-		cached, reuse := pickReusableDoc(docs, req.Lang, s.intn, time.Now())
+		cached, reuse := pickReusableDoc(docs, req.Lang, topics, s.intn, time.Now())
 		if cached == nil {
 			continue
 		}
@@ -176,6 +180,34 @@ func (s *TargetWordSelector) PickReused(
 		})
 	}
 	return out, nil
+}
+
+// reuseTopicSet は出し直してよい例文のテーマ（正式名）の集合。テーマ指定が無ければ nil。
+// まとめたテーマ（TopicGroups）は中身のどれでもよい。
+func reuseTopicSet(topic string) map[string]bool {
+	if topic == "" {
+		return nil
+	}
+	set := map[string]bool{}
+	for _, t := range pinnedTopics(topic) {
+		if c := CanonicalTopic(t); c != "" {
+			set[c] = true
+		} else {
+			set[t] = true
+		}
+	}
+	return set
+}
+
+// docTopic は例文 doc の context.topic を正式名に戻して返す。訳文の言語の
+// ラベルで保存してあっても引ける。記録が無ければ ""。
+func docTopic(data map[string]any) string {
+	ctx, _ := data["context"].(map[string]any)
+	t, _ := ctx["topic"].(string)
+	if c := CanonicalTopic(t); c != "" {
+		return c
+	}
+	return strings.TrimSpace(t)
 }
 
 func keyWordSentenceDocs(
@@ -199,9 +231,10 @@ func keyWordSentenceDocs(
 
 // pickReusableDoc は例文 doc から出し直せるものをランダムに 1 つ選び、それが
 // 置き換える元の doc（Reuse）と合わせて返す。
-// 消した例文・訳の言語が違う例文は出さない。
+// 消した例文・訳の言語が違う例文は出さない。topics が nil でなければ、
+// そのテーマで作った例文だけを候補にする（reuseTopicSet）。
 func pickReusableDoc(
-	docs []sentenceDoc, l lang.Lang, intn func(int) int, now time.Time,
+	docs []sentenceDoc, l lang.Lang, topics map[string]bool, intn func(int) int, now time.Time,
 ) (*Sentence, *Reuse) {
 	var ok []*Sentence
 	reuse := &Reuse{}
@@ -216,6 +249,9 @@ func pickReusableDoc(
 			continue
 		}
 		if docLang, _ := data["lang"].(string); docLang != "" && docLang != string(l) {
+			continue
+		}
+		if topics != nil && !topics[docTopic(data)] {
 			continue
 		}
 		s, err := FromMap(reusableFields(data))

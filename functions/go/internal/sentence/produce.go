@@ -148,6 +148,8 @@ type ProduceRequest struct {
 	// UnseenOnly が真なら例文は帯の未出語だけで作り、最低本数（MinSetSize）に
 	// 足りないぶんを既出例文で埋める（UsesUnseenOnly）。
 	UnseenOnly bool
+	// excludeWords はこの呼び出しで選ばない key_word（同じセットに既に入った語）。
+	excludeWords map[string]bool
 	// LLMBudget はこの呼び出しで LLM に作らせてよい残りの本数（premium の1日上限の
 	// 残り）。nil なら数えない。今は作り直し（RegenerateAppearances）だけが見る。
 	LLMBudget *int
@@ -232,6 +234,21 @@ func (p *Producer) ProduceBatch(
 		}
 		reused = p.regenerateRepeated(ctx, req, reused, llmCount(results))
 		results = append(results, reused...)
+		// テーマ指定では出し直しをそのテーマの文に絞るので（PickReused）、足りない
+		// ことがある。別テーマの文で埋めず、既出語も使う従来の選び方でテーマどおりに作る。
+		if strParam(req.Params, "topic") != "" && len(results) < want {
+			fill := req
+			fill.UnseenOnly = false
+			fill.excludeWords = map[string]bool{}
+			for _, r := range results {
+				fill.excludeWords[r.TargetWords[0]] = true
+			}
+			more, err := p.produceBatch(ctx, db, freqRank, fill, want-len(results))
+			if err != nil {
+				log.Printf("produce: テーマどおりの補充に失敗 uid=%s: %v", req.UID, err)
+			}
+			results = append(results, more...)
+		}
 	}
 	if len(results) > 0 {
 		return results, nil
@@ -362,6 +379,9 @@ func (p *Producer) produceBatch(
 	// （下の CacheOnly の最後の1周）でも、セット内の重複だけは避ける。
 	setTexts := map[string]bool{}
 	used := map[string]bool{}
+	for w := range req.excludeWords {
+		used[w] = true
+	}
 	retries := max(1, req.SelectRetry)
 	for range retries {
 		want := n - len(results)
@@ -372,9 +392,10 @@ func (p *Producer) produceBatch(
 		if unseen, ok := p.Selector.(unseenWordSelector); ok && req.UnseenOnly {
 			selectWords = unseen.SelectUnseenTargetWords
 		}
+		// 外す語のぶん多めに引き、重複を除いたあと want 本に切る。
 		selected, err := selectWords(
 			ctx, db, freqRank, req.UID, req.Params,
-			maxVocab, want, usePremiumPrompt, &req.EstimatedVocab, req.TestedVocab,
+			maxVocab, want+len(req.excludeWords), usePremiumPrompt, &req.EstimatedVocab, req.TestedVocab,
 		)
 		if req.UnseenOnly && errors.Is(err, ErrNoTargetWords) {
 			break // 帯の未出語が尽きた。埋めるのは ProduceBatch の既出例文。
@@ -385,6 +406,9 @@ func (p *Producer) produceBatch(
 		// 引き直し（CacheOnly）は前の周と別の呼び出しなので、そこだけ重複しうる。
 		fresh := make([]TargetWord, 0, len(selected))
 		for _, tw := range selected {
+			if len(fresh) >= want {
+				break
+			}
 			if used[tw.Word] {
 				continue
 			}
