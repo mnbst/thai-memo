@@ -8,7 +8,7 @@ name: Post Daily Sentence to X
 # x_post_extra_slots で決める。
 # lang は投稿するアカウントの言語（ja: @everydaythai775 / en: @daily_thai11）。en は
 # 例文の X 投稿だけ（Tips・ガイド・機能紹介と Threads は日本語だけ）。枠は Terraform の x_post_en_slots。
-# platform=tiktok は投稿せず、英語の例文の縦動画（9:16）を1本作って Google Drive に置く（tiktok ジョブ。
+# platform=tiktok は投稿せず、日本語の例文の縦動画（9:16）を1本作って Google Drive に置く（tiktok ジョブ。
 # 枠は Terraform の tiktok_daily）。WIF がこのファイルに限られるので、ワークフローは分けずにジョブで分ける。
 # platform=youtube は日本語の例文の縦動画を YouTube Shorts に出す（X と別の文。枠は Terraform の youtube_post_slots）。
 
@@ -35,7 +35,7 @@ on:
         options: [sentence, tip, guide, feature]
         default: sentence
       platform:
-        description: '投稿先（x / youtube: Shorts / tiktok: Drive に英語の例文動画を置くだけ）'
+        description: '投稿先（x / youtube: Shorts / tiktok: Drive に日本語の例文動画を置くだけ）'
         type: choice
         # threads は止めている。
         options: [x, youtube, tiktok]
@@ -269,17 +269,19 @@ jobs:
             # ${{ inputs.dry_run && '--dry-run' || '' }}
 
 
-  # TikTok 用（英語だけ、投稿はしない）。Drive に置くもの:
-  #  - 例文: 英語のコーパスから選んだ例文の 9:16 の縦動画
-  #  - Tips かガイド（1日おきに交互）: 英語の文字カード画像と説明文
-  # 置けたら x_post/en/tiktok/posted.json に記録して、同じものを重ねない（例文は英語の X 枠とも重ねない）。
+  # TikTok 用（@daily_thai4、日本語。投稿はしない）。Drive に置くもの:
+  #  - 例文: 日本語のコーパスから選んだ例文の 9:16 の縦動画
+  #  - Tips かガイド（1日おきに交互）: 日本語の文字カード画像と説明文
+  # 置けたら x_post/tiktok/posted.json に記録して、同じものを重ねない（例文は日本語の X・YouTube とも重ねない）。
+  # 言語は TIKTOK_LANG で切り替える（en に戻すときは TIKTOK_TZ も America/Los_Angeles に）。
   tiktok:
     if: inputs.platform == 'tiktok'
     runs-on: ubuntu-latest
     env:
       OUT_DIR: build/tiktok
       STUDY_DIR: build/tiktok_study
-      TIKTOK_TZ: America/Los_Angeles
+      TIKTOK_LANG: ja
+      TIKTOK_TZ: Asia/Tokyo
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
@@ -322,8 +324,8 @@ jobs:
         run: |
           python tools/x_post/pick_sentence.py \
             --project "$GCP_PROJECT" --out "$OUT_DIR" \
-            --seed "$(date -u +%F)-$SLOT-tiktok-en" --themes "$THEMES" --slot "$SLOT" \
-            --platform tiktok --lang en --tz "$TIKTOK_TZ"
+            --seed "$(date -u +%F)-$SLOT-tiktok-$TIKTOK_LANG" --themes "$THEMES" --slot "$SLOT" \
+            --platform tiktok --lang "$TIKTOK_LANG" --tz "$TIKTOK_TZ"
 
       - name: Build quiz
         run: python tools/x_post/build_quiz.py --out "$OUT_DIR" || true
@@ -338,7 +340,7 @@ jobs:
           SLOT: ${{ inputs.slot }}
         run: |
           python tools/x_post/fetch_bgm.py --project "$GCP_PROJECT" \
-            --seed "$(date -u +%F)-$SLOT-tiktok-en" --out "$OUT_DIR/bgm.mp3"
+            --seed "$(date -u +%F)-$SLOT-tiktok-$TIKTOK_LANG" --out "$OUT_DIR/bgm.mp3"
 
       - name: Render video
         run: |
@@ -350,7 +352,7 @@ jobs:
             --dart-define=TIKTOK_QUIZ=$OUT_DIR/quiz.json \
             --dart-define=TIKTOK_OUT=$OUT_DIR/video_tiktok \
             --dart-define=X_POST_AUDIO_MS=$AUDIO_MS \
-            --dart-define=X_POST_LANG=en
+            --dart-define=X_POST_LANG=$TIKTOK_LANG
           python tools/x_post/build_video.py --out "$OUT_DIR" \
             --frames "$OUT_DIR/video_tiktok" --format tiktok --bgm "$OUT_DIR/bgm.mp3"
 
@@ -363,19 +365,20 @@ jobs:
           echo "kind=$KIND" >> "$GITHUB_OUTPUT"
           python tools/x_post/pick_study_post.py \
             --project "$GCP_PROJECT" --out "$STUDY_DIR" --kind "$KIND" \
-            --platform tiktok --seed "$(date -u +%F)-tiktok-$KIND"
+            --platform tiktok --lang "$TIKTOK_LANG" --seed "$(date -u +%F)-tiktok-$KIND"
+          TEXT="$STUDY_DIR/text.txt"; [ "$TIKTOK_LANG" = en ] && TEXT="$STUDY_DIR/text_en.txt"
           LABEL=Tips; [ "$KIND" = guide ] && LABEL=Guide
           flutter test test/screenshots/tip_card_screenshot.dart \
-            --dart-define=TIP_TEXT="$STUDY_DIR/text_en.txt" \
-            --dart-define=TIP_OUT="$STUDY_DIR/media/${KIND}_en.png" \
+            --dart-define=TIP_TEXT="$TEXT" \
+            --dart-define=TIP_OUT="$STUDY_DIR/media/${KIND}_$TIKTOK_LANG.png" \
             --dart-define=TIP_LABEL=$LABEL \
-            --dart-define=X_POST_LANG=en
-          cp "$STUDY_DIR/text_en.txt" "$STUDY_DIR/media/caption_en.txt"
+            --dart-define=X_POST_LANG=$TIKTOK_LANG
+          cp "$TEXT" "$STUDY_DIR/media/caption_$TIKTOK_LANG.txt"
 
       - name: Upload media as artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: tiktok-en-media
+          name: tiktok-${{ env.TIKTOK_LANG }}-media
           path: |
             ${{ env.OUT_DIR }}/post.mp4
             ${{ env.OUT_DIR }}/text.txt
@@ -388,13 +391,13 @@ jobs:
           GOOGLE_DRIVE_UPLOAD: ${{ steps.drive_secrets.outputs.GOOGLE_DRIVE_UPLOAD }}
           SLOT: ${{ inputs.slot }}
         run: |
-          PREFIX="$(TZ=$TIKTOK_TZ date +%F)_${SLOT:-$(TZ=$TIKTOK_TZ date +%H%M)}_en"
+          PREFIX="$(TZ=$TIKTOK_TZ date +%F)_${SLOT:-$(TZ=$TIKTOK_TZ date +%H%M)}_$TIKTOK_LANG"
           python tools/x_post/upload_to_drive.py --prefix "$PREFIX" \
-            --record "$OUT_DIR" --project "$GCP_PROJECT" --lang en \
+            --record "$OUT_DIR" --project "$GCP_PROJECT" --lang "$TIKTOK_LANG" \
             "$OUT_DIR/post.mp4"
           if [ "${{ steps.study.outcome }}" = success ]; then
             python tools/x_post/upload_to_drive.py \
               --prefix "$(TZ=$TIKTOK_TZ date +%F)_${{ steps.study.outputs.kind }}" \
-              --record "$STUDY_DIR" --project "$GCP_PROJECT" --lang en \
+              --record "$STUDY_DIR" --project "$GCP_PROJECT" --lang "$TIKTOK_LANG" \
               "$STUDY_DIR"/media/*
           fi
