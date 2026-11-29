@@ -13,7 +13,7 @@ class AppConfig {
 
   /// Database configuration
   static const String databaseName = 'thai_memo.db';
-  static const int databaseVersion = 14;
+  static const int databaseVersion = 15;
 
   /// Background task configuration
   static const Duration backgroundTaskFrequency = Duration(hours: 24);
