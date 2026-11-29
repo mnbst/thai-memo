@@ -403,7 +403,7 @@ lib/services/sentence_view_marker.dart
 画面に出した例文へ既読（viewed=true）を付ける。未送信ぶんは端末に溜め、起動時に流す。まとめクイズが未読の例文を出さないために要る。
 
 lib/services/review_prompt_service.dart
-ストアのレビュー依頼をOSダイアログで出す（iOS: AppDelegate、Android: ReviewPromptChannel.kt）。クイズ完走と例文生成の2経路から発火し、バージョン単位＋60日クールダウンで重複を防ぐ。
+ストアのレビュー依頼をOSダイアログで出す（iOS: AppDelegate、Android: ReviewPromptChannel.kt）。まとめクイズの結果（2回目以降・累計10問・語彙スコア+3語以上）でだけ発火し、1ユーザー1回きり。
 
 lib/services/interview_reporter.dart
 初回ヒアリングの回答を users doc へ記録（interview / interview_answer_count）。属性別の定着分析に使う。送信できるまで起動のたびに再送。

@@ -55,23 +55,37 @@ Future<void> rememberVocabAtSetStart(WidgetRef ref, String setId) async {
   await prefs.setString(_summaryQuizVocabSetKey, setId);
 }
 
+/// まとめクイズの結果画面に出すスコア（セット開始時→今）。結果カード・
+/// ペイウォールの文言・レビュー依頼で同じ数え方にする。
+({int before, int after}) summaryQuizVocabScores({
+  required int savedBefore,
+  required int vocab,
+  required bool isPremium,
+}) {
+  final cap = isPremium ? (1 << 31) : freeVocabScoreLimit;
+  final after = vocab.clamp(0, cap);
+  final before = savedBefore.clamp(0, cap);
+  return (
+    before:
+        before == 0 && after > _maxSummaryQuizVocabIncrease ? after : before,
+    after: after,
+  );
+}
+
 /// まとめクイズの結果画面に出したスコアの伸び（セット開始時から）。
-/// 結果カード（_buildVocabTransitionCard）と同じ数え方。下がった・控えが
-/// 無いときは 0。
+/// 下がった・控えが無いときは 0。
 Future<int> summaryQuizVocabGain(WidgetRef ref) async {
   final prefs = await SharedPreferences.getInstance();
   final before = prefs.getInt(_summaryQuizVocabBeforeKey);
   if (before == null) return 0;
   final vocab = ref.read(vocabStatsProvider).valueOrNull?.estimatedVocab ??
       (await ref.read(vocabStatsProvider.future)).estimatedVocab;
-  final cap =
-      ref.read(effectivePremiumProvider) ? (1 << 31) : freeVocabScoreLimit;
-  final after = vocab.clamp(0, cap);
-  final savedBefore = before.clamp(0, cap);
-  final displayBefore = savedBefore == 0 && after > _maxSummaryQuizVocabIncrease
-      ? after
-      : savedBefore;
-  return math.max(0, after - displayBefore);
+  final scores = summaryQuizVocabScores(
+    savedBefore: before,
+    vocab: vocab,
+    isPremium: ref.read(effectivePremiumProvider),
+  );
+  return math.max(0, scores.after - scores.before);
 }
 
 const Duration _correctAnswerAutoAdvanceDelay = Duration(milliseconds: 1200);
@@ -263,7 +277,9 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
           _celebrationController.forward(from: 0);
         }
         ref.invalidate(quizStatsProvider);
-        if (prev is QuizShowResult) {
+        // 評価の依頼はまとめクイズの結果だけ。確認クイズは1問なので、
+        // 満足度の目安にならない。
+        if (prev is QuizShowResult && widget.showVocabScoreTransition) {
           unawaited(_afterQuizCompleted(next));
         }
         if (widget.showVocabScoreTransition) {
@@ -414,12 +430,24 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
       return;
     }
 
+    final before = _vocabBeforeQuiz;
+    if (before == null) return;
+    final vocab = ref.read(vocabStatsProvider).valueOrNull?.estimatedVocab ??
+        (await ref.read(vocabStatsProvider.future)).estimatedVocab;
+    if (!mounted) return;
+    // 結果画面に出した伸びで判断する。正答率は復習中心のまとめクイズだと
+    // ほぼ毎回高く、学びの手応えを表さない。
+    final scores = summaryQuizVocabScores(
+      savedBefore: before,
+      vocab: vocab,
+      isPremium: ref.read(effectivePremiumProvider),
+    );
     final statsData = QuizStatsData.fromDatabase(summary.stats);
     final outcome = await ref
         .read(reviewPromptServiceProvider)
         .maybeRequestAfterQuizCompleted(
-          sessionCorrect: summary.totalCorrect,
-          sessionTotal: summary.questions.length,
+          vocabBefore: scores.before,
+          vocabAfter: scores.after,
           totalAnswered: statsData.totalAnswered,
         );
     // 出せたかどうかだけでなく、どの条件で降りたかまで送る。しきい値が
@@ -921,13 +949,13 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
     final isPremium = ref.watch(effectivePremiumProvider);
     return vocabAsync.when(
       data: (vocab) {
-        final cap = isPremium ? (1 << 31) : freeVocabScoreLimit;
-        final after = vocab.estimatedVocab.clamp(0, cap);
-        final savedBefore = before.clamp(0, cap);
-        final displayBefore =
-            savedBefore == 0 && after > _maxSummaryQuizVocabIncrease
-                ? after
-                : savedBefore;
+        final scores = summaryQuizVocabScores(
+          savedBefore: before,
+          vocab: vocab.estimatedVocab,
+          isPremium: isPremium,
+        );
+        final after = scores.after;
+        final displayBefore = scores.before;
         final diff = after - displayBefore;
         // free が上限に張り付いていれば、全画面のシートで先が premium だと見せる
         // （間隔は VocabCapSheet.reshowInterval）。下の小さな1行はそのまま残す。
