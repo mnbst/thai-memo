@@ -140,7 +140,7 @@ locals {
     "ci-store-password",
   ]
 
-  # SNS 投稿（X / Threads / YouTube）の鍵。投稿ワークフローだけが読む。
+  # SNS 投稿（X / Threads / YouTube / TikTok）の鍵。投稿ワークフローだけが読む。
   sns_post_secrets = [
     # X（Twitter）自動投稿の OAuth 1.0a 認証情報
     "x-api-key",
@@ -156,6 +156,9 @@ locals {
     "google-drive-upload",
     # YouTube Shorts 投稿の OAuth（tools/x_post/issue_youtube_token.py が版を足す）
     "youtube-upload",
+    # TikTok 投稿の OAuth（tools/x_post/issue_tiktok_token.py が版を足す。
+    # リフレッシュトークンが変われば投稿ワークフローも版を足す）
+    "tiktok-upload",
   ]
 
   deploy_ci_secrets = var.deploy_ci_secrets == null ? local.all_deploy_ci_secrets : var.deploy_ci_secrets
@@ -242,6 +245,15 @@ resource "google_secret_manager_secret_iam_member" "x_post_threads_token_manager
   count     = var.x_post_service_account_email != "" ? 1 : 0
   project   = var.project_id
   secret_id = google_secret_manager_secret.ci_secrets["threads-access-token"].secret_id
+  role      = "roles/secretmanager.secretVersionManager"
+  member    = "serviceAccount:${var.x_post_service_account_email}"
+}
+
+# TikTok のリフレッシュトークンは更新で変わることがあり、投稿ワークフローが新しい版を足す。
+resource "google_secret_manager_secret_iam_member" "x_post_tiktok_token_manager" {
+  count     = var.x_post_service_account_email != "" ? 1 : 0
+  project   = var.project_id
+  secret_id = google_secret_manager_secret.ci_secrets["tiktok-upload"].secret_id
   role      = "roles/secretmanager.secretVersionManager"
   member    = "serviceAccount:${var.x_post_service_account_email}"
 }

@@ -8,7 +8,7 @@
 
 from __future__ import annotations
 
-# tiktok は投稿せず、Drive に素材を置いた分を記録する（同じ文を重ねないため）。
+# tiktok は TikTok に出した分と、Drive に素材を置いた分を記録する（同じ文を重ねないため）。
 PLATFORMS = ("x", "threads", "tiktok", "youtube")
 # 投稿する言語（訳と画面の言語）。ko はアカウントができたら足す。
 LANGS = ("ja", "en")

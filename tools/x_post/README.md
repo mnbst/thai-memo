@@ -182,6 +182,33 @@ TikTok は英語だけ。Drive のフォルダ（`issue_drive_token.py` が作�
 
 例文の動画は X・Threads とも 9:16。
 
+## TikTok への自動投稿
+
+例文の動画は `post_to_tiktok.py` が TikTok（@daily_thai4）に Content Posting API の Direct Post で出す
+（tiktok ジョブの `Post to TikTok`）。出せたら Drive には置かない。鍵（secret `tiktok-upload`）が無いか、
+出せなかったときは従来どおり Drive に置く。Tips・ガイドの画像は、写真投稿に URL の所有確認が要るので
+まだ Drive に置いて手で出す。
+
+- キャプションは英語の X と同じ本文に `#learnthai #thailanguage #learningthai` を足したもの。
+- 公開範囲は creator_info の選べる範囲に PUBLIC_TO_EVERYONE があればそれ。監査前のアプリは SELF_ONLY
+  （自分だけ）しか選べないので、通るまでは TikTok アプリで手で公開にする。
+- リフレッシュトークン（365日）が更新で変わったら、ワークフローが secret に版を足す。
+
+### 始めるまで（本人の作業）
+
+1. [TikTok for Developers](https://developers.tiktok.com/) でアプリを作り、Login Kit と Content Posting API
+   （Direct Post を有効）を足す。スコープは `user.info.basic`・`video.publish`。Redirect URI に
+   `https://thai-memo-prod.web.app/` を登録する。
+2. `terraform apply`（secret `tiktok-upload` の枠と、投稿 SA が版を足す権限）。
+3. @daily_thai4 で許可して鍵を入れる（Client key / secret は実行時に聞かれる）。
+
+   ```bash
+   uv run --with google-cloud-secret-manager --with requests \
+     python tools/x_post/issue_tiktok_token.py --project thai-memo-prod
+   ```
+4. `workflow_dispatch` で `platform=tiktok lang=en slot=1200` を1回手で流して、TikTok に自分だけの投稿が出るのを確かめる。
+5. アプリの監査（Direct Post の公開投稿）を申請する。通れば自動で全体公開になる。
+
 Tips・ガイドの英語の文は `study_posts.json` の `text_en`（Codex が書いた）。
 カード画像には絵文字のフォントが無いので、絵文字は落とす（説明文には残る）。
 

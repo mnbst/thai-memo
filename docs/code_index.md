@@ -1525,7 +1525,7 @@ tools/x_post/build_quiz.py
 動画の確認クイズ（単語→意味の4択）を例文の単語分解から作る。ダミーは同じ例文のほかの語の意味。
 
 tools/x_post/upload_to_drive.py
-TikTok 用の素材（英語の例文の動画、Tips かガイドの英語の画像と説明文。tiktok ジョブが1日1回）を Google Drive のフォルダに置く。--record で TikTok の投稿済みに記録する。
+TikTok 用の素材（Tips かガイドの英語の画像と説明文、TikTok に出せなかった例文の動画。tiktok ジョブが1日1回）を Google Drive のフォルダに置く。--record で TikTok の投稿済みに記録する。
 
 tools/x_post/issue_drive_token.py
 Drive に置くための OAuth（drive.file）を本人のアカウントで許可し、フォルダを作って secret google-drive-upload に入れる。
@@ -1545,6 +1545,12 @@ tools/x_post/post_to_youtube.py
 tools/x_post/issue_youtube_token.py
 YouTube 投稿用の OAuth の鍵を作り、secret youtube-upload に入れる。
 
+tools/x_post/post_to_tiktok.py
+英語の例文の縦動画を TikTok（@daily_thai4）に Direct Post で出し、投稿済みを x_post/en/tiktok/posted.json へ記録する。
+
+tools/x_post/issue_tiktok_token.py
+TikTok 投稿用の OAuth の鍵を作り、secret tiktok-upload に入れる。
+
 tools/x_post/platforms.py
 投稿先（X / Threads / TikTok〈Drive に置いた分〉/ YouTube）と言語（ja / en）ごとの投稿済み記録の置き場所と、履歴の投稿IDの取り出し。
 
@@ -1561,7 +1567,7 @@ test/screenshots/tiktok_video_screenshot.dart
 例文の縦動画（9:16）。例文詳細でお手本を聞く→各欄をスクロール→学習単語の詳細→確認クイズに迷って正解、までの連番フレームを書き出す。
 
 .github/workflows/post-daily-x.yml
-X / Threads / YouTube Shorts 投稿と TikTok 素材（platform=tiktok は英語の例文動画を Drive に置く別ジョブ）のワークフロー。platform で投稿先、lang でアカウントの言語、kind で例文 / Tips / ガイドを切り替え、Cloud Scheduler が枠ごとに起動する。dry_run で投稿せず確認できる。
+X / Threads / YouTube Shorts 投稿と TikTok（platform=tiktok は英語の例文動画を TikTok に出す別ジョブ。Tips・ガイドは Drive）のワークフロー。platform で投稿先、lang でアカウントの言語、kind で例文 / Tips / ガイドを切り替え、Cloud Scheduler が枠ごとに起動する。dry_run で投稿せず確認できる。
 
 ## TikTok 動画（試作）
 
