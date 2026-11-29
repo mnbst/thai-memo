@@ -158,10 +158,11 @@ func (b *Builder) section(shotID, scene string) sentence.DramaSection {
 	}
 
 	return sentence.DramaSection{
-		Context:  bulletList(contextLines),
-		Required: bulletList(requiredLines),
-		NameKana: nameKana,
-		Names:    names(pick.Context),
+		Context:    bulletList(contextLines),
+		Required:   bulletList(requiredLines),
+		NameKana:   nameKana,
+		NameHangul: nameHangul,
+		Names:      names(pick.Context),
 	}
 }
 
@@ -213,7 +214,11 @@ func names(context string) []sentence.DramaName {
 			continue
 		}
 		seen[th] = true
-		out = append(out, sentence.DramaName{Thai: th, Ja: k, En: lat})
+		ko := nameHangul[th]
+		if ko == "" {
+			ko = nameHangul[lat]
+		}
+		out = append(out, sentence.DramaName{Thai: th, Ja: k, En: lat, Ko: ko})
 	}
 	return out
 }
@@ -286,9 +291,10 @@ func (b *Builder) MoodSection() sentence.DramaSection {
 	return sentence.DramaSection{
 		Context: bulletList(contextLines) +
 			"- このドラマの話し言葉の参考（雰囲気・口語感だけ。内容や語は使わない）:\n" + ref.String(),
-		Required: bulletList(requiredLines),
-		NameKana: nameKana,
-		Names:    names(pick.Context),
+		Required:   bulletList(requiredLines),
+		NameKana:   nameKana,
+		NameHangul: nameHangul,
+		Names:      names(pick.Context),
 	}
 }
 

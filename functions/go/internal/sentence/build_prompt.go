@@ -51,6 +51,8 @@ type DramaSection struct {
 	// NameKana は登場人物の名前（タイ文字・英字）→ カタカナ。日本語の使い方・文化メモに
 	// 残った名前を生成後に置き換える（Request.NameKana へ渡す）。
 	NameKana map[string]string
+	// NameHangul は NameKana の韓国語版（ko の使い方・文化メモで置き換える）。
+	NameHangul map[string]string
 	// Names は作品の登場人物の名前。訳の言語に合わせてタイ文字との対応を1行で渡す（dramaNamesLine）。
 	// BL ドラマ回だけ。断片は言語を知らずに作るので、行はここで組む。
 	Names []DramaName
@@ -312,7 +314,7 @@ func buildMediumConstraint(m Medium, relation string) string {
 
 // DramaName は登場人物1人の名前（タイ文字・日本語・英語の表記）。
 type DramaName struct {
-	Thai, Ja, En string
+	Thai, Ja, En, Ko string
 }
 
 // dramaNamesLine は登場人物の名前を、訳の言語の表記とタイ文字の対応で1行にする。
@@ -323,15 +325,21 @@ func dramaNamesLine(names []DramaName, l lang.Lang) string {
 	if len(names) == 0 {
 		return ""
 	}
-	label := "日本語"
-	if l != lang.JA {
-		label = "英語"
+	label := "英語"
+	switch l {
+	case lang.JA:
+		label = "日本語"
+	case lang.KO:
+		label = "韓国語"
 	}
 	pairs := make([]string, len(names))
 	for i, n := range names {
-		v := n.Ja
-		if l != lang.JA {
-			v = n.En
+		v := n.En
+		switch {
+		case l == lang.JA:
+			v = n.Ja
+		case l == lang.KO && n.Ko != "":
+			v = n.Ko
 		}
 		pairs[i] = n.Thai + "：" + v
 	}

@@ -365,6 +365,7 @@ func regenerate(
 		ResolvedContext: rc,
 		Lang:            l,
 		NameKana:        drama.NameKana,
+		NameHangul:      drama.NameHangul,
 	})
 }
 
