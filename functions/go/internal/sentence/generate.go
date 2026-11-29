@@ -238,6 +238,8 @@ type Request struct {
 	Enrich func(*Sentence, lang.Lang)
 	// NameKana は日本語の使い方・文化メモで置き換える名前（DramaSection.NameKana）。
 	NameKana map[string]string
+	// NameHangul は韓国語の使い方・文化メモで置き換える名前（DramaSection.NameHangul）。
+	NameHangul map[string]string
 }
 
 func (r *Request) enrich(s *Sentence) {
@@ -273,12 +275,17 @@ func GenerateSingle(ctx context.Context, gen Generator, req Request) (*Sentence,
 			return nil, fmt.Errorf("LLM_API_ERROR: unexpected structured output: %w", err)
 		}
 
+		// 自称の欄は訳を一人称にするための下書き。保存しない。
+		delete(s.Context, SpeakerSelfWordsField)
 		ApplyResponseCompat(s, req.ResolvedContext)
 		canonicalizeTopic(s, req.ResolvedContext)
 		// 軸ラベル（テーマ・文体など）はサーバー側の日本語定数なので、en は英語へ。
 		s.Context = LocalizeContext(s.Context, req.Lang)
-		if req.Lang == lang.JA {
+		switch req.Lang {
+		case lang.JA:
 			replaceNames(s.Context, req.NameKana)
+		case lang.KO:
+			replaceNames(s.Context, req.NameHangul)
 		}
 
 		compacted := CompactYamok(s.ThaiText)
@@ -495,6 +502,7 @@ func (s *Service) GenerateSentenceWithNotes(
 		ResolvedContext: resolvedContext,
 		Lang:            l,
 		NameKana:        drama.NameKana,
+		NameHangul:      drama.NameHangul,
 	})
 	if out != nil {
 		out.Scene, out.ShotID = drama.Scene, drama.ShotID

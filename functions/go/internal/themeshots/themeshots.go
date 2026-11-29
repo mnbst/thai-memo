@@ -291,10 +291,9 @@ func (b *Builder) writtenSection(topic, medium string) (sentence.DramaSection, b
 		return sentence.DramaSection{}, false
 	}
 	return sentence.DramaSection{
-		Context: "- 参考タイ語例（言い回しの参考。この1文のみ）: " + texts[b.intn(len(texts))] + "\n",
-		Required: "- 参考タイ語例をそのまま使わず、オリジナルの1文を作る。" +
-			"参考例の語を部分的に差し替えて別の意味の語を作らない\n",
-		Medium: medium,
+		Context:  "- 参考タイ語例（言い回しの参考。この1文のみ）: " + texts[b.intn(len(texts))] + "\n",
+		Required: "- 参考タイ語例はそのまま使ってよい。変えるときは、参考例の語を部分的に差し替えて別の意味の語を作らない\n",
+		Medium:   medium,
 	}, true
 }
 
@@ -326,7 +325,7 @@ func (b *Builder) shotSection(topic, id string) sentence.DramaSection {
 		Relation:   rel,
 		Context: "- 場面: " + situation + "\n" + roles +
 			"- 参考タイ語例（話し言葉の言い回しの参考。この1文のみ）: " + shots[id] + "\n",
-		Required: "- 参考タイ語例をそのまま使わず、同じ場面のオリジナルの1文を作る。" +
+		Required: "- 参考タイ語例はそのまま使ってよい。変えるときは同じ場面の1文にし、" +
 			"参考例の語を部分的に差し替えて別の意味の語を作らない\n" +
 			politeness +
 			"- 場面がターゲット単語と合わなければ場面は落とし、ターゲット単語が字義どおり出てくる" + topicShots[topic].fallback + "にする\n",
