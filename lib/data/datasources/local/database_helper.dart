@@ -228,6 +228,40 @@ class DatabaseHelper {
             .replaceFirst('CREATE TABLE', 'CREATE TABLE IF NOT EXISTS'),
       );
     }
+
+    // Migrate from version 14 to 15: 保存済みの例文の読みを直す
+    if (oldVersion < 15) {
+      await _fixPronunciations(db, _pronunciationFixesV15);
+    }
+  }
+
+  /// v15 で直す読み（語・旧・新）。サーバーの読み変換が ภูมิ の連結母音を
+  /// 読まず phuum-sàat と出していた（2026-11-29 に修正、音声は phuu-mí-sàat）。
+  static const _pronunciationFixesV15 = [
+    ('ภูมิศาสตร์', 'phuum-sàat', 'phuu-mí-sàat'),
+  ];
+
+  /// 語の読みと、その語を含む文の読みの中の旧表記を置き換える。
+  Future<void> _fixPronunciations(
+    Database db,
+    List<(String, String, String)> fixes,
+  ) async {
+    for (final (word, oldPron, newPron) in fixes) {
+      await db.update(
+        DatabaseConstants.tableWordBreakdowns,
+        {DatabaseConstants.columnWordPronunciation: newPron},
+        where: '${DatabaseConstants.columnWordText} = ? AND '
+            '${DatabaseConstants.columnWordPronunciation} = ?',
+        whereArgs: [word, oldPron],
+      );
+      await db.rawUpdate(
+        'UPDATE ${DatabaseConstants.tableSentences} '
+        'SET ${DatabaseConstants.columnPronunciation} = '
+        'REPLACE(${DatabaseConstants.columnPronunciation}, ?, ?) '
+        'WHERE ${DatabaseConstants.columnThaiText} LIKE ?',
+        [oldPron, newPron, '%$word%'],
+      );
+    }
   }
 
   // ==================== Vocab Progress ====================

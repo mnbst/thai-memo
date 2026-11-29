@@ -1262,6 +1262,9 @@ GCS の例文プールから指定の文（thai_text）を外し、直した文�
 functions/go/cmd/poolretag/main.go
 GCS の例文プールの品詞を今のタガーで付け直すコマンド。確度の高い語だけを変え、手で直した文は -skip で外す。既定は dry run、-write でバックアップを取ってから書き戻す。
 
+functions/go/cmd/poolrepron/main.go
+GCS の例文プールの読み（語と文の pronunciation）を、指定した文字列を含む語だけ今の読み変換で付け直すコマンド。既定は dry run、-write でバックアップを取ってから書き戻す。
+
 functions/go/cmd/pilot/main.go
 cmd/corpus のマニフェストから本番と同じ経路で例文を生成し、judge の通過率と差し戻しの成功率を実測するコマンド。
 
