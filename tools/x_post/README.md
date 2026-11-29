@@ -173,12 +173,12 @@ MaterialIcons を明示的に読み込んでいる。
 
 ## TikTok 用の素材（Google Drive）
 
-TikTok は英語だけ。Drive のフォルダ（`issue_drive_token.py` が作る）へ置く。
+TikTok（@daily_thai4）は日本語だけ（2026-11-29 に英語から切り替え。ワークフローの `TIKTOK_LANG`）。Drive のフォルダ（`issue_drive_token.py` が作る）へ置く。
 
 | 枠 | 置くもの |
 | --- | --- |
-| 例文（1日1回、Terraform の `tiktok_daily_schedule`） | `<日付>_<枠>_en_post.mp4`（9:16）。ワークフローの `platform=tiktok`（tiktok ジョブ）が英語のコーパスから選び、置けたら `x_post/en/tiktok/posted.json` に記録して重ねない |
-| Tips かガイド（同じ tiktok ジョブ、1日おきに交互） | `<日付>_<tip|guide>_*`: 英語の文字カード画像（`tip_card_screenshot.dart`。見出しは Tips / Guide）と説明文。英語の文がある投稿から選び、置けたら同じ記録に積む |
+| 例文（1日1回、Terraform の `tiktok_daily_schedule`） | `<日付>_<枠>_ja_post.mp4`（9:16）。ワークフローの `platform=tiktok`（tiktok ジョブ）が日本語のコーパスから選び、置けたら `x_post/tiktok/posted.json` に記録して重ねない（日本語の X・YouTube とも重ねない） |
+| Tips かガイド（同じ tiktok ジョブ、1日おきに交互） | `<日付>_<tip|guide>_*`: 日本語の文字カード画像（`tip_card_screenshot.dart`。見出しは Tips / Guide）と説明文。置けたら同じ記録に積む |
 
 例文の動画は X・Threads とも 9:16。
 

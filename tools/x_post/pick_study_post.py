@@ -13,9 +13,9 @@ test/screenshots/guide_screenshot.dart に任せ、ここでは <out>/guide_shot
 SCREEN と FROM を書くだけ。機能紹介（feature）の文には、image_file に書いた
 固定の画像（ストア用スクショ）を <out>/image_1.png に置く。
 
-出力は pick_sentence.py と同じく <out>/text.txt・key.txt・theme.txt。TikTok 用に
-英語の文を <out>/text_en.txt に書く。--platform tiktok は英語の文がある投稿だけから選び、
-一巡は x_post/en/tiktok/posted.json で数える。
+出力は pick_sentence.py と同じく <out>/text.txt・key.txt・theme.txt。英語の文があれば
+<out>/text_en.txt にも書く。--platform tiktok --lang en は英語の文がある投稿だけから選び、
+一巡は x_post/en/tiktok/posted.json で数える（--lang ja は x_post/tiktok/posted.json）。
 実際に投稿できたかは post_to_x.py が確かめてから posted.json を更新する。
 """
 
@@ -32,7 +32,7 @@ from pathlib import Path
 
 from google.cloud import storage
 
-from platforms import PLATFORMS, posted_object
+from platforms import LANGS, PLATFORMS, posted_object
 
 POSTS_FILE = Path(__file__).with_name("study_posts.json")
 
@@ -112,6 +112,7 @@ def main() -> int:
     parser.add_argument("--seed", default="")
     # 一巡の数え方は投稿先ごと（Tips・ガイドは X と Threads で同じ文を出してよい）。
     parser.add_argument("--platform", choices=PLATFORMS, default="x")
+    parser.add_argument("--lang", choices=LANGS, default="ja")
     parser.add_argument(
         "--check",
         action="store_true",
@@ -128,11 +129,10 @@ def main() -> int:
         parser.error("--project と --kind が要る")
 
     posts = load_posts(args.kind)
-    # TikTok は英語だけなので、英語の文がある投稿から選ぶ。記録も英語（x_post/en/tiktok/）。
-    lang = "ja"
-    if args.platform == "tiktok":
+    # TikTok の英語は、英語の文がある投稿から選ぶ。記録も英語（x_post/en/tiktok/）。
+    lang = args.lang
+    if lang == "en":
         posts = [p for p in posts if p.get("text_en")]
-        lang = "en"
         if not posts:
             print(f"{args.kind}: 英語の文が無い", file=sys.stderr)
             return 1
@@ -167,7 +167,7 @@ def main() -> int:
         f"study:{picked['id']}:{fewest}", encoding="utf-8"
     )
     (out / "theme.txt").write_text(KIND_THEMES[args.kind], encoding="utf-8")
-    # TikTok 用の英語版（画像・説明文）。英語の文がある Tips・ガイドだけ。
+    # 英語版（画像・説明文）。英語の文がある Tips・ガイドだけ。
     if picked.get("text_en"):
         (out / "text_en.txt").write_text(picked["text_en"].rstrip(), encoding="utf-8")
     image_file = picked.get("image_file")
