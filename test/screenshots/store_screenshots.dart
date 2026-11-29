@@ -42,11 +42,16 @@ const String _fontKo = 'StoreCaptionKo';
 
 const List<String> _langs = ['ja', 'en', 'ko'];
 
-// アプリの深藍（AppColors.indigo）を背景に敷き、金を強調色にする。
-const Color _text = Color(0xFFF6F2EA);
-const Color _accent = Color(0xFFE7BE6A);
-const Color _bgTop = Color(0xFF22355A);
-const Color _bgBottom = Color(0xFF101A2E);
+// 既定はアプリの深藍（AppColors.indigo）を背景に敷き、金を強調色にする。
+// A/B テストの配色違いは --dart-define=BG_TOP=0xFF4FC3F7 のように ARGB で替える。
+const Color _text =
+    Color(int.fromEnvironment('TEXT', defaultValue: 0xFFF6F2EA));
+const Color _accent =
+    Color(int.fromEnvironment('ACCENT', defaultValue: 0xFFE7BE6A));
+const Color _bgTop =
+    Color(int.fromEnvironment('BG_TOP', defaultValue: 0xFF22355A));
+const Color _bgBottom =
+    Color(int.fromEnvironment('BG_BOTTOM', defaultValue: 0xFF101A2E));
 const Color _bezel = Color(0xFF14151A);
 
 /// 強調しない行の文字の大きさ（強調する行に対する比）。
@@ -130,8 +135,7 @@ void main() {
         as Map<String, dynamic>;
     final shots =
         (config['shots'] as List<dynamic>).cast<Map<String, dynamic>>();
-    final abFirst =
-        (config['ab_first'] as Map<String, dynamic>?) ?? const {};
+    final abFirst = (config['ab_first'] as Map<String, dynamic>?) ?? const {};
 
     var written = 0;
     // --dart-define=DEVICE=android のように指定すると、その端末だけ書き出す。
@@ -489,8 +493,7 @@ class _DeviceFrame extends StatelessWidget {
       zoom.height * source.height,
     );
     final height = width * src.height / src.width;
-    final centerY =
-        bezel + (zoom.top + zoom.height / 2) * screenSize.height;
+    final centerY = bezel + (zoom.top + zoom.height / 2) * screenSize.height;
     final radius = width * 0.04;
     final zoomTop = this.zoomTop;
     return Positioned(
@@ -637,8 +640,7 @@ class _CropPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CropPainter old) =>
-      old.image != image || old.src != src;
+  bool shouldRepaint(_CropPainter old) => old.image != image || old.src != src;
 }
 
 Future<ui.Image> _decode(File file) async {
