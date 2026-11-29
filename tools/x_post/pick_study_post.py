@@ -6,7 +6,7 @@
 一巡するまで同じ文は出さない。投稿済みのキーを「study:<id>:<巡目>」にして
 posted.json に積み、巡目が一番若い文から抽選する。全部出し終えたら
 巡目がそろうので、自然に最初から繰り返しになる。新しく足した文は今の巡に
-入れ、その巡の残りを出し終えてから最後に出す（足した直後に割り込ませない）。
+入れ、その巡の残りと一緒に抽選する。
 
 ガイドの文には、アプリのガイド画面の該当する欄を画像で付ける。描画は
 test/screenshots/guide_screenshot.dart に任せ、ここでは <out>/guide_shot.env に
@@ -149,8 +149,8 @@ def main() -> int:
     behind = [p for p in posts if done[p["id"]] < most]
     if behind:
         fewest = most - 1
-        # 今の巡の残りを先に出し、途中から足した文（それより遅れている文）は最後に出す。
-        candidates = [p for p in behind if done[p["id"]] == fewest] or behind
+        # 今の巡の残りと途中から足した文をまとめて抽選する（足した文を後回しにしない）。
+        candidates = behind
     else:
         fewest = most
         candidates = posts
