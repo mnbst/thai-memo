@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -34,6 +35,15 @@ HISTORY_LIMIT = 1000
 REASON_LIMIT = 10
 # 添付できるメディアは4件まで。1件は読み上げ動画に使う。
 IMAGE_LIMIT = 3
+# 本文にリンクを入れると表示が落ちるという話があるので、リンクは自分へのリプライに置く。
+# 同じ文の繰り返しは機械的な重複と見なされうるので、文は投稿ごとに替える。
+# 流入は app.html の ?c=x_reply（iOS は App Analytics の Campaigns、Android は GA4）で数える。
+LINK_REPLY_URL = "https://thai-memo-prod.web.app/app?c=x_reply"
+LINK_REPLY_TEXTS = [
+    "この例文の単語ごとの意味と発音は、アプリで確かめられます👇",
+    "単語の分解と発音つきの例文が、毎日アプリに届きます👇",
+    "単語ごとの意味と発音つきで、ほかの例文もアプリで読めます👇",
+]
 
 
 def credentials() -> dict[str, str]:
@@ -152,6 +162,29 @@ def _read_json(path: Path, fallback):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else fallback
 
 
+def link_reply_text(key: str) -> str:
+    """リンクのリプライの本文。例文のキーで文を替える（再実行しても同じ文になる）。"""
+    index = int(hashlib.sha256(key.encode()).hexdigest(), 16) % len(LINK_REPLY_TEXTS)
+    return f"{LINK_REPLY_TEXTS[index]}\n{LINK_REPLY_URL}"
+
+
+def post_link_reply(client: tweepy.Client, tweet_id: str, key: str) -> str | None:
+    """投稿にアプリへのリンクをリプライで付け、その ID を返す。
+
+    失敗しても本体の投稿は出ているので、ジョブは落とさない。
+    """
+    try:
+        response = client.create_tweet(
+            text=link_reply_text(key), in_reply_to_tweet_id=tweet_id
+        )
+        reply_id = str(response.data["id"])
+        print(f"リンクのリプライ: https://x.com/i/status/{reply_id}")
+        return reply_id
+    except Exception as error:  # noqa: BLE001 リプライの失敗で投稿の記録を落とさない
+        print(f"リンクのリプライを付けられず: {error}", file=sys.stderr)
+        return None
+
+
 def record_post(
     project: str,
     out: Path,
@@ -234,6 +267,11 @@ def main() -> int:
         action="store_true",
         help="投稿はせず、本文と添付するメディアだけ出す。",
     )
+    parser.add_argument(
+        "--link-reply",
+        action="store_true",
+        help="投稿のあと、アプリへのリンクを自分へのリプライで付ける。",
+    )
     args = parser.parse_args()
 
     out = Path(args.out)
@@ -246,6 +284,8 @@ def main() -> int:
             media = ["post.mp4", *media]
         print(text)
         print(f"--- media: {', '.join(media) or 'なし'}")
+        if args.link_reply:
+            print(f"--- reply:\n{link_reply_text(key)}")
         return 0
 
     creds = credentials()
@@ -282,9 +322,13 @@ def main() -> int:
     tweet_id = response.data["id"]
     print(f"投稿した: https://x.com/i/status/{tweet_id}")
 
-    record_post(
-        args.project, out, key, text, {"tweet_id": str(tweet_id)}, lang=args.lang
-    )
+    ids = {"tweet_id": str(tweet_id)}
+    if args.link_reply:
+        reply_id = post_link_reply(client, str(tweet_id), key)
+        if reply_id:
+            # 付けた投稿と付けていない投稿の表示回数を、後で比べられるように残す。
+            ids["link_reply_id"] = reply_id
+    record_post(args.project, out, key, text, ids, lang=args.lang)
     record_followers(client, args.project, args.lang)
     return 0
 
