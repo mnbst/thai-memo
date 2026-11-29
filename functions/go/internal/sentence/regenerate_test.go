@@ -122,7 +122,7 @@ func TestPickReusableDocAppearances(t *testing.T) {
 		{ID: "old", Data: doc("ไปทุกวัน", "朝の通勤", int64(3), true)},
 		{ID: "other", Data: doc("ไปไหม", "", nil, true)},
 	}
-	_, reuse := pickReusableDoc(docs, lang.JA, func(int) int { return 0 }, time.Now())
+	_, reuse := pickReusableDoc(docs, lang.JA, nil, func(int) int { return 0 }, time.Now())
 	if reuse.Appearances != 3 {
 		t.Errorf("登場回数 %d, want 3", reuse.Appearances)
 	}
@@ -137,12 +137,12 @@ func TestPickReusableDocAppearances(t *testing.T) {
 		t.Error("新しい doc は最大 +1")
 	}
 
-	_, reuse = pickReusableDoc(docs[2:3:3], lang.JA, nil, time.Now())
+	_, reuse = pickReusableDoc(docs[2:3:3], lang.JA, nil, nil, time.Now())
 	if reuse != nil {
 		t.Error("削除印つきだけなら出し直さない")
 	}
 	docs[2].Data["deleted"] = false
-	_, reuse = pickReusableDoc(docs[2:], lang.JA, nil, time.Now())
+	_, reuse = pickReusableDoc(docs[2:], lang.JA, nil, nil, time.Now())
 	if reuse.Appearances != 1 {
 		t.Errorf("項目の無い doc は 1: %d", reuse.Appearances)
 	}

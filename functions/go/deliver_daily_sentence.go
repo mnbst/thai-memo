@@ -213,6 +213,35 @@ type pickedSet struct {
 	Lang lang.Lang
 }
 
+// pinnedTopicFallback は premium の生成に失敗したとき、本人が選んだテーマの
+// 在庫（コーパス・プール）だけで n 本まで埋める。LLM は呼ばない。
+// UsePremiumSpec にするのは、在庫をテーマで絞って引く（strictTopic）経路を通すため。
+// 1本も無ければ nil（配信しない）。
+func (d *deliverer) pinnedTopicFallback(
+	ctx context.Context, uid string, userData map[string]any, params map[string]any,
+	l lang.Lang, n int,
+) *pickedSet {
+	produced, err := d.Producer.ProduceBatch(ctx, d.DB, d.FreqRank, sentence.ProduceRequest{
+		UID:            uid,
+		Params:         params,
+		UsePremiumSpec: true,
+		EstimatedVocab: intValue(userData["estimated_vocab"]),
+		TestedVocab:    intValue(userData["vocab_test_vocab"]),
+		CacheOnly:      true,
+		SelectRetry:    dailysentence.MaxTargetWordRetry * n,
+		Lang:           l,
+		UnseenOnly:     sentence.UsesUnseenOnly(userData),
+	}, n)
+	if err != nil {
+		log.Printf("daily_sentence: pinned topic fallback failed for %s: %v", uid, err)
+		return nil
+	}
+	if len(produced) == 0 {
+		return nil
+	}
+	return &pickedSet{Produced: produced, UsePremiumSpec: true, Lang: l}
+}
+
 // buildSentences は配信する例文を n 本作る。
 //
 // 生成コアは通常生成と共通の Producer.ProduceBatch（単語選定1回・生成は語ごとに並列）。
@@ -240,8 +269,11 @@ func (d *deliverer) buildSentences(
 		// 本人が選んだテーマ > ヒアリングの用途 > key_word 起点の自動選出。
 		preferred, _ := userData["preferred_topic"].(string)
 		userPinnedTopic := preferred != ""
+		// あいさつの生成を止めたユーザーはヒアリングから補うので、選んだテーマとして扱わない。
+		pinnedUsable := userPinnedTopic
 		if sentence.GreetingGenerationStopped(userData, preferred) {
 			preferred = ""
+			pinnedUsable = false
 		}
 		if preferred == "" {
 			preferred = sentence.ResolveInterviewTopic(userData, d.intn)
@@ -270,6 +302,11 @@ func (d *deliverer) buildSentences(
 			log.Printf("daily_sentence: premium generation failed for %s: %v", uid, err)
 		} else if len(produced) > 0 {
 			return &pickedSet{Produced: produced, UsePremiumSpec: true, Lang: l}
+		}
+		// 本人がテーマを選んでいるときは、下の free の在庫（テーマを見ない）へ
+		// 落とさず、そのテーマの在庫だけで埋める。無ければその日は配信しない。
+		if pinnedUsable {
+			return d.pinnedTopicFallback(ctx, uid, userData, params, l, n)
 		}
 	}
 

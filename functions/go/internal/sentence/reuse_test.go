@@ -134,7 +134,7 @@ func TestPickReusableDoc(t *testing.T) {
 		{"単語分解なし", merge(good, map[string]any{"word_breakdown": []any{}}), false},
 	} {
 		got, _ := pickReusableDoc([]sentenceDoc{{ID: "a", Data: c.doc}}, lang.Lang("ja"),
-			func(int) int { return 0 }, time.Now())
+			nil, func(int) int { return 0 }, time.Now())
 		if (got != nil) != c.want {
 			t.Errorf("%s: %v", c.name, got)
 		}
@@ -194,7 +194,7 @@ func TestPickReusableDocReuse(t *testing.T) {
 		{ID: "retiredExpired", Data: merge(base, map[string]any{
 			"deleted": true, "purged_at": now.Add(-RetiredSentenceRetention)})},
 	}
-	got, reuse := pickReusableDoc(docs, lang.Lang("ja"), func(int) int { return 0 }, now)
+	got, reuse := pickReusableDoc(docs, lang.Lang("ja"), nil, func(int) int { return 0 }, now)
 	if got == nil || got.ThaiText != "ไป" || got.ID != "" {
 		t.Fatalf("選んだ文 %+v", got)
 	}
@@ -206,5 +206,47 @@ func TestPickReusableDocReuse(t *testing.T) {
 	}
 	if !reuse.Favorite {
 		t.Error("お気に入りを引き継いでいない")
+	}
+}
+
+// テーマ指定で既出例文が足りないときは、別テーマで埋めず従来の選び方で作る。
+func TestUnseenOnlyTopicFillsByLegacy(t *testing.T) {
+	sel := &unseenStub{unseen: []string{"a"}}
+	p := &Producer{Selector: sel, Service: &batchService{}}
+	req := batchRequest(false, true, 1)
+	req.UnseenOnly = true
+	req.Params = map[string]any{"topic": Topics[1]}
+	got, err := p.ProduceBatch(context.Background(), nil, nil, req, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if w := words(got); !reflect.DeepEqual(w, []string{"a", "w1"}) || sel.legacy != 1 {
+		t.Fatalf("語 %v legacy %d", w, sel.legacy)
+	}
+}
+
+// テーマ指定の出し直しは、そのテーマ（訳文の言語のラベルでも）の例文だけ。
+func TestPickReusableDocTopic(t *testing.T) {
+	doc := func(id, topic string) sentenceDoc {
+		return sentenceDoc{ID: id, Data: map[string]any{
+			"thai_text": "ไป " + id, "japanese_translation": "行く", "lang": "ja",
+			"word_breakdown": []any{map[string]any{"word": "ไป", "meaning": "行く", "notes": ""}},
+			"context":        map[string]any{"topic": topic},
+		}}
+	}
+	food := TopicLabel(Topics[1])
+	docs := []sentenceDoc{doc("other", Topics[2]), doc("food", food), doc("none", "")}
+	got, _ := pickReusableDoc(docs, lang.JA, reuseTopicSet(Topics[1]), func(int) int { return 0 }, time.Now())
+	if got == nil || got.ThaiText != "ไป food" {
+		t.Fatalf("got %v", got)
+	}
+	if got, _ := pickReusableDoc(docs[:1], lang.JA, reuseTopicSet(Topics[1]), nil, time.Now()); got != nil {
+		t.Fatalf("別テーマを出した: %v", got.ThaiText)
+	}
+	for g := range TopicGroups {
+		set := reuseTopicSet(g)
+		if len(set) != len(TopicGroups[g]) {
+			t.Errorf("%s: %v", g, set)
+		}
 	}
 }
