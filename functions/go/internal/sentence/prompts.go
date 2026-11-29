@@ -212,6 +212,28 @@ func BuildRelationConstraint(relation string) string {
 	).Replace(relationBlock)
 }
 
+// keyWordNuances は、辞書の訳語のまま当てはめると誤用になる語の働き（ネイティブ確認で指摘された語）。
+var keyWordNuances = map[string]string{
+	"อะนะ":    "อะนะ は話し言葉・チャットの文末詞で、諦め・仕方なさ・くつろいだ気持ち・どう返せばよいか迷う気持ち（「まあ〜だよね」「〜かな」）を表す。その気持ちが自然に出る場面の文にする。予定・事実の報告、依頼・指示、ครับ／ค่ะ の丁寧な文には付けない。用例（形だけ参考にし、そのまま使わない）: ก็จริงอะนะ（まあ、それはそうだよね）／ก็ดีอะนะ（まあ、いいんじゃないかな）／ก็แล้วแต่อะนะ（まあ、任せるよ）",
+	"แฮะ":     "แฮะ は、その場でふと気づいたこと・予想外のことへの軽い驚き（「〜だなあ」）を表す文末詞。話し手が今気づいた内容の独り言にする。事情の説明・報告・提案・予定、ครับ／ค่ะ の丁寧な文には付けない",
+	"จนตาย":   "จนตาย は「死ぬまで（一生ずっと）」の意味。一生続ける行為・気持ちの文にする（〜ไปจนตาย）。「死ぬほど〜」の程度の誇張には使わない（誇張は จะตาย で言う）",
+	"ประหลาด": "ประหลาด は、説明のつかない不思議な出来事・現象・感覚を表す。物・課題・服・味・人の行動が単に変だ・おかしいなら แปลก で言うので、その意味には使わない",
+}
+
+// BuildKeyWordNuance はターゲット語に keyWordNuances があれば、その働きを末尾ブロックにする。
+func BuildKeyWordNuance(targetWords []string) string {
+	var lines []string
+	for _, w := range targetWords {
+		if n, ok := keyWordNuances[w]; ok {
+			lines = append(lines, n)
+		}
+	}
+	if len(lines) == 0 {
+		return ""
+	}
+	return "【ターゲット語の働き】\n" + strings.Join(lines, "\n")
+}
+
 // BuildWordClassConstraint はターゲット語のクラスに応じた末尾ブロックを組み立てる。
 // 未分類（内容語）だけなら空文字を返し、ブロック自体を付けない。
 func BuildWordClassConstraint(targetWords []string) string {

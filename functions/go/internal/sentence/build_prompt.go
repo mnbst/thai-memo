@@ -284,6 +284,9 @@ func BuildPrompt(
 	if block := BuildWordClassConstraint(targetWords); block != "" {
 		sections = append(sections, block)
 	}
+	if block := BuildKeyWordNuance(targetWords); block != "" {
+		sections = append(sections, block)
+	}
 
 	return strings.Join(sections, "\n\n"), context
 }

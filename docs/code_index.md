@@ -1271,6 +1271,9 @@ cmd/corpus のマニフェストから本番と同じ経路で例文を生成し
 functions/go/cmd/translate/main.go
 cmd/gencorpus の出力に internal/corpustrans で日英の訳を付け直し、最終コーパスのJSONLを書くコマンド。生成時の日本語訳は下書き扱いで置き換える。-en-only は完成コーパスを入力に取り、英訳だけ差し替える（日本語は持ち越す）。
 
+functions/go/cmd/usageeval/main.go
+cmd/sample の出力を本番の judge にかけて文ごとの不合格の観点を出す。-questions で語ごとの問いだけを聞き、確率を出す（wordUsages に足す語の閾値選び）。
+
 functions/go/cmd/usagefill/main.go
 最終コーパスの各文に「使い方」4項目（style / emotion / usage_scenarios / cultural_notes、日英）を付けてサイドカーJSONLに書く。-max-rank で頻度の高い語から流せる。
 
