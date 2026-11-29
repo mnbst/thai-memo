@@ -30,6 +30,8 @@ import 'dart:async';
 import '../../services/quiz_stats_sync.dart';
 import '../../services/pending_operations.dart';
 
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -463,6 +465,12 @@ class QuizController extends StateNotifier<QuizState> {
       state = const QuizGenerating();
       final generated = await _apiService.generateQuiz();
       if (generated.isEmpty || _hasInvalidQuizChoices(generated)) {
+        _reportSummaryQuizFailure(
+          StateError(generated.isEmpty
+              ? 'empty questions'
+              : 'invalid choices: ${_describeQuestions(generated)}'),
+          StackTrace.current,
+        );
         state = QuizError(_l10n().errQuizGenerationFailed);
         return;
       }
@@ -479,11 +487,28 @@ class QuizController extends StateNotifier<QuizState> {
       state = const QuizNoSentences();
     } on BackendApiRateLimitException {
       state = QuizError(_l10n().quotaQuizReached);
-    } catch (e) {
+    } catch (e, stack) {
       debugPrint('クイズ生成エラー: $e');
+      _reportSummaryQuizFailure(e, stack);
       state = QuizError(_l10n().errQuizGenerationFailed);
     }
   }
+
+  /// まとめクイズの生成失敗を Crashlytics に送る（非致命）。リリース版では
+  /// debugPrint が残らず、失敗の理由を追えないため。
+  void _reportSummaryQuizFailure(Object error, StackTrace stack) {
+    if (Firebase.apps.isEmpty) return;
+    unawaited(
+      FirebaseCrashlytics.instance
+          .recordError(error, stack, reason: 'summary quiz generation failed')
+          .catchError((_) {}),
+    );
+  }
+
+  /// 弾いた問題の形式と選択肢。どの条件で落ちたかを Crashlytics で見るため。
+  String _describeQuestions(List<QuizQuestion> questions) => questions
+      .map((q) => '${q.quizFormat}:${q.correctAnswer}:${q.choices}')
+      .join(' | ');
 
   /// 中断したまとめクイズを復元する。復元できたときだけ true。
   ///
