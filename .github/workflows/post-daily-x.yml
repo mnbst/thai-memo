@@ -244,6 +244,7 @@ jobs:
         run: |
           python tools/x_post/post_to_x.py \
             --project "$GCP_PROJECT" --out "$OUT_DIR" --lang "$LANG_CODE" \
+            ${{ env.KIND == 'sentence' && env.LANG_CODE == 'ja' && '--link-reply' || '' }} \
             ${{ inputs.dry_run && '--dry-run' || '' }}
 
       - name: Post to YouTube
