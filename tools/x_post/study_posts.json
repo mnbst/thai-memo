@@ -282,13 +282,35 @@
   {
     "id": "guide_tone_shift",
     "kind": "guide",
-    "text": "中子音の声調は、記号でこう変わる🎵\n\n記号なし กิน kin 平ら\n่ ไก่ kài 低い\n้ ต้ม tôm 下がる\n๊ โต๊ะ tó 高い\n๋ จ๋า jǎa 上がる\n\n高子音・低子音は同じ記号でも声調が変わるので、表で確かめるのが早い。",
+    "text": "中子音の声調は、記号でこう変わる🎵\n\n記号なし กิน kin 食べる → 平ら\n่ ไก่ kài 鶏 → 低い\n้ ต้ม tôm 煮る → 下がる\n๊ โต๊ะ tó 机 → 高い\n๋ จ๋า jǎa はーい → 上がる\n\n4つの記号がすべて使われるのは中子音だけ。",
     "image": {
       "screen": "tone",
       "from": "声調変化表",
       "expand": "中子音の声調変化"
     },
-    "text_en": "How tone marks change the tone of mid-class consonants🎵\n\nno mark กิน kin mid\n่ ไก่ kài low\n้ ต้ม tôm falling\n๊ โต๊ะ tó high\n๋ จ๋า jǎa rising\n\nHigh- and low-class letters give different tones with the same marks, so the table is the quickest check."
+    "text_en": "How tone marks change the tone of mid-class consonants🎵\n\nno mark กิน kin eat → mid\n่ ไก่ kài chicken → low\n้ ต้ม tôm boil → falling\n๊ โต๊ะ tó table → high\n๋ จ๋า jǎa \"yes?\" → rising\n\nOnly mid-class consonants use all four tone marks."
+  },
+  {
+    "id": "guide_tone_shift_high",
+    "kind": "guide",
+    "text": "高子音の声調は、記号でこう変わる🎵\n\n記号なし ขา khǎa 脚 → 上がる\n่ ไข่ khài 卵 → 低い\n้ ข้าว khâaw ご飯 → 下がる\n-p・-t・-k で終わる สุข sùk 幸せ → 低い\n\n高子音に ๊ ๋ はほぼ付きません。",
+    "image": {
+      "screen": "tone",
+      "from": "声調変化表",
+      "expand": "高子音の声調変化"
+    },
+    "text_en": "How tone marks change the tone of high-class consonants🎵\n\nno mark ขา khǎa leg → rising\n่ ไข่ khài egg → low\n้ ข้าว khâaw rice → falling\nending in -p, -t, -k สุข sùk happy → low\n\nHigh-class consonants almost never take ๊ or ๋."
+  },
+  {
+    "id": "guide_tone_shift_low",
+    "kind": "guide",
+    "text": "低子音の声調は、記号でこう変わる🎵\n\n記号なし มา maa 来る → 平ら\n่ พ่อ phôo 父 → 下がる\n้ ม้า máa 馬 → 高い\n短い死音節 รัก rák 愛 → 高い\n長い死音節 มาก mâak とても → 下がる\n\n同じ ่ でも、中子音なら低く、低子音なら下がる。",
+    "image": {
+      "screen": "tone",
+      "from": "声調変化表",
+      "expand": "低子音の声調変化"
+    },
+    "text_en": "How tone marks change the tone of low-class consonants🎵\n\nno mark มา maa come → mid\n่ พ่อ phôo father → falling\n้ ม้า máa horse → high\nshort dead syllable รัก rák love → high\nlong dead syllable มาก mâak very → falling\n\nThe same ่ makes a mid-class letter low, but a low-class letter falling."
   },
   {
     "id": "guide_wo_fronted",
