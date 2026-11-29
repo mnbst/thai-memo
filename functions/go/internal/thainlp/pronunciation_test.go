@@ -96,6 +96,36 @@ func TestLinkingSyllableTakesFinalConsonant(t *testing.T) {
 	}
 }
 
+// TestSamasLinkingVowel は合成語の前要素 ภูมิ の ิ を連結母音として読むか
+// （wordparse.go:samasLink）。タイ語式の合成（ภูมิใจ 等）は phuum のまま。
+func TestSamasLinkingVowel(t *testing.T) {
+	cases := []struct{ in, want string }{
+		{"ภูมิศาสตร์", "phuu-mí-sàat"},
+		{"ภูมิภาค", "phuu-mí-phâak"},
+		{"ภูมิประเทศ", "phuu-mí-prà-thêet"},
+		{"ภูมิอากาศ", "phuu-mí-aa-kàat"},
+		{"ภูมิ", "phuum"},
+		{"ภูมิใจ", "phuum-jai"},
+		{"ภูมิคุ้มกัน", "phuum-khúm-kan"},
+		{"ภูมิปัญญา", "phuum-pan-yaa"},
+		{"ภูมิลำเนา", "phuum-lam-naw"},
+		{"ภูมิฐาน", "phuum-thǎan"},
+		{"บัญญัติศัพท์", "ban-yàt-sàp"},
+		{"ภูติผีปีศาจ", "phûut-phǐi-pii-sàat"},
+		{"ประวัติศาสตร์", "prà-wàt-tì-sàat"},
+	}
+	for _, c := range cases {
+		got, err := ThaiToPronunciation(c.in)
+		if err != nil {
+			t.Errorf("ThaiToPronunciation(%q): %v", c.in, err)
+			continue
+		}
+		if got != c.want {
+			t.Errorf("ThaiToPronunciation(%q) = %q, want %q", c.in, got, c.want)
+		}
+	}
+}
+
 // TestPronunciationOverrides は綴りどおりに読まない語（pronunciationOverrides）を見る。
 func TestPronunciationOverrides(t *testing.T) {
 	cases := []struct{ in, want string }{

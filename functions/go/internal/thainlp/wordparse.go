@@ -262,8 +262,65 @@ func selectPhones(s *phoneStats, pronun map[string][]string, slst []string) stri
 			out[i] = fix
 		}
 	}
+	for i := 0; i < len(slst)-1; i++ {
+		if lk, ok := samasLink(slst[i], out[i], pronun[slst[i]], slst[i+1:]); ok {
+			out[i] = lk
+		}
+	}
 	return strings.Join(out, sylSep)
 }
+
+// samasLink は合成語（สมาส）の前要素の末尾に書かれた ิ/ุ を連結母音として読む
+// （ภูมิศาสตร์ phuum-sàat -> phuu-mí-sàat）。TLTK は ชาติ・วัติ など一部の音節に
+// だけ連結形の候補を持ち、統計で選ぶ。ภูมิ には候補が無く、学習コーパスでも
+// 全て phuum と数えてあるため、統計では直せない。
+//
+// 連結形の候補を持たない「子音＋長母音（า ู ี）＋子音＋ิ/ุ」の音節で、同じ語の
+// 続く2音節がサンスクリット系の綴り（ศ ษ ภ ธ ฤ รร）を含むときだけ連結形にする。
+// ั の音節（บัญญัติศัพท์ ban-yàt-sàp）と、遠くの印（ภูติผีปีศาจ）は外す。
+// ภูมิใจ・ภูมิคุ้มกัน・ภูมิปัญญา・ภูมิลำเนา・ภูมิฐาน のようなタイ語式の
+// 合成は印の文字が無いので phuum のまま残る。ภูมิพล・ภูมิบาล 等は印が無く
+// 取りこぼす（2026-11-29、辞書の ภูมิ〜 43語で確認）。
+//
+// 連結の音節は末子音の文字＋母音を1音節として読んだ音素。末子音が鳴音
+// （m n N w j）なら前の音節からは落とし（พู-มิ）、閉鎖音なら残す（ชาด-ติ）。
+func samasLink(syl, phone string, cands, rest []string) (string, bool) {
+	if len(rest) > 2 {
+		rest = rest[:2]
+	}
+	if !reSamasSyl.MatchString(syl) || !reSamasMark.MatchString(strings.Join(rest, "")) {
+		return "", false
+	}
+	for _, c := range cands {
+		if strings.Contains(c, "'") {
+			return "", false
+		}
+	}
+	m := reSamasPhone.FindStringSubmatch(phone)
+	if m == nil {
+		return "", false
+	}
+	r := []rune(syl)
+	link, err := sylParse(string(r[len(r)-2:]))
+	if err != nil || link.Failed || len(link.Syllables) != 1 {
+		return "", false
+	}
+	lp := link.Pronun[link.Syllables[0]]
+	if len(lp) == 0 {
+		return "", false
+	}
+	head := phone
+	if strings.ContainsAny(m[2], "mnNwj") {
+		head = m[1] + m[3]
+	}
+	return head + "'" + lp[0], true
+}
+
+var (
+	reSamasSyl   = regexp.MustCompile(`^[ก-ฮ]{1,2}[าูี][ก-ฮ][ิุ]$`)
+	reSamasMark  = regexp.MustCompile(`[ศษภธฤ]|รร`)
+	reSamasPhone = regexp.MustCompile(`^(.*[aeiouxOU@])([^aeiouxOU@0-9]+)([0-4])$`)
+)
 
 // ---------------------------------------------------------------------------
 // compute_colloc (th2ipa.py:883) — 相互情報量
