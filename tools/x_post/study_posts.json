@@ -743,5 +743,335 @@
     "kind": "feature",
     "text": "タイ語の勉強、三日坊主で終わる問題🔥\n\nアプリでは、例文を受け取った日が連続日数として記録される。\n\n直近7日の記録が丸印で並び、7日・14日・30日の節目まであと何日かも分かる。途切れさせたくなくなって、もう一日続けられる。\n\n📲 アプリ「まいにちタイ語」はプロフのリンクから",
     "image_file": "feature_images/11.png"
+  },
+  {
+    "id": "tip_klai",
+    "kind": "tip",
+    "text": "「近い」と「遠い」が、声調だけの違い🗺️\n\nใกล้ klâi（下がる）＝近い\nไกล klai（平ら）＝遠い\n\n道を聞いて「ใกล้」と言われたら近い。平らに「ไกล」なら覚悟して。",
+    "text_en": "In Thai, \"near\" and \"far\" differ only by tone🗺️\n\nใกล้ klâi (falling)＝near\nไกล klai (mid)＝far\n\nAsk for directions and hear a falling klâi? It's close. A flat klai means it's a long way."
+  },
+  {
+    "id": "tip_khaaw",
+    "kind": "tip",
+    "text": "「カーオ」は3つある🍚📰\n\nข้าว khâaw（下がる）＝ご飯\nข่าว khàaw（低い）＝ニュース\nขาว khǎaw（上がる）＝白い\n\nข้าวขาว khâaw khǎaw は「白いご飯」。声調を変えて続けて言う練習にぴったり。",
+    "text_en": "\"Khaaw\" comes in three tones🍚📰\n\nข้าว khâaw (falling)＝rice\nข่าว khàaw (low)＝news\nขาว khǎaw (rising)＝white\n\nข้าวขาว khâaw khǎaw means \"white rice\"—a great drill for switching tones."
+  },
+  {
+    "id": "tip_suea",
+    "kind": "tip",
+    "text": "「服」を買いに行って「虎」を探す人になる🐯👕\n\nเสื้อ sʉ̂a（下がる）＝服\nเสือ sʉ̌a（上がる）＝虎\n\n違いは記号 ้ ひとつ。服屋では上から下ろすように言って。",
+    "text_en": "Go shopping for a \"shirt\" and end up asking for a \"tiger\"🐯👕\n\nเสื้อ sʉ̂a (falling)＝shirt\nเสือ sʉ̌a (rising)＝tiger\n\nThe only difference is one mark, ้. At a clothes shop, let your voice fall."
+  },
+  {
+    "id": "tip_mai_mai",
+    "kind": "tip",
+    "text": "タイ人も笑う早口言葉「マイ・マイ・マイ・マイ・マイ」🔥\n\nไม้ใหม่ไม่ไหม้ไหม\nmái mài mâi mâi mǎi\n新しい木は燃えないの？\n\nไม้ 木／ใหม่ 新しい／ไม่ 〜ない／ไหม้ 燃える／ไหม 〜か？\n全部「マイ」、違いは声調だけ。",
+    "text_en": "A Thai tongue twister that's just \"mai\" five times🔥\n\nไม้ใหม่ไม่ไหม้ไหม\nmái mài mâi mâi mǎi\nDoesn't new wood burn?\n\nไม้ wood／ใหม่ new／ไม่ not／ไหม้ burn／ไหม question\nAll \"mai\"—only the tones differ."
+  },
+  {
+    "id": "tip_puu",
+    "kind": "tip",
+    "text": "「カニ」と「おじいちゃん」は記号ひとつの差🦀👴\n\nปู puu（平ら）＝カニ\nปู่ pùu（低い）＝父方の祖父\n\nシーフード屋で ปู่ と言うと、おじいちゃんを注文することに。",
+    "text_en": "\"Crab\" and \"grandpa\" are one mark apart🦀👴\n\nปู puu (mid)＝crab\nปู่ pùu (low)＝grandfather (father's side)\n\nSay ปู่ at a seafood place and you're ordering grandpa."
+  },
+  {
+    "id": "tip_paa",
+    "kind": "tip",
+    "text": "「パー」で、投げる・森・おばさん🌳\n\nปา paa（平ら）＝投げる\nป่า pàa（低い）＝森\nป้า pâa（下がる）＝おばさん\n\nป้า は親の姉のほか、年上の女性への呼びかけにも使います。",
+    "text_en": "\"Paa\" can mean throw, forest, or auntie🌳\n\nปา paa (mid)＝throw\nป่า pàa (low)＝forest\nป้า pâa (falling)＝auntie\n\nป้า is a parent's older sister, and also a friendly way to address an older woman."
+  },
+  {
+    "id": "tip_check_bin",
+    "kind": "tip",
+    "text": "タイのお店で「お会計」はこれ💳\n\nเช็คบิล chék bin\nเก็บเงินด้วย kèp ngən dûay\n\nเช็คบิล は英語の check bill から。屋台なら เก็บเงินด้วย＋ครับ・ค่ะ が自然です。",
+    "text_en": "How to ask for the bill in Thailand💳\n\nเช็คบิล chék bin\nเก็บเงินด้วย kèp ngən dûay\n\nเช็คบิล comes from English \"check bill.\" At street stalls, เก็บเงินด้วย plus ครับ／ค่ะ sounds more natural."
+  },
+  {
+    "id": "tip_mai_phet",
+    "kind": "tip",
+    "text": "タイ料理で、まず覚えたい「辛さ」の頼み方🌶️\n\nไม่เผ็ด mâi phèt 辛くしないで\nเผ็ดนิดหน่อย phèt nít nɔ̀i 少し辛く\nเผ็ดมาก phèt mâak すごく辛く\n\n「少し」でもタイ基準。不安なら ไม่เผ็ด から。",
+    "text_en": "The first spice-level phrases to learn for Thai food🌶️\n\nไม่เผ็ด mâi phèt not spicy\nเผ็ดนิดหน่อย phèt nít nɔ̀i a little spicy\nเผ็ดมาก phèt mâak very spicy\n\n\"A little\" is by Thai standards. If in doubt, start with ไม่เผ็ด."
+  },
+  {
+    "id": "tip_hong_naam",
+    "kind": "tip",
+    "text": "旅行でいちばん助かるひとこと🚻\n\nห้องน้ำอยู่ที่ไหน\nhɔ̂ng náam yùu thîi nǎi\nトイレはどこですか？\n\nห้องน้ำ は「水の部屋」。最後に ครับ・ค่ะ を付けると丁寧です。",
+    "text_en": "The most useful phrase when traveling🚻\n\nห้องน้ำอยู่ที่ไหน\nhɔ̂ng náam yùu thîi nǎi\nWhere is the restroom?\n\nห้องน้ำ literally means \"water room.\" Add ครับ／ค่ะ at the end to sound polite."
+  },
+  {
+    "id": "tip_arai_kor_dai",
+    "kind": "tip",
+    "text": "「何でもいい」は、疑問詞＋ก็ได้🤷\n\nอะไรก็ได้ à-rai kɔ̂ɔ dâai 何でもいい\nที่ไหนก็ได้ thîi nǎi kɔ̂ɔ dâai どこでもいい\nเมื่อไหร่ก็ได้ mʉ̂a-rài kɔ̂ɔ dâai いつでもいい\n\n疑問詞を入れ替えるだけで使い回せます。",
+    "text_en": "\"Anything is fine\" is a question word plus ก็ได้🤷\n\nอะไรก็ได้ à-rai kɔ̂ɔ dâai anything is fine\nที่ไหนก็ได้ thîi nǎi kɔ̂ɔ dâai anywhere is fine\nเมื่อไหร่ก็ได้ mʉ̂a-rài kɔ̂ɔ dâai anytime is fine\n\nJust swap the question word."
+  },
+  {
+    "id": "tip_suu_suu",
+    "kind": "tip",
+    "text": "タイ語の「がんばって！」は สู้ๆ💪\n\nสู้ๆ sûu sûu\n\nสู้ は「戦う」。試験前の友達にも、推しにも使えます。返事は ขอบคุณ khɔ̀ɔp khun（ありがとう）でOK。",
+    "text_en": "Thai for \"You can do it!\" is สู้ๆ💪\n\nสู้ๆ sûu sûu\n\nสู้ means \"to fight.\" Use it for a friend before an exam or for your favorite idol. Reply with ขอบคุณ khɔ̀ɔp khun (thank you)."
+  },
+  {
+    "id": "tip_keng",
+    "kind": "tip",
+    "text": "タイ語の「すごい！上手！」は เก่ง👏\n\nเก่งจัง kèng jang すごいね\nพูดไทยเก่ง phûut thai kèng タイ語が上手\n\nタイ語を少し話すと、よく言われる言葉。返事は ยังไม่เก่ง yang mâi kèng（まだまだです）。",
+    "text_en": "Thai for \"Great! You're good at it!\" is เก่ง👏\n\nเก่งจัง kèng jang so good\nพูดไทยเก่ง phûut thai kèng you speak Thai well\n\nYou'll hear this a lot once you speak a little Thai. Reply with ยังไม่เก่ง yang mâi kèng (not yet)."
+  },
+  {
+    "id": "tip_khit_thueng",
+    "kind": "tip",
+    "text": "「会いたい」「恋しい」は คิดถึง💭\n\nคิดถึง khít thʉ̌ng\nคิดถึงนะ khít thʉ̌ng ná 会いたいな\n\n直訳は「〜のことを考える」。恋人にも家族にも、タイ料理にも使えます。",
+    "text_en": "\"I miss you\" is คิดถึง💭\n\nคิดถึง khít thʉ̌ng\nคิดถึงนะ khít thʉ̌ng ná I miss you\n\nLiterally \"to think of.\" Use it for a partner, family, or even Thai food."
+  },
+  {
+    "id": "tip_yin_dii",
+    "kind": "tip",
+    "text": "初対面のあいさつ「はじめまして」🤝\n\nยินดีที่ได้รู้จัก\nyin-dii thîi dâai rúu-jàk\n\nยินดี 嬉しい／ที่ได้ 〜できて／รู้จัก 知り合う\n「知り合えて嬉しい」という言い方です。",
+    "text_en": "How to say \"Nice to meet you\"🤝\n\nยินดีที่ได้รู้จัก\nyin-dii thîi dâai rúu-jàk\n\nยินดี glad／ที่ได้ to get to／รู้จัก know someone\nLiterally \"glad to get to know you.\""
+  },
+  {
+    "id": "tip_naam",
+    "kind": "tip",
+    "text": "น้ำ は「水」だけじゃない💧\n\nน้ำส้ม náam sôm オレンジジュース\nน้ำปลา náam plaa ナンプラー\nน้ำตา náam taa 涙\n\nน้ำ は液体全般。「みかんの水」「魚の水」「目の水」と組み立てます。",
+    "text_en": "น้ำ isn't just \"water\"💧\n\nน้ำส้ม náam sôm orange juice\nน้ำปลา náam plaa fish sauce\nน้ำตา náam taa tears\n\nน้ำ means any liquid: \"orange water,\" \"fish water,\" \"eye water.\""
+  },
+  {
+    "id": "tip_khaaw_phat",
+    "kind": "tip",
+    "text": "タイ料理の名前は、並べ方がわかると読める🍛\n\nข้าว＋ผัด＋กุ้ง\nkhâaw phàt kûng ご飯＋炒める＋エビ＝エビチャーハン\n\nข้าวต้มปลา khâaw tôm plaa 魚の雑炊（ご飯＋煮る＋魚）\n\n主役→調理法→具の順です。",
+    "text_en": "Thai dish names make sense once you know the order🍛\n\nข้าว＋ผัด＋กุ้ง\nkhâaw phàt kûng rice＋fry＋shrimp＝shrimp fried rice\n\nข้าวต้มปลา khâaw tôm plaa fish rice soup (rice＋boil＋fish)\n\nBase → cooking method → topping."
+  },
+  {
+    "id": "tip_yii_sip",
+    "kind": "tip",
+    "text": "タイ語の 20 は「2つの10」じゃない🔢\n\n10 สิบ sìp\n20 ยี่สิบ yîi-sìp\n30 สามสิบ sǎam-sìp\n\n十の位が2のとき（20〜29）は สอง sɔ̌ɔng（2）ではなく ยี่ を使います。21 は ยี่สิบเอ็ด yîi-sìp-èt。",
+    "text_en": "Thai 20 isn't \"two tens\"🔢\n\n10 สิบ sìp\n20 ยี่สิบ yîi-sìp\n30 สามสิบ sǎam-sìp\n\nWhen the tens digit is 2 (20–29), use ยี่ instead of สอง sɔ̌ɔng (2). 21 is ยี่สิบเอ็ด yîi-sìp-èt."
+  },
+  {
+    "id": "tip_big_numbers",
+    "kind": "tip",
+    "text": "タイ語には「万」の上に「十万」の単位もある💰\n\nหมื่น mʉ̀ʉn 1万\nแสน sɛ̌ɛn 10万\nล้าน láan 100万\n\n10万バーツは หนึ่งแสนบาท nʉ̀ng sɛ̌ɛn bàat。値段や家賃でよく見ます。",
+    "text_en": "Thai has a word for \"hundred thousand\"💰\n\nหมื่น mʉ̀ʉn ten thousand\nแสน sɛ̌ɛn hundred thousand\nล้าน láan million\n\n100,000 baht is หนึ่งแสนบาท nʉ̀ng sɛ̌ɛn bàat. You'll see it in prices and rent."
+  },
+  {
+    "id": "tip_kii_moong",
+    "kind": "tip",
+    "text": "「何時？」と「何時間？」は1語の差⏰\n\nกี่โมง kìi moong 何時？\nกี่ชั่วโมง kìi chûa-moong 何時間？\n\nバスの出発を聞くなら กี่โมง、かかる時間なら กี่ชั่วโมง。",
+    "text_en": "\"What time?\" and \"How many hours?\" differ by one word⏰\n\nกี่โมง kìi moong what time?\nกี่ชั่วโมง kìi chûa-moong how many hours?\n\nAsk when the bus leaves with กี่โมง, and how long it takes with กี่ชั่วโมง."
+  },
+  {
+    "id": "tip_farang",
+    "kind": "tip",
+    "text": "ฝรั่ง は「西洋人」にも「グァバ」にもなる🍐\n\nฝรั่ง fà-ràng\n\n欧米の人を指すことも、果物のグァバを指すこともあります。屋台の ฝรั่ง はたぶん果物です。",
+    "text_en": "ฝรั่ง can mean \"Westerner\" or \"guava\"🍐\n\nฝรั่ง fà-ràng\n\nIt refers to people from Western countries, and also to the guava fruit. At a fruit stall, it's probably the guava."
+  },
+  {
+    "id": "tip_fin",
+    "kind": "tip",
+    "text": "推し活で使えるタイ語、ฟิน✨\n\nฟิน fin 最高・萌える\nฟินมาก fin mâak 最高すぎる\n\n好きな場面を見て幸せいっぱいの気持ち。ドラマの感想欄でよく見ます。",
+    "text_en": "A Thai word for fans: ฟิน✨\n\nฟิน fin blissful, swooning\nฟินมาก fin mâak so blissful\n\nThe happy feeling after a scene you love. You'll see it all over drama comment sections."
+  },
+  {
+    "id": "tip_pang",
+    "kind": "tip",
+    "text": "タイのSNSでよく見る ปัง💥\n\nปัง pang すごい・大当たり\nปังมาก pang mâak めちゃくちゃいい\n\n服・曲・ドラマが大当たりしたときに使います。",
+    "text_en": "ปัง, a word all over Thai social media💥\n\nปัง pang amazing, a hit\nปังมาก pang mâak absolutely amazing\n\nUsed when an outfit, song, or drama is a hit."
+  },
+  {
+    "id": "tip_chill",
+    "kind": "tip",
+    "text": "英語の chill は、タイ語だと「チン」😎\n\nชิลๆ chin chin まったり\n\n語末の ล は n と読むので、chill が chin になります。休日の過ごし方を聞かれたら ชิลๆ でOK。",
+    "text_en": "English \"chill\" becomes \"chin\" in Thai😎\n\nชิลๆ chin chin chill, relaxed\n\nA final ล is read as n, so chill turns into chin. If asked about your day off, just say ชิลๆ."
+  },
+  {
+    "id": "tip_thee",
+    "kind": "tip",
+    "text": "タイ語の เท は「注ぐ」と「すっぽかす」💔\n\nเท thee\nโดนเท doon thee すっぽかされた・ふられた\n\nもとは水などを「注ぐ・捨てる」。約束を捨てられたイメージです。",
+    "text_en": "Thai เท means \"pour\" and \"ditch\"💔\n\nเท thee\nโดนเท doon thee got ditched, got dumped\n\nIt originally means to pour out. Picture your plans being poured away."
+  },
+  {
+    "id": "tip_faen",
+    "kind": "tip",
+    "text": "タイ語の「恋人」は แฟน💑\n\nแฟน fɛɛn\nมีแฟนไหม mii fɛɛn mǎi 恋人いる？\n\n英語の fan から来た言葉。ファンは แฟนคลับ fɛɛn khláp と言い分けます。",
+    "text_en": "Thai for \"boyfriend／girlfriend\" is แฟน💑\n\nแฟน fɛɛn\nมีแฟนไหม mii fɛɛn mǎi do you have a partner?\n\nIt comes from English \"fan.\" For actual fans, Thai says แฟนคลับ fɛɛn khláp."
+  },
+  {
+    "id": "tip_head_feet",
+    "kind": "tip",
+    "text": "タイで気をつけたい「頭」と「足」🙅\n\n頭は体でいちばん大事な所。子どもの頭もなでないのが無難です。\n\n足は低い所とされ、足で物を指したり、足の裏を人に向けたりは失礼になります。",
+    "text_en": "Mind the head and the feet in Thailand🙅\n\nThe head is the most respected part of the body, so avoid patting even a child's head.\n\nFeet are considered low. Pointing at things with your feet or showing someone your soles is rude."
+  },
+  {
+    "id": "tip_seasons",
+    "kind": "tip",
+    "text": "タイの季節は、多くの地域で3つ☀️🌧️\n\nหน้าร้อน nâa rɔ́ɔn 暑季（3〜5月）\nหน้าฝน nâa fǒn 雨季（6〜10月）\nหน้าหนาว nâa nǎaw 涼季（11〜2月）\n\nหน้า は「顔」ですが、ここでは「季節」。時期は目安で、南部は暑季と雨季の2つです。",
+    "text_en": "Most of Thailand has three seasons☀️🌧️\n\nหน้าร้อน nâa rɔ́ɔn hot season (Mar–May)\nหน้าฝน nâa fǒn rainy season (Jun–Oct)\nหน้าหนาว nâa nǎaw cool season (Nov–Feb)\n\nหน้า usually means \"face,\" but here it means \"season.\" Months are approximate, and the south has just hot and rainy seasons."
+  },
+  {
+    "id": "tip_convenience",
+    "kind": "tip",
+    "text": "タイのコンビニのレジで聞かれるひとこと🏪\n\nรับถุงไหม ráp thǔng mǎi 袋いりますか？\nอุ่นไหม ùn mǎi 温めますか？\n\n答えは เอา ao（いる）か ไม่เอา mâi ao（いらない）でOK。",
+    "text_en": "What the cashier asks at a Thai convenience store🏪\n\nรับถุงไหม ráp thǔng mǎi do you need a bag?\nอุ่นไหม ùn mǎi shall I heat it up?\n\nJust answer เอา ao (yes) or ไม่เอา mâi ao (no)."
+  },
+  {
+    "id": "tip_khop_jai",
+    "kind": "tip",
+    "text": "年下には ขอบใจ で「ありがとう」🙂\n\nขอบคุณ khɔ̀ɔp khun 目上・誰にでも\nขอบใจ khɔ̀ɔp jai 年下・親しい人に\n\n迷ったら ขอบคุณ。年上に ขอบใจ は失礼に聞こえることがあります。",
+    "text_en": "Use ขอบใจ to thank someone younger🙂\n\nขอบคุณ khɔ̀ɔp khun to anyone\nขอบใจ khɔ̀ɔp jai to someone younger or close\n\nWhen in doubt, use ขอบคุณ. Saying ขอบใจ to an elder can sound rude."
+  },
+  {
+    "id": "tip_paa_lung",
+    "kind": "tip",
+    "text": "タイでは知らない年上も「おじさん・おばさん」と呼ぶ👵👴\n\nป้า pâa 年上の女性\nลุง lung 年上の男性\nน้า náa 少し年上の人\n\nもとは親の兄姉（ป้า・ลุง）と、母の弟妹（น้า）。屋台の店主にもよく使います。",
+    "text_en": "In Thailand, you call older strangers \"auntie\" and \"uncle\"👵👴\n\nป้า pâa older woman\nลุง lung older man\nน้า náa someone a bit older\n\nOriginally a parent's older siblings (ป้า, ลุง) and mother's younger siblings (น้า). Common with street vendors."
+  },
+  {
+    "id": "guide_script_same_sound",
+    "kind": "guide",
+    "text": "同じ kh なのに、ข と ค は別グループ🔤\n\nข khɔ̌ɔ 高子音 → ขา khǎa 脚（上がる）\nค khɔɔ 低子音 → คา khaa 引っかかる（平ら）\n\n音は同じでも、記号なしの声調が変わります。th の ถ（高）と ท（低）も同じ関係。",
+    "image": {
+      "screen": "script",
+      "from": "2. よく使う子音"
+    },
+    "text_en": "ข and ค both sound kh, but they're in different groups🔤\n\nข khɔ̌ɔ high class → ขา khǎa leg (rising)\nค khɔɔ low class → คา khaa stuck (mid)\n\nSame sound, but the unmarked tone differs. ถ (high) and ท (low) for th work the same way."
+  },
+  {
+    "id": "guide_script_hidden_vowel",
+    "kind": "guide",
+    "text": "母音記号が無いのに読めるタイ語👻\n\nคน khon 人\nนก nók 鳥\nรถ rót 車\n\n頭の子音と末子音だけの1音節の語は、間に短い o を補って読むことが多いです。",
+    "image": {
+      "screen": "script",
+      "from": "1. タイ文字のしくみ"
+    },
+    "text_en": "Thai words with no vowel mark at all👻\n\nคน khon person\nนก nók bird\nรถ rót car\n\nA one-syllable word with only an initial and a final consonant usually takes a short o in between."
+  },
+  {
+    "id": "guide_script_vowel_pairs",
+    "kind": "guide",
+    "text": "タイ文字は、母音の長さが形でわかる📏\n\nอิ i／อี ii　ปิด pìt 閉める／ปีก pìik 翼\nอุ u／อู uu　ดุ dù 叱る／ดู duu 見る\nอะ a／อา aa　นะ ná ね／นา naa 田んぼ\n\n短い母音と長い母音は、記号の形がペアになっています。",
+    "image": {
+      "screen": "script",
+      "from": "短母音と長母音"
+    },
+    "text_en": "In Thai script, you can see a vowel's length🖊️\n\nอิ i／อี ii　ปิด pìt close／ปีก pìik wing\nอุ u／อู uu　ดุ dù scold／ดู duu look\nอะ a／อา aa　นะ ná softener／นา naa rice field\n\nShort and long vowels come in matching pairs of shapes."
+  },
+  {
+    "id": "guide_script_mai_han",
+    "kind": "guide",
+    "text": "子音の上の ั は「短い a」🔤\n\nกัน kan 互いに\nวัน wan 日\nฉัน chǎn 私\n\nอะ（短い a）の後ろに末子音が付くと、ะ が ั に変わって子音の上にのります。",
+    "image": {
+      "screen": "script",
+      "from": "3. 母音記号の位置と長さ"
+    },
+    "text_en": "The ั above a consonant is a short a🔤\n\nกัน kan each other\nวัน wan day\nฉัน chǎn I\n\nWhen the short vowel อะ is followed by a final consonant, ะ turns into ั and sits on top."
+  },
+  {
+    "id": "guide_script_e_vowels",
+    "kind": "guide",
+    "text": "子音の前の เ・แ は、組み合わせで読み分ける🧩\n\nเวลา wee-laa 時間（เ ee）\nแม่ mɛ̂ɛ 母（แ ɛɛ）\nเรา raw 私たち（เ-า aw）\nเรียน rian 学ぶ（เ-ีย ia）\n\nเ・แ を見たら、後ろと上の記号まで見てから読みます。",
+    "image": {
+      "screen": "script",
+      "from": "3. 母音記号の位置と長さ"
+    },
+    "text_en": "Vowel signs before a consonant, like เ and แ: read the whole combination🧩\n\nเวลา wee-laa time (เ ee)\nแม่ mɛ̂ɛ mother (แ ɛɛ)\nเรา raw we (เ-า aw)\nเรียน rian study (เ-ีย ia)\n\nWhen you see เ or แ, check the marks after and above before reading."
+  },
+  {
+    "id": "guide_tone_mid_mnemonic",
+    "kind": "guide",
+    "text": "中子音9字は、タイの子どもも文で覚える🐔\n\nไก่ จิก เด็ก ตาย บน ปาก โอ่ง\n鶏が つついて 子どもが死んだ 水がめの口の上で\n\n各語の頭の ก จ ด ต บ ป อ が中子音。残りの ฎ ฏ はほぼ見ません。",
+    "image": {
+      "screen": "tone",
+      "from": "子音クラス"
+    },
+    "text_en": "Thai kids memorize the 9 mid-class consonants with a sentence🐔\n\nไก่ จิก เด็ก ตาย บน ปาก โอ่ง\nThe chicken pecked the child to death on the rim of the water jar\n\nThe first letters ก จ ด ต บ ป อ are mid class. The other two, ฎ ฏ, are rare."
+  },
+  {
+    "id": "guide_tone_high_mnemonic",
+    "kind": "guide",
+    "text": "高子音も、文で覚えられる👻\n\nผี ฝาก ถุง ข้าวสาร ให้ ฉัน\nお化けが 米袋を 私に 預けた\n\n各語の頭の ผ ฝ ถ ข ส ห ฉ で7つの音を覚え、同じ音の ฐ ศ ษ ฃ を足すと11字（ฃ は今は使わない）。",
+    "image": {
+      "screen": "tone",
+      "from": "子音クラス"
+    },
+    "text_en": "High-class consonants have a memory sentence too👻\n\nผี ฝาก ถุง ข้าวสาร ให้ ฉัน\nThe ghost left a bag of rice with me\n\nผ ฝ ถ ข ส ห ฉ give you the 7 sounds. Add the same-sound ฐ ศ ษ ฃ for all 11 (ฃ is obsolete)."
+  },
+  {
+    "id": "guide_tone_live_dead",
+    "kind": "guide",
+    "text": "この音節は「生」か「死」か、見分けてみよう🧐\n\nปลา plaa 魚 → 生（長い母音で終わる）\nคน khon 人 → 生（n で終わる）\nนก nók 鳥 → 死（k で終わる）\nจะ jà 〜するつもり → 死（短い母音で終わる）\n\n-p・-t・-k か短い母音で終われば死音節。",
+    "image": {
+      "screen": "tone",
+      "from": "音節タイプ"
+    },
+    "text_en": "Live or dead syllable? Try to tell🧐\n\nปลา plaa fish → live (ends in a long vowel)\nคน khon person → live (ends in n)\nนก nók bird → dead (ends in k)\nจะ jà will → dead (ends in a short vowel)\n\nEnding in -p, -t, -k or a short vowel makes it dead."
+  },
+  {
+    "id": "guide_tone_rare_marks",
+    "kind": "guide",
+    "text": "๊ と ๋ は、ほぼ中子音にしか付かない🍜\n\nโต๊ะ tó 机\nตุ๊กตา túk-kà-taa 人形\nก๋วยเตี๋ยว kǔay-tǐaw 麺\n\n中国語から来た言葉や擬音語によく出ます。見たら「高い」か「上がる」。",
+    "image": {
+      "screen": "tone",
+      "from": "声調記号"
+    },
+    "text_en": "๊ and ๋ appear almost only on mid-class consonants🍜\n\nโต๊ะ tó table\nตุ๊กตา túk-kà-taa doll\nก๋วยเตี๋ยว kǔay-tǐaw noodles\n\nCommon in words from Chinese and in sound words. When you see them: high or rising."
+  },
+  {
+    "id": "guide_tone_naa",
+    "kind": "guide",
+    "text": "「ナー」も声調で4つの単語🌾\n\nนา naa（平ら）田んぼ\nน่า nâa（下がる）〜したくなる\nน้า náa（高い）母の弟・妹\nหนา nǎa（上がる）厚い\n\nหนา は ห が前に付いて高子音の扱い。だから記号なしで上がります。",
+    "image": {
+      "screen": "tone",
+      "from": "5つの声調"
+    },
+    "text_en": "\"Naa\" makes four words by tone🌾\n\nนา naa (mid) rice field\nน่า nâa (falling) -worthy, makes you want to\nน้า náa (high) mother's younger sibling\nหนา nǎa (rising) thick\n\nThe ห in front makes หนา act like a high-class consonant, so it rises without a mark."
+  },
+  {
+    "id": "guide_pron_ia_ua",
+    "kind": "guide",
+    "text": "「イア」「ウア」「ウア」の3つの二重母音👂\n\nia　เมีย mia 妻\nʉa　เมือง mʉang 町\nua　ตัว tua 体\n\nʉa は唇を丸めない「ウ」から、ua は丸めた「ウ」から「ア」へ。",
+    "image": {
+      "screen": "pron",
+      "from": "似た母音を区別する"
+    },
+    "text_en": "Three Thai diphthongs: ia, ʉa, ua👂\n\nia　เมีย mia wife\nʉa　เมือง mʉang city\nua　ตัว tua body\n\nʉa starts from an unrounded \"u,\" ua from a rounded one, then glides to \"a.\""
+  },
+  {
+    "id": "guide_pron_length_pairs",
+    "kind": "guide",
+    "text": "母音をのばすだけで別の単語⏱️\n\nขัด khàt こする／ขาด khàat 足りない\nรัก rák 愛する／ราก râak 根\n\nรัก と ราก は声調まで変わります。低子音で -p・-t・-k で終わる語は、短いと高く、長いと下がります。",
+    "image": {
+      "screen": "pron",
+      "from": "長い母音・短い母音"
+    },
+    "text_en": "Just lengthen the vowel and it's a new word⏱️\n\nขัด khàt rub／ขาด khàat lacking\nรัก rák love／ราก râak root\n\nรัก and ราก even change tone. Low-class words ending in -p, -t, -k are high when short and falling when long."
+  },
+  {
+    "id": "guide_pron_cluster_drop",
+    "kind": "guide",
+    "text": "会話では、2つ続く子音の2つめが落ちる🗣️\n\nปลา plaa → paa 魚\nเพราะ phrɔ́ → phɔ́ 〜だから\nกลัว klua → kua 怖い\n\n聞き取りでは、崩れた形も知っておくと楽です。",
+    "image": {
+      "screen": "pron",
+      "from": "会話での崩れ"
+    },
+    "text_en": "In conversation, the second consonant of a cluster drops🗣️\n\nปลา plaa → paa fish\nเพราะ phrɔ́ → phɔ́ because\nกลัว klua → kua afraid\n\nKnowing the casual forms makes listening easier."
+  },
+  {
+    "id": "guide_pron_b_p_ph",
+    "kind": "guide",
+    "text": "タイ語の「バ・パ」は3種類🍃\n\nใบ bai 葉（濁る）\nไป pai 行く（息を出さない）\nไผ่ phài 竹（息を出す）\n\nj と ch も同じ：เจ็ด jèt 7／เช็ด chét 拭く。p と j は日本語の「パ」「チャ」より息を抑えて。",
+    "image": {
+      "screen": "pron",
+      "from": "息を出す音・出さない音"
+    },
+    "text_en": "Thai has three kinds of b／p sounds🍃\n\nใบ bai leaf (voiced)\nไป pai go (no puff of air)\nไผ่ phài bamboo (with a puff)\n\nj and ch work the same: เจ็ด jèt seven／เช็ด chét wipe. Hold back the air on p and j."
+  },
+  {
+    "id": "guide_pron_final_pairs",
+    "kind": "guide",
+    "text": "語末の k・t・p は、止め方で単語が変わる👄\n\nหก hòk 6／หด hòt 縮む\nลูก lûuk 子／ลูบ lûup なでる\n\nk は舌の奥、t は舌先、p は唇を閉じて破裂させずに止めます。",
+    "image": {
+      "screen": "pron",
+      "from": "語末の k・t・p は音を出さない"
+    },
+    "text_en": "Final k, t, p are unreleased, and how you stop changes the word👄\n\nหก hòk six／หด hòt shrink\nลูก lûuk child／ลูบ lûup stroke\n\nStop with the back of the tongue for k, the tip for t, and closed lips for p, without releasing the sound."
   }
 ]
