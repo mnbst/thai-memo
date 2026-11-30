@@ -170,6 +170,12 @@ jobs:
 
       - name: Pick tip or guide
         if: env.KIND != 'sentence'
+        # X の鍵は、同じ種類の過去の投稿の反応を引くのに使う。
+        env:
+          X_API_KEY: ${{ steps.secrets.outputs.X_API_KEY }}
+          X_API_SECRET: ${{ steps.secrets.outputs.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ steps.secrets.outputs.X_ACCESS_TOKEN }}
+          X_ACCESS_TOKEN_SECRET: ${{ steps.secrets.outputs.X_ACCESS_TOKEN_SECRET }}
         run: |
           python tools/x_post/pick_study_post.py \
             --project "$GCP_PROJECT" --out "$OUT_DIR" --kind "$KIND" \
