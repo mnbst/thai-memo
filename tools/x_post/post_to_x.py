@@ -37,13 +37,26 @@ REASON_LIMIT = 10
 IMAGE_LIMIT = 3
 # 本文にリンクを入れると表示が落ちるという話があるので、リンクは自分へのリプライに置く。
 # 同じ文の繰り返しは機械的な重複と見なされうるので、文は投稿ごとに替える。
-# 流入は app.html の ?c=x_reply（iOS は App Analytics の Campaigns、Android は GA4）で数える。
-LINK_REPLY_URL = "https://thai-memo-prod.web.app/app?c=x_reply"
-LINK_REPLY_TEXTS = [
-    "この例文の単語ごとの意味と発音は、アプリで確かめられます👇",
-    "単語の分解と発音つきの例文が、毎日アプリに届きます👇",
-    "単語ごとの意味と発音つきで、ほかの例文もアプリで読めます👇",
-]
+# 流入は app.html の ?c=<名前>（iOS は App Analytics の Campaigns、Android は GA4）で数える。
+# 文の型ごとに名前を分け、どちらの型が人を呼べたかを比べる。
+LINK_REPLY_URL = "https://thai-memo-prod.web.app/app?c="
+# 例文の中の単語に触れる型。投稿を読んで「この単語どう読むの？」と思った人に答える。
+LINK_REPLY_WORD = (
+    "x_reply_word",
+    [
+        "「{word}（{meaning}）」の発音と、ほかの単語の意味はアプリで👇",
+        "「{word}」＝{meaning}。発音と単語ごとの意味は、アプリで確かめられます👇",
+    ],
+)
+# アプリでできることを書く型。単語が取れない例文もこちらにする。
+LINK_REPLY_FEATURE = (
+    "x_reply_feature",
+    [
+        "この例文の単語ごとの意味と発音は、アプリで確かめられます👇",
+        "単語の分解と発音つきの例文が、毎日アプリに届きます👇",
+        "単語ごとの意味と発音つきで、ほかの例文もアプリで読めます👇",
+    ],
+)
 
 
 def credentials() -> dict[str, str]:
@@ -162,20 +175,47 @@ def _read_json(path: Path, fallback):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else fallback
 
 
-def link_reply_text(key: str) -> str:
-    """リンクのリプライの本文。例文のキーで文を替える（再実行しても同じ文になる）。"""
-    index = int(hashlib.sha256(key.encode()).hexdigest(), 16) % len(LINK_REPLY_TEXTS)
-    return f"{LINK_REPLY_TEXTS[index]}\n{LINK_REPLY_URL}"
+def _key_word(sentence: dict) -> dict | None:
+    """リプライで触れる単語（key_word、無ければそれを含む分解の語）。意味の無い語は使わない。"""
+    key_word = sentence.get("key_word") or ""
+    words = [w for w in sentence.get("word_breakdown") or [] if w and w.get("meaning")]
+    for match in (
+        lambda w: w.get("word") == key_word,
+        lambda w: key_word and key_word in (w.get("word") or ""),
+    ):
+        for word in words:
+            if match(word):
+                return word
+    return None
 
 
-def post_link_reply(client: tweepy.Client, tweet_id: str, key: str) -> str | None:
+def link_reply(key: str, sentence: dict) -> tuple[str, str]:
+    """リンクのリプライの本文と計測名。例文のキーで決める（再実行しても同じになる）。
+
+    型は投稿ごとに交互にし、同じ型の中でも文を替える（同じ文の繰り返しは
+    機械的な重複と見なされうる）。
+    """
+    digest = int(hashlib.sha256(key.encode()).hexdigest(), 16)
+    word = _key_word(sentence)
+    campaign, texts = (
+        LINK_REPLY_WORD if word and digest % 2 == 0 else LINK_REPLY_FEATURE
+    )
+    text = texts[(digest // 2) % len(texts)]
+    if word:
+        text = text.format(word=word["word"], meaning=word["meaning"])
+    return f"{text}\n{LINK_REPLY_URL}{campaign}", campaign
+
+
+def post_link_reply(
+    client: tweepy.Client, tweet_id: str, text: str
+) -> str | None:
     """投稿にアプリへのリンクをリプライで付け、その ID を返す。
 
     失敗しても本体の投稿は出ているので、ジョブは落とさない。
     """
     try:
         response = client.create_tweet(
-            text=link_reply_text(key), in_reply_to_tweet_id=tweet_id
+            text=text, in_reply_to_tweet_id=tweet_id
         )
         reply_id = str(response.data["id"])
         print(f"リンクのリプライ: https://x.com/i/status/{reply_id}")
@@ -277,6 +317,7 @@ def main() -> int:
     out = Path(args.out)
     text = (out / "text.txt").read_text(encoding="utf-8")
     key = (out / "key.txt").read_text(encoding="utf-8").strip()
+    reply_text, reply_campaign = link_reply(key, _read_json(out / "sentence.json", {}))
 
     if args.dry_run:
         media = [p.name for p in sorted(out.glob("image_*.png"))[:IMAGE_LIMIT]]
@@ -285,7 +326,7 @@ def main() -> int:
         print(text)
         print(f"--- media: {', '.join(media) or 'なし'}")
         if args.link_reply:
-            print(f"--- reply:\n{link_reply_text(key)}")
+            print(f"--- reply:\n{reply_text}")
         return 0
 
     creds = credentials()
@@ -324,10 +365,11 @@ def main() -> int:
 
     ids = {"tweet_id": str(tweet_id)}
     if args.link_reply:
-        reply_id = post_link_reply(client, str(tweet_id), key)
+        reply_id = post_link_reply(client, str(tweet_id), reply_text)
         if reply_id:
             # 付けた投稿と付けていない投稿の表示回数を、後で比べられるように残す。
             ids["link_reply_id"] = reply_id
+            ids["link_reply_campaign"] = reply_campaign
     record_post(args.project, out, key, text, ids, lang=args.lang)
     record_followers(client, args.project, args.lang)
     return 0
