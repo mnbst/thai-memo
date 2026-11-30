@@ -104,6 +104,26 @@ def rounds_done(posted: list[str], pid: str) -> int:
     return max(rounds) + 1 if rounds else 0
 
 
+def refresh_metrics(history: list[dict], theme: str) -> dict[str, dict]:
+    """同じ種類（Tips・ガイド・機能紹介）の X の投稿で、表示回数が未取得か
+    まだ確定していないものの数字を取り直す。post_to_x.py が履歴に重ねる。"""
+    # pick_sentence は読み込み時にこのファイルを読むので、ここで読む。
+    from datetime import datetime, timezone
+
+    from pick_sentence import FETCH_LIMIT, fetch_metrics, settled
+    from platforms import post_id
+
+    now = datetime.now(timezone.utc)
+    stale = [
+        post_id(h)
+        for h in history
+        if post_id(h)
+        and h.get("theme") == theme
+        and ("impressions" not in h or not settled(h, now))
+    ][-FETCH_LIMIT:]
+    return fetch_metrics(stale)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--project")
@@ -167,6 +187,9 @@ def main() -> int:
         f"study:{picked['id']}:{fewest}", encoding="utf-8"
     )
     (out / "theme.txt").write_text(KIND_THEMES[args.kind], encoding="utf-8")
+    if args.platform == "x":
+        fetched = refresh_metrics(state.get("history", []), KIND_THEMES[args.kind])
+        (out / "metrics.json").write_text(json.dumps(fetched), encoding="utf-8")
     # 英語版（画像・説明文）。英語の文がある Tips・ガイドだけ。
     if picked.get("text_en"):
         (out / "text_en.txt").write_text(picked["text_en"].rstrip(), encoding="utf-8")
