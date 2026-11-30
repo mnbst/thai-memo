@@ -1510,10 +1510,10 @@ tools/x_post/pick_sentence.py
 枠ごとにテーマを表示回数から決め、テーマと語数で絞った候補から8件を抽選し、品質がよく目を引く1件を Gemini に選ばせる。1行目の書き出しは Gemini が1行に収まる長さで考える。投稿済みと履歴は x_post/posted.json で管理。
 
 tools/x_post/pick_study_post.py
-Tips・ガイドの枠で study_posts.json から投稿文を1件抽選する（一巡するまで重複なし）。ガイドは貼る欄を guide_shot.env に書く。
+Tips・ガイド・機能紹介の枠で study_posts.json から投稿文を1件抽選する（一巡するまで重複なし）。機能紹介は機能を選んでから書き出しの型を均等に選ぶ。ガイドは貼る欄を guide_shot.env に書く。
 
 tools/x_post/study_posts.json
-Tips・ガイドの X 投稿文（アプリの Tips とガイドから書き起こした確認済みの完成文）。
+Tips・ガイド・機能紹介の X 投稿文（確認済みの完成文。機能紹介は書き出しの型ちがいを variants に持つ）。
 
 tools/x_post/feature_captions.json
 機能紹介（20時枠）に貼る画像の並びと見出し。ストア用スクショの合成（store_screenshots.dart の CAPTIONS / OUT）に渡して feature_images/ を作る。
