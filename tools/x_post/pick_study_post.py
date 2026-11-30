@@ -13,6 +13,10 @@ test/screenshots/guide_screenshot.dart に任せ、ここでは <out>/guide_shot
 SCREEN と FROM を書くだけ。機能紹介（feature）の文には、image_file に書いた
 固定の画像（ストア用スクショ）を <out>/image_1.png に置く。
 
+機能紹介は1つの機能に書き出しの型ちがいの文（variants）を2〜3本持つ。まず機能を
+上の一巡の決まりで均等に選び、次にその機能の型を均等に選ぶ。選んだ機能と型は
+<out>/selection.json に書き、post_to_x.py が履歴に残す（型ごとに表示回数を比べるため）。
+
 出力は pick_sentence.py と同じく <out>/text.txt・key.txt・theme.txt。英語の文があれば
 <out>/text_en.txt にも書く。--platform tiktok --lang en は英語の文がある投稿だけから選び、
 一巡は x_post/en/tiktok/posted.json で数える（--lang ja は x_post/tiktok/posted.json）。
@@ -39,6 +43,9 @@ POSTS_FILE = Path(__file__).with_name("study_posts.json")
 # 履歴に残すテーマ名。例文のテーマと混ざらないようにする。
 KIND_THEMES = {"tip": "Tips", "guide": "ガイド", "feature": "機能紹介"}
 GUIDE_SCREENS = ("script", "pron", "word_order", "tone")
+# 機能紹介の書き出しの型。problem は「〇〇問題」、question は読み手への問いかけ、
+# scene は使う場面（時間・場所・操作）から入る。
+FEATURE_HOOKS = ("problem", "question", "scene")
 
 # X の文字数の上限（重み付き）。日本語・タイ文字・絵文字は2、ASCII などは1。
 TWEET_LIMIT = 280
@@ -57,6 +64,11 @@ def build_text(post: dict) -> str:
     return post["text"].rstrip()
 
 
+def texts_of(post: dict) -> list[dict]:
+    """投稿の文の候補。機能紹介は型ちがいの variants、それ以外は text の1本。"""
+    return post.get("variants") or [{"hook": "", "text": post.get("text", "")}]
+
+
 def load_posts(kind: str | None = None) -> list[dict]:
     """投稿文を読み、壊れていたら止める。"""
     posts = json.loads(POSTS_FILE.read_text(encoding="utf-8"))
@@ -69,9 +81,22 @@ def load_posts(kind: str | None = None) -> list[dict]:
         ids.add(pid)
         if post.get("kind") not in KIND_THEMES:
             errors.append(f"{pid}: kind が不正")
-        length = weighted_length(build_text(post))
-        if length > TWEET_LIMIT:
-            errors.append(f"{pid}: 長すぎる（{length}/{TWEET_LIMIT}）")
+        for variant in texts_of(post):
+            length = weighted_length(build_text(variant))
+            if not variant.get("text", "").strip():
+                errors.append(f"{pid}: 文が空")
+            if length > TWEET_LIMIT:
+                errors.append(
+                    f"{pid}/{variant['hook'] or '-'}: 長すぎる（{length}/{TWEET_LIMIT}）"
+                )
+        if post.get("kind") == "feature":
+            hooks = [v.get("hook") for v in post.get("variants", [])]
+            if "text" in post or not 2 <= len(hooks) <= 3:
+                errors.append(f"{pid}: 機能紹介は variants に2〜3本の文を書く")
+            if len(set(hooks)) != len(hooks) or not set(hooks) <= set(FEATURE_HOOKS):
+                errors.append(f"{pid}: 書き出しの型が不正か重複: {hooks}")
+        elif "variants" in post:
+            errors.append(f"{pid}: variants は機能紹介だけ")
         image = post.get("image")
         if post.get("kind") == "guide" and not image:
             errors.append(f"{pid}: ガイドなのに画像の指定が無い")
@@ -144,6 +169,8 @@ def main() -> int:
         posts = load_posts()
         for kind in KIND_THEMES:
             print(f"{kind}: {sum(1 for p in posts if p['kind'] == kind)}件")
+        hooks = [v["hook"] for p in posts for v in p.get("variants", [])]
+        print("機能紹介の型: " + ", ".join(f"{h} {hooks.count(h)}本" for h in FEATURE_HOOKS))
         return 0
     if not args.project or not args.kind:
         parser.error("--project と --kind が要る")
@@ -174,15 +201,24 @@ def main() -> int:
     else:
         fewest = most
         candidates = posts
-    picked = random.Random(args.seed or None).choice(candidates)
+    rng = random.Random(args.seed or None)
+    picked = rng.choice(candidates)
+    # 機能紹介は、選んだ機能の中から書き出しの型を均等に選ぶ。
+    variant = rng.choice(texts_of(picked))
     print(
-        f"{args.kind}: {picked['id']}（{fewest + 1}巡目、残り{len(candidates)}件）",
+        f"{args.kind}: {picked['id']}{'/' + variant['hook'] if variant['hook'] else ''}"
+        f"（{fewest + 1}巡目、残り{len(candidates)}件）",
         file=sys.stderr,
     )
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "text.txt").write_text(build_text(picked), encoding="utf-8")
+    (out / "text.txt").write_text(build_text(variant), encoding="utf-8")
+    if variant["hook"]:
+        (out / "selection.json").write_text(
+            json.dumps({"feature_id": picked["id"], "hook_type": variant["hook"]}),
+            encoding="utf-8",
+        )
     (out / "key.txt").write_text(
         f"study:{picked['id']}:{fewest}", encoding="utf-8"
     )
