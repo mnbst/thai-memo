@@ -4,7 +4,7 @@
 // デプロイ（例）:
 //
 //	gcloud functions deploy resetLearningData \
-//	  --gen2 --runtime=go126 --region=asia-northeast1 \
+//	  --gen2 --runtime=go127 --region=asia-northeast1 \
 //	  --source=functions/go --entry-point=resetLearningData \
 //	  --trigger-http --allow-unauthenticated \
 //	  --service-account=functions-runtime@<project>.iam.gserviceaccount.com
