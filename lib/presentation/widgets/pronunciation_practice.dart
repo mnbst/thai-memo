@@ -29,6 +29,7 @@ import '../../core/thai_tone_analyzer.dart';
 import '../../data/models/word_breakdown.dart';
 import '../../domain/sentence_tone_spans.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/remote_copy.dart';
 import '../../core/theme/app_colors.dart';
 import '../providers/pronunciation_provider.dart';
 import '../providers/remaining_quota_provider.dart';
@@ -275,13 +276,16 @@ const int _remainingNoticeFrom = 3;
 
 /// free が今日の採点回数を使い切ったとき、録音ボタンの位置に出すカード。
 /// お手本の再生は上限の外なので、ここでは録音だけを止める。
-class _PronunciationCapCard extends StatelessWidget {
+class _PronunciationCapCard extends ConsumerWidget {
   const _PronunciationCapCard({required this.l10n});
 
   final L10n l10n;
 
+  static const _source = 'pronunciation_cap';
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    const args = {'count': freePronunciationDailyLimit};
     final textTheme = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
 
@@ -298,13 +302,17 @@ class _PronunciationCapCard extends StatelessWidget {
           const Icon(Icons.mic_off_outlined, color: AppColors.gold, size: 28),
           const SizedBox(height: 6),
           Text(
-            l10n.pronunciationCapTitle(freePronunciationDailyLimit),
+            ref.copy(context, 'pronunciationCapTitle',
+                l10n.pronunciationCapTitle(freePronunciationDailyLimit),
+                source: _source, args: args),
             textAlign: TextAlign.center,
             style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 4),
           Text(
-            l10n.pronunciationCapBody(freePronunciationDailyLimit),
+            ref.copy(context, 'pronunciationCapBody',
+                l10n.pronunciationCapBody(freePronunciationDailyLimit),
+                source: _source, args: args),
             textAlign: TextAlign.center,
             style:
                 textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
@@ -319,9 +327,10 @@ class _PronunciationCapCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
               onPressed: () =>
-                  PaywallScreen.show(context, source: 'pronunciation_cap'),
+                  PaywallScreen.show(context, source: _source),
               child: Text(
-                l10n.pronunciationCapCta,
+                ref.copy(context, 'pronunciationCapCta', l10n.pronunciationCapCta,
+                    source: _source),
                 style:
                     const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
