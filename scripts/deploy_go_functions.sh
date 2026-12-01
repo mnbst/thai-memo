@@ -71,7 +71,7 @@ for fn in "$@"; do
   else
     trigger=(--trigger-http)
   fi
-  gcloud functions deploy "$fn" --project "$project" --gen2 --runtime=go126 \
+  gcloud functions deploy "$fn" --project "$project" --gen2 --runtime=go127 \
     --region=asia-northeast1 --source="$src/functions/go" --entry-point="$fn" \
     "${trigger[@]}" --quiet >"$log" 2>&1 &
   pids+=($!)

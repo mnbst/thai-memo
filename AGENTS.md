@@ -4,7 +4,7 @@
 
 - Go 関数のテストは `functions/go` で `go test ./...` を実行すること。
 - Go 関数は Firebase CLI ではなく `gcloud functions deploy --gen2` で個別デプロイすること。
-- ランタイムは `go126`、リージョンは `asia-northeast1`。
+- ランタイムは `go127`、リージョンは `asia-northeast1`。
 
 ## Firebase deploy
 
