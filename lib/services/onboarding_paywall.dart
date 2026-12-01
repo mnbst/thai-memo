@@ -22,7 +22,6 @@ import '../presentation/providers/remaining_quota_provider.dart';
 import '../presentation/screens/paywall_screen.dart';
 import '../presentation/screens/quiz_screen.dart';
 import 'onboarding_progress_reporter.dart';
-import 'remote_copy.dart';
 
 const String _pendingKey = 'onboarding_paywall_pending';
 
@@ -56,22 +55,7 @@ Future<bool> maybeShowOnboardingPaywall(
   await PaywallScreen.show(
     context,
     source: 'onboarding',
-    lead: gain > 0
-        ? ref.copy(
-            context,
-            'paywallLeadScoreUp',
-            l10n.paywallLeadScoreUp(gain),
-            source: 'onboarding',
-            args: {'diff': gain},
-            listen: false,
-          )
-        : ref.copy(
-            context,
-            'paywallLeadFirstSet',
-            l10n.paywallLeadFirstSet,
-            source: 'onboarding',
-            listen: false,
-          ),
+    lead: gain > 0 ? l10n.paywallLeadScoreUp(gain) : l10n.paywallLeadFirstSet,
   );
   unawaited(progress.mark('paywall_done'));
   return true;

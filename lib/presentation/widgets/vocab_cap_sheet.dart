@@ -6,7 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../l10n/app_localizations.dart';
-import '../../services/remote_copy.dart';
 import '../providers/analytics_provider.dart';
 import '../providers/remaining_quota_provider.dart';
 import '../screens/paywall_screen.dart';
@@ -28,7 +27,7 @@ const _testedLastShownKey = 'vocab_cap_sheet_tested_last_shown_at';
 /// 語彙テストで100語を超えていた人（[testedVocab]）は、体験が終わると上から
 /// 100へ切り下がるので「届いた」瞬間が無く、段の図も祝いも合わない。この人には
 /// テストの結果と今の表示を並べ、テストの値から続けられると見せる。
-class VocabCapSheet extends ConsumerWidget {
+class VocabCapSheet extends StatelessWidget {
   const VocabCapSheet({super.key, this.onContinue, this.testedVocab = 0});
 
   /// 「プレミアムで続ける」。省略時はペイウォールを開く。
@@ -98,15 +97,11 @@ class VocabCapSheet extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = L10n.of(context);
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final tested = _isTested;
-    final source = _source(tested);
-    String copy(String key, String fallback, [Map<String, Object>? args]) =>
-        ref.copy(context, key, fallback,
-            source: source, args: args ?? const {});
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(22, 0, 22, 12),
@@ -130,10 +125,8 @@ class VocabCapSheet extends ConsumerWidget {
                   const SizedBox(height: 8),
                   Text(
                     tested
-                        ? copy('vocabCapTestedTitle',
-                            l10n.vocabCapTestedTitle(testedVocab),
-                            {'count': testedVocab})
-                        : copy('vocabCapSheetTitle', l10n.vocabCapSheetTitle),
+                        ? l10n.vocabCapTestedTitle(testedVocab)
+                        : l10n.vocabCapSheetTitle,
                     textAlign: TextAlign.center,
                     style: textTheme.titleLarge
                         ?.copyWith(fontWeight: FontWeight.w800),
@@ -141,12 +134,9 @@ class VocabCapSheet extends ConsumerWidget {
                   const SizedBox(height: 6),
                   Text(
                     tested
-                        ? copy(
-                            'vocabCapTestedBody',
-                            l10n.vocabCapTestedBody(
-                                testedVocab, freeVocabScoreLimit),
-                            {'count': testedVocab, 'limit': freeVocabScoreLimit})
-                        : copy('vocabCapSheetBody', l10n.vocabCapSheetBody),
+                        ? l10n.vocabCapTestedBody(
+                            testedVocab, freeVocabScoreLimit)
+                        : l10n.vocabCapSheetBody,
                     textAlign: TextAlign.center,
                     style: textTheme.bodyMedium
                         ?.copyWith(color: colorScheme.onSurfaceVariant),
@@ -190,24 +180,13 @@ class VocabCapSheet extends ConsumerWidget {
                   ),
                   const SizedBox(height: 14),
                   if (tested) ...[
-                    _Feature(
-                        text: copy('vocabCapTestedFeatureGrow',
-                            l10n.vocabCapTestedFeatureGrow(testedVocab),
-                            {'count': testedVocab})),
-                    _Feature(
-                        text: copy('vocabCapTestedFeatureLevel',
-                            l10n.vocabCapTestedFeatureLevel)),
+                    _Feature(text: l10n.vocabCapTestedFeatureGrow(testedVocab)),
+                    _Feature(text: l10n.vocabCapTestedFeatureLevel),
                   ] else ...[
-                    _Feature(
-                        text: copy('vocabCapSheetFeatureCap',
-                            l10n.vocabCapSheetFeatureCap)),
-                    _Feature(
-                        text: copy('vocabCapSheetFeatureUnlimited',
-                            l10n.vocabCapSheetFeatureUnlimited)),
+                    _Feature(text: l10n.vocabCapSheetFeatureCap),
+                    _Feature(text: l10n.vocabCapSheetFeatureUnlimited),
                   ],
-                  _Feature(
-                      text: copy('vocabCapSheetFeatureTopic',
-                          l10n.vocabCapSheetFeatureTopic)),
+                  _Feature(text: l10n.vocabCapSheetFeatureTopic),
                 ],
               ),
             ),
@@ -229,15 +208,13 @@ class VocabCapSheet extends ConsumerWidget {
                 if (onContinue != null) {
                   onContinue!();
                 } else {
-                  PaywallScreen.show(rootContext, source: source);
+                  PaywallScreen.show(rootContext, source: _source(tested));
                 }
               },
               child: Text(
                 tested
-                    ? copy('vocabCapTestedCta',
-                        l10n.vocabCapTestedCta(testedVocab),
-                        {'count': testedVocab})
-                    : copy('vocabCapSheetCta', l10n.vocabCapSheetCta),
+                    ? l10n.vocabCapTestedCta(testedVocab)
+                    : l10n.vocabCapSheetCta,
                 textAlign: TextAlign.center,
                 style:
                     const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
