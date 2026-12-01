@@ -14,7 +14,7 @@ env:
 
 jobs:
   build-ios:
-    runs-on: macos-26
+    runs-on: xcode-27
     environment: prod
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -142,7 +142,7 @@ jobs:
   # ビルド成功後にここだけ失敗した場合、"Re-run failed jobs" でこのジョブのみ再実行できる
   upload-ios:
     needs: build-ios
-    runs-on: macos-26
+    runs-on: xcode-27
     environment: prod
     steps:
       - name: Download IPA artifact
