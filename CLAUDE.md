@@ -110,7 +110,7 @@ SQLite (`thai_memo.db`) with tables: `sentences`, `word_breakdowns`, `generation
 ## Backend
 
 - Cloud Functions:
-  - `functions/go/` — Go 1.26: callable、生成、課金、通知、定期バッチの13関数
+  - `functions/go/` — Go 1.27: callable、生成、課金、通知、定期バッチの13関数
   - `functions/javascript/` — TypeScript (Node.js 22): `onUserCreate`、`deleteUserData` のAuthトリガー2関数
 - Terraform IaC in `terraform/` for GCP resources (2環境: tester/prod、backend configで切り替え)
 - Region: asia-northeast1 (Tokyo)

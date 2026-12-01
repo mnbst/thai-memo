@@ -1,6 +1,6 @@
 module github.com/mnbst/thai-memo/functions/go
 
-go 1.26.0
+go 1.27.0
 
 require (
 	cloud.google.com/go/firestore v1.22.0
