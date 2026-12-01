@@ -248,7 +248,7 @@ func BuildPrompt(
 	}
 	// 「- 長さ」は難易度制御の実体。外すと帯の差が消える。消さないこと。
 	sections = append(sections, fmt.Sprintf(
-		"【必須】難易度:\n- 語彙レベル: %s（%s）\n- 長さ: %s",
+		"【難易度】\n- 語彙レベル: %s（%s）\n- 長さ: %s",
 		diff.Label, diff.VocabHint, diff.Length))
 	if drama.Required != "" {
 		sections = append(sections, strings.TrimSpace(drama.Required))
