@@ -10,7 +10,6 @@ import '../../l10n/app_localizations.dart';
 import '../../data/models/syllable.dart';
 import '../../data/models/thai_sentence.dart';
 import '../../data/models/word_breakdown.dart';
-import '../../services/remote_copy.dart';
 import '../providers/daily_set_provider.dart';
 import '../providers/analytics_provider.dart';
 import '../providers/sentence_provider.dart';
@@ -1139,21 +1138,15 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             const SizedBox(height: 20),
             Text(
               midSet
-                  ? ref.copy(context, 'quotaUpsellTitleMidSet',
-                      l10n.quotaUpsellTitleMidSet,
-                      source: _quotaPaywallSource)
-                  : ref.copy(context, 'quotaUpsellTitle',
-                      l10n.quotaUpsellTitle(freeDailySets),
-                      source: _quotaPaywallSource,
-                      args: {'sets': freeDailySets}),
+                  ? l10n.quotaUpsellTitleMidSet
+                  : l10n.quotaUpsellTitle(freeDailySets),
               style: theme.textTheme.headlineSmall
                   ?.copyWith(fontWeight: FontWeight.w700),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
-              ref.copy(context, 'quotaUpsellBody', l10n.quotaUpsellBody,
-                  source: _quotaPaywallSource),
+              l10n.quotaUpsellBody,
               style: theme.textTheme.bodyLarge,
               textAlign: TextAlign.center,
             ),
@@ -1169,8 +1162,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                   source: _quotaPaywallSource,
                 ),
                 child: Text(
-                  ref.copy(context, 'quotaUpsellCta', l10n.quotaUpsellCta,
-                      source: _quotaPaywallSource),
+                  l10n.quotaUpsellCta,
                   style: const TextStyle(
                       fontSize: 16, fontWeight: FontWeight.w700),
                 ),

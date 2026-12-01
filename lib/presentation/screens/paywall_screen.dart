@@ -31,7 +31,6 @@ import '../../core/theme/app_colors.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/firebase_auth_service.dart';
 import '../../services/purchase_service.dart';
-import '../../services/remote_copy.dart';
 import '../providers/analytics_provider.dart';
 import '../providers/remaining_quota_provider.dart';
 import '../providers/subscription_provider.dart';
@@ -83,7 +82,6 @@ class PaywallScreen extends ConsumerStatefulWidget {
                 productLoaded:
                     container.read(subscriptionControllerProvider).product !=
                     null,
-                copyVersion: container.read(remoteCopyProvider).version,
               ),
             );
           }),
@@ -286,11 +284,6 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   /// 表題。アプリの主役の面と同じ深藍で、ここが特別な画面だと示す。
   Widget _buildHero(BuildContext context, _Offer offer) {
     final l10n = L10n.of(context);
-    // 呼び出し元が渡した一言（初回の「◯語アップ！」など）を優先し、無ければ
-    // サーバーが入口ごとに置いた一言を出す。
-    final lead =
-        widget.lead ??
-        ref.copyOptional(context, 'paywallLead', source: widget.source);
     return Theme(
       data: Theme.of(context).copyWith(colorScheme: AppColors.onIndigo),
       child: Builder(
@@ -307,9 +300,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (lead != null) ...[
+                  if (widget.lead != null) ...[
                     Text(
-                      lead,
+                      widget.lead!,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
@@ -326,19 +319,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                   // 「無料でおためし」を並べると、どちらが主役か分からなくなる。
                   Text(
                     offer.anyTrial
-                        ? ref.copy(
-                            context,
-                            'paywallTrialHeadline',
-                            l10n.paywallTrialHeadline(offer.headlineTrial!.days),
-                            source: widget.source,
-                            args: {'days': offer.headlineTrial!.days},
-                          )
-                        : ref.copy(
-                            context,
-                            'paywallTitle',
-                            l10n.paywallTitle,
-                            source: widget.source,
-                          ),
+                        ? l10n.paywallTrialHeadline(offer.headlineTrial!.days)
+                        : l10n.paywallTitle,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w700,
@@ -363,12 +345,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        ref.copy(
-          context,
-          'paywallTrialBadge',
-          L10n.of(context).paywallTrialBadge,
-          source: widget.source,
-        ),
+        L10n.of(context).paywallTrialBadge,
         style: Theme.of(context).textTheme.labelMedium
             ?.copyWith(fontWeight: FontWeight.w700, color: AppColors.indigo),
       ),
@@ -750,22 +727,10 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                             ).paywallChangeToMonthlyCta,
                           }
                         : offer.trial
-                        ? ref.copy(
-                            context,
-                            'paywallTrialCta',
-                            L10n.of(
-                              context,
-                            ).paywallTrialCta(offer.selectedTrial!.days),
-                            source: widget.source,
-                            args: {'days': offer.selectedTrial!.days},
-                          )
+                        ? L10n.of(context)
+                              .paywallTrialCta(offer.selectedTrial!.days)
                         : offer.hasChoice
-                        ? ref.copy(
-                            context,
-                            'paywallPurchaseCta',
-                            L10n.of(context).paywallPurchaseCta,
-                            source: widget.source,
-                          )
+                        ? L10n.of(context).paywallPurchaseCta
                         : L10n.of(context).paywallSubscribe,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,

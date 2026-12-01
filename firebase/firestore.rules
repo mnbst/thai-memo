@@ -205,14 +205,6 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // 課金導線の文言の差し替え（remote_copy.dart が読み、scripts/paywall_copy.py が書く）。
-    // 宣伝文だけで個人情報は入らない。サインイン前に開くペイウォールでも読めるよう、
-    // 読み取りは誰にでも許す。書き込みは管理用のスクリプト（Admin SDK）だけ。
-    match /app_copy/{docId} {
-      allow read: if true;
-      allow write: if false;
-    }
-
     // Legacy: notification_queue managed by Cloud Functions only
     match /notification_queue/{docId} {
       allow read, write: if false;

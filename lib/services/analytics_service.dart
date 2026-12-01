@@ -233,18 +233,13 @@ class AnalyticsService {
   /// [productLoaded] が false のとき購入ボタンは押せない（paywall_screen の
   /// `product == null` 分岐）。tap_paywall との差がそのまま「開いたが買えない」
   /// 数になるので、購入ボタン押下ゼロの原因切り分けに使う。
-  ///
-  /// [copyVersion] はサーバーから差し替えた文言の版（remote_copy.dart）。
-  /// 差し替えが無いときは送らない。文言ごとの購入率を比べるのに使う。
   Future<void> logPaywallView({
     required String source,
     required bool productLoaded,
-    String? copyVersion,
   }) async {
     await _logEvent('paywall_view', {
       'source': source,
       'product_loaded': productLoaded ? 'true' : 'false',
-      if (copyVersion != null) 'copy_version': copyVersion,
     });
   }
 

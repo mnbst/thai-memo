@@ -8,13 +8,10 @@
 //     --dart-define=SCREEN=paywall   # paywall / plan / trial / vocab_cap
 //     --dart-define=OUT=build/premium_copy/paywall.png \
 //     --dart-define=H=896            # 論理高さ
-//     --dart-define=COPY=path/to/copy.json  # サーバーの差し替え文言（scripts/paywall_copy.py と同じ形）
-//     --dart-define=SOURCE=sentence_quota_error  # ペイウォールの入口（入口ごとの文言を見る）
 //
 // 設定画面の金色ヒントは settings_screenshot.dart（PLAN=free）で撮る。
 // =============================================================================
 
-import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -38,7 +35,6 @@ import 'package:thai_memo/presentation/widgets/plan_compare_table.dart';
 import 'package:thai_memo/presentation/widgets/premium_trial_ended_dialog.dart';
 import 'package:thai_memo/presentation/widgets/vocab_cap_sheet.dart';
 import 'package:thai_memo/services/analytics_service.dart';
-import 'package:thai_memo/services/remote_copy.dart';
 
 const double _width = 414;
 final double _height =
@@ -48,11 +44,7 @@ const String _screen = String.fromEnvironment('SCREEN', defaultValue: 'paywall')
 const String _out = String.fromEnvironment('OUT',
     defaultValue: 'build/premium_copy/$_screen.png');
 
-const String _copy = String.fromEnvironment('COPY');
-const String _source =
-    String.fromEnvironment('SOURCE', defaultValue: 'screenshot');
-
-const List<String> _fallbacks = ['NotoSans_regular', 'NotoSansJP', 'AppleColorEmoji'];
+const List<String> _fallbacks = ['NotoSans_regular', 'NotoSansJP'];
 
 void main() {
   testWidgets('有料版の説明を撮る', (tester) async {
@@ -106,7 +98,7 @@ Widget _body() {
         body: SafeArea(child: VocabCapSheet()),
       );
     default:
-      return const PaywallScreen(source: _source);
+      return const PaywallScreen(source: 'screenshot');
   }
 }
 
@@ -122,13 +114,6 @@ Widget _host() {
       // 体験終了ダイアログの語彙スコア行が出るよう、上限を超えた測定値にする。
       vocabStatsProvider.overrideWith(
           (ref) => Stream.value(VocabStats(estimatedVocab: 450))),
-      if (_copy.isNotEmpty)
-        remoteCopyProvider.overrideWith(
-          (ref) => _FixedCopy(RemoteCopy.fromMap(
-            (jsonDecode(File(_copy).readAsStringSync()) as Map)
-                .cast<String, dynamic>(),
-          )),
-        ),
     ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -167,18 +152,11 @@ class _StubController extends SubscriptionController {
       );
 }
 
-class _FixedCopy extends RemoteCopyController {
-  _FixedCopy(RemoteCopy copy) : super(autoLoad: false) {
-    state = copy;
-  }
-}
-
 class _NoopAnalytics extends Fake implements AnalyticsService {
   @override
   Future<void> logPaywallView({
     required String source,
     required bool productLoaded,
-    String? copyVersion,
   }) async {}
 
   @override
@@ -192,29 +170,10 @@ ThemeData _themeWithFallbacks(ThemeData theme) {
     textTheme: theme.textTheme.apply(fontFamilyFallback: _fallbacks),
     primaryTextTheme:
         theme.primaryTextTheme.apply(fontFamilyFallback: _fallbacks),
-    // ボタンの文字は textStyle に字体の指定が無く、テストの既定の字体で豆腐になる。
-    filledButtonTheme:
-        FilledButtonThemeData(style: _buttonWithFallback(theme.filledButtonTheme.style)),
-    textButtonTheme:
-        TextButtonThemeData(style: _buttonWithFallback(theme.textButtonTheme.style)),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-        style: _buttonWithFallback(theme.elevatedButtonTheme.style)),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-        style: _buttonWithFallback(theme.outlinedButtonTheme.style)),
     appBarTheme: theme.appBarTheme.copyWith(
       titleTextStyle: withFallback(
         theme.appBarTheme.titleTextStyle ?? const TextStyle(),
       ),
-    ),
-  );
-}
-
-ButtonStyle _buttonWithFallback(ButtonStyle? style) {
-  final base = style ?? const ButtonStyle();
-  return base.copyWith(
-    textStyle: WidgetStateProperty.resolveWith(
-      (states) => (base.textStyle?.resolve(states) ?? const TextStyle())
-          .copyWith(fontFamily: 'NotoSans_700', fontFamilyFallback: _fallbacks),
     ),
   );
 }
@@ -249,8 +208,6 @@ Future<void> _loadFonts() async {
   }
   await load('MaterialIcons', _materialIconsCandidates(), firstOnly: true);
   await load('NotoSansJP', ['tools/x_post/fonts/NotoSansJP-Regular.otf']);
-  // 絵文字（🎉 など）。macOS の字体を使う。無ければ豆腐のまま。
-  await load('AppleColorEmoji', ['/System/Library/Fonts/Apple Color Emoji.ttc']);
 }
 
 List<String> _materialIconsCandidates() {

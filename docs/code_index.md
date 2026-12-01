@@ -414,9 +414,6 @@ lib/services/onboarding_progress_reporter.dart
 lib/services/onboarding_paywall.dart
 初回のペイウォールを最初のまとめクイズの「次のセットへ」で一度だけ出す（初回導線の終わりに端末へ保留を立てる）。スコアの伸びで見出しの一言を変える。
 
-lib/services/remote_copy.dart
-課金導線の文言を Firestore app_copy/paywall で差し替える（入口ごとの上書き・1日キャッシュ・無ければ ARB）。書き込みは scripts/paywall_copy.py。
-
 lib/services/daily_sentence_service.dart
 users/{uid}/sentences を updated_at の差分同期でローカルSQLiteへ反映する（配信・自分で生成した例文の取り込み、ほかの端末でのお気に入り・削除）。まっさらな端末だけ全件読む。未取り込みの配信セット（DailySentenceSet）を古い順に返す。`last_opened_at` と配信バックオフの段階リセット（開いたら毎日に戻す）も更新する。アカウント切替時は自分で生成した例文を取り込み直す（restoreHistory）。ユーザーが消した例文（deleted_sentences）は取り込まない。
 
@@ -1473,9 +1470,6 @@ UVM更新の再送キュー（溜める・古い順に送る・送っても無�
 
 test/services/quiz_stats_sync_test.dart
 クイズ累積統計のセッション加算（連続日数・遅れて届いた日付）と端末間の合算のテスト。
-
-test/services/remote_copy_test.dart
-課金導線の文言差し替えのテスト（入口ごとの上書き・差し込み・ARB への戻り・1日キャッシュ）。
 
 test/presentation/screens/today_screen_initial_state_test.dart
 起動直後（読み込み前・読み込み中）にサンプル例文を出さないことのテスト。
