@@ -163,6 +163,7 @@ class _NoopAnalytics extends Fake implements AnalyticsService {
   Future<void> logPaywallView({
     required String source,
     required bool productLoaded,
+    String? copyVersion,
   }) async {}
 
   @override

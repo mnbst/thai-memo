@@ -12,6 +12,7 @@ import '../../core/l10n/app_language.dart';
 import '../../core/notify_slots.dart';
 import '../../core/theme/app_colors.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/remote_copy.dart';
 import '../providers/auth_provider.dart';
 import '../providers/learning_data_reset_provider.dart';
 import '../providers/leaderboard_provider.dart';
@@ -185,7 +186,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.premiumHint1Title,
+                        ref.copy(context, 'premiumHint1Title',
+                            l10n.premiumHint1Title,
+                            source: 'settings_pitch'),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: const Color(0xFF7A5E22),
@@ -193,7 +196,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        l10n.premiumHint1Body,
+                        ref.copy(context, 'premiumHint1Body',
+                            l10n.premiumHint1Body,
+                            source: 'settings_pitch'),
                         style: theme.textTheme.bodySmall
                             ?.copyWith(color: const Color(0xFF8A7444)),
                       ),
