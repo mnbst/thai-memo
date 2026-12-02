@@ -14,6 +14,7 @@ import (
 	"cloud.google.com/go/firestore"
 
 	"github.com/mnbst/thai-memo/functions/go/internal/appver"
+	"github.com/mnbst/thai-memo/functions/go/internal/themefit"
 	"github.com/mnbst/thai-memo/functions/go/internal/uvm"
 )
 
@@ -361,6 +362,68 @@ type TargetWord struct {
 	// Medium は選定時に決めた媒体。空なら生成時に引く。場面の候補を採点する回は、
 	// 場面を使う媒体かを先に見るため選定時に決め、生成でも同じ媒体を使う。
 	Medium string
+
+	// sceneLinked は場面合致でショット（または媒体の例文）が付いた語。keepThemeWords が見る。
+	sceneLinked bool
+}
+
+// ThemeSpareWords はテーマ指定の回に、差し替え用に多めに引く語の数。
+// 場面に結び付かずテーマにも合わない語（themefit）を落とした穴をこれで埋める。
+const ThemeSpareWords = 3
+
+// keepThemeWords は場面合致のあと、テーマに合わない語を外す。
+//
+//	テーマ指定 : 場面に結び付いた語と、テーマに合う語（themefit）を先頭から count 本。
+//	             足りなければ外した語で埋める（例文が欠けるよりよい）。まとめたテーマで
+//	             場面の無い語は、中身のうち合うテーマに付け替える
+//	おまかせ   : 枠のテーマに合わない語はテーマを外し、LLM に任せる（語は落とさない）
+//
+// テーマ指定の回で、語を無理にテーマへ入れた文が出た（เล่นงาน × 買い物 →
+// 財布を擬人化した文、2026-12-02）。場面に結び付いた語は場面で自然に作れるので見ない。
+func keepThemeWords(out []TargetWord, choice TopicChoice, count int) []TargetWord {
+	if choice.Topic == "" {
+		for i := range out {
+			tw := &out[i]
+			if tw.sceneLinked || tw.Topic == "" || themefit.Fits(tw.Word, []string{tw.Topic}) {
+				continue
+			}
+			log.Printf("テーマに合わない語のテーマを外す word=%s topic=%s", tw.Word, tw.Topic)
+			tw.Topic = ""
+		}
+		return out
+	}
+	allowed := pinnedTopics(choice.Topic)
+	var keep, drop []TargetWord
+	for _, tw := range out {
+		if tw.sceneLinked {
+			keep = append(keep, tw)
+			continue
+		}
+		if tw.Group != "" {
+			// 場面の無い語は中身から一様に引いたテーマなので、合うテーマへ付け替える。
+			if !themefit.Fits(tw.Word, []string{tw.Topic}) {
+				for _, m := range allowed {
+					if themefit.Fits(tw.Word, []string{m}) {
+						tw.Topic = m
+						break
+					}
+				}
+			}
+		}
+		if themefit.Fits(tw.Word, []string{tw.Topic}) {
+			keep = append(keep, tw)
+		} else {
+			drop = append(drop, tw)
+		}
+	}
+	for _, tw := range drop {
+		log.Printf("テーマに合わない語を外す word=%s topic=%s", tw.Word, tw.Topic)
+	}
+	if len(keep) < count {
+		log.Printf("テーマに合う語が足りない。合わない語で埋める keep=%d count=%d", len(keep), count)
+		keep = append(keep, drop[:min(len(drop), count-len(keep))]...)
+	}
+	return keep[:min(len(keep), count)]
 }
 
 // SelectTargetWords はテーマを決めたうえで UVM からターゲット語を選ぶ
@@ -430,13 +493,19 @@ func (s *TargetWordSelector) selectTargetWords(
 	if matched {
 		if choice.Topic != "" {
 			allowed := pinnedTopics(choice.Topic)
-			req.Prefer = func(w string) bool { return s.Scenes.HasScene(w, allowed, SceneZPinned) }
+			req.Prefer = func(w string) bool {
+				return s.Scenes.HasScene(w, allowed, SceneZPinned) || themefit.Fits(w, allowed)
+			}
+			// 場面に結び付かずテーマにも合わない語は使わない（keepThemeWords）。差し替え用に多めに引く。
+			req.Count = count + ThemeSpareWords
 		} else {
 			choice.Slots = s.omakaseTopics(choice.Pool, count)
 			req.PreferEach = make([]func(string) bool, len(choice.Slots))
 			for i, topic := range choice.Slots {
 				allowed := []string{topic}
-				req.PreferEach[i] = func(w string) bool { return s.Scenes.HasScene(w, allowed, SceneZPinned) }
+				req.PreferEach[i] = func(w string) bool {
+					return s.Scenes.HasScene(w, allowed, SceneZPinned) || themefit.Fits(w, allowed)
+				}
 			}
 			req.SkipTopicMatch = true
 		}
@@ -450,7 +519,7 @@ func (s *TargetWordSelector) selectTargetWords(
 		return nil, ErrNoTargetWords
 	}
 	if matched {
-		return s.assignScenes(ctx, words, choice, strParam(params, "medium")), nil
+		return keepThemeWords(s.assignScenes(ctx, words, choice, strParam(params, "medium")), choice, count), nil
 	}
 
 	out, err := assignTopics(ctx, words, topic, choice, s.Session.Emb)
@@ -531,6 +600,7 @@ func (s *TargetWordSelector) assignScenes(
 			}
 		} else if pick, ok := s.Scenes.PickScene(w, topics, minZ); ok {
 			tw.Topic, tw.ShotID = pick.Topic, pick.ShotID
+			tw.sceneLinked = true
 		}
 		out[i] = tw
 	}
@@ -538,6 +608,7 @@ func (s *TargetWordSelector) assignScenes(
 		for i, pick := range s.chooseScenes(ctx, all, words) {
 			if pick.ShotID != "" {
 				out[i].Topic, out[i].ShotID = pick.Topic, pick.ShotID
+				out[i].sceneLinked = true
 			}
 		}
 	}

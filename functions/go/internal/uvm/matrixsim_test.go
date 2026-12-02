@@ -73,6 +73,11 @@ type simUser struct {
 	themeDay      int
 	themeGen      int
 
+	// テーマに合う語だけを出題する案（themefiltersim_test.go）。eligible が nil なら絞らない。
+	eligible    map[int]bool // テーマに合う rank
+	eligSorted  []int        // eligible を rank 順に並べたもの（compressEst 用）
+	compressEst bool         // 推定の窓をテーマに合う語だけで数える（合わない rank を飛ばす）
+
 	// --- 世界側（ユーザーの実際の振る舞い）のつまみ ---
 	worldSlip  float64   // 知っている語を落とす確率（誤タップ・読み違い）
 	worldGuess float64   // >0 ならヒント無しの実際の推測率をこの値にする
@@ -168,6 +173,10 @@ func (u *simUser) sync() {
 		u.est = max(0, EstimateVocabAt(entries, u.est, u.floor, u.dynCutoff))
 		return
 	}
+	if u.compressEst {
+		u.est = u.estimateCompressed(entries)
+		return
+	}
 	u.est = max(0, EstimateVocab(entries, u.est, u.floor))
 }
 
@@ -191,6 +200,19 @@ func (u *simUser) generate(learningQuiz bool) {
 	var cands []Candidate
 	for r := lo; r <= min(hi, simMaxRank); r++ {
 		cands = append(cands, Candidate{Word: fmt.Sprintf("w%d", r), Rank: r})
+	}
+	if u.eligible != nil {
+		// 合う語だけにする。帯に1語も無ければ前方へ広げて探す。
+		var keep []Candidate
+		for ext := 0; len(keep) == 0 && ext <= 300; ext += 20 {
+			keep = keep[:0]
+			for r := lo; r <= min(hi+ext, simMaxRank); r++ {
+				if u.eligible[r] {
+					keep = append(keep, Candidate{Word: fmt.Sprintf("w%d", r), Rank: r})
+				}
+			}
+		}
+		cands = keep
 	}
 	if len(cands) == 0 {
 		return

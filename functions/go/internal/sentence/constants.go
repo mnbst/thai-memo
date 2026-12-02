@@ -263,3 +263,6 @@ func cloneAny(v any) any {
 // 書かせると訳が名前のまま（シーイウは…）にならず一人称になる（BL 8ショット×5文で
 // 自称の文の一人称訳 39% → 92%、2026-11-30）。値は荒れる（ผม が入る等）ので生成後に消す。
 const SpeakerSelfWordsField = "speaker_self_words"
+
+// TopicLabelEN はテーマの英語ラベル（括弧の例示つき）。無ければ空。cmd/themefit が LLM へ渡す。
+func TopicLabelEN(topic string) string { return topicLabelsEN[topic] }
