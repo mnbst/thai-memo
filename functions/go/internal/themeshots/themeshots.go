@@ -24,6 +24,7 @@ import (
 	"math"
 	"math/rand"
 	"os"
+	"strings"
 	"sync"
 
 	"github.com/mnbst/thai-memo/functions/go/internal/embeddings"
@@ -228,14 +229,14 @@ func (b *Builder) intn(n int) int {
 // medium が会話以外で、そのテーマにその媒体の例文（writtenShots）があればそちらを付ける。
 // 無ければ会話のショットを付け、媒体を対面の会話に戻す。
 func (b *Builder) BuildShotSection(topic string, targetWords []string, medium string) sentence.DramaSection {
-	if section, ok := b.writtenSection(topic, medium); ok {
+	if section, ok := b.writtenSection(topic, medium, targetWords); ok {
 		return section
 	}
 	id := b.PickShot(topic, targetWords)
 	if id == "" {
 		return sentence.DramaSection{}
 	}
-	section := b.shotSection(topic, id)
+	section := b.shotSection(topic, id, targetWords)
 	section.Scene, section.ShotID = shotScene[id], id
 	return section
 }
@@ -243,7 +244,12 @@ func (b *Builder) BuildShotSection(topic string, targetWords []string, medium st
 // ShotSection は選定時に場面合致で決めたショットの断片を返す（premium）。
 // 媒体の例文は BuildShotSection と同じく先に見る。shotID が空なら雰囲気の数文を付ける。
 func (b *Builder) ShotSection(topic, shotID, medium string) sentence.DramaSection {
-	if section, ok := b.writtenSection(topic, medium); ok {
+	return b.ShotSectionFor(topic, shotID, medium, nil)
+}
+
+// ShotSectionFor は ShotSection に出題語を渡す形。参考例に語が入っているかで使い方の行を変える。
+func (b *Builder) ShotSectionFor(topic, shotID, medium string, targetWords []string) sentence.DramaSection {
+	if section, ok := b.writtenSection(topic, medium, targetWords); ok {
 		return section
 	}
 	if shotID == "" {
@@ -252,7 +258,7 @@ func (b *Builder) ShotSection(topic, shotID, medium string) sentence.DramaSectio
 	if shots[shotID] == "" {
 		return sentence.DramaSection{}
 	}
-	section := b.shotSection(topic, shotID)
+	section := b.shotSection(topic, shotID, targetWords)
 	section.Scene, section.ShotID = shotScene[shotID], shotID
 	return section
 }
@@ -284,22 +290,40 @@ func (b *Builder) moodSection(topic string) sentence.DramaSection {
 	}
 }
 
+// shotUseRule は参考例の使い方の行。参考例にターゲット単語が入っていればそのまま使ってよい
+// （作り変えると場面とずれた文になる。11-30 のプール確認）。入っていなければ内容は使わせない。
+// 使ってよいままだと、参考例の内容を残して語を継ぎ足し、意味のつながらない文になる
+// （ให้เยอะมากเลย＋ตกหลุมรัก → ให้เยอะมากจนตกหลุมรัก＝量が多すぎて恋に落ちた。
+// 内容とのつながりを条件にする1行を足しても 5文中2文が同じ形、2026-12-02）。
+func shotUseRule(text string, targetWords []string) string {
+	for _, w := range targetWords {
+		if w != "" && strings.Contains(text, w) {
+			return "- 参考タイ語例はそのまま使ってよい。変えるときは同じ場面の1文にし、" +
+				"参考例の語を部分的に差し替えて別の意味の語を作らない\n"
+		}
+	}
+	return "- 参考タイ語例にはターゲット単語が無い。参考例の内容（何について言っているか）は使わず、" +
+		"言い回しだけ参考にして、ターゲット単語が中心の同じ場面の1文を作る。" +
+		"参考例の語を部分的に差し替えて別の意味の語を作らない\n"
+}
+
 // writtenSection は会話以外の媒体の例文の断片。そのテーマにその媒体の例文が無ければ false。
-func (b *Builder) writtenSection(topic, medium string) (sentence.DramaSection, bool) {
+func (b *Builder) writtenSection(topic, medium string, targetWords []string) (sentence.DramaSection, bool) {
 	texts := writtenShots[topic][medium]
 	if len(texts) == 0 {
 		return sentence.DramaSection{}, false
 	}
+	text := texts[b.intn(len(texts))]
 	return sentence.DramaSection{
-		Context:  "- 参考タイ語例（言い回しの参考。この1文のみ）: " + texts[b.intn(len(texts))] + "\n",
-		Required: "- 参考タイ語例はそのまま使ってよい。変えるときは、参考例の語を部分的に差し替えて別の意味の語を作らない\n",
+		Context:  "- 参考タイ語例（言い回しの参考。この1文のみ）: " + text + "\n",
+		Required: shotUseRule(text, targetWords),
 		Medium:   medium,
 	}, true
 }
 
 // shotSection は会話のショット1つを参考例文にした断片を返す。
 // 場面の行は、具体的な状況（shotSituation）があればそれを、無ければ場面名を置く。
-func (b *Builder) shotSection(topic, id string) sentence.DramaSection {
+func (b *Builder) shotSection(topic, id string, targetWords []string) sentence.DramaSection {
 	situation := shotScene[id]
 	if s, ok := shotSituation[id]; ok {
 		situation = s
@@ -325,8 +349,7 @@ func (b *Builder) shotSection(topic, id string) sentence.DramaSection {
 		Relation:   rel,
 		Context: "- 場面: " + situation + "\n" + roles +
 			"- 参考タイ語例（話し言葉の言い回しの参考。この1文のみ）: " + shots[id] + "\n",
-		Required: "- 参考タイ語例はそのまま使ってよい。変えるときは同じ場面の1文にし、" +
-			"参考例の語を部分的に差し替えて別の意味の語を作らない\n" +
+		Required: shotUseRule(shots[id], targetWords) +
 			politeness +
 			"- 場面がターゲット単語と合わなければ場面は落とし、ターゲット単語が字義どおり出てくる" + topicShots[topic].fallback + "にする\n",
 	}
@@ -384,7 +407,7 @@ func (b *Builder) BuildSceneSection(topic, scene string) sentence.DramaSection {
 	if len(in) == 0 {
 		return sentence.DramaSection{}
 	}
-	return b.shotSection(topic, in[b.intn(len(in))])
+	return b.shotSection(topic, in[b.intn(len(in))], nil)
 }
 
 // useShotRelation はショットの関係（shotRelation）を抽選の代わりに使うか。

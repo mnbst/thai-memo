@@ -364,7 +364,7 @@ type ShotBuilder interface {
 // （場面合致の回）。themeshots.Builder が実装する。
 type shotSectioner interface {
 	// shotID が空なら媒体の例文、無ければテーマのショットを雰囲気として返す。
-	ShotSection(topic, shotID, medium string) DramaSection
+	ShotSectionFor(topic, shotID, medium string, targetWords []string) DramaSection
 }
 
 // dramaSectioner は BL のショット ID からドラマのブロックを作る。bldrama.Builder が実装する。
@@ -394,7 +394,7 @@ type Service struct {
 // プロンプトを自前で組む cmd/pilot・cmd/gencorpus もこれを通す。
 func (s *Service) SceneSection(resolved *ResolvedParams, targetWords []string) DramaSection {
 	if resolved.SceneMatched {
-		return s.matchedSection(resolved)
+		return s.matchedSection(resolved, targetWords)
 	}
 	if resolved.Topic == Topics[15] {
 		resolved.Medium = Media[0].Name
@@ -425,7 +425,7 @@ func (s *Service) SceneSection(resolved *ResolvedParams, targetWords []string) D
 // matchedSection は場面合致の回（premium）のブロック。選定時に決めたショットを
 // そのまま使い、ここでは引き直さない。ショットが無ければ語と合わない1文は付けず、
 // テーマのショットを雰囲気として数文付ける（BL はドラマの場面が大事なので付けない）。会話以外の媒体の例文は従来どおり媒体で付ける。
-func (s *Service) matchedSection(resolved *ResolvedParams) DramaSection {
+func (s *Service) matchedSection(resolved *ResolvedParams, targetWords []string) DramaSection {
 	resolved.SubTheme = ""
 	if resolved.Topic == Topics[15] {
 		resolved.Medium = Media[0].Name
@@ -446,7 +446,7 @@ func (s *Service) matchedSection(resolved *ResolvedParams) DramaSection {
 		resolved.Medium = Media[0].Name
 		return DramaSection{}
 	}
-	section := sh.ShotSection(resolved.Topic, resolved.ShotID, resolved.Medium)
+	section := sh.ShotSectionFor(resolved.Topic, resolved.ShotID, resolved.Medium, targetWords)
 	resolved.ApplyShotRelation(section)
 	if section.Medium != "" {
 		resolved.Medium = section.Medium
