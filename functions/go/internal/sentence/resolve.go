@@ -77,6 +77,17 @@ func (r *Resolver) DrawMedium(topic string) string {
 	return drawMedium(topic, rand.Intn)
 }
 
+// mediumFor は key_word が word の回の媒体を決める。書き言葉の語（IsWrittenWord）は
+// 対面の会話だと硬く浮く（ดั่ง・ใด・ตราบใดที่、2026-12-02）ので解説・紹介文にする。
+// BL は会話に固定。テーマに解説文の参考例文が無ければ、生成時に会話へ戻る（BuildShotSection）。
+// それ以外は drawMedium で引く。
+func mediumFor(word, topic string, intn func(int) int) string {
+	if topic != BLTopic && IsWrittenWord(word) {
+		return Media[1].Name
+	}
+	return drawMedium(topic, intn)
+}
+
 // drawMedium は topic の重みで Media を1つ引く（選定時にも使う。TargetWord.Medium）。
 func drawMedium(topic string, intn func(int) int) string {
 	total := 0
@@ -141,7 +152,15 @@ func (r *Resolver) Resolve(
 	// 文が載る媒体（2026-10-07 追加）。書き言葉の文体はここからしか出ない。
 	resolved.Medium = strParam(params, "medium")
 	if resolved.Medium == "" {
-		resolved.Medium = r.DrawMedium(resolved.Topic)
+		word := ""
+		if len(targetWords) > 0 {
+			word = targetWords[0]
+		}
+		intn := rand.Intn
+		if r.Rand != nil {
+			intn = r.Rand.Intn
+		}
+		resolved.Medium = mediumFor(word, resolved.Topic, intn)
 	}
 
 	// 場面合致の回（premium）は選定時に決めたショットを使い、サブテーマは引かない

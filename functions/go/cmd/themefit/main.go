@@ -38,7 +38,15 @@ func main() {
 	out := flag.String("out", "internal/themefit/theme_fit.json", "出力先")
 	rankPath := flag.String("rank", "../../scripts/corpus/freq_rank_top10000.json", "freq_rank_top10000.json")
 	conc := flag.Int("c", 12, "同時実行数")
+	neutral := flag.String("neutral", "", "API を呼ばず、表からテーマを選ばない語の一覧（Go ファイル）をここへ書き出す")
 	flag.Parse()
+
+	if *neutral != "" {
+		if err := writeNeutral(*out, *neutral); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 
 	raw, err := os.ReadFile(*rankPath)
 	if err != nil {

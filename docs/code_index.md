@@ -1074,7 +1074,10 @@ functions/go/internal/thainlp/enrich.go
 word_breakdownへの音節分割・発音・品詞の付与（nlp.py:enrich_with_nlp）と品詞ラベルの英訳。
 
 functions/go/internal/sentence/resolve.go
-生成パラメータの確定（テーマ候補のゲート・時制と関係の抽選・サブテーマ選出）。
+生成パラメータの確定（テーマ候補のゲート・時制と関係の抽選・サブテーマ選出）。書き言葉の語は媒体を解説・紹介文にする（mediumFor）。
+
+functions/go/internal/sentence/written_words.go
+書き言葉の語の判定（語クラス formal と、Codex で選んだ64語）。key_word がこれなら解説・紹介文で作る。
 
 functions/go/internal/sentence/timeframe.go
 語が自然に置ける時点（time_frames.json、Jevで事前判定）から時制の候補を絞る。
@@ -1133,8 +1136,14 @@ functions/go/internal/uvm/themefiltersim_test.go
 functions/go/internal/themefit/themefit.go
 語 × 個別テーマの適合表（theme_fit.json、Gemini Decisions で事前採点）を引く。テーマ指定の回で場面に結び付かない語を落とすのに使う。
 
+functions/go/internal/themefit/neutral_data.go
+テーマを選ばない語の一覧（生成物）。Fits が表を見ずに通す。
+
 functions/go/cmd/themefit/main.go
 語 × テーマの適合表（internal/themefit/theme_fit.json）を Gemini Decisions で作り直す。
+
+functions/go/cmd/themefit/neutral.go
+-neutral で、品詞（接続詞・副詞等）と表の点の平らさからテーマを選ばない語を選び neutral_data.go を書き出す。
 
 functions/go/internal/sentence/theme_keep_test.go
 テーマ指定の回にテーマに合わない語を外す・まとめたテーマの付け替え・おまかせでテーマを外すテスト。
