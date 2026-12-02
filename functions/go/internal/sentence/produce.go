@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/mnbst/thai-memo/functions/go/internal/themefit"
 	"log"
 	"math/rand"
 	"sync"
@@ -518,7 +519,14 @@ func pickCached(
 	ctx context.Context, bank CachedSentences, tw TargetWord, l lang.Lang, strictTopic bool,
 	skip map[string]bool,
 ) (*Sentence, string, error) {
+	// premium（場面合致）は、語がテーマに合わない組の在庫を使わない。在庫には語を
+	// 無理にテーマへ入れた文がある（เล่นงาน × 買い物 → 財布を擬人化した文）。
+	// LLM で場面つきに作り直させる。free は在庫が無いと生成が増えるので従来どおり。
+	unfit := func(topic string) bool { return tw.Matched && !themefit.Fits(tw.Word, []string{topic}) }
 	if tw.Group == "" {
+		if strictTopic && unfit(tw.Topic) {
+			return nil, tw.Topic, nil
+		}
 		cached, err := bank.Pick(ctx, tw.Word, l, tw.Topic, strictTopic)
 		return cached, tw.Topic, err
 	}
@@ -526,6 +534,9 @@ func pickCached(
 	var sentences []*Sentence
 	var topics []string
 	for _, t := range TopicGroups[tw.Group] {
+		if unfit(t) {
+			continue
+		}
 		cached, err := bank.Pick(ctx, tw.Word, l, t, true)
 		if err != nil {
 			return nil, tw.Topic, err
