@@ -25,10 +25,23 @@ var tableJSON []byte
 // DefaultThreshold 以上（0〜1）の語を、そのテーマに合う語とする。
 const DefaultThreshold = 0.4
 
+const romance = "恋愛・男女関係（告白、デート、甘い言葉、遠距離、別れ、仲直り）"
+
 // thresholds は DefaultThreshold から変えるテーマ。礼儀作法は目視で合う語の4割を
-// 落としていたので下げる（11語中4語、2026-12-02）。
+// 落としていたので下げる（11語中4語、2026-12-02）。恋愛は 0.4〜0.59 の語の大半が
+// 恋愛の会話に合わない（วิทยาศาสตร์・หุ้น・วัว・ไต・อุโมงค์ 等）ので上げる。3000位までで
+// 場面に結び付かない語のうち約320語が恋愛から外れる（2026-12-02）。
 var thresholds = map[string]float64{
 	"礼儀作法（ワイの使い分け、敬語、タブー、食事マナー、贈り物）": 0.3,
+	romance: 0.6,
+}
+
+// allowed は閾値に届かなくても、そのテーマに合うとする語（目視で合うとした語）。
+var allowed = map[string]map[string]bool{
+	romance: {
+		"อันตราย": true, "ฐานะ": true, "อุปสรรค": true, // อันตรายต่อใจ・身分違い・恋の障害
+		"ดวงจันทร์": true, "ซากุระ": true, "เปียโน": true,
+	},
 }
 
 type table struct {
@@ -88,6 +101,9 @@ func Fits(word string, topics []string) bool {
 		i, ok := t.topic[topic]
 		if !ok || i >= len(row) {
 			continue
+		}
+		if allowed[topic][word] {
+			return true
 		}
 		th := DefaultThreshold
 		if v, ok := thresholds[topic]; ok {
