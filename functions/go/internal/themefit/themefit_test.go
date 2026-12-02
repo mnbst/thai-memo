@@ -24,6 +24,8 @@ func TestFits(t *testing.T) {
 		{"อันตราย", []string{romanceT}, true},      // 58点だが許可リストで残す
 		{"พิซซ่า", []string{romanceT}, true},       // 95点
 		{"ไม่มีในตาราง", []string{shopping}, true}, // 表に無い語は落とさない
+		{"มัน", []string{shopping}, true},          // 33点だが機能語は表を見ない
+		{"คง", []string{romanceT}, true},           // 53点（恋愛は 0.6 未満を外す）だが機能語
 		{"เล่นงาน", []string{"無いテーマ"}, true},       // 表に無いテーマも同じ
 	}
 	for _, c := range cases {

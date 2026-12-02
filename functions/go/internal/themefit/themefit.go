@@ -17,6 +17,8 @@ import (
 	"encoding/json"
 	"log"
 	"sync"
+
+	"github.com/mnbst/thai-memo/functions/go/internal/wordclass"
 )
 
 //go:embed theme_fit.json
@@ -91,7 +93,15 @@ func Known(word string, topics []string) bool {
 
 // Fits は word が topics（まとめたテーマなら中身の個別テーマ）のどれかに合うか。
 // 表に無い語・テーマは合うとする（判断できない語を落とさない）。
+//
+// 機能語（wordclass.IsFunctionWord）は表を見ずに合うとする。話題を持たない語は
+// 「その話題で言うか」の問いで点がぶれ、どのテーマでも使える มัน・เลย・คง・อาจ が
+// 0.2〜0.4 で落ちていた。機能語は全て頻度300位前後までで、プロンプトの機能語の手順
+// （テーマの文を先に作って入れる）で作る（2026-12-02）。
 func Fits(word string, topics []string) bool {
+	if wordclass.IsFunctionWord(word) {
+		return true
+	}
 	if !Known(word, topics) {
 		return true
 	}
