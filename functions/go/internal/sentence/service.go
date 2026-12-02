@@ -28,6 +28,25 @@ func CompactYamok(text string) string {
 	return reSpaceBeforeYamok.ReplaceAllString(text, "ๆ")
 }
 
+// MergeLoneYamok は word_breakdown で単独の語になった ๆ を直前の語へつなぐ。
+//
+// LLM は分解で แปลก／ๆ と分けることがあり、発音は語ごとに作るため ๆ 単独は
+// 発音が「ๆ」のまま残る（2026-12-02、prod プールに 11本）。直前の語とつなげば
+// แปลกๆ → plɛ̀ɛk-plɛ̀ɛk と読める。意味・注記は直前の語のものを残す。
+// key_word との照合は ๆ の有無を同一視するので（MatchWord）、つないでも崩れない。
+func MergeLoneYamok(words []Word) []Word {
+	out := make([]Word, 0, len(words))
+	for _, w := range words {
+		if strings.TrimSpace(w.Word) == "ๆ" && len(out) > 0 {
+			prev := &out[len(out)-1]
+			prev.Word = strings.TrimSpace(prev.Word) + "ๆ"
+			continue
+		}
+		out = append(out, w)
+	}
+	return out
+}
+
 // StripSpaces は Python の "".join(text.split())。空白を全て落とす。
 func StripSpaces(text string) string {
 	return strings.Join(pystr.Split(text), "")

@@ -495,17 +495,66 @@ func wordParse(sylLst []string, pronun map[string][]string) (string, error) {
 		return "<Fail>" + strings.Join(sylLst, sylSep) + "</Fail>", nil
 	}
 
-	outx := strings.Join(words, wordSep)
-	outx = strings.ReplaceAll(outx, "~ๆ", "|ๆ")
-	outx += "<tr/>"
-
 	outp := make([]string, 0, len(words))
 	for _, wx := range words {
 		outp = append(outp, selectPhones(ps, pronun, strings.Split(wx, sylSep)))
 	}
+	words, outp = splitYamokCompounds(words, outp)
+
+	outx := strings.Join(words, wordSep)
+	outx = strings.ReplaceAll(outx, "~ๆ", "|ๆ")
+	outx += "<tr/>"
 	outx += strings.Join(outp, wordSep)
 
 	// ๆ の直前語を複製する
 	outx = reMaiyamokFind.ReplaceAllString(outx, "$1$2"+wordSep+"$2")
 	return outx, nil
+}
+
+// splitYamokCompounds は ๆ の直前の語が「名詞＋形容詞」の複合語（ใจเย็น・น้ำเย็น）なら、
+// 形容詞の音節を別の語に切り出す。ๆ は直前の語を丸ごと複製するので、切らないと
+// ใจเย็นๆ が jai-yen-jai-yen になる（正しくは jai-yen-yen）。
+//
+// 1語の名詞・形容詞（ธรรมดา・ปกติ・ธรรมชาติ・อะไร・เรียบร้อย）は丸ごと繰り返すのが正しく、
+// 後ろの音節が形容詞でない・前が名詞でないので切られない。
+// words と phones は同じ長さで、phones の各要素は音節を sylSep でつないだもの。
+func splitYamokCompounds(words, phones []string) ([]string, []string) {
+	if !strings.Contains(strings.Join(words, ""), "ๆ") {
+		return words, phones
+	}
+	var ow, op []string
+	for i, w := range words {
+		syls := strings.Split(w, sylSep)
+		ph := strings.Split(phones[i], sylSep)
+		base, bph := syls, ph
+		trail := ""
+		switch {
+		case len(syls) > 1 && syls[len(syls)-1] == "ๆ":
+			base, bph, trail = syls[:len(syls)-1], ph[:len(ph)-1], sylSep+"ๆ"
+		case i+1 < len(words) && strings.HasPrefix(words[i+1], "ๆ"):
+		default:
+			ow, op = append(ow, w), append(op, phones[i])
+			continue
+		}
+		if len(base) < 2 || len(ph) != len(syls) || !isNounAdjCompound(base) {
+			ow, op = append(ow, w), append(op, phones[i])
+			continue
+		}
+		n := len(base) - 1
+		ow = append(ow, strings.Join(base[:n], sylSep), base[n]+trail)
+		op = append(op, strings.Join(bph[:n], sylSep), bph[n]+strings.Replace(trail, "ๆ", ph[len(ph)-1], 1))
+	}
+	return ow, op
+}
+
+// isNounAdjCompound は音節列が「名詞（代名詞）＋形容詞1音節」に分かれるかを返す。
+func isNounAdjCompound(syls []string) bool {
+	head := strings.Join(syls[:len(syls)-1], "")
+	last := syls[len(syls)-1]
+	hp, err := POSJapanese(head)
+	if err != nil || (hp != "名詞" && hp != "代名詞") {
+		return false
+	}
+	lp, err := POSJapanese(last)
+	return err == nil && lp == "形容詞"
 }
