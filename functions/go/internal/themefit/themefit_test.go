@@ -26,6 +26,8 @@ func TestFits(t *testing.T) {
 		{"ไม่มีในตาราง", []string{shopping}, true}, // 表に無い語は落とさない
 		{"มัน", []string{shopping}, true},          // 33点だが機能語は表を見ない
 		{"คง", []string{romanceT}, true},           // 53点（恋愛は 0.6 未満を外す）だが機能語
+		{"เสียที", []string{shopping}, true},       // 機能語の一覧に無いが、テーマを選ばない語
+		{"คุก", []string{shopping}, false},         // 点は平らだが名詞なのでテーマを選ばない語にしない
 		{"เล่นงาน", []string{"無いテーマ"}, true},       // 表に無いテーマも同じ
 	}
 	for _, c := range cases {

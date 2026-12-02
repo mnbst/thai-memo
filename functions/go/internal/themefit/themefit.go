@@ -98,8 +98,11 @@ func Known(word string, topics []string) bool {
 // 「その話題で言うか」の問いで点がぶれ、どのテーマでも使える มัน・เลย・คง・อาจ が
 // 0.2〜0.4 で落ちていた。機能語は全て頻度300位前後までで、プロンプトの機能語の手順
 // （テーマの文を先に作って入れる）で作る（2026-12-02）。
+//
+// 機能語の一覧に無い文法語（ตอนที่・แห่ง・อยู่แล้ว 等）も、テーマを選ばない語
+// （neutralWords、基準は cmd/themefit/neutral.go）なら同じく通す。
 func Fits(word string, topics []string) bool {
-	if wordclass.IsFunctionWord(word) {
+	if wordclass.IsFunctionWord(word) || neutralWords[word] {
 		return true
 	}
 	if !Known(word, topics) {

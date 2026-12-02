@@ -321,7 +321,7 @@ func (s *TargetWordSelector) FreshSceneTarget(
 	if c, ok := s.fitter(); ok {
 		cands := c.PickScenesExcept(word, pinnedTopics(topic), SceneZPinned, used, unknown, SceneFitCandidates)
 		var keep []ScenePick
-		keep, medium = s.sceneMedium(c, cands, "")
+		keep, medium = s.sceneMedium(c, cands, word, "")
 		// 合う場面が残らなければ作り直さない（使っていない場面の無い語と同じ扱い）。
 		// 媒体の例文で作る回も、場面を変えて作り直す意味が無いので作り直さない。
 		pick = s.chooseScenes(context.Background(), [][]ScenePick{keep}, []string{word})[0]
@@ -593,7 +593,7 @@ func (s *TargetWordSelector) assignScenes(
 		}
 		if fit {
 			cs := cands.PickScenes(w, topics, minZ, SceneFitCandidates)
-			all[i], tw.Medium = s.sceneMedium(cands, cs, medium)
+			all[i], tw.Medium = s.sceneMedium(cands, cs, w, medium)
 			if len(cs) > 0 && len(all[i]) == 0 {
 				// 媒体の例文で作る。場面は使わないので採点せず、テーマだけ従来の1つ目に揃える。
 				tw.Topic = cs[0].Topic
@@ -615,14 +615,14 @@ func (s *TargetWordSelector) assignScenes(
 	return out
 }
 
-// sceneMedium は候補の回の媒体を決め（medium が空なら1つ目の候補のテーマで抽選）、
-// その媒体で場面を使う候補だけを返す。候補が無ければ媒体も決めない（生成時に引く）。
-func (s *TargetWordSelector) sceneMedium(c SceneCandidates, cs []ScenePick, medium string) ([]ScenePick, string) {
+// sceneMedium は語 word の候補の回の媒体を決め（medium が空なら1つ目の候補のテーマで
+// mediumFor）、その媒体で場面を使う候補だけを返す。候補が無ければ媒体も決めない（生成時に引く）。
+func (s *TargetWordSelector) sceneMedium(c SceneCandidates, cs []ScenePick, word, medium string) ([]ScenePick, string) {
 	if len(cs) == 0 {
 		return nil, medium
 	}
 	if medium == "" {
-		medium = drawMedium(cs[0].Topic, s.intn)
+		medium = mediumFor(word, cs[0].Topic, s.intn)
 	}
 	var keep []ScenePick
 	for _, p := range cs {
