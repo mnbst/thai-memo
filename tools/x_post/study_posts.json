@@ -122,7 +122,7 @@
   {
     "id": "guide_wo_topic",
     "kind": "guide",
-    "text": "タイ語は「話題」が先、説明が後🗣\n\nทัวร์นี้ คนเยอะ\nツアー この｜人 多い\n＝このツアーは人が多い\n\n日本語の「〜は」に近い並び。場所や「この〇〇」が話題になりやすいです。",
+    "text": "タイ語は「話題」が先、説明が後🗣\n\nทัวร์นี้ คนเยอะ\nthua níi khon yə́\nツアー この｜人 多い\n＝このツアーは人が多い\n\n日本語の「〜は」に近い並び。場所や「この〇〇」が話題になりやすいです。",
     "image": {
       "screen": "word_order",
       "from": "を文の最初に置く"
@@ -132,7 +132,7 @@
   {
     "id": "guide_wo_modifier",
     "kind": "guide",
-    "text": "タイ語は、日本語の語順をひっくり返すと大体合う🔄\n\nบ้านใหญ่\n家 大きい → 大きい家\n\nบ้านของฉัน\n家 の 私 → 私の家\n\n説明する語は後ろ。บ้านใหญ่ だけで「家は大きい」という文にもなります。",
+    "text": "タイ語は、日本語の語順をひっくり返すと大体合う🔄\n\nบ้านใหญ่ bâan yài\n家 大きい → 大きい家\n\nบ้านของฉัน bâan khɔ̌ɔng chǎn\n家 の 私 → 私の家\n\n説明する語は後ろ。บ้านใหญ่ だけで「家は大きい」という文にもなります。",
     "image": {
       "screen": "word_order",
       "from": "名詞を説明する語は後ろ"
@@ -142,7 +142,7 @@
   {
     "id": "guide_wo_count",
     "kind": "guide",
-    "text": "「この2匹の猫」をタイ語にすると、順番が全部逆🐈🐈\n\nแมว สอง ตัว นี้\n猫 → 2 → 匹 → この\n\nแมวตัวหนึ่ง（猫 匹 1）は「1匹の猫」より「ある猫」の意味に。",
+    "text": "「この2匹の猫」をタイ語にすると、順番が全部逆🐈🐈\n\nแมว สอง ตัว นี้\nmɛɛw sɔ̌ɔng tua níi\n猫 → 2 → 匹 → この\n\nแมวตัวหนึ่ง mɛɛw tua nʉ̀ng（猫 匹 1）は「1匹の猫」より「ある猫」の意味に。",
     "image": {
       "screen": "word_order",
       "from": "数える・指すときは"
@@ -152,7 +152,7 @@
   {
     "id": "guide_wo_negation",
     "kind": "guide",
-    "text": "ไม่ได้ の位置で意味が変わる⚠️\n\nไม่ได้ไป＝行かなかった\nไปไม่ได้＝行けない\n\n動詞の前なら「実際にはしなかった」、後ろなら「できない」。",
+    "text": "ไม่ได้ mâi dâai の位置で意味が変わる⚠️\n\nไม่ได้ไป mâi dâai pai＝行かなかった\nไปไม่ได้ pai mâi dâai＝行けない\n\n動詞の前なら「実際にはしなかった」、後ろなら「できない」。",
     "image": {
       "screen": "word_order",
       "from": "打ち消したい語句の前"
@@ -162,7 +162,7 @@
   {
     "id": "guide_wo_question",
     "kind": "guide",
-    "text": "タイ語の疑問文は、答えの位置に疑問詞を置くだけ❓\n\nคุณกินอะไร\nあなた 食べる 何＝何を食べる？\n\nไปไหน\n行く どこ＝どこ行く？\n\nはい・いいえで答える質問は、最後に ไหม を付けます。",
+    "text": "タイ語の疑問文は、答えの位置に疑問詞を置くだけ❓\n\nคุณกินอะไร khun kin à-rai\nあなた 食べる 何＝何を食べる？\n\nไปไหน pai nǎi\n行く どこ＝どこ行く？\n\nはい・いいえで答える質問は、最後に ไหม mǎi を付けます。",
     "image": {
       "screen": "word_order",
       "from": "疑問詞は答えが入る場所に"
@@ -172,7 +172,7 @@
   {
     "id": "guide_wo_tense",
     "kind": "guide",
-    "text": "タイ語の動詞は形が変わらない。時は前後の語で表す⏰\n\nจะ＋動詞＝これから〜する\nกำลัง＋動詞＝〜している\nเคย＋動詞＝〜したことがある\n動詞＋แล้ว＝もう〜した\n\nกินข้าวแล้ว＝もうご飯を食べた",
+    "text": "タイ語の動詞は形が変わらない。時は前後の語で表す⏰\n\nจะ jà＋動詞＝これから〜する\nกำลัง kam-lang＋動詞＝〜している\nเคย khəəi＋動詞＝〜したことがある\n動詞＋แล้ว lɛ́ɛw＝もう〜した\n\nกินข้าวแล้ว kin khâaw lɛ́ɛw＝もうご飯を食べた",
     "image": {
       "screen": "word_order",
       "from": "いつのことかを表す語"
@@ -182,7 +182,7 @@
   {
     "id": "guide_wo_polite",
     "kind": "guide",
-    "text": "ครับ・ค่ะ は文のいちばん最後🙏\n\nกินไหมคะ＝食べますか？\nอร่อยนะคะ＝おいしいですね\n\nไหม・แล้ว・นะ よりさらに後ろ。\n女性は質問と นะ の後だけ คะ（高い声）になります。",
+    "text": "ครับ khráp・ค่ะ khâ は文のいちばん最後🙏\n\nกินไหมคะ kin mǎi khá＝食べますか？\nอร่อยนะคะ à-ròi ná khá＝おいしいですね\n\nไหม mǎi・แล้ว lɛ́ɛw・นะ ná よりさらに後ろ。\n女性は質問と นะ の後だけ คะ khá（高い声）になります。",
     "image": {
       "screen": "word_order",
       "from": "丁寧の語尾は一番最後"
@@ -192,7 +192,7 @@
   {
     "id": "guide_wo_relative",
     "kind": "guide",
-    "text": "「私が好きな店」は、タイ語だと「店 ที่ 私 好き」🏪\n\nร้านที่ฉันชอบ\n\n文で名詞を説明するときも、説明は後ろ。\n名詞の後に ที่ を置いて、説明を続けるだけです。",
+    "text": "「私が好きな店」は、タイ語だと「店 ที่ thîi 私 好き」🏪\n\nร้านที่ฉันชอบ\nráan thîi chǎn chɔ̂ɔp\n\n文で名詞を説明するときも、説明は後ろ。\n名詞の後に ที่ を置いて、説明を続けるだけです。",
     "image": {
       "screen": "word_order",
       "from": "文で説明するときは"
@@ -202,7 +202,7 @@
   {
     "id": "guide_wo_preposition",
     "kind": "guide",
-    "text": "「友達と」は、タイ語だと「と友達」👫\n\nไปกับเพื่อน＝行く と 友達\nแมวอยู่บนโต๊ะ＝猫 いる 上 机\n\nกับ（〜と）・ใน（〜の中）・บน（〜の上）は名詞の前。日本語の助詞と逆です。",
+    "text": "「友達と」は、タイ語だと「と友達」👫\n\nไปกับเพื่อน pai kàp phʉ̂an＝行く と 友達\nแมวอยู่บนโต๊ะ mɛɛw yùu bon tó＝猫 いる 上 机\n\nกับ kàp（〜と）・ใน nai（〜の中）・บน bon（〜の上）は名詞の前。日本語の助詞と逆です。",
     "image": {
       "screen": "word_order",
       "from": "などは名詞の前"
@@ -212,7 +212,7 @@
   {
     "id": "guide_wo_very",
     "kind": "guide",
-    "text": "「とても」は最後に言う😋\n\nอาหารนี้อร่อยมาก\n料理 この おいしい とても\n＝この料理はとてもおいしい\n\nมาก（とても）・จริงๆ（本当に）・นิดหน่อย（少し）は形容詞や動詞の後ろ。",
+    "text": "「とても」は最後に言う😋\n\nอาหารนี้อร่อยมาก\naa-hǎan níi à-ròi mâak\n料理 この おいしい とても\n＝この料理はとてもおいしい\n\nมาก mâak（とても）・จริงๆ jing-jing（本当に）・นิดหน่อย nít-nɔ̀i（少し）は形容詞や動詞の後ろ。",
     "image": {
       "screen": "word_order",
       "from": "「少し」は後ろ"
@@ -222,7 +222,7 @@
   {
     "id": "guide_wo_compare",
     "kind": "guide",
-    "text": "比べるときは「形容詞＋กว่า＋相手」🌡\n\nวันนี้ร้อนกว่าเมื่อวาน\n今日 暑い より 昨日\n＝今日は昨日より暑い\n\n「一番〜」は形容詞の後ろに ที่สุด。\nอันนี้ดีที่สุด＝これが一番いい",
+    "text": "比べるときは「形容詞＋กว่า kwàa＋相手」🌡\n\nวันนี้ร้อนกว่าเมื่อวาน\nwan-níi rɔ́ɔn kwàa mʉ̂a-waan\n今日 暑い より 昨日\n＝今日は昨日より暑い\n\n「一番〜」は形容詞の後ろに ที่สุด thîi-sùt。\nอันนี้ดีที่สุด an-níi dii thîi-sùt＝これが一番いい",
     "image": {
       "screen": "word_order",
       "from": "比べるときは"
@@ -232,7 +232,7 @@
   {
     "id": "guide_wo_want_can",
     "kind": "guide",
-    "text": "「〜したい」は前、「できる」は後ろ🇹🇭\n\nฉันอยากกินส้มตำ\n私 したい 食べる ソムタム\n\nฉันพูดภาษาไทยได้\n私 話す タイ語 できる\n\nอยาก・ต้อง・ควร は動詞の前、ได้ は最後です。",
+    "text": "「〜したい」は前、「できる」は後ろ🇹🇭\n\nฉันอยากกินส้มตำ\nchǎn yàak kin sôm-tam\n私 したい 食べる ソムタム\n\nฉันพูดภาษาไทยได้\nchǎn phûut phaa-sǎa thai dâai\n私 話す タイ語 できる\n\nอยาก yàak・ต้อง tɔ̂ng・ควร khuan は動詞の前、ได้ dâai は最後です。",
     "image": {
       "screen": "word_order",
       "from": "「できる」は後ろ"
@@ -242,7 +242,7 @@
   {
     "id": "guide_wo_serial",
     "kind": "guide",
-    "text": "タイ語は動詞を起きる順に並べるだけ🛒\n\nไปซื้อของ\n行く 買う 物＝買い物に行く\n\nเอาน้ำมา\n取る 水 来る＝水を持ってくる\n\n「て」も「に」も要りません。",
+    "text": "タイ語は動詞を起きる順に並べるだけ🛒\n\nไปซื้อของ pai sʉ́ʉ khɔ̌ɔng\n行く 買う 物＝買い物に行く\n\nเอาน้ำมา aw náam maa\n取る 水 来る＝水を持ってくる\n\n「て」も「に」も要りません。",
     "image": {
       "screen": "word_order",
       "from": "動詞はそのまま続けて並べる"
@@ -252,7 +252,7 @@
   {
     "id": "guide_script_consonants",
     "kind": "guide",
-    "text": "タイ文字の子音には、全部「名前」がある🐔🥚🐍\n\nก กอ ไก่（ก の 鶏）\nข ขอ ไข่（ข の 卵）\nง งอ งู（ง の 蛇）\n\n似た音の字を言い分けるための名前。まず ก・ข・ค・ง あたりから覚えると、ほかの字も覚えやすい。",
+    "text": "タイ文字の子音には、全部「名前」がある🐔🥚🐍\n\nก กอ ไก่ kɔɔ kài（ก の 鶏）\nข ขอ ไข่ khɔ̌ɔ khài（ข の 卵）\nง งอ งู ngɔɔ nguu（ง の 蛇）\n\n似た音の字を言い分けるための名前。まず ก・ข・ค・ง あたりから覚えると、ほかの字も覚えやすい。",
     "image": {
       "screen": "script",
       "from": "2. よく使う子音"
@@ -315,17 +315,17 @@
   {
     "id": "guide_wo_fronted",
     "kind": "guide",
-    "text": "「この報告書、明日使える？」は、タイ語でも報告書から言う📄\n\nรายงาน นี้ พรุ่งนี้ ใช้ ได้ ไหม\n報告書 → この → 明日 → 使う → できる → ？\n\nนี้・นั้น で特定した、話に出ている物は文頭に出して「それについて」言えます。",
+    "text": "「この報告書、明日使える？」は、タイ語でも報告書から言う📄\n\nรายงาน นี้ พรุ่งนี้ ใช้ ได้ ไหม\nraai-ngaan níi phrûng-níi chái dâai mǎi\n報告書 → この → 明日 → 使う → できる → ？\n\nนี้ níi・นั้น nán で特定した、話に出ている物は文頭に出して「それについて」言えます。",
     "image": {
       "screen": "word_order",
       "from": "特定した物を話題にして"
     },
-    "text_en": "\"This report—can we use it tomorrow?\" Thai puts the report first too📄\n\nรายงาน นี้ พรุ่งนี้ ใช้ ได้ ไหม\nraai-ngaan níi phrûng-níi chái dâai mǎi\nreport → this → tomorrow → use → can → ?\n\nSomething already pinned down with นี้ or นั้น can go first as the topic."
+    "text_en": "\"This report—can we use it tomorrow?\" Thai puts the report first too📄\n\nรายงาน นี้ พรุ่งนี้ ใช้ ได้ ไหม\nraai-ngaan níi phrûng-níi chái dâai mǎi\nreport → this → tomorrow → use → can → ?\n\nSomething already pinned down with นี้ níi or นั้น nán can go first as the topic."
   },
   {
     "id": "guide_wo_svo",
     "kind": "guide",
-    "text": "「ご飯を食べる」は、タイ語だと「食べる ご飯」🍚\n\nผม กิน ข้าว\n私 → 食べる → ご飯\n\n動詞は「何を」より前。日本語と逆です。分かりきった「私」「ご飯」はよく省かれ、กิน だけでも通じます。",
+    "text": "「ご飯を食べる」は、タイ語だと「食べる ご飯」🍚\n\nผม กิน ข้าว\nphǒm kin khâaw\n私 → 食べる → ご飯\n\n動詞は「何を」より前。日本語と逆です。分かりきった「私」「ご飯」はよく省かれ、กิน kin だけでも通じます。",
     "image": {
       "screen": "word_order",
       "from": "話題の後は"
@@ -335,7 +335,7 @@
   {
     "id": "guide_wo_time_place",
     "kind": "guide",
-    "text": "「明日」は文頭か文末、「バンコクで」は動詞の後ろ🗓️\n\nพรุ่งนี้ ผม จะ ไป เชียงใหม่\n明日 → 私 → 予定 → 行く → チェンマイ\n\nผม ทำงาน ที่ กรุงเทพฯ\n私 → 働く → で → バンコク",
+    "text": "「明日」は文頭か文末、「バンコクで」は動詞の後ろ🗓️\n\nพรุ่งนี้ ผม จะ ไป เชียงใหม่\nphrûng-níi phǒm jà pai chiang-mài\n明日 → 私 → 予定 → 行く → チェンマイ\n\nผม ทำงาน ที่ กรุงเทพฯ\nphǒm tham-ngaan thîi krung-thêep\n私 → 働く → で → バンコク",
     "image": {
       "screen": "word_order",
       "from": "時を表す語は文頭か文末"
@@ -345,17 +345,17 @@
   {
     "id": "guide_wo_result_verb",
     "kind": "guide",
-    "text": "「全部食べる」「食べ終わる」は、กิน の後ろに1語足すだけ🍽️\n\nกิน หมด 全部食べる\nกิน เสร็จ 食べ終わる\nกิน ต่อ 食べ続ける\n\n後ろの動詞が、動作の結果や続きを表します。",
+    "text": "「全部食べる」「食べ終わる」は、กิน kin の後ろに1語足すだけ🍽️\n\nกิน หมด kin mòt 全部食べる\nกิน เสร็จ kin sèt 食べ終わる\nกิน ต่อ kin tɔ̀ɔ 食べ続ける\n\n後ろの動詞が、動作の結果や続きを表します。",
     "image": {
       "screen": "word_order",
       "from": "後ろの動詞で結果"
     },
-    "text_en": "\"Eat it all,\" \"finish eating,\" \"keep eating\": just add one word after กิน🍽️\n\nกิน หมด kin mòt eat it all\nกิน เสร็จ kin sèt finish eating\nกิน ต่อ kin tɔ̀ɔ keep eating\n\nThe second verb shows the result or continuation."
+    "text_en": "\"Eat it all,\" \"finish eating,\" \"keep eating\": just add one word after กิน kin🍽️\n\nกิน หมด kin mòt eat it all\nกิน เสร็จ kin sèt finish eating\nกิน ต่อ kin tɔ̀ɔ keep eating\n\nThe second verb shows the result or continuation."
   },
   {
     "id": "guide_wo_repeat",
     "kind": "guide",
-    "text": "タイ語の「ๆ」は、前の語をもう一度読む記号🔁\n\nลองๆ ดู ちょっと試してみる\nเดินๆ หยุดๆ 歩いたり止まったり\nดูๆ ไป ก่อน とりあえず様子を見る\n\nเด็กๆ（子どもたち）のように名詞も重ねます。",
+    "text": "タイ語の「ๆ」は、前の語をもう一度読む記号🔁\n\nลองๆ ดู lɔɔng-lɔɔng duu ちょっと試してみる\nเดินๆ หยุดๆ dəən-dəən yùt-yùt 歩いたり止まったり\nดูๆ ไป ก่อน duu-duu pai kɔ̀ɔn とりあえず様子を見る\n\nเด็กๆ dèk-dèk（子どもたち）のように名詞も重ねます。",
     "image": {
       "screen": "word_order",
       "from": "同じ動詞を重ねる"
@@ -365,12 +365,12 @@
   {
     "id": "guide_wo_tips",
     "kind": "guide",
-    "text": "タイ語の並び替え、迷ったらこの順で考える🧩\n\n1. 動作・状態の語を探す\n2.「だれが」はその前、「何を」「どこへ」は後ろ\n3. 説明する語・数・นี้・มาก は説明される語の後ろ\n4. ไหม・นะ・ครับ/ค่ะ は最後",
+    "text": "タイ語の並び替え、迷ったらこの順で考える🧩\n\n1. 動作・状態の語を探す\n2.「だれが」はその前、「何を」「どこへ」は後ろ\n3. 説明する語・数・นี้ níi・มาก mâak は説明される語の後ろ\n4. ไหม mǎi・นะ ná・ครับ khráp/ค่ะ khâ は最後",
     "image": {
       "screen": "word_order",
       "from": "並び替えのコツ"
     },
-    "text_en": "Stuck putting a Thai sentence in order? Try these steps🧩\n\n1. Find the action or state word\n2. Who does it goes before; what or where goes after\n3. Describers, numbers, นี้ and มาก follow what they describe\n4. ไหม, นะ, ครับ/ค่ะ go last"
+    "text_en": "Stuck putting a Thai sentence in order? Try these steps🧩\n\n1. Find the action or state word\n2. Who does it goes before; what or where goes after\n3. Describers, numbers, นี้ níi and มาก mâak follow what they describe\n4. ไหม mǎi, นะ ná, ครับ khráp/ค่ะ khâ go last"
   },
   {
     "id": "tip_tone_suay",
@@ -381,7 +381,7 @@
   {
     "id": "tip_mai_pen_rai",
     "kind": "tip",
-    "text": "タイで一番聞く言葉、ไม่เป็นไร（マイペンライ）🙏\n\n「大丈夫」「気にしないで」「どういたしまして」まで、これ1つ。\n\nぶつかっても、遅れても、お礼を言われても、マイペンライ。",
+    "text": "タイで一番聞く言葉、ไม่เป็นไร mâi pen rai（マイペンライ）🙏\n\n「大丈夫」「気にしないで」「どういたしまして」まで、これ1つ。\n\nぶつかっても、遅れても、お礼を言われても、マイペンライ。",
     "text_en": "The phrase you'll hear everywhere in Thailand: ไม่เป็นไร (mâi pen rai)🙏\n\nIt can mean \"It's okay,\" \"Don't worry,\" or even \"You're welcome.\"\n\nA bump, a delay, or a thank-you—the same phrase works for them all."
   },
   {
@@ -399,13 +399,13 @@
   {
     "id": "tip_classifier",
     "kind": "tip",
-    "text": "タイ語にも「〜本」「〜枚」がある📏\n\nคน khon 人\nตัว tua 動物・服\nอัน an 小物\n\nหมาสองตัว＝犬 2 匹\n\n仕組みは日本語と同じで、置く場所が後ろなだけ。",
+    "text": "タイ語にも「〜本」「〜枚」がある📏\n\nคน khon 人\nตัว tua 動物・服\nอัน an 小物\n\nหมาสองตัว mǎa sɔ̌ɔng tua＝犬 2 匹\n\n仕組みは日本語と同じで、置く場所が後ろなだけ。",
     "text_en": "Thai uses classifier words for counting too📏\n\nคน khon people\nตัว tua animals／clothes\nอัน an small objects\n\nหมาสองตัว mǎa sɔ̌ɔng tua＝dog two classifier\n\nThe classifier comes after the number: noun＋number＋classifier."
   },
   {
     "id": "tip_price",
     "kind": "tip",
-    "text": "市場で一番使うひとこと🛍\n\nอันนี้เท่าไร\nan-níi thâw rài\n＝これいくら？\n\n最後に ครับ／คะ を付ければ丁寧に。\n聞き取れなかったら電卓を差し出すのも定番です。",
+    "text": "市場で一番使うひとこと🛍\n\nอันนี้เท่าไร\nan-níi thâw rài\n＝これいくら？\n\n最後に ครับ khráp／คะ khá を付ければ丁寧に。\n聞き取れなかったら電卓を差し出すのも定番です。",
     "text_en": "The most useful phrase at a market🛍\n\nอันนี้เท่าไร\nan-níi thâw rài\n＝How much is this?\n\nAdd ครับ khráp／คะ khá at the end to be polite. If you miss the answer, handing over a calculator is completely normal."
   },
   {
@@ -429,7 +429,7 @@
   {
     "id": "tip_polite_ending",
     "kind": "tip",
-    "text": "女性の丁寧な語尾 ค่ะ、質問のときだけ形が変わる⚠️\n\n答える：ค่ะ khâ（下がる）\n聞く：คะ khá（高い）\n\nกินไหมคะ＝食べますか？\nกินแล้วค่ะ＝もう食べました\n\n男性は ครับ のままでOK。",
+    "text": "女性の丁寧な語尾 ค่ะ khâ、質問のときだけ形が変わる⚠️\n\n答える：ค่ะ khâ（下がる）\n聞く：คะ khá（高い）\n\nกินไหมคะ kin mǎi khá＝食べますか？\nกินแล้วค่ะ kin lɛ́ɛw khâ＝もう食べました\n\n男性は ครับ khráp のままでOK。",
     "text_en": "The polite ending ค่ะ (khâ) changes form when a woman asks a question⚠️\n\nAnswering: ค่ะ khâ (falling)\nAsking: คะ khá (high)\n\nกินไหมคะ kin mǎi khá＝Would you like to eat?\nกินแล้วค่ะ kin lɛ́ɛw khâ＝I've already eaten\n\nFor men, ครับ (khráp) stays the same."
   },
   {
@@ -447,13 +447,13 @@
   {
     "id": "tip_kin_khaaw",
     "kind": "tip",
-    "text": "タイの「こんにちは」代わりのひとこと🍚\n\nกินข้าวหรือยัง\nkin khâaw rʉ̌ʉ yang\n＝ご飯食べた？\n\n本当に食事の誘いとは限りません。「食べたよ」なら กินแล้ว で返せばOK。",
+    "text": "タイの「こんにちは」代わりのひとこと🍚\n\nกินข้าวหรือยัง\nkin khâaw rʉ̌ʉ yang\n＝ご飯食べた？\n\n本当に食事の誘いとは限りません。「食べたよ」なら กินแล้ว kin lɛ́ɛw で返せばOK。",
     "text_en": "A Thai alternative to saying \"How are you?\"🍚\n\nกินข้าวหรือยัง\nkin khâaw rʉ̌ʉ yang\n＝Have you eaten yet?\n\nIt isn't always a literal meal invitation. If you have eaten, simply answer กินแล้ว (kin lɛ́ɛw)."
   },
   {
     "id": "tip_aroi",
     "kind": "tip",
-    "text": "タイ料理を食べたら、まずこれ😋\n\nอร่อย à-ròi＝おいしい\nอร่อยมาก＝とてもおいしい\n\nマー（mâak）を後ろに付けるだけ。お店の人がかなり喜んでくれます。",
+    "text": "タイ料理を食べたら、まずこれ😋\n\nอร่อย à-ròi＝おいしい\nอร่อยมาก à-ròi mâak＝とてもおいしい\n\nマー（mâak）を後ろに付けるだけ。お店の人がかなり喜んでくれます。",
     "text_en": "Eating Thai food? Say this first😋\n\nอร่อย à-ròi＝delicious\nอร่อยมาก à-ròi mâak＝very delicious\n\nJust add \"mahk\" (mâak) at the end. The people at the restaurant will love hearing it."
   },
   {
@@ -465,7 +465,7 @@
   {
     "id": "tip_chai_mai",
     "kind": "tip",
-    "text": "タイ語の「はい」は、質問の動詞で答える🙆\n\nใช่ไหม châi mǎi＝そうですか？\n→ ใช่ châi＝そうです\n\nไปไหม＝行く？\n→ ไป＝行く\n→ ไม่ไป＝行かない\n\n「はい」の一語より、動詞をくり返すのが自然です。",
+    "text": "タイ語の「はい」は、質問の動詞で答える🙆\n\nใช่ไหม châi mǎi＝そうですか？\n→ ใช่ châi＝そうです\n\nไปไหม pai mǎi＝行く？\n→ ไป pai＝行く\n→ ไม่ไป mâi pai＝行かない\n\n「はい」の一語より、動詞をくり返すのが自然です。",
     "text_en": "In Thai, answer a yes-or-no question with its verb🙆\n\nใช่ไหม châi mǎi＝Is that right?\n→ ใช่ châi＝That's right\n\nไปไหม pai mǎi＝Are you going?\n→ ไป pai＝I'm going\n→ ไม่ไป mâi pai＝I'm not going\n\nRepeating the verb sounds more natural than using one universal word for \"yes.\""
   },
   {
@@ -489,14 +489,14 @@
   {
     "id": "tip_songkran",
     "kind": "tip",
-    "text": "タイのお正月は4月🎉\n\nสงกรานต์ sǒngkraan（ソンクラーン）\n毎年4月13〜15日\n\n水をかけ合って新年を祝うお祭り。\n街中で水をかけられても、笑って สุขสันต์วันสงกรานต์（ソンクラーンおめでとう）。",
+    "text": "タイのお正月は4月🎉\n\nสงกรานต์ sǒngkraan（ソンクラーン）\n毎年4月13〜15日\n\n水をかけ合って新年を祝うお祭り。\n街中で水をかけられても、笑って สุขสันต์วันสงกรานต์ sùk-sǎn wan sǒngkraan（ソンクラーンおめでとう）。",
     "text_en": "Thai New Year is in April🎉\n\nสงกรานต์ sǒngkraan (Songkran)\nEvery year, April 13–15\n\nIt's a festival where people splash water to celebrate the new year. If you get soaked in the street, smile and say สุขสันต์วันสงกรานต์ sùk-sǎn wan sǒngkraan (Happy Songkran!)."
   },
   {
     "id": "tip_loy_krathong",
     "kind": "tip",
-    "text": "タイの灯篭流し「ローイクラトン」🏮\n\nลอยกระทง lɔɔi kràthong\nลอย＝浮かべる\nกระทง＝灯篭\n\n陰暦12月の満月の夜、川に灯篭を流して水の精霊に感謝します。",
-    "text_en": "Thailand's floating-lantern festival: Loy Krathong🏮\n\nลอยกระทง lɔɔi kràthong\nลอย＝float\nกระทง＝floating basket\n\nOn the full moon of the 12th lunar month, people float decorated baskets on rivers to thank the water spirits."
+    "text": "タイの灯篭流し「ローイクラトン」🏮\n\nลอยกระทง lɔɔi kràthong\nลอย lɔɔi＝浮かべる\nกระทง kràthong＝灯篭\n\n陰暦12月の満月の夜、川に灯篭を流して水の精霊に感謝します。",
+    "text_en": "Thailand's floating-lantern festival: Loy Krathong🏮\n\nลอยกระทง lɔɔi kràthong\nลอย lɔɔi＝float\nกระทง kràthong＝floating basket\n\nOn the full moon of the 12th lunar month, people float decorated baskets on rivers to thank the water spirits."
   },
   {
     "id": "tip_cluster",
@@ -609,8 +609,8 @@
   {
     "id": "tip_o_nam",
     "kind": "tip",
-    "text": "読まない อ で声調が変わる単語は4つだけ4️⃣\n\nอยู่ yùu いる\nอย่า yàa 〜するな\nอย่าง yàang 〜のように\nอยาก yàak 〜したい\n\n覚え方は อย่าอยู่อย่างอยาก（ない物ねだりで暮らすな）。",
-    "text_en": "Only four words use a silent อ to change the tone4️⃣\n\nอยู่ yùu be／stay\nอย่า yàa don't\nอย่าง yàang like／kind\nอยาก yàak want to\n\nA handy memory phrase: อย่าอยู่อย่างอยาก (Don't live in want)."
+    "text": "読まない อ で声調が変わる単語は4つだけ4️⃣\n\nอยู่ yùu いる\nอย่า yàa 〜するな\nอย่าง yàang 〜のように\nอยาก yàak 〜したい\n\n覚え方は อย่าอยู่อย่างอยาก yàa yùu yàang yàak（ない物ねだりで暮らすな）。",
+    "text_en": "Only four words use a silent อ to change the tone4️⃣\n\nอยู่ yùu be／stay\nอย่า yàa don't\nอย่าง yàang like／kind\nอยาก yàak want to\n\nA handy memory phrase: อย่าอยู่อย่างอยาก yàa yùu yàang yàak (Don't live in want)."
   },
   {
     "id": "tip_sabaai",
@@ -621,8 +621,8 @@
   {
     "id": "tip_jai_words",
     "kind": "tip",
-    "text": "ใจ jai（心）でできた言葉が多い❤️\n\nใจดี jai dii 優しい\nใจร้อน jai rɔ́ɔn 短気（心が熱い）\nใจเย็น jai yen 落ち着いた（心が涼しい）\nเสียใจ sǐa jai 残念・悲しい\n\n「ใจเย็นๆ」は「落ち着いて」の定番。",
-    "text_en": "Lots of Thai words are built from ใจ jai (heart)❤️\n\nใจดี jai dii kind\nใจร้อน jai rɔ́ɔn short-tempered (hot heart)\nใจเย็น jai yen calm (cool heart)\nเสียใจ sǐa jai sorry／sad\n\nใจเย็นๆ is the go-to phrase for \"Calm down.\""
+    "text": "ใจ jai（心）でできた言葉が多い❤️\n\nใจดี jai dii 優しい\nใจร้อน jai rɔ́ɔn 短気（心が熱い）\nใจเย็น jai yen 落ち着いた（心が涼しい）\nเสียใจ sǐa jai 残念・悲しい\n\n「ใจเย็นๆ jai yen yen」は「落ち着いて」の定番。",
+    "text_en": "Lots of Thai words are built from ใจ jai (heart)❤️\n\nใจดี jai dii kind\nใจร้อน jai rɔ́ɔn short-tempered (hot heart)\nใจเย็น jai yen calm (cool heart)\nเสียใจ sǐa jai sorry／sad\n\nใจเย็นๆ jai yen yen is the go-to phrase for \"Calm down.\""
   },
   {
     "id": "tip_na",
@@ -657,8 +657,8 @@
   {
     "id": "tip_order",
     "kind": "tip",
-    "text": "屋台で「大盛り」は พิเศษ phísèet（特別）🍜\n\nพิเศษ phísèet 大盛り\nไม่เผ็ด mâi phèt 辛くしないで\nใส่ไข่ดาว sài khài daao 目玉焼きのせて\nเอากลับบ้าน ao klàp bâan 持ち帰り\n\nพิเศษ は店によって具や麺が増え、追加料金になることが多いです。",
-    "text_en": "At Thai food stalls, \"large\" is พิเศษ phísèet (special)🍜\n\nพิเศษ phísèet large／extra\nไม่เผ็ด mâi phèt not spicy\nใส่ไข่ดาว sài khài daao add a fried egg\nเอากลับบ้าน ao klàp bâan to go (lit. take home)\n\nWith พิเศษ, many shops add more meat or noodles for a small extra charge."
+    "text": "屋台で「大盛り」は พิเศษ phísèet（特別）🍜\n\nพิเศษ phísèet 大盛り\nไม่เผ็ด mâi phèt 辛くしないで\nเอาไข่ดาวด้วย ao khài daao dûai 目玉焼きのせて\nเอากลับบ้าน ao klàp bâan 持ち帰り\n\nพิเศษ は店によって具や麺が増え、追加料金になることが多いです。",
+    "text_en": "At Thai food stalls, \"large\" is พิเศษ phísèet (special)🍜\n\nพิเศษ phísèet large／extra\nไม่เผ็ด mâi phèt not spicy\nเอาไข่ดาวด้วย ao khài daao dûai add a fried egg\nเอากลับบ้าน ao klàp bâan to go (lit. take home)\n\nWith พิเศษ, most shops add more meat or noodles for a bit extra."
   },
   {
     "id": "tip_day_colors",
@@ -675,8 +675,8 @@
   {
     "id": "tip_tham_pen",
     "kind": "tip",
-    "text": "「ทำเป็น」は置く場所で意味が変わる🤔\n\nทำอาหารเป็น tham aahǎan pen 料理ができる\nทำเป็นใจดี tham pen jai dii いい人のふりをする\nทำเป็นไม่รู้ tham pen mâi rúu 知らないふりをする\n\n動詞のあとの เป็น は「やり方を知っていてできる」。ทำเป็น＋様子は「〜のふり」で、皮肉っぽく聞こえます。",
-    "text_en": "ทำเป็น changes meaning depending on where it goes🤔\n\nทำอาหารเป็น tham aahǎan pen can cook\nทำเป็นใจดี tham pen jai dii pretend to be nice\nทำเป็นไม่รู้ tham pen mâi rúu pretend not to know\n\nเป็น after a verb means \"know how to do it.\" When ทำเป็น comes before a word describing someone's manner, it means \"pretend to be...\", often with a sarcastic tone."
+    "text": "「ทำเป็น tham pen」は置く場所で意味が変わる🤔\n\nทำอาหารเป็น tham aahǎan pen 料理ができる\nทำเป็นใจดี tham pen jai dii いい人のふりをする\nทำเป็นไม่รู้ tham pen mâi rúu 知らないふりをする\n\n動詞の後の เป็น pen は「やり方を知っていてできる」。ทำเป็น＋様子は「〜のふり」で皮肉っぽい。",
+    "text_en": "ทำเป็น tham pen: the meaning depends on position🤔\n\nทำอาหารเป็น tham aahǎan pen can cook\nทำเป็นใจดี tham pen jai dii pretend to be nice\nทำเป็นไม่รู้ tham pen mâi rúu pretend not to know\n\nเป็น pen after a verb: \"know how to.\" ทำเป็น before a description: \"pretend,\" often sarcastic."
   },
   {
     "id": "feature_daily",
@@ -1060,8 +1060,8 @@
   {
     "id": "tip_mai_mai",
     "kind": "tip",
-    "text": "タイ人も笑う早口言葉「マイ・マイ・マイ・マイ・マイ」🔥\n\nไม้ใหม่ไม่ไหม้ไหม\nmái mài mâi mâi mǎi\n新しい木は燃えないの？\n\nไม้ 木／ใหม่ 新しい／ไม่ 〜ない／ไหม้ 燃える／ไหม 〜か？\n全部「マイ」、違いは声調だけ。",
-    "text_en": "A Thai tongue twister that's just \"mai\" five times🔥\n\nไม้ใหม่ไม่ไหม้ไหม\nmái mài mâi mâi mǎi\nDoesn't new wood burn?\n\nไม้ wood／ใหม่ new／ไม่ not／ไหม้ burn／ไหม question\nAll \"mai\"—only the tones differ."
+    "text": "タイ人も笑う早口言葉「マイ・マイ・マイ・マイ・マイ」🔥\n\nไม้ใหม่ไม่ไหม้ไหม\nmái mài mâi mâi mǎi\n新しい木は燃えないの？\n\nไม้ mái 木／ใหม่ mài 新しい／ไม่ mâi 〜ない／ไหม้ mâi 燃える／ไหม mǎi 〜か？\n全部「マイ」、違いは声調だけ。",
+    "text_en": "A Thai tongue twister that's just \"mai\" five times🔥\n\nไม้ใหม่ไม่ไหม้ไหม\nmái mài mâi mâi mǎi\nDoesn't new wood burn?\n\nไม้ mái wood／ใหม่ mài new／ไม่ mâi not／ไหม้ mâi burn／ไหม mǎi question\nAll \"mai\"—only the tones differ."
   },
   {
     "id": "tip_puu",
@@ -1078,8 +1078,8 @@
   {
     "id": "tip_check_bin",
     "kind": "tip",
-    "text": "タイのお店で「お会計」はこれ💳\n\nเช็คบิล chék bin\nเก็บเงินด้วย kèp ngən dûay\n\nเช็คบิล は英語の check bill から。屋台なら เก็บเงินด้วย＋ครับ・ค่ะ が自然です。",
-    "text_en": "How to ask for the bill in Thailand💳\n\nเช็คบิล chék bin\nเก็บเงินด้วย kèp ngən dûay\n\nเช็คบิล comes from English \"check bill.\" At street stalls, เก็บเงินด้วย plus ครับ／ค่ะ sounds more natural."
+    "text": "タイのお店で「お会計」はこれ💳\n\nเช็คบิล chék bin\nเก็บเงินด้วย kèp ngən dûay\n\nเช็คบิล は英語の check bill から。屋台なら เก็บเงินด้วย＋ครับ khráp・ค่ะ khâ が自然です。",
+    "text_en": "How to ask for the bill in Thailand💳\n\nเช็คบิล chék bin\nเก็บเงินด้วย kèp ngən dûay\n\nเช็คบิล comes from English \"check bill.\" At street stalls, เก็บเงินด้วย plus ครับ khráp／ค่ะ khâ sounds more natural."
   },
   {
     "id": "tip_mai_phet",
@@ -1090,26 +1090,26 @@
   {
     "id": "tip_hong_naam",
     "kind": "tip",
-    "text": "旅行でいちばん助かるひとこと🚻\n\nห้องน้ำอยู่ที่ไหน\nhɔ̂ng náam yùu thîi nǎi\nトイレはどこですか？\n\nห้องน้ำ は「水の部屋」。最後に ครับ・ค่ะ を付けると丁寧です。",
-    "text_en": "The most useful phrase when traveling🚻\n\nห้องน้ำอยู่ที่ไหน\nhɔ̂ng náam yùu thîi nǎi\nWhere is the restroom?\n\nห้องน้ำ literally means \"water room.\" Add ครับ／ค่ะ at the end to sound polite."
+    "text": "旅行でいちばん助かるひとこと🚻\n\nห้องน้ำอยู่ที่ไหน\nhɔ̂ng náam yùu thîi nǎi\nトイレはどこですか？\n\nห้องน้ำ は「水の部屋」。最後に ครับ khráp・ค่ะ khâ を付けると丁寧です。",
+    "text_en": "The most useful phrase when traveling🚻\n\nห้องน้ำอยู่ที่ไหน\nhɔ̂ng náam yùu thîi nǎi\nWhere is the restroom?\n\nห้องน้ำ literally means \"water room.\" Add ครับ khráp／ค่ะ khâ at the end to sound polite."
   },
   {
     "id": "tip_arai_kor_dai",
     "kind": "tip",
-    "text": "「何でもいい」は、疑問詞＋ก็ได้🤷\n\nอะไรก็ได้ à-rai kɔ̂ɔ dâai 何でもいい\nที่ไหนก็ได้ thîi nǎi kɔ̂ɔ dâai どこでもいい\nเมื่อไหร่ก็ได้ mʉ̂a-rài kɔ̂ɔ dâai いつでもいい\n\n疑問詞を入れ替えるだけで使い回せます。",
-    "text_en": "\"Anything is fine\" is a question word plus ก็ได้🤷\n\nอะไรก็ได้ à-rai kɔ̂ɔ dâai anything is fine\nที่ไหนก็ได้ thîi nǎi kɔ̂ɔ dâai anywhere is fine\nเมื่อไหร่ก็ได้ mʉ̂a-rài kɔ̂ɔ dâai anytime is fine\n\nJust swap the question word."
+    "text": "「何でもいい」は、疑問詞＋ก็ได้ kɔ̂ɔ dâai🤷\n\nอะไรก็ได้ à-rai kɔ̂ɔ dâai 何でもいい\nที่ไหนก็ได้ thîi nǎi kɔ̂ɔ dâai どこでもいい\nเมื่อไหร่ก็ได้ mʉ̂a-rài kɔ̂ɔ dâai いつでもいい\n\n疑問詞を入れ替えるだけで使い回せます。",
+    "text_en": "\"Anything is fine\" is a question word plus ก็ได้ kɔ̂ɔ dâai🤷\n\nอะไรก็ได้ à-rai kɔ̂ɔ dâai anything is fine\nที่ไหนก็ได้ thîi nǎi kɔ̂ɔ dâai anywhere is fine\nเมื่อไหร่ก็ได้ mʉ̂a-rài kɔ̂ɔ dâai anytime is fine\n\nJust swap the question word."
   },
   {
     "id": "tip_suu_suu",
     "kind": "tip",
-    "text": "タイ語の「がんばって！」は สู้ๆ💪\n\nสู้ๆ sûu sûu\n\nสู้ は「戦う」。試験前の友達にも、推しにも使えます。返事は ขอบคุณ khɔ̀ɔp khun（ありがとう）でOK。",
-    "text_en": "Thai for \"You can do it!\" is สู้ๆ💪\n\nสู้ๆ sûu sûu\n\nสู้ means \"to fight.\" Use it for a friend before an exam or for your favorite idol. Reply with ขอบคุณ khɔ̀ɔp khun (thank you)."
+    "text": "タイ語の「がんばって！」は สู้ๆ💪\n\nสู้ๆ sûu sûu\nสู้ๆน้า sûu sûu náa 女性がやわらかく\nสู้เว้ย sûu wə́əi 男性がくだけて\n\nสู้ は「戦う」。試験前の友達にも、推しにも使えます。返事は ขอบคุณ khɔ̀ɔp khun（ありがとう）。同い年や年下には ขอบใจ khɔ̀ɔp jai もよく使います。",
+    "text_en": "Thai for \"You can do it!\" is สู้ๆ💪\n\nสู้ๆ sûu sûu\nสู้ๆน้า sûu sûu náa softer, often by women\nสู้เว้ย sûu wə́əi rougher, among male friends\n\nสู้ means \"to fight.\" Use it before exams or for your idol. Reply with ขอบคุณ khɔ̀ɔp khun (thank you), or ขอบใจ khɔ̀ɔp jai to friends or someone younger."
   },
   {
     "id": "tip_keng",
     "kind": "tip",
-    "text": "タイ語の「すごい！上手！」は เก่ง👏\n\nเก่งจัง kèng jang すごいね\nพูดไทยเก่ง phûut thai kèng タイ語が上手\n\nタイ語を少し話すと、よく言われる言葉。返事は ยังไม่เก่ง yang mâi kèng（まだまだです）。",
-    "text_en": "Thai for \"Great! You're good at it!\" is เก่ง👏\n\nเก่งจัง kèng jang so good\nพูดไทยเก่ง phûut thai kèng you speak Thai well\n\nYou'll hear this a lot once you speak a little Thai. Reply with ยังไม่เก่ง yang mâi kèng (not yet)."
+    "text": "タイ語の「すごい！上手！」は เก่ง kèng👏\n\nเก่งจัง kèng jang すごいね\nพูดไทยเก่ง phûut thai kèng タイ語が上手\n\nタイ語を少し話すと、よく言われる言葉。返事は ยังไม่เก่ง yang mâi kèng（まだまだです）。",
+    "text_en": "Thai for \"Great! You're good at it!\" is เก่ง kèng👏\n\nเก่งจัง kèng jang so good\nพูดไทยเก่ง phûut thai kèng you speak Thai well\n\nYou'll hear this a lot once you speak a little Thai. Reply with ยังไม่เก่ง yang mâi kèng (not yet)."
   },
   {
     "id": "tip_khit_thueng",
@@ -1120,14 +1120,14 @@
   {
     "id": "tip_yin_dii",
     "kind": "tip",
-    "text": "初対面のあいさつ「はじめまして」🤝\n\nยินดีที่ได้รู้จัก\nyin-dii thîi dâai rúu-jàk\n\nยินดี 嬉しい／ที่ได้ 〜できて／รู้จัก 知り合う\n「知り合えて嬉しい」という言い方です。",
-    "text_en": "How to say \"Nice to meet you\"🤝\n\nยินดีที่ได้รู้จัก\nyin-dii thîi dâai rúu-jàk\n\nยินดี glad／ที่ได้ to get to／รู้จัก know someone\nLiterally \"glad to get to know you.\""
+    "text": "初対面のあいさつ「はじめまして」🤝\n\nยินดีที่ได้รู้จัก\nyin-dii thîi dâai rúu-jàk\n\nยินดี yin-dii 嬉しい／ที่ได้ thîi dâai 〜できて／รู้จัก rúu-jàk 知り合う\n「知り合えて嬉しい」という言い方です。",
+    "text_en": "How to say \"Nice to meet you\"🤝\n\nยินดีที่ได้รู้จัก\nyin-dii thîi dâai rúu-jàk\n\nยินดี yin-dii glad／ที่ได้ thîi dâai to get to／รู้จัก rúu-jàk know someone\nLiterally \"glad to get to know you.\""
   },
   {
     "id": "tip_naam",
     "kind": "tip",
-    "text": "น้ำ は「水」だけじゃない💧\n\nน้ำส้ม náam sôm オレンジジュース\nน้ำปลา náam plaa ナンプラー\nน้ำตา náam taa 涙\n\nน้ำ は液体全般。「みかんの水」「魚の水」「目の水」と組み立てます。",
-    "text_en": "น้ำ isn't just \"water\"💧\n\nน้ำส้ม náam sôm orange juice\nน้ำปลา náam plaa fish sauce\nน้ำตา náam taa tears\n\nน้ำ means any liquid: \"orange water,\" \"fish water,\" \"eye water.\""
+    "text": "น้ำ náam は「水」だけじゃない💧\n\nน้ำส้ม náam sôm オレンジジュース\nน้ำปลา náam plaa ナンプラー\nน้ำตา náam taa 涙\n\nน้ำ は液体全般。「みかんの水」「魚の水」「目の水」と組み立てます。",
+    "text_en": "น้ำ náam isn't just \"water\"💧\n\nน้ำส้ม náam sôm orange juice\nน้ำปลา náam plaa fish sauce\nน้ำตา náam taa tears\n\nน้ำ means any liquid: \"orange water,\" \"fish water,\" \"eye water.\""
   },
   {
     "id": "tip_khaaw_phat",
@@ -1138,8 +1138,8 @@
   {
     "id": "tip_yii_sip",
     "kind": "tip",
-    "text": "タイ語の 20 は「2つの10」じゃない🔢\n\n10 สิบ sìp\n20 ยี่สิบ yîi-sìp\n30 สามสิบ sǎam-sìp\n\n十の位が2のとき（20〜29）は สอง sɔ̌ɔng（2）ではなく ยี่ を使います。21 は ยี่สิบเอ็ด yîi-sìp-èt。",
-    "text_en": "Thai 20 isn't \"two tens\"🔢\n\n10 สิบ sìp\n20 ยี่สิบ yîi-sìp\n30 สามสิบ sǎam-sìp\n\nWhen the tens digit is 2 (20–29), use ยี่ instead of สอง sɔ̌ɔng (2). 21 is ยี่สิบเอ็ด yîi-sìp-èt."
+    "text": "タイ語の 20 は「2つの10」じゃない🔢\n\n10 สิบ sìp\n20 ยี่สิบ yîi-sìp\n30 สามสิบ sǎam-sìp\n\n十の位が2のとき（20〜29）は สอง sɔ̌ɔng（2）ではなく ยี่ yîi を使います。21 は ยี่สิบเอ็ด yîi-sìp-èt。",
+    "text_en": "Thai 20 isn't \"two tens\"🔢\n\n10 สิบ sìp\n20 ยี่สิบ yîi-sìp\n30 สามสิบ sǎam-sìp\n\nWhen the tens digit is 2 (20–29), use ยี่ yîi instead of สอง sɔ̌ɔng (2). 21 is ยี่สิบเอ็ด yîi-sìp-èt."
   },
   {
     "id": "tip_big_numbers",
@@ -1198,7 +1198,7 @@
   {
     "id": "tip_seasons",
     "kind": "tip",
-    "text": "タイの季節は、多くの地域で3つ☀️🌧️\n\nหน้าร้อน nâa rɔ́ɔn 暑季（3〜5月）\nหน้าฝน nâa fǒn 雨季（6〜10月）\nหน้าหนาว nâa nǎaw 涼季（11〜2月）\n\nหน้า は「顔」ですが、ここでは「季節」。時期は目安で、南部は暑季と雨季の2つです。",
+    "text": "タイの季節は、多くの地域で3つ☀️🌧️\n\nหน้าร้อน nâa rɔ́ɔn 暑季（3〜5月）\nหน้าฝน nâa fǒn 雨季（6〜10月）\nหน้าหนาว nâa nǎaw 涼季（11〜2月）\n\nหน้า nâa は「顔」ですが、ここでは「季節」。時期は目安で、南部は暑季と雨季の2つです。",
     "text_en": "Most of Thailand has three seasons☀️🌧️\n\nหน้าร้อน nâa rɔ́ɔn hot season (Mar–May)\nหน้าฝน nâa fǒn rainy season (Jun–Oct)\nหน้าหนาว nâa nǎaw cool season (Nov–Feb)\n\nหน้า usually means \"face,\" but here it means \"season.\" Months are approximate, and the south has just hot and rainy seasons."
   },
   {
@@ -1218,6 +1218,12 @@
     "kind": "tip",
     "text": "タイでは知らない年上も「おじさん・おばさん」と呼ぶ👵👴\n\nป้า pâa 年上の女性\nลุง lung 年上の男性\nน้า náa 少し年上の人\n\nもとは親の兄姉（ป้า・ลุง）と、母の弟妹（น้า）。屋台の店主にもよく使います。",
     "text_en": "In Thailand, you call older strangers \"auntie\" and \"uncle\"👵👴\n\nป้า pâa older woman\nลุง lung older man\nน้า náa someone a bit older\n\nOriginally a parent's older siblings (ป้า, ลุง) and mother's younger siblings (น้า). Common with street vendors."
+  },
+  {
+    "id": "tip_ror_han",
+    "kind": "tip",
+    "text": "タイ語の รร は ร หัน rɔɔ hǎn。ั と同じく短い a を表す🔤\n\nกรรม kam 業（カルマ）\nธรรมชาติ tham-má-châat 自然\nบรรยาย ban-yaai 講義\n\n後ろに末子音が続けば a（กรรม kam）、続かなければ an（บรร ban）と読みます。",
+    "text_en": "In Thai, รร is called ร หัน rɔɔ hǎn. Like ั, it marks a short a🔤\n\nกรรม kam karma\nธรรมชาติ tham-má-châat nature\nบรรยาย ban-yaai lecture\n\nWith a final consonant after it, read a (กรรม kam); without one, read an (บรร ban)."
   },
   {
     "id": "guide_script_same_sound",
@@ -1272,22 +1278,22 @@
   {
     "id": "guide_tone_mid_mnemonic",
     "kind": "guide",
-    "text": "中子音9字は、タイの子どもも文で覚える🐔\n\nไก่ จิก เด็ก ตาย บน ปาก โอ่ง\n鶏が つついて 子どもが死んだ 水がめの口の上で\n\n各語の頭の ก จ ด ต บ ป อ が中子音。残りの ฎ ฏ はほぼ見ません。",
+    "text": "中子音9字は、タイの子どもも文で覚える🐔\n\nไก่ จิก เด็ก ตาย บน ปาก โอ่ง\nkài jìk dèk taai bon pàak òong\n鶏が つついて 子どもが死んだ 水がめの口の上で\n\n各語の頭の ก จ ด ต บ ป อ が中子音。残りの ฎ ฏ はほぼ見ません。",
     "image": {
       "screen": "tone",
       "from": "子音クラス"
     },
-    "text_en": "Thai kids memorize the 9 mid-class consonants with a sentence🐔\n\nไก่ จิก เด็ก ตาย บน ปาก โอ่ง\nThe chicken pecked the child to death on the rim of the water jar\n\nThe first letters ก จ ด ต บ ป อ are mid class. The other two, ฎ ฏ, are rare."
+    "text_en": "Thai kids memorize the 9 mid-class consonants with a sentence🐔\n\nไก่ จิก เด็ก ตาย บน ปาก โอ่ง\nkài jìk dèk taai bon pàak òong\nThe chicken pecked the child to death on the rim of the water jar\n\nThe first letters ก จ ด ต บ ป อ are mid class. The other two, ฎ ฏ, are rare."
   },
   {
     "id": "guide_tone_high_mnemonic",
     "kind": "guide",
-    "text": "高子音も、文で覚えられる👻\n\nผี ฝาก ถุง ข้าวสาร ให้ ฉัน\nお化けが 米袋を 私に 預けた\n\n各語の頭の ผ ฝ ถ ข ส ห ฉ で7つの音を覚え、同じ音の ฐ ศ ษ ฃ を足すと11字（ฃ は今は使わない）。",
+    "text": "高子音も、文で覚えられる👻\n\nผี ฝาก ถุง ข้าวสาร ให้ ฉัน\nphǐi fàak thǔng khâaw-sǎan hâi chǎn\nお化けが 米袋を 私に 預けた\n\n各語の頭の ผ ฝ ถ ข ส ห ฉ で7つの音を覚え、同じ音の ฐ ศ ษ ฃ を足すと11字（ฃ は今は使わない）。",
     "image": {
       "screen": "tone",
       "from": "子音クラス"
     },
-    "text_en": "High-class consonants have a memory sentence too👻\n\nผี ฝาก ถุง ข้าวสาร ให้ ฉัน\nThe ghost left a bag of rice with me\n\nผ ฝ ถ ข ส ห ฉ give you the 7 sounds. Add the same-sound ฐ ศ ษ ฃ for all 11 (ฃ is obsolete)."
+    "text_en": "High-class consonants have a memory sentence too👻\n\nผี ฝาก ถุง ข้าวสาร ให้ ฉัน\nphǐi fàak thǔng khâaw-sǎan hâi chǎn\nThe ghost left a bag of rice with me\n\nผ ฝ ถ ข ส ห ฉ give you the 7 sounds. Add the same-sound ฐ ศ ษ ฃ for all 11 (ฃ is obsolete)."
   },
   {
     "id": "guide_tone_live_dead",
