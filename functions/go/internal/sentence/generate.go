@@ -297,6 +297,7 @@ func GenerateSingle(ctx context.Context, gen Generator, req Request) (*Sentence,
 		for i := range s.WordBreakdown {
 			s.WordBreakdown[i].Word = words[i]
 		}
+		s.WordBreakdown = MergeLoneYamok(s.WordBreakdown)
 		req.enrich(s)
 
 		missing = ValidateTargetWords(s.BreakdownWords(), req.TargetWords)

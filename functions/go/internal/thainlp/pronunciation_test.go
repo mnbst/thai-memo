@@ -191,3 +191,22 @@ func TestPronunciationOverrides(t *testing.T) {
 		}
 	}
 }
+
+// ๆ は直前の語を繰り返すが、「名詞＋形容詞」の複合語では形容詞だけを繰り返す。
+func TestMaiYamokCompound(t *testing.T) {
+	cases := map[string]string{
+		"ใจเย็นๆ":       "jai-yen-yen",
+		"น้ำเย็นๆ":      "náam-yen-yen",
+		"ใจเย็น ๆ ครับ": "jai-yen-yen khráp",
+		"ธรรมดาๆ":       "tham-má-daa-tham-má-daa",
+		"อะไรๆ":         "à-rai-à-rai",
+		"สบายๆ":         "sà-baai-sà-baai",
+		"คนอื่นๆ":       "khon-ʉ̀ʉn-ʉ̀ʉn",
+	}
+	for in, want := range cases {
+		got, err := ThaiToPronunciation(in)
+		if err != nil || got != want {
+			t.Errorf("%s = %q (%v), want %q", in, got, err, want)
+		}
+	}
+}
