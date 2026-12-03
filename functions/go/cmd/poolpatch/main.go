@@ -27,6 +27,8 @@ import (
 type patch struct {
 	Remove []string            `json:"remove"`
 	Add    []sentence.Sentence `json:"add"`
+	// Mark は残す文に付ける確認の印（thai_text → Reviewed の値）。
+	Mark map[string]string `json:"mark"`
 }
 
 func main() {
@@ -92,12 +94,20 @@ func main() {
 	}
 	found := map[string]bool{}
 	var kept []sentence.Sentence
+	marked := 0
 	for _, s := range pool {
 		if drop[s.ThaiText] {
 			found[s.ThaiText] = true
 			continue
 		}
+		if v, ok := p.Mark[s.ThaiText]; ok && s.Reviewed != v {
+			s.Reviewed = v
+			marked++
+		}
 		kept = append(kept, s)
+	}
+	if len(p.Mark) > 0 {
+		fmt.Printf("印を付けた %d本（指定 %d）\n", marked, len(p.Mark))
 	}
 	for _, t := range p.Remove {
 		if !found[t] {
