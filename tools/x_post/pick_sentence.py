@@ -524,6 +524,20 @@ def sound_only(pool: list[dict]) -> list[dict]:
     return sound
 
 
+def reviewed_only(pool: list[dict]) -> list[dict]:
+    """確認（pool_review か Codex の見直し）を通った文に絞る。
+
+    確認前の在庫には自然さを見ていない文が混じり、X に出て目立ったため（2026-12-03）。
+    印（reviewed）の付いた文が1件も無いプール（en など、印を付ける前）は絞らない。
+    """
+    reviewed = [s for s in pool if s.get("reviewed")]
+    if not reviewed:
+        print("確認済みの印が無いので絞らない", file=sys.stderr)
+        return pool
+    print(f"確認済みに絞って {len(reviewed)}/{len(pool)} 件", file=sys.stderr)
+    return reviewed
+
+
 def theme_only(pool: list[dict], theme: str) -> list[dict]:
     """テーマに含まれる個別テーマだけ残す。トピックが無い例文は落とす。"""
     prefixes = THEMES[theme]
@@ -863,7 +877,7 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
-    sound = sound_only(corpus)
+    sound = sound_only(reviewed_only(corpus))
 
     # 取り直した数字を先に履歴へ重ねる。テーマの点数も過去の投稿の並びも新しい値で見る。
     fetched = refresh_metrics(state.get("history", []), slot, now, args.platform)
