@@ -222,6 +222,7 @@ var subThemeLabelsEN = map[string]map[string]string{
 		"誘いを断る":      "declining an invitation",
 		"食事に招かれる":    "being invited to a meal",
 		"贈り物を渡す":     "handing over a gift",
+		"冠婚葬祭のあいさつ":  "words for weddings, funerals and other ceremonies",
 	},
 	"恋愛・男女関係（告白、デート、甘い言葉、遠距離、別れ、仲直り）": {
 		"告白":   "confessing feelings",
