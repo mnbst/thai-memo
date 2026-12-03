@@ -1374,5 +1374,41 @@
       "from": "語末の k・t・p は音を出さない"
     },
     "text_en": "Final k, t, p are unreleased, and how you stop changes the word👄\n\nหก hòk six／หด hòt shrink\nลูก lûuk child／ลูบ lûup stroke\n\nStop with the back of the tongue for k, the tip for t, and closed lips for p, without releasing the sound."
+  },
+  {
+    "id": "tip_wedding_congrats",
+    "kind": "tip",
+    "text": "結婚式で新郎新婦にかける一言💐\n\nยินดีด้วยนะ ขอให้รักกันนานๆ\nyin-dii dûai ná, khɔ̌ɔ hâi rák kan naan-naan\n\n「おめでとう、末永くお幸せに」。ขอให้ khɔ̌ɔ hâi を付ければ、どんな願いも祝福の言葉になります。",
+    "text_en": "Congratulating the bride and groom at a Thai wedding💐\n\nยินดีด้วยนะ ขอให้รักกันนานๆ\nyin-dii dûai ná, khɔ̌ɔ hâi rák kan naan-naan\n\n\"Congratulations, may you love each other for a long, long time.\" Put ขอให้ khɔ̌ɔ hâi in front of any wish to turn it into a blessing."
+  },
+  {
+    "id": "tip_condolence",
+    "kind": "tip",
+    "text": "タイのお葬式で、遺族にかける一言🕯️\n\nขอแสดงความเสียใจด้วย\nkhɔ̌ɔ sà-dɛɛng khwaam-sǐa-jai dûai\n\n「お悔やみ申し上げます」にあたる定番の言い方。親しい相手なら เสียใจด้วยนะ sǐa-jai dûai ná だけでも伝わります。",
+    "text_en": "What to say to the family at a Thai funeral🕯️\n\nขอแสดงความเสียใจด้วย\nkhɔ̌ɔ sà-dɛɛng khwaam-sǐa-jai dûai\n\nThe standard \"My condolences.\" With someone close, เสียใจด้วยนะ sǐa-jai dûai ná (\"I'm so sorry\") is enough."
+  },
+  {
+    "id": "tip_baby_naa_kliat",
+    "kind": "tip",
+    "text": "タイでは昔、赤ちゃんに「かわいい」と言わなかった👶\n\nน่าเกลียดน่าชัง\nnâa-klìat nâa-chang\n\n直訳は「醜くて憎らしい」。\n褒めると悪霊に連れて行かれるという言い伝えから、わざと逆の言葉で褒めました。今でも年配の人は、赤ちゃんへの褒め言葉としてこう言います。",
+    "text_en": "In old Thailand, you didn't call a baby \"cute\"👶\n\nน่าเกลียดน่าชัง\nnâa-klìat nâa-chang\n\nLiterally \"ugly and hateful.\"\nPraise was thought to attract evil spirits, so people complimented babies with the opposite. Older Thais still use it today as a compliment for babies."
+  },
+  {
+    "id": "tip_elder_blessing",
+    "kind": "tip",
+    "text": "目上の人の誕生日に贈る祝福の言葉🎂\n\nขอให้อายุยืน สุขภาพแข็งแรง\nkhɔ̌ɔ hâi aa-yú yʉʉn, sùk-khà-phâap khɛ̌ng-rɛɛng\n\n「長生きして、いつまでもお元気で」。目上の人には ขออำนาจคุณพระศรีรัตนตรัย khɔ̌ɔ am-nâat khun-phrá-sǐi-rát-tà-ná-trai（仏法僧の力により）を前に添えると、より丁寧です。",
+    "text_en": "A birthday blessing for an elder🎂\n\nขอให้อายุยืน สุขภาพแข็งแรง\nkhɔ̌ɔ hâi aa-yú yʉʉn, sùk-khà-phâap khɛ̌ng-rɛɛng\n\n\"Wishing you a long life and good health.\" Traditionally, younger people don't bless elders on their own authority: they open with ขออำนาจคุณพระศรีรัตนตรัย khɔ̌ɔ am-nâat khun-phrá-sǐi-rát-tà-ná-trai (\"by the power of the Triple Gem\") to be polite."
+  },
+  {
+    "id": "tip_new_house",
+    "kind": "tip",
+    "text": "新築祝いで贈る、タイらしい一言🏠\n\nขอให้อยู่เย็นเป็นสุข\nkhɔ̌ɔ hâi yùu yen pen sùk\n\n「穏やかに幸せに暮らせますように」。เย็น yen は「涼しい」と「心が穏やか」の両方の意味を持っています。",
+    "text_en": "A very Thai wish for someone's new home🏠\n\nขอให้อยู่เย็นเป็นสุข\nkhɔ̌ɔ hâi yùu yen pen sùk\n\n\"May you live in peace and happiness.\" เย็น yen means both \"cool\" and \"calm.\""
+  },
+  {
+    "id": "tip_anumodana",
+    "kind": "tip",
+    "text": "人の徳積みを一緒に喜ぶ言葉🙏\n\nอนุโมทนา／สาธุ\nà-nú-moo-thá-naa／sǎa-thú\n\n友人の出家やタンブン（寄進）を聞いたら、อนุโมทนาด้วยนะ à-nú-moo-thá-naa dûai ná（あなたの功徳を一緒に喜びます）。\nお経や祝福の終わりには、手を合わせて สาธุ sǎa-thú（善きかな）と唱えます。",
+    "text_en": "Sharing in someone's good deeds🙏\n\nอนุโมทนา／สาธุ\nà-nú-moo-thá-naa／sǎa-thú\n\nWhen a friend ordains or makes merit, say อนุโมทนาด้วยนะ à-nú-moo-thá-naa dûai ná (\"I rejoice in your merit\").\nAt the end of a chant or blessing, press your palms together and say สาธุ sǎa-thú (\"so be it\")."
   }
 ]
