@@ -300,6 +300,9 @@ func (p *Producer) regenerateRepeated(
 			break
 		}
 		word := r.TargetWords[0]
+		if uvm.IsPoolOnlyTargetWord(word) {
+			continue // 在庫しか出さない語は LLM で作り直さない。
+		}
 		tw, ok := fresh.FreshSceneTarget(word, topic, r.Reuse.UsedScenes, r.Reuse.UnknownScenes)
 		if !ok {
 			continue
@@ -384,7 +387,11 @@ func (p *Producer) produceBatch(
 		used[w] = true
 	}
 	retries := max(1, req.SelectRetry)
-	for range retries {
+	// 在庫しか出さない語（uvm.IsPoolOnlyTargetWord）を在庫切れで外した周は、
+	// そのぶんを次の周で引き直す。引き直しは poolOnlyExtraRounds 周まで。
+	extra := 0
+	poolOnlyDropped := 0
+	for round := 0; round < retries+extra; round++ {
 		want := n - len(results)
 		if want <= 0 {
 			break
@@ -396,7 +403,7 @@ func (p *Producer) produceBatch(
 		// 外す語のぶん多めに引き、重複を除いたあと want 本に切る。
 		selected, err := selectWords(
 			ctx, db, freqRank, req.UID, req.Params,
-			maxVocab, want+len(req.excludeWords), usePremiumPrompt, &req.EstimatedVocab, req.TestedVocab,
+			maxVocab, want+len(req.excludeWords)+poolOnlyDropped, usePremiumPrompt, &req.EstimatedVocab, req.TestedVocab,
 		)
 		if req.UnseenOnly && errors.Is(err, ErrNoTargetWords) {
 			break // 帯の未出語が尽きた。埋めるのは ProduceBatch の既出例文。
@@ -461,8 +468,14 @@ func (p *Producer) produceBatch(
 			continue
 		}
 
+		missed, dropped := dropPoolOnly(missed)
+		poolOnlyDropped += dropped
 		generated, err := p.generate(ctx, req, missed)
 		results = append(results, generated...)
+		if dropped > 0 && extra < poolOnlyExtraRounds {
+			extra++
+			continue
+		}
 		if len(results) == 0 && err != nil {
 			return nil, err
 		}
@@ -559,6 +572,22 @@ func pickCached(
 	}
 	i := picks[rand.Intn(len(picks))]
 	return sentences[i], topics[i], nil
+}
+
+// poolOnlyExtraRounds は在庫しか出さない語を外したあとに引き直す周の上限。
+const poolOnlyExtraRounds = 2
+
+// dropPoolOnly は在庫しか出さない語（uvm.IsPoolOnlyTargetWord）を LLM 生成の対象から外す。
+func dropPoolOnly(picks []TargetWord) ([]TargetWord, int) {
+	out := picks[:0:0]
+	for _, tw := range picks {
+		if uvm.IsPoolOnlyTargetWord(tw.Word) {
+			log.Printf("produce: pool_only_skip key_word=%s（在庫切れ・LLM で作らない）", tw.Word)
+			continue
+		}
+		out = append(out, tw)
+	}
+	return out, len(picks) - len(out)
 }
 
 // generate は語ごとに LLM 生成を並列で回す。戻り値は選定順。
