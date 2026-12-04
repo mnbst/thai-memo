@@ -4538,4 +4538,30 @@ class L10nEn extends L10n {
 
   @override
   String get tipQuizS7Choices => '4|2|3|5';
+
+  @override
+  String get whatsNewTitle => 'What\'s New';
+
+  @override
+  String whatsNewVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get whatsNewKindFeature => 'New';
+
+  @override
+  String get whatsNewKindImprovement => 'Improved';
+
+  @override
+  String get whatsNewKindBugFix => 'Bug fix';
+
+  @override
+  String get whatsNewOk => 'OK';
+
+  @override
+  String get whatsNew1442StreakTitle => 'Study streak';
+
+  @override
+  String get whatsNew1442StreakBody => 'Your streak is now counted correctly.';
 }

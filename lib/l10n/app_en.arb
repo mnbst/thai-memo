@@ -1922,5 +1922,13 @@
   "tipQuizS6Question": "What sound does final ด make?",
   "tipQuizS6Choices": "t|d|n|It is silent",
   "tipQuizS7Question": "How many tone marks are there?",
-  "tipQuizS7Choices": "4|2|3|5"
+  "tipQuizS7Choices": "4|2|3|5",
+  "whatsNewTitle": "What's New",
+  "whatsNewVersion": "Version {version}",
+  "whatsNewKindFeature": "New",
+  "whatsNewKindImprovement": "Improved",
+  "whatsNewKindBugFix": "Bug fix",
+  "whatsNewOk": "OK",
+  "whatsNew1442StreakTitle": "Study streak",
+  "whatsNew1442StreakBody": "Your streak is now counted correctly."
 }

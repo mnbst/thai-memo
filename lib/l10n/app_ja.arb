@@ -2298,5 +2298,14 @@
   "tipQuizS6Question": "語末の ด はどの音？",
   "tipQuizS6Choices": "t|d|n|読まない",
   "tipQuizS7Question": "声調記号はいくつ？",
-  "tipQuizS7Choices": "4つ|2つ|3つ|5つ"
+  "tipQuizS7Choices": "4つ|2つ|3つ|5つ",
+  "whatsNewTitle": "アップデートのお知らせ",
+  "whatsNewVersion": "バージョン {version}",
+  "@whatsNewVersion": {"placeholders": {"version": {"type": "String"}}},
+  "whatsNewKindFeature": "新機能",
+  "whatsNewKindImprovement": "改善",
+  "whatsNewKindBugFix": "不具合修正",
+  "whatsNewOk": "OK",
+  "whatsNew1442StreakTitle": "連続学習日数",
+  "whatsNew1442StreakBody": "連続日数が正しく反映されるように修正しました。"
 }
