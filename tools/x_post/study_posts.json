@@ -132,7 +132,7 @@
   {
     "id": "guide_wo_modifier",
     "kind": "guide",
-    "text": "タイ語は、日本語の語順をひっくり返すと大体合う🔄\n\nบ้านใหญ่ bâan yài\n家 大きい → 大きい家\n\nบ้านของฉัน bâan khɔ̌ɔng chǎn\n家 の 私 → 私の家\n\n説明する語は後ろ。บ้านใหญ่ だけで「家は大きい」という文にもなります。",
+    "text": "タイ語は、日本語の語順をひっくり返すと大体合う🔄\n\nบ้านใหญ่ bâan yài\n家 大きい → 大きい家\n\nบ้านของฉัน bâan khɔ̌ɔng chǎn\n家 の 私 → 私の家\n\n説明する語は後ろ。บ้านใหญ่ bâan yài だけで「家は大きい」という文にもなります。",
     "image": {
       "screen": "word_order",
       "from": "名詞を説明する語は後ろ"
@@ -192,7 +192,7 @@
   {
     "id": "guide_wo_relative",
     "kind": "guide",
-    "text": "「私が好きな店」は、タイ語だと「店 ที่ thîi 私 好き」🏪\n\nร้านที่ฉันชอบ\nráan thîi chǎn chɔ̂ɔp\n\n文で名詞を説明するときも、説明は後ろ。\n名詞の後に ที่ を置いて、説明を続けるだけです。",
+    "text": "「私が好きな店」は、タイ語だと「店 ที่ thîi 私 好き」🏪\n\nร้านที่ฉันชอบ\nráan thîi chǎn chɔ̂ɔp\n\n文で名詞を説明するときも、説明は後ろ。\n名詞の後に ที่ thîi を置いて、説明を続けるだけです。",
     "image": {
       "screen": "word_order",
       "from": "文で説明するときは"
@@ -272,7 +272,7 @@
   {
     "id": "guide_tone_syllables",
     "kind": "guide",
-    "text": "声調記号が無いのに、กิน と กัด は声調が違う🤔\n\nกิน kin 食べる（平ら）\nกัด kàt 噛む（低い）\n\n-p・-t・-k で終わる音節や、末子音なしの短母音は「死音節」。中子音なら記号なしでも低く読みます。",
+    "text": "声調記号が無いのに、กิน kin と กัด kàt は声調が違う🤔\n\nกิน kin 食べる（平ら）\nกัด kàt 噛む（低い）\n\n-p・-t・-k で終わる音節や、末子音なしの短母音は「死音節」。中子音なら記号なしでも低く読みます。",
     "image": {
       "screen": "tone",
       "from": "音節タイプ"
@@ -615,7 +615,7 @@
   {
     "id": "tip_sabaai",
     "kind": "tip",
-    "text": "สบาย sabaai は「元気」も「楽」も「気持ちいい」も😌\n\nสบายดีไหม sabaai dii mǎi 元気？\nสบายๆ sabaai sabaai 気楽に\nไม่สบาย mâi sabaai 体調が悪い\n\nไม่สบาย はふつう「具合が悪い」の意味になるので注意。",
+    "text": "สบาย sabaai は「元気」も「楽」も「気持ちいい」も😌\n\nสบายดีไหม sabaai dii mǎi 元気？\nสบายๆ sabaai sabaai 気楽に\nไม่สบาย mâi sabaai 体調が悪い\n\nไม่สบาย mâi sabaai はふつう「具合が悪い」の意味になるので注意。",
     "text_en": "สบาย sabaai covers \"well,\" \"relaxed,\" and \"comfortable\"😌\n\nสบายดีไหม sabaai dii mǎi How are you?\nสบายๆ sabaai sabaai Take it easy\nไม่สบาย mâi sabaai I'm not feeling well\n\nNote: ไม่สบาย usually means \"sick,\" not just \"uncomfortable.\""
   },
   {
@@ -633,8 +633,8 @@
   {
     "id": "tip_khrap_reply",
     "kind": "tip",
-    "text": "ครับ khráp・ค่ะ khâ だけで「はい」になる🙋\n\n名前を呼ばれたら ครับ／ค่ะ\n話を聞きながらの相づちも ครับ／ค่ะ\n\n文末に付ける語尾だけど、単独でも返事として使えます。",
-    "text_en": "ครับ khráp and ค่ะ khâ alone can mean \"yes\"🙋\n\nWhen someone calls your name: ครับ／ค่ะ\nWhen you're listening and nodding along: ครับ／ค่ะ\n\nThey're usually sentence endings, but they also work as replies on their own."
+    "text": "ครับ khráp・ค่ะ khâ だけで「はい」になる🙋\n\n名前を呼ばれたら ครับ khráp／ค่ะ khâ\n話を聞きながらの相づちも ครับ khráp／ค่ะ khâ\n\n文末に付ける語尾だけど、単独でも返事として使えます。",
+    "text_en": "ครับ khráp and ค่ะ khâ alone can mean \"yes\"🙋\n\nWhen someone calls your name: ครับ khráp／ค่ะ khâ\nWhen you're listening and nodding along: ครับ khráp／ค่ะ khâ\n\nThey're usually sentence endings, but they also work as replies on their own."
   },
   {
     "id": "tip_jaa",
@@ -645,20 +645,20 @@
   {
     "id": "tip_phi_nong",
     "kind": "tip",
-    "text": "タイでは他人も「兄・姉」「弟・妹」と呼ぶ👫\n\nพี่ phîi 年上（兄・姉）\nน้อง nɔ́ɔng 年下（弟・妹）\n\n血縁がなくても、店員さんを น้อง と呼ぶなど、親しみを込めて使うことがあります。\nพี่ต้น phîi tôn（トンさん）のように名前の前にも付けます。",
-    "text_en": "In Thailand, even strangers are called \"older\" or \"younger sibling\"👫\n\nพี่ phîi older (brother／sister)\nน้อง nɔ́ɔng younger (brother／sister)\n\nPeople often call non-relatives พี่ or น้อง too—like calling a server น้อง.\nIt also goes before names: พี่ต้น phîi tôn (Ton)."
+    "text": "タイでは他人も「兄・姉」「弟・妹」と呼ぶ👫\n\nพี่ phîi 年上（兄・姉）\nน้อง nɔ́ɔng 年下（弟・妹）\n\n血縁がなくても、店員さんを น้อง nɔ́ɔng と呼ぶなど、親しみを込めて使うことがあります。\nพี่ต้น phîi tôn（トンさん）のように名前の前にも付けます。",
+    "text_en": "In Thailand, even strangers are called \"older\" or \"younger sibling\"👫\n\nพี่ phîi older (brother／sister)\nน้อง nɔ́ɔng younger (brother／sister)\n\nPeople often call non-relatives พี่ phîi or น้อง nɔ́ɔng too—like calling a server น้อง nɔ́ɔng.\nIt also goes before names: พี่ต้น phîi tôn (Ton)."
   },
   {
     "id": "tip_baht",
     "kind": "tip",
-    "text": "タイのお金はバーツとサタン💰\n\nบาท bàat バーツ\nสตางค์ sataang サタン\n100สตางค์＝1บาท\n\nยี่สิบบาท yîi sìp bàat 20バーツ\n\nお札は20・50・100・500・1000バーツ。サタンの硬貨は今ではあまり見かけません。",
+    "text": "タイのお金はバーツとサタン💰\n\nบาท bàat バーツ\nสตางค์ sataang サタン\n100สตางค์ sataang＝1บาท bàat\n\nยี่สิบบาท yîi sìp bàat 20バーツ\n\nお札は20・50・100・500・1000バーツ。サタンの硬貨は今ではあまり見かけません。",
     "text_en": "Thai money: baht and satang💰\n\nบาท bàat baht\nสตางค์ sataang satang\n100 satang＝1 baht\n\nยี่สิบบาท yîi sìp bàat 20 baht\n\nBanknotes come in 20, 50, 100, 500, and 1000 baht. Satang coins are rarely seen these days."
   },
   {
     "id": "tip_order",
     "kind": "tip",
-    "text": "屋台で「大盛り」は พิเศษ phísèet（特別）🍜\n\nพิเศษ phísèet 大盛り\nไม่เผ็ด mâi phèt 辛くしないで\nเอาไข่ดาวด้วย ao khài daao dûai 目玉焼きのせて\nเอากลับบ้าน ao klàp bâan 持ち帰り\n\nพิเศษ は店によって具や麺が増え、追加料金になることが多いです。",
-    "text_en": "At Thai food stalls, \"large\" is พิเศษ phísèet (special)🍜\n\nพิเศษ phísèet large／extra\nไม่เผ็ด mâi phèt not spicy\nเอาไข่ดาวด้วย ao khài daao dûai add a fried egg\nเอากลับบ้าน ao klàp bâan to go (lit. take home)\n\nWith พิเศษ, most shops add more meat or noodles for a bit extra."
+    "text": "屋台で「大盛り」は พิเศษ phísèet（特別）🍜\n\nพิเศษ phísèet 大盛り\nไม่เผ็ด mâi phèt 辛くしないで\nเอาไข่ดาวด้วย ao khài daao dûai 目玉焼きのせて\nเอากลับบ้าน ao klàp bâan 持ち帰り\n\nพิเศษ phísèet は店によって具や麺が増え、追加料金になることが多いです。",
+    "text_en": "At Thai food stalls, \"large\" is พิเศษ phísèet (special)🍜\n\nพิเศษ phísèet large／extra\nไม่เผ็ด mâi phèt not spicy\nเอาไข่ดาวด้วย ao khài daao dûai add a fried egg\nเอากลับบ้าน ao klàp bâan to go (lit. take home)\n\nWith พิเศษ phísèet, most shops add more meat or noodles for a bit extra."
   },
   {
     "id": "tip_day_colors",
@@ -675,7 +675,7 @@
   {
     "id": "tip_tham_pen",
     "kind": "tip",
-    "text": "「ทำเป็น tham pen」は置く場所で意味が変わる🤔\n\nทำอาหารเป็น tham aahǎan pen 料理ができる\nทำเป็นใจดี tham pen jai dii いい人のふりをする\nทำเป็นไม่รู้ tham pen mâi rúu 知らないふりをする\n\n動詞の後の เป็น pen は「やり方を知っていてできる」。ทำเป็น＋様子は「〜のふり」で皮肉っぽい。",
+    "text": "「ทำเป็น tham pen」は置く場所で意味が変わる🤔\n\nทำอาหารเป็น tham aahǎan pen 料理ができる\nทำเป็นใจดี tham pen jai dii いい人のふりをする\nทำเป็นไม่รู้ tham pen mâi rúu 知らないふりをする\n\n動詞の後の เป็น pen は「（習って）できる」。ทำเป็น tham pen＋様子は「〜のふり」で皮肉っぽい。",
     "text_en": "ทำเป็น tham pen: the meaning depends on position🤔\n\nทำอาหารเป็น tham aahǎan pen can cook\nทำเป็นใจดี tham pen jai dii pretend to be nice\nทำเป็นไม่รู้ tham pen mâi rúu pretend not to know\n\nเป็น pen after a verb: \"know how to.\" ทำเป็น before a description: \"pretend,\" often sarcastic."
   },
   {
@@ -707,7 +707,7 @@
       },
       {
         "hook": "question",
-        "text": "ไปกินข้าวกันไหม、どこで区切るか分かる？🧩\n\nタイ語は単語の間にスペースが無い。\n\nアプリでは例文を1語ずつに分けて、発音・意味・使い方まで見られる。\n\n📲 アプリ「まいにちタイ語」はプロフのリンクから"
+        "text": "ไปกินข้าวกันไหม pai kin khâaw kan mǎi、どこで区切るか分かる？🧩\n\nタイ語は単語の間にスペースが無い。\n\nアプリでは例文を1語ずつに分けて、発音・意味・使い方まで見られる。\n\n📲 アプリ「まいにちタイ語」はプロフのリンクから"
       },
       {
         "hook": "scene",
@@ -802,7 +802,7 @@
       },
       {
         "hook": "question",
-        "text": "ข้าว が「下がる声調」になる理由、説明できる？🔤\n\nアプリで単語を押すと、綴りを頭子音・母音・末子音・声調に分けて見られる。\n\n「この字だからこの音」が1語ずつ分かる。\n\n📲 アプリ「まいにちタイ語」はプロフのリンクから"
+        "text": "ข้าว khâaw が「下がる声調」になる理由、説明できる？🔤\n\nアプリで単語を押すと、綴りを頭子音・母音・末子音・声調に分けて見られる。\n\n「この字だからこの音」が1語ずつ分かる。\n\n📲 アプリ「まいにちタイ語」はプロフのリンクから"
       },
       {
         "hook": "scene",
@@ -954,7 +954,7 @@
       },
       {
         "hook": "question",
-        "text": "กิน・ข้าว・ไป、正しい順に並べられる？🧱\n\nアプリのクイズには、単語を正しい順に並べる問題がある。\n\n答え合わせから語順ガイドを開いて、きまりを確かめられる。\n\n📲 アプリ「まいにちタイ語」はプロフのリンクから"
+        "text": "กิน kin・ข้าว khâaw・ไป pai、正しい順に並べられる？🧱\n\nアプリのクイズには、単語を正しい順に並べる問題がある。\n\n答え合わせから語順ガイドを開いて、きまりを確かめられる。\n\n📲 アプリ「まいにちタイ語」はプロフのリンクから"
       },
       {
         "hook": "scene",
@@ -1042,7 +1042,7 @@
   {
     "id": "tip_klai",
     "kind": "tip",
-    "text": "「近い」と「遠い」が、声調だけの違い🗺️\n\nใกล้ klâi（下がる）＝近い\nไกล klai（平ら）＝遠い\n\n道を聞いて「ใกล้」と言われたら近い。平らに「ไกล」なら覚悟して。",
+    "text": "「近い」と「遠い」が、声調だけの違い🗺️\n\nใกล้ klâi（下がる）＝近い\nไกล klai（平ら）＝遠い\n\n道を聞いて「ใกล้ klâi」と言われたら近い。平らに「ไกล klai」なら覚悟して。",
     "text_en": "In Thai, \"near\" and \"far\" differ only by tone🗺️\n\nใกล้ klâi (falling)＝near\nไกล klai (mid)＝far\n\nAsk for directions and hear a falling klâi? It's close. A flat klai means it's a long way."
   },
   {
@@ -1066,31 +1066,31 @@
   {
     "id": "tip_puu",
     "kind": "tip",
-    "text": "「カニ」と「おじいちゃん」は記号ひとつの差🦀👴\n\nปู puu（平ら）＝カニ\nปู่ pùu（低い）＝父方の祖父\n\nシーフード屋で ปู่ と言うと、おじいちゃんを注文することに。",
+    "text": "「カニ」と「おじいちゃん」は記号ひとつの差🦀👴\n\nปู puu（平ら）＝カニ\nปู่ pùu（低い）＝父方の祖父\n\nシーフード屋で ปู่ pùu と言うと、おじいちゃんを注文することに。",
     "text_en": "\"Crab\" and \"grandpa\" are one mark apart🦀👴\n\nปู puu (mid)＝crab\nปู่ pùu (low)＝grandfather (father's side)\n\nSay ปู่ at a seafood place and you're ordering grandpa."
   },
   {
     "id": "tip_paa",
     "kind": "tip",
-    "text": "「パー」で、投げる・森・おばさん🌳\n\nปา paa（平ら）＝投げる\nป่า pàa（低い）＝森\nป้า pâa（下がる）＝おばさん\n\nป้า は親の姉のほか、年上の女性への呼びかけにも使います。",
+    "text": "「パー」で、投げる・森・おばさん🌳\n\nปา paa（平ら）＝投げる\nป่า pàa（低い）＝森\nป้า pâa（下がる）＝おばさん\n\nป้า pâa は親の姉のほか、年上の女性への呼びかけにも使います。",
     "text_en": "\"Paa\" can mean throw, forest, or auntie🌳\n\nปา paa (mid)＝throw\nป่า pàa (low)＝forest\nป้า pâa (falling)＝auntie\n\nป้า is a parent's older sister, and also a friendly way to address an older woman."
   },
   {
     "id": "tip_check_bin",
     "kind": "tip",
-    "text": "タイのお店で「お会計」はこれ💳\n\nเช็คบิล chék bin\nเก็บเงินด้วย kèp ngən dûay\n\nเช็คบิล は英語の check bill から。屋台なら เก็บเงินด้วย＋ครับ khráp・ค่ะ khâ が自然です。",
+    "text": "タイのお店で「お会計」はこれ💳\n\nเช็คบิล chék bin\nเก็บเงินด้วย kèp ngən dûay\n\nเช็คบิล chék bin は英語の check bill から。屋台なら เก็บเงินด้วย kèp ngən dûay＋ครับ khráp・ค่ะ khâ が自然です。",
     "text_en": "How to ask for the bill in Thailand💳\n\nเช็คบิล chék bin\nเก็บเงินด้วย kèp ngən dûay\n\nเช็คบิล comes from English \"check bill.\" At street stalls, เก็บเงินด้วย plus ครับ khráp／ค่ะ khâ sounds more natural."
   },
   {
     "id": "tip_mai_phet",
     "kind": "tip",
-    "text": "タイ料理で、まず覚えたい「辛さ」の頼み方🌶️\n\nไม่เผ็ด mâi phèt 辛くしないで\nเผ็ดนิดหน่อย phèt nít nɔ̀i 少し辛く\nเผ็ดมาก phèt mâak すごく辛く\n\n「少し」でもタイ基準。不安なら ไม่เผ็ด から。",
-    "text_en": "The first spice-level phrases to learn for Thai food🌶️\n\nไม่เผ็ด mâi phèt not spicy\nเผ็ดนิดหน่อย phèt nít nɔ̀i a little spicy\nเผ็ดมาก phèt mâak very spicy\n\n\"A little\" is by Thai standards. If in doubt, start with ไม่เผ็ด."
+    "text": "タイ料理で、まず覚えたい「辛さ」の頼み方🌶️\n\nไม่เผ็ด mâi phèt 辛くしないで\nเผ็ดนิดหน่อย phèt nít nɔ̀i 少し辛く\nเผ็ดมาก phèt mâak すごく辛く\n\n「少し」でもタイ基準。不安なら ไม่เผ็ด mâi phèt から。",
+    "text_en": "The first spice-level phrases to learn for Thai food🌶️\n\nไม่เผ็ด mâi phèt not spicy\nเผ็ดนิดหน่อย phèt nít nɔ̀i a little spicy\nเผ็ดมาก phèt mâak very spicy\n\n\"A little\" is by Thai standards. If in doubt, start with ไม่เผ็ด mâi phèt."
   },
   {
     "id": "tip_hong_naam",
     "kind": "tip",
-    "text": "旅行でいちばん助かるひとこと🚻\n\nห้องน้ำอยู่ที่ไหน\nhɔ̂ng náam yùu thîi nǎi\nトイレはどこですか？\n\nห้องน้ำ は「水の部屋」。最後に ครับ khráp・ค่ะ khâ を付けると丁寧です。",
+    "text": "旅行でいちばん助かるひとこと🚻\n\nห้องน้ำอยู่ที่ไหน\nhɔ̂ng náam yùu thîi nǎi\nトイレはどこですか？\n\nห้องน้ำ hɔ̂ng náam は「水の部屋」。最後に ครับ khráp・ค่ะ khâ を付けると丁寧です。",
     "text_en": "The most useful phrase when traveling🚻\n\nห้องน้ำอยู่ที่ไหน\nhɔ̂ng náam yùu thîi nǎi\nWhere is the restroom?\n\nห้องน้ำ literally means \"water room.\" Add ครับ khráp／ค่ะ khâ at the end to sound polite."
   },
   {
@@ -1102,8 +1102,8 @@
   {
     "id": "tip_suu_suu",
     "kind": "tip",
-    "text": "タイ語の「がんばって！」は สู้ๆ💪\n\nสู้ๆ sûu sûu\nสู้ๆน้า sûu sûu náa 女性がやわらかく\nสู้เว้ย sûu wə́əi 男性がくだけて\n\nสู้ は「戦う」。試験前の友達にも、推しにも使えます。返事は ขอบคุณ khɔ̀ɔp khun（ありがとう）。同い年や年下には ขอบใจ khɔ̀ɔp jai もよく使います。",
-    "text_en": "Thai for \"You can do it!\" is สู้ๆ💪\n\nสู้ๆ sûu sûu\nสู้ๆน้า sûu sûu náa softer, often by women\nสู้เว้ย sûu wə́əi rougher, among male friends\n\nสู้ means \"to fight.\" Use it before exams or for your idol. Reply with ขอบคุณ khɔ̀ɔp khun (thank you), or ขอบใจ khɔ̀ɔp jai to friends or someone younger."
+    "text": "タイ語の「がんばって！」は สู้ๆ sûu sûu💪\n\nสู้ๆ sûu sûu\nสู้ๆน้า sûu sûu náa 女性がやわらかく\nสู้เว้ย sûu wə́əi 男性がくだけて\n\nสู้ sûu は「戦う」。試験前の友達にも、推しにも使えます。返事は ขอบคุณ khɔ̀ɔp khun（ありがとう）。同い年や年下には ขอบใจ khɔ̀ɔp jai もよく使います。",
+    "text_en": "Thai for \"You can do it!\" is สู้ๆ sûu sûu💪\n\nสู้ๆ sûu sûu\nสู้ๆน้า sûu sûu náa softer, often by women\nสู้เว้ย sûu wə́əi rougher, among male friends\n\nสู้ sûu means \"to fight.\" Use it before exams or for your idol. Reply with ขอบคุณ khɔ̀ɔp khun (thank you), or ขอบใจ khɔ̀ɔp jai to friends or someone younger."
   },
   {
     "id": "tip_keng",
@@ -1114,8 +1114,8 @@
   {
     "id": "tip_khit_thueng",
     "kind": "tip",
-    "text": "「会いたい」「恋しい」は คิดถึง💭\n\nคิดถึง khít thʉ̌ng\nคิดถึงนะ khít thʉ̌ng ná 会いたいな\n\n直訳は「〜のことを考える」。恋人にも家族にも、タイ料理にも使えます。",
-    "text_en": "\"I miss you\" is คิดถึง💭\n\nคิดถึง khít thʉ̌ng\nคิดถึงนะ khít thʉ̌ng ná I miss you\n\nLiterally \"to think of.\" Use it for a partner, family, or even Thai food."
+    "text": "「会いたい」「恋しい」は คิดถึง khít thʉ̌ng💭\n\nคิดถึง khít thʉ̌ng\nคิดถึงนะ khít thʉ̌ng ná 会いたいな\n\n直訳は「〜のことを考える」。恋人にも家族にも、タイ料理にも使えます。",
+    "text_en": "\"I miss you\" is คิดถึง khít thʉ̌ng💭\n\nคิดถึง khít thʉ̌ng\nคิดถึงนะ khít thʉ̌ng ná I miss you\n\nLiterally \"to think of.\" Use it for a partner, family, or even Thai food."
   },
   {
     "id": "tip_yin_dii",
@@ -1126,7 +1126,7 @@
   {
     "id": "tip_naam",
     "kind": "tip",
-    "text": "น้ำ náam は「水」だけじゃない💧\n\nน้ำส้ม náam sôm オレンジジュース\nน้ำปลา náam plaa ナンプラー\nน้ำตา náam taa 涙\n\nน้ำ は液体全般。「みかんの水」「魚の水」「目の水」と組み立てます。",
+    "text": "น้ำ náam は「水」だけじゃない💧\n\nน้ำส้ม náam sôm オレンジジュース\nน้ำปลา náam plaa ナンプラー\nน้ำตา náam taa 涙\n\nน้ำ náam は液体全般。「みかんの水」「魚の水」「目の水」と組み立てます。",
     "text_en": "น้ำ náam isn't just \"water\"💧\n\nน้ำส้ม náam sôm orange juice\nน้ำปลา náam plaa fish sauce\nน้ำตา náam taa tears\n\nน้ำ means any liquid: \"orange water,\" \"fish water,\" \"eye water.\""
   },
   {
@@ -1150,32 +1150,32 @@
   {
     "id": "tip_kii_moong",
     "kind": "tip",
-    "text": "「何時？」と「何時間？」は1語の差⏰\n\nกี่โมง kìi moong 何時？\nกี่ชั่วโมง kìi chûa-moong 何時間？\n\nバスの出発を聞くなら กี่โมง、かかる時間なら กี่ชั่วโมง。",
-    "text_en": "\"What time?\" and \"How many hours?\" differ by one word⏰\n\nกี่โมง kìi moong what time?\nกี่ชั่วโมง kìi chûa-moong how many hours?\n\nAsk when the bus leaves with กี่โมง, and how long it takes with กี่ชั่วโมง."
+    "text": "「何時？」と「何時間？」は1語の差⏰\n\nกี่โมง kìi moong 何時？\nกี่ชั่วโมง kìi chûa-moong 何時間？\n\nバスの出発を聞くなら กี่โมง kìi moong、かかる時間なら กี่ชั่วโมง kìi chûa-moong。",
+    "text_en": "\"What time?\" and \"How many hours?\" differ by one word⏰\n\nกี่โมง kìi moong what time?\nกี่ชั่วโมง kìi chûa-moong how many hours?\n\nAsk when the bus leaves with กี่โมง kìi moong, and how long it takes with กี่ชั่วโมง kìi chûa-moong."
   },
   {
     "id": "tip_farang",
     "kind": "tip",
-    "text": "ฝรั่ง は「西洋人」にも「グァバ」にもなる🍐\n\nฝรั่ง fà-ràng\n\n欧米の人を指すことも、果物のグァバを指すこともあります。屋台の ฝรั่ง はたぶん果物です。",
+    "text": "ฝรั่ง fà-ràng は「西洋人」にも「グァバ」にもなる🍐\n\nฝรั่ง fà-ràng\n\n欧米の人を指すことも、果物のグァバを指すこともあります。屋台の ฝรั่ง fà-ràng はたぶん果物です。",
     "text_en": "ฝรั่ง can mean \"Westerner\" or \"guava\"🍐\n\nฝรั่ง fà-ràng\n\nIt refers to people from Western countries, and also to the guava fruit. At a fruit stall, it's probably the guava."
   },
   {
     "id": "tip_fin",
     "kind": "tip",
-    "text": "推し活で使えるタイ語、ฟิน✨\n\nฟิน fin 最高・萌える\nฟินมาก fin mâak 最高すぎる\n\n好きな場面を見て幸せいっぱいの気持ち。ドラマの感想欄でよく見ます。",
-    "text_en": "A Thai word for fans: ฟิน✨\n\nฟิน fin blissful, swooning\nฟินมาก fin mâak so blissful\n\nThe happy feeling after a scene you love. You'll see it all over drama comment sections."
+    "text": "推し活で使えるタイ語、ฟิน fin✨\n\nฟิน fin 最高・萌える\nฟินมาก fin mâak 最高すぎる\n\n好きな場面を見て幸せいっぱいの気持ち。ドラマの感想欄でよく見ます。",
+    "text_en": "A Thai word for fans: ฟิน fin✨\n\nฟิน fin blissful, swooning\nฟินมาก fin mâak so blissful\n\nThe happy feeling after a scene you love. You'll see it all over drama comment sections."
   },
   {
     "id": "tip_pang",
     "kind": "tip",
-    "text": "タイのSNSでよく見る ปัง💥\n\nปัง pang すごい・大当たり\nปังมาก pang mâak めちゃくちゃいい\n\n服・曲・ドラマが大当たりしたときに使います。",
-    "text_en": "ปัง, a word all over Thai social media💥\n\nปัง pang amazing, a hit\nปังมาก pang mâak absolutely amazing\n\nUsed when an outfit, song, or drama is a hit."
+    "text": "タイのSNSでよく見る ปัง pang💥\n\nปัง pang すごい・大当たり\nปังมาก pang mâak めちゃくちゃいい\n\n服・曲・ドラマが大当たりしたときに使います。",
+    "text_en": "ปัง pang, a word all over Thai social media💥\n\nปัง pang amazing, a hit\nปังมาก pang mâak absolutely amazing\n\nUsed when an outfit, song, or drama is a hit."
   },
   {
     "id": "tip_chill",
     "kind": "tip",
-    "text": "英語の chill は、タイ語だと「チン」😎\n\nชิลๆ chin chin まったり\n\n語末の ล は n と読むので、chill が chin になります。休日の過ごし方を聞かれたら ชิลๆ でOK。",
-    "text_en": "English \"chill\" becomes \"chin\" in Thai😎\n\nชิลๆ chin chin chill, relaxed\n\nA final ล is read as n, so chill turns into chin. If asked about your day off, just say ชิลๆ."
+    "text": "英語の chill は、タイ語だと「チン」😎\n\nชิลๆ chin chin まったり\n\n語末の ล は n と読むので、chill が chin になります。休日の過ごし方を聞かれたら ชิลๆ chin chin でOK。",
+    "text_en": "English \"chill\" becomes \"chin\" in Thai😎\n\nชิลๆ chin chin chill, relaxed\n\nA final ล is read as n, so chill turns into chin. If asked about your day off, just say ชิลๆ chin chin."
   },
   {
     "id": "tip_thee",
@@ -1186,8 +1186,8 @@
   {
     "id": "tip_faen",
     "kind": "tip",
-    "text": "タイ語の「恋人」は แฟน💑\n\nแฟน fɛɛn\nมีแฟนไหม mii fɛɛn mǎi 恋人いる？\n\n英語の fan から来た言葉。ファンは แฟนคลับ fɛɛn khláp と言い分けます。",
-    "text_en": "Thai for \"boyfriend／girlfriend\" is แฟน💑\n\nแฟน fɛɛn\nมีแฟนไหม mii fɛɛn mǎi do you have a partner?\n\nIt comes from English \"fan.\" For actual fans, Thai says แฟนคลับ fɛɛn khláp."
+    "text": "タイ語の「恋人」は แฟน fɛɛn💑\n\nแฟน fɛɛn\nมีแฟนไหม mii fɛɛn mǎi 恋人いる？\n\n英語の fan から来た言葉。ファンは แฟนคลับ fɛɛn khláp と言い分けます。",
+    "text_en": "Thai for \"boyfriend／girlfriend\" is แฟน fɛɛn💑\n\nแฟน fɛɛn\nมีแฟนไหม mii fɛɛn mǎi do you have a partner?\n\nIt comes from English \"fan.\" For actual fans, Thai says แฟนคลับ fɛɛn khláp."
   },
   {
     "id": "tip_head_feet",
@@ -1210,14 +1210,14 @@
   {
     "id": "tip_khop_jai",
     "kind": "tip",
-    "text": "年下には ขอบใจ で「ありがとう」🙂\n\nขอบคุณ khɔ̀ɔp khun 目上・誰にでも\nขอบใจ khɔ̀ɔp jai 年下・親しい人に\n\n迷ったら ขอบคุณ。年上に ขอบใจ は失礼に聞こえることがあります。",
-    "text_en": "Use ขอบใจ to thank someone younger🙂\n\nขอบคุณ khɔ̀ɔp khun to anyone\nขอบใจ khɔ̀ɔp jai to someone younger or close\n\nWhen in doubt, use ขอบคุณ. Saying ขอบใจ to an elder can sound rude."
+    "text": "年下には ขอบใจ khɔ̀ɔp jai で「ありがとう」🙂\n\nขอบคุณ khɔ̀ɔp khun 目上・誰にでも\nขอบใจ khɔ̀ɔp jai 年下・親しい人に\n\n迷ったら ขอบคุณ khɔ̀ɔp khun。年上に ขอบใจ khɔ̀ɔp jai は失礼に聞こえることがあります。",
+    "text_en": "Use ขอบใจ khɔ̀ɔp jai to thank someone younger🙂\n\nขอบคุณ khɔ̀ɔp khun to anyone\nขอบใจ khɔ̀ɔp jai to someone younger or close\n\nWhen in doubt, use ขอบคุณ khɔ̀ɔp khun. Saying ขอบใจ khɔ̀ɔp jai to an elder can sound rude."
   },
   {
     "id": "tip_paa_lung",
     "kind": "tip",
-    "text": "タイでは知らない年上も「おじさん・おばさん」と呼ぶ👵👴\n\nป้า pâa 年上の女性\nลุง lung 年上の男性\nน้า náa 少し年上の人\n\nもとは親の兄姉（ป้า・ลุง）と、母の弟妹（น้า）。屋台の店主にもよく使います。",
-    "text_en": "In Thailand, you call older strangers \"auntie\" and \"uncle\"👵👴\n\nป้า pâa older woman\nลุง lung older man\nน้า náa someone a bit older\n\nOriginally a parent's older siblings (ป้า, ลุง) and mother's younger siblings (น้า). Common with street vendors."
+    "text": "タイでは知らない年上も「おじさん・おばさん」と呼ぶ👵👴\n\nป้า pâa 年上の女性\nลุง lung 年上の男性\nน้า náa 少し年上の人\n\nもとは親の兄姉（ป้า pâa・ลุง lung）と、母の弟妹（น้า náa）。屋台の店主にもよく使います。",
+    "text_en": "In Thailand, you call older strangers \"auntie\" and \"uncle\"👵👴\n\nป้า pâa older woman\nลุง lung older man\nน้า náa someone a bit older\n\nOriginally a parent's older siblings (ป้า pâa, ลุง lung) and mother's younger siblings (น้า náa). Common with street vendors."
   },
   {
     "id": "tip_ror_han",
@@ -1318,7 +1318,7 @@
   {
     "id": "guide_tone_naa",
     "kind": "guide",
-    "text": "「ナー」も声調で4つの単語🌾\n\nนา naa（平ら）田んぼ\nน่า nâa（下がる）〜したくなる\nน้า náa（高い）母の弟・妹\nหนา nǎa（上がる）厚い\n\nหนา は ห が前に付いて高子音の扱い。だから記号なしで上がります。",
+    "text": "「ナー」も声調で4つの単語🌾\n\nนา naa（平ら）田んぼ\nน่า nâa（下がる）〜したくなる\nน้า náa（高い）母の弟・妹\nหนา nǎa（上がる）厚い\n\nหนา nǎa は ห が前に付いて高子音の扱い。だから記号なしで上がります。",
     "image": {
       "screen": "tone",
       "from": "5つの声調"
@@ -1338,7 +1338,7 @@
   {
     "id": "guide_pron_length_pairs",
     "kind": "guide",
-    "text": "母音をのばすだけで別の単語⏱️\n\nขัด khàt こする／ขาด khàat 足りない\nรัก rák 愛する／ราก râak 根\n\nรัก と ราก は声調まで変わります。低子音で -p・-t・-k で終わる語は、短いと高く、長いと下がります。",
+    "text": "母音をのばすだけで別の単語⏱️\n\nขัด khàt こする／ขาด khàat 足りない\nรัก rák 愛する／ราก râak 根\n\nรัก rák と ราก râak は声調まで変わります。低子音で -p・-t・-k で終わる語は、短いと高く、長いと下がります。",
     "image": {
       "screen": "pron",
       "from": "長い母音・短い母音"

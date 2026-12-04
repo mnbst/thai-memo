@@ -202,7 +202,10 @@ def link_reply(key: str, sentence: dict) -> tuple[str, str]:
     )
     text = texts[(digest // 2) % len(texts)]
     if word:
-        text = text.format(word=word["word"], meaning=word["meaning"])
+        # X に出すタイ語にはローマ字の読みを添える（読めない人が多い）。
+        pron = (word.get("pronunciation") or "").strip()
+        thai = f"{word['word']} {pron}" if pron else word["word"]
+        text = text.format(word=thai, meaning=word["meaning"])
     return f"{text}\n{LINK_REPLY_URL}{campaign}", campaign
 
 
