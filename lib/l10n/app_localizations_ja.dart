@@ -1674,11 +1674,6 @@ class L10nJa extends L10n {
   String get pronunciationListenModelWord => 'お手本を聞く';
 
   @override
-  String tipWithExample(String content, String example) {
-    return '$content\n例: $example';
-  }
-
-  @override
   String get errQuizGenerationFailed => 'クイズの生成に失敗しました。もう一度お試しください。';
 
   @override
@@ -2061,34 +2056,808 @@ class L10nJa extends L10n {
   String get toneMarkMaiChattawaDesc => '第4声調記号。中子音で使用。低子音・高子音では例外的です。';
 
   @override
-  String get tipCatVowel => '母音';
+  String get loadingNextTip => '次の Tips';
 
   @override
-  String get tipCatCulture => '文化';
+  String get loadTip_toneSuay_head => '「キレイ」と「ついてない」';
 
   @override
-  String get tipCatTone => '声調';
+  String get loadTip_toneSuay_thai => 'สวย sǔai（上がる）美しい\nซวย suai（平ら）ついてない';
 
   @override
-  String get tipCatConsonant => '子音';
+  String get loadTip_toneSuay_point => '違いは声調だけ';
 
   @override
-  String get tipCatNumber => '数字';
+  String get loadTip_maiPenRai_head => 'タイで一番聞く言葉';
 
   @override
-  String get tipCatDaily => '日常表現';
+  String get loadTip_maiPenRai_thai => 'ไม่เป็นไร mâi pen rai';
 
   @override
-  String get tipCatStudy => '学習のコツ';
+  String get loadTip_maiPenRai_point => '大丈夫・気にしないで・どういたしまして';
 
   @override
-  String get tipCatGrammar => '文法';
+  String get loadTip_silentMark_head => '読まない文字の印';
 
   @override
-  String get tipCatPronunciation => '発音';
+  String get loadTip_silentMark_thai => 'จันทร์ jan ＝ 月';
 
   @override
-  String get tipCatScript => '文字';
+  String get loadTip_silentMark_point => '◌์ の付いた文字は読まない';
+
+  @override
+  String get loadTip_number11_head => '末尾の1は「エット」';
+
+  @override
+  String get loadTip_number11_thai => 'สิบเอ็ด sìp èt ＝ 11';
+
+  @override
+  String get loadTip_number11_point => '2桁以上の末尾の1は เอ็ด èt';
+
+  @override
+  String get loadTip_classifier_head => 'タイ語にも「〜匹」がある';
+
+  @override
+  String get loadTip_classifier_thai => 'หมาสองตัว mǎa sɔ̌ɔng tua\n＝ 犬2匹';
+
+  @override
+  String get loadTip_classifier_point => '数のあとに類別詞を置く';
+
+  @override
+  String get loadTip_price_head => '市場で一番使うひとこと';
+
+  @override
+  String get loadTip_price_thai => 'อันนี้เท่าไร an-níi thâw rài\n＝ これいくら？';
+
+  @override
+  String get loadTip_price_point => 'ครับ khráp／คะ khá で丁寧に';
+
+  @override
+  String get loadTip_wai_head => '合掌のあいさつ「ワイ」';
+
+  @override
+  String get loadTip_wai_thai => 'ไหว้ wâi';
+
+  @override
+  String get loadTip_wai_point => '目上の人ほど手を高く（鼻の高さ）';
+
+  @override
+  String get loadTip_finalEight_head => '語末の音は8つだけ';
+
+  @override
+  String get loadTip_finalEight_thai => 'บ ป พ ภ ฟ → 語末は全部 p';
+
+  @override
+  String get loadTip_finalEight_point => 'k t p n m ng y w の8つ';
+
+  @override
+  String get loadTip_pronoun_head => '「私」は男女で違う';
+
+  @override
+  String get loadTip_pronoun_thai => 'ผม phǒm（男性）\nดิฉัน dì-chǎn（女性）';
+
+  @override
+  String get loadTip_pronoun_point => 'くだけた場面は ฉัน chǎn';
+
+  @override
+  String get loadTip_politeEnding_head => '女性の語尾は質問で変わる';
+
+  @override
+  String get loadTip_politeEnding_thai => 'ค่ะ khâ（答える）\nคะ khá（聞く）';
+
+  @override
+  String get loadTip_politeEnding_point => '男性は ครับ khráp のままでOK';
+
+  @override
+  String get loadTip_aiTwoLetters_head => '「アイ」の字は2つ';
+
+  @override
+  String get loadTip_aiTwoLetters_thai => 'ไป pai 行く\nใจ jai 心';
+
+  @override
+  String get loadTip_aiTwoLetters_point => 'ใ は20語だけ。残りは全部 ไ';
+
+  @override
+  String get loadTip_thaiDigits_head => 'タイ独自の数字';
+
+  @override
+  String get loadTip_thaiDigits_thai => '๑ ๒ ๓ ＝ 1 2 3';
+
+  @override
+  String get loadTip_thaiDigits_point => 'お寺・公文書・値札で見かける';
+
+  @override
+  String get loadTip_kinKhaaw_head => '「こんにちは」代わりのひとこと';
+
+  @override
+  String get loadTip_kinKhaaw_thai =>
+      'กินข้าวหรือยัง kin khâaw rʉ̌ʉ yang\n＝ ご飯食べた？';
+
+  @override
+  String get loadTip_kinKhaaw_point => '返事は กินแล้ว kin lɛ́ɛw でOK';
+
+  @override
+  String get loadTip_aroi_head => '食べたらまずこれ';
+
+  @override
+  String get loadTip_aroi_thai => 'อร่อยมาก à-ròi mâak\n＝ とてもおいしい';
+
+  @override
+  String get loadTip_aroi_point => 'お店の人がかなり喜ぶ';
+
+  @override
+  String get loadTip_khothot_head => '「ごめんなさい」だけじゃない';
+
+  @override
+  String get loadTip_khothot_thai => 'ขอโทษ khɔ̌ɔ thôot';
+
+  @override
+  String get loadTip_khothot_point => '謝る・人を呼ぶ・前を通るときに';
+
+  @override
+  String get loadTip_chaiMai_head => '「はい」は動詞で答える';
+
+  @override
+  String get loadTip_chaiMai_thai => 'ไปไหม pai mǎi ＝ 行く？\n→ ไป pai ＝ 行く';
+
+  @override
+  String get loadTip_chaiMai_point => '「はい」より動詞をくり返す';
+
+  @override
+  String get loadTip_maiEkTho_head => '記号 ◌้ は子音で変わる';
+
+  @override
+  String get loadTip_maiEkTho_thai => 'บ้าน bâan（下がる）家\nน้ำ náam（高い）水';
+
+  @override
+  String get loadTip_maiEkTho_point => '子音のグループで声調が違う';
+
+  @override
+  String get loadTip_eating_head => 'タイ料理の食べ方';
+
+  @override
+  String get loadTip_eating_thai => 'ช้อน chɔ́ɔn スプーン\nส้อม sɔ̂ɔm フォーク';
+
+  @override
+  String get loadTip_eating_point => 'フォークは口に入れない';
+
+  @override
+  String get loadTip_temple_head => 'お寺のマナー';
+
+  @override
+  String get loadTip_temple_thai => 'วัด wát ＝ お寺';
+
+  @override
+  String get loadTip_temple_point => '靴を脱ぐ・肩と膝を隠す';
+
+  @override
+  String get loadTip_songkran_head => 'タイのお正月は4月';
+
+  @override
+  String get loadTip_songkran_thai => 'สงกรานต์ sǒngkraan';
+
+  @override
+  String get loadTip_songkran_point => '4月13〜15日、水をかけ合って祝う';
+
+  @override
+  String get loadTip_loyKrathong_head => '灯篭流し「ローイクラトン」';
+
+  @override
+  String get loadTip_loyKrathong_thai => 'ลอยกระทง lɔɔi kràthong';
+
+  @override
+  String get loadTip_loyKrathong_point => '満月の夜、川に灯篭を流す';
+
+  @override
+  String get loadTip_cluster_head => '子音2つを一息で';
+
+  @override
+  String get loadTip_cluster_thai => 'ปลา plaa 魚\nกรุง krung 都';
+
+  @override
+  String get loadTip_cluster_point => '「プ・ラー」でなく「プラー」';
+
+  @override
+  String get loadTip_ueaVowel_head => '日本人が苦手な母音';
+
+  @override
+  String get loadTip_ueaVowel_thai => 'เรือ rʉa ＝ 船';
+
+  @override
+  String get loadTip_ueaVowel_point => '「イ」の口で「ウ」→「ア」';
+
+  @override
+  String get loadTip_tha_head => '「彼女」と「あなた」が同じ単語';
+
+  @override
+  String get loadTip_tha_thai => 'เธอ thəə';
+
+  @override
+  String get loadTip_tha_point => '歌やドラマで本当によく出る';
+
+  @override
+  String get loadTip_555_head => '「笑」は 555';
+
+  @override
+  String get loadTip_555_thai => 'ห้า hâa ＝ 5';
+
+  @override
+  String get loadTip_555_point => '5の読みが笑い声と同じ';
+
+  @override
+  String get loadTip_maiYamok_head => '「もう一回」の記号';
+
+  @override
+  String get loadTip_maiYamok_thai => 'เด็กๆ dèk dèk ＝ 子どもたち';
+
+  @override
+  String get loadTip_maiYamok_point => 'ๆ は前の語をくり返して読む';
+
+  @override
+  String get loadTip_noSpaces_head => '単語の間にスペースなし';
+
+  @override
+  String get loadTip_noSpaces_thai => 'กินข้าวผัด kin khâaw phàt\n＝ チャーハンを食べる';
+
+  @override
+  String get loadTip_noSpaces_point => 'スペースは文の区切りに入れる';
+
+  @override
+  String get loadTip_finalR_head => '語末の ร・ล は n';
+
+  @override
+  String get loadTip_finalR_thai => 'อาหาร aahǎan ＝ 料理';
+
+  @override
+  String get loadTip_finalR_point => '語頭では r・l、語末では n';
+
+  @override
+  String get loadTip_fourS_head => '「s」の字は4つ';
+
+  @override
+  String get loadTip_fourS_thai => 'ส ซ ศ ษ';
+
+  @override
+  String get loadTip_fourS_point => 'どれも s。ศ・ษ はサンスクリット由来';
+
+  @override
+  String get loadTip_krengJai_head => 'タイ人が大事にする気持ち';
+
+  @override
+  String get loadTip_krengJai_thai => 'เกรงใจ kreeng jai';
+
+  @override
+  String get loadTip_krengJai_point => '日本語の「遠慮」に近い';
+
+  @override
+  String get loadTip_paiNaiMaa_head => '「どこ行ってたの？」はあいさつ';
+
+  @override
+  String get loadTip_paiNaiMaa_thai => 'ไปไหนมา pai nǎi maa';
+
+  @override
+  String get loadTip_paiNaiMaa_point => '答えは ไปธุระมา pai thúrá maa でOK';
+
+  @override
+  String get loadTip_diao_head => '「ちょっと待って」も「あとで」も';
+
+  @override
+  String get loadTip_diao_thai => 'เดี๋ยวก่อน dǐao kɔ̀ɔn\n＝ ちょっと待って';
+
+  @override
+  String get loadTip_diao_point => '「すぐ」の長さは人による';
+
+  @override
+  String get loadTip_nickname_head => 'ほぼ全員ニックネームがある';
+
+  @override
+  String get loadTip_nickname_thai => 'ชื่อเล่น chʉ̂ʉ lên ＝ ニックネーム';
+
+  @override
+  String get loadTip_nickname_point => 'กุ้ง kûng（エビ）など短い名前';
+
+  @override
+  String get loadTip_buddhistYear_head => 'タイの年は西暦＋543';
+
+  @override
+  String get loadTip_buddhistYear_thai => 'พ.ศ. phɔɔ sɔ̌ɔ ＝ 仏暦';
+
+  @override
+  String get loadTip_buddhistYear_point => '2026年は仏暦2569年';
+
+  @override
+  String get loadTip_thaiTime_head => '時刻は時間帯で言い方が変わる';
+
+  @override
+  String get loadTip_thaiTime_thai => 'สองทุ่ม sɔ̌ɔng thûm ＝ 夜8時';
+
+  @override
+  String get loadTip_thaiTime_point => '夜は7時から数え直す';
+
+  @override
+  String get loadTip_rue_head => '44字に入らない特別な字';
+
+  @override
+  String get loadTip_rue_thai => 'ฤดู rʉ́duu ＝ 季節';
+
+  @override
+  String get loadTip_rue_point => 'ฤ は母音の仲間。サンスクリット由来';
+
+  @override
+  String get loadTip_oAng_head => 'อ は母音の「土台」';
+
+  @override
+  String get loadTip_oAng_thai => 'อ่าน àan ＝ 読む';
+
+  @override
+  String get loadTip_oAng_point => '母音で始まる語は อ に母音を付ける';
+
+  @override
+  String get loadTip_similarLetters_head => 'ちょっとの違いで別の字';
+
+  @override
+  String get loadTip_similarLetters_thai => 'ด d ／ ต t\nบ b ／ ป p';
+
+  @override
+  String get loadTip_similarLetters_point => 'ป は縦線が上に飛び出す';
+
+  @override
+  String get loadTip_hoNam_head => '読まない ห で声調が変わる';
+
+  @override
+  String get loadTip_hoNam_thai => 'มา maa 来る\nหมา mǎa 犬';
+
+  @override
+  String get loadTip_hoNam_point => 'ห は読まず、後ろの字の声調を変える';
+
+  @override
+  String get loadTip_oNam_head => '読まない อ は4語だけ';
+
+  @override
+  String get loadTip_oNam_thai => 'อยาก yàak ＝ 〜したい';
+
+  @override
+  String get loadTip_oNam_point => 'อยู่・อย่า・อย่าง・อยาก の4つ';
+
+  @override
+  String get loadTip_sabaai_head => '「元気」も「楽」も同じ語';
+
+  @override
+  String get loadTip_sabaai_thai => 'สบายดีไหม sabaai dii mǎi\n＝ 元気？';
+
+  @override
+  String get loadTip_sabaai_point => 'ไม่สบาย mâi sabaai は「具合が悪い」';
+
+  @override
+  String get loadTip_jaiWords_head => '「心」でできた言葉が多い';
+
+  @override
+  String get loadTip_jaiWords_thai => 'ใจเย็น jai yen ＝ 落ち着いた';
+
+  @override
+  String get loadTip_jaiWords_point => 'ใจเย็นๆ jai yen yen ＝ 落ち着いて';
+
+  @override
+  String get loadTip_na_head => '文末のひとことで柔らかく';
+
+  @override
+  String get loadTip_na_thai => 'ขอบคุณนะ khɔ̀ɔp khun ná\n＝ ありがとうね';
+
+  @override
+  String get loadTip_na_point => '日本語の「ね」「よ」に近い';
+
+  @override
+  String get loadTip_khrapReply_head => '語尾だけで「はい」になる';
+
+  @override
+  String get loadTip_khrapReply_thai => 'ครับ khráp／ค่ะ khâ';
+
+  @override
+  String get loadTip_khrapReply_point => '呼ばれた返事や相づちにも';
+
+  @override
+  String get loadTip_jaa_head => '柔らかい「はーい」';
+
+  @override
+  String get loadTip_jaa_thai => 'จ้า jâa';
+
+  @override
+  String get loadTip_jaa_point => '友だち・家族とのくだけた返事';
+
+  @override
+  String get loadTip_phiNong_head => '他人も「兄・姉」「弟・妹」';
+
+  @override
+  String get loadTip_phiNong_thai => 'พี่ phîi 年上\nน้อง nɔ́ɔng 年下';
+
+  @override
+  String get loadTip_phiNong_point => '名前の前にも付ける';
+
+  @override
+  String get loadTip_baht_head => 'お金はバーツとサタン';
+
+  @override
+  String get loadTip_baht_thai => 'บาท bàat ＝ バーツ';
+
+  @override
+  String get loadTip_baht_point => '100サタン＝1バーツ';
+
+  @override
+  String get loadTip_order_head => '屋台で「大盛り」';
+
+  @override
+  String get loadTip_order_thai => 'พิเศษ phísèet ＝ 特別';
+
+  @override
+  String get loadTip_order_point => '具や麺が増えて追加料金に';
+
+  @override
+  String get loadTip_dayColors_head => '曜日ごとに色がある';
+
+  @override
+  String get loadTip_dayColors_thai => 'สีเหลือง sǐi lʉ̌ang ＝ 黄色（月曜）';
+
+  @override
+  String get loadTip_dayColors_point => '生まれた曜日の色を大事にする';
+
+  @override
+  String get loadTip_tuktuk_head => '乗る前に値段を確認';
+
+  @override
+  String get loadTip_tuktuk_thai => 'ไป…เท่าไหร่ pai … thâorài\n＝ 〜までいくら？';
+
+  @override
+  String get loadTip_tuktuk_point => 'トゥクトゥクは基本メーターなし';
+
+  @override
+  String get loadTip_thamPen_head => '「できる」と「ふり」';
+
+  @override
+  String get loadTip_thamPen_thai => 'ทำเป็นไม่รู้ tham pen mâi rúu\n＝ 知らないふり';
+
+  @override
+  String get loadTip_thamPen_point => '動詞の後なら「できる」';
+
+  @override
+  String get loadTip_klai_head => '「近い」と「遠い」は声調だけ';
+
+  @override
+  String get loadTip_klai_thai => 'ใกล้ klâi（下がる）近い\nไกล klai（平ら）遠い';
+
+  @override
+  String get loadTip_klai_point => '平らに言われたら覚悟して';
+
+  @override
+  String get loadTip_khaaw_head => '「カーオ」は3つある';
+
+  @override
+  String get loadTip_khaaw_thai => 'ข้าว khâaw ご飯\nขาว khǎaw 白い';
+
+  @override
+  String get loadTip_khaaw_point => 'ข่าว khàaw は「ニュース」';
+
+  @override
+  String get loadTip_suea_head => '「服」と「虎」';
+
+  @override
+  String get loadTip_suea_thai => 'เสื้อ sʉ̂a（下がる）服\nเสือ sʉ̌a（上がる）虎';
+
+  @override
+  String get loadTip_suea_point => '違いは記号 ◌้ ひとつ';
+
+  @override
+  String get loadTip_maiMai_head => '早口言葉「マイ×5」';
+
+  @override
+  String get loadTip_maiMai_thai => 'ไม้ใหม่ไม่ไหม้ไหม\nmái mài mâi mâi mǎi';
+
+  @override
+  String get loadTip_maiMai_point => '新しい木は燃えないの？';
+
+  @override
+  String get loadTip_puu_head => '「カニ」と「おじいちゃん」';
+
+  @override
+  String get loadTip_puu_thai => 'ปู puu（平ら）カニ\nปู่ pùu（低い）祖父';
+
+  @override
+  String get loadTip_puu_point => '記号ひとつで注文が変わる';
+
+  @override
+  String get loadTip_paa_head => '「パー」で森・おばさん・投げる';
+
+  @override
+  String get loadTip_paa_thai => 'ป่า pàa（低い）森\nป้า pâa（下がる）おばさん';
+
+  @override
+  String get loadTip_paa_point => 'ปา paa（平ら）は「投げる」';
+
+  @override
+  String get loadTip_checkBin_head => 'お店で「お会計」';
+
+  @override
+  String get loadTip_checkBin_thai => 'เช็คบิล chék bin';
+
+  @override
+  String get loadTip_checkBin_point => '屋台なら เก็บเงินด้วย kèp ngən dûay';
+
+  @override
+  String get loadTip_maiPhet_head => '「辛さ」の頼み方';
+
+  @override
+  String get loadTip_maiPhet_thai => 'ไม่เผ็ด mâi phèt ＝ 辛くしないで';
+
+  @override
+  String get loadTip_maiPhet_point => '「少し辛く」もタイ基準';
+
+  @override
+  String get loadTip_hongNaam_head => '旅行で一番助かるひとこと';
+
+  @override
+  String get loadTip_hongNaam_thai =>
+      'ห้องน้ำอยู่ที่ไหน hɔ̂ng náam yùu thîi nǎi\n＝ トイレはどこ？';
+
+  @override
+  String get loadTip_hongNaam_point => 'ห้องน้ำ hɔ̂ng náam は「水の部屋」';
+
+  @override
+  String get loadTip_araiKorDai_head => '「何でもいい」の作り方';
+
+  @override
+  String get loadTip_araiKorDai_thai => 'อะไรก็ได้ à-rai kɔ̂ɔ dâai\n＝ 何でもいい';
+
+  @override
+  String get loadTip_araiKorDai_point => '疑問詞＋ก็ได้ kɔ̂ɔ dâai で「〜でもいい」';
+
+  @override
+  String get loadTip_suuSuu_head => '「がんばって！」';
+
+  @override
+  String get loadTip_suuSuu_thai => 'สู้ๆ sûu sûu';
+
+  @override
+  String get loadTip_suuSuu_point => 'สู้ sûu は「戦う」。推しにも使える';
+
+  @override
+  String get loadTip_keng_head => '「すごい！上手！」';
+
+  @override
+  String get loadTip_keng_thai => 'เก่งจัง kèng jang ＝ すごいね';
+
+  @override
+  String get loadTip_keng_point => '返事は ยังไม่เก่ง yang mâi kèng（まだまだ）';
+
+  @override
+  String get loadTip_khitThueng_head => '「会いたい」「恋しい」';
+
+  @override
+  String get loadTip_khitThueng_thai => 'คิดถึงนะ khít thʉ̌ng ná\n＝ 会いたいな';
+
+  @override
+  String get loadTip_khitThueng_point => '家族にもタイ料理にも使える';
+
+  @override
+  String get loadTip_yinDii_head => '「はじめまして」';
+
+  @override
+  String get loadTip_yinDii_thai =>
+      'ยินดีที่ได้รู้จัก\nyin-dii thîi dâai rúu-jàk';
+
+  @override
+  String get loadTip_yinDii_point => '直訳は「知り合えて嬉しい」';
+
+  @override
+  String get loadTip_naam_head => '「水」だけじゃない';
+
+  @override
+  String get loadTip_naam_thai => 'น้ำปลา náam plaa ＝ ナンプラー';
+
+  @override
+  String get loadTip_naam_point => '直訳は「魚の水」';
+
+  @override
+  String get loadTip_khaawPhat_head => '料理名は並べ方で読める';
+
+  @override
+  String get loadTip_khaawPhat_thai => 'ข้าวผัดกุ้ง khâaw phàt kûng\n＝ エビチャーハン';
+
+  @override
+  String get loadTip_khaawPhat_point => '主役→調理法→具の順';
+
+  @override
+  String get loadTip_yiiSip_head => '20は「2つの10」じゃない';
+
+  @override
+  String get loadTip_yiiSip_thai => 'ยี่สิบ yîi-sìp ＝ 20';
+
+  @override
+  String get loadTip_yiiSip_point => '20台の2は สอง sɔ̌ɔng でなく ยี่ yîi';
+
+  @override
+  String get loadTip_bigNumbers_head => '「十万」の単位がある';
+
+  @override
+  String get loadTip_bigNumbers_thai => 'แสน sɛ̌ɛn ＝ 10万';
+
+  @override
+  String get loadTip_bigNumbers_point => '値段や家賃でよく見る';
+
+  @override
+  String get loadTip_kiiMoong_head => '「何時？」と「何時間？」';
+
+  @override
+  String get loadTip_kiiMoong_thai =>
+      'กี่โมง kìi moong 何時？\nกี่ชั่วโมง kìi chûa-moong 何時間？';
+
+  @override
+  String get loadTip_kiiMoong_point => '1語の差で意味が変わる';
+
+  @override
+  String get loadTip_farang_head => '「西洋人」にも「グァバ」にも';
+
+  @override
+  String get loadTip_farang_thai => 'ฝรั่ง fà-ràng';
+
+  @override
+  String get loadTip_farang_point => '屋台の ฝรั่ง fà-ràng はたぶん果物';
+
+  @override
+  String get loadTip_fin_head => '推し活で使える言葉';
+
+  @override
+  String get loadTip_fin_thai => 'ฟินมาก fin mâak ＝ 最高すぎる';
+
+  @override
+  String get loadTip_fin_point => '幸せいっぱいの気持ち';
+
+  @override
+  String get loadTip_pang_head => 'SNSでよく見る言葉';
+
+  @override
+  String get loadTip_pang_thai => 'ปังมาก pang mâak ＝ めちゃくちゃいい';
+
+  @override
+  String get loadTip_pang_point => '服・曲・ドラマが大当たりのとき';
+
+  @override
+  String get loadTip_chill_head => 'chill はタイ語で「チン」';
+
+  @override
+  String get loadTip_chill_thai => 'ชิลๆ chin chin ＝ まったり';
+
+  @override
+  String get loadTip_chill_point => '語末の ล は n と読む';
+
+  @override
+  String get loadTip_thee_head => '「注ぐ」と「すっぽかす」';
+
+  @override
+  String get loadTip_thee_thai => 'โดนเท doon thee\n＝ すっぽかされた';
+
+  @override
+  String get loadTip_thee_point => '約束を捨てられたイメージ';
+
+  @override
+  String get loadTip_faen_head => 'タイ語の「恋人」';
+
+  @override
+  String get loadTip_faen_thai => 'แฟน fɛɛn ＝ 恋人';
+
+  @override
+  String get loadTip_faen_point => '英語の fan から来た言葉';
+
+  @override
+  String get loadTip_headFeet_head => '「頭」と「足」に注意';
+
+  @override
+  String get loadTip_headFeet_thai => 'หัว hǔa 頭\nเท้า tháao 足';
+
+  @override
+  String get loadTip_headFeet_point => '頭はなでない、足で指さない';
+
+  @override
+  String get loadTip_seasons_head => '季節は多くの地域で3つ';
+
+  @override
+  String get loadTip_seasons_thai => 'หน้าฝน nâa fǒn ＝ 雨季';
+
+  @override
+  String get loadTip_seasons_point => '暑季・雨季・涼季';
+
+  @override
+  String get loadTip_convenience_head => 'コンビニのレジで聞かれる';
+
+  @override
+  String get loadTip_convenience_thai => 'รับถุงไหม ráp thǔng mǎi\n＝ 袋いりますか？';
+
+  @override
+  String get loadTip_convenience_point => 'เอา ao（いる）／ไม่เอา mâi ao（いらない）';
+
+  @override
+  String get loadTip_khopJai_head => '年下への「ありがとう」';
+
+  @override
+  String get loadTip_khopJai_thai => 'ขอบใจ khɔ̀ɔp jai';
+
+  @override
+  String get loadTip_khopJai_point => '迷ったら ขอบคุณ khɔ̀ɔp khun';
+
+  @override
+  String get loadTip_paaLung_head => '知らない年上も「おじさん・おばさん」';
+
+  @override
+  String get loadTip_paaLung_thai => 'ป้า pâa 年上の女性\nลุง lung 年上の男性';
+
+  @override
+  String get loadTip_paaLung_point => '屋台の店主にもよく使う';
+
+  @override
+  String get loadTip_rorHan_head => 'รร は短い a';
+
+  @override
+  String get loadTip_rorHan_thai => 'กรรม kam ＝ 業（カルマ）';
+
+  @override
+  String get loadTip_rorHan_point => '末子音がなければ an（บรร ban）';
+
+  @override
+  String get loadTip_weddingCongrats_head => '結婚式でかける一言';
+
+  @override
+  String get loadTip_weddingCongrats_thai =>
+      'ยินดีด้วยนะ yin-dii dûai ná\n＝ おめでとう';
+
+  @override
+  String get loadTip_weddingCongrats_point => 'ขอให้ khɔ̌ɔ hâi を付けると祝福の言葉に';
+
+  @override
+  String get loadTip_condolence_head => 'お葬式で遺族にかける一言';
+
+  @override
+  String get loadTip_condolence_thai =>
+      'เสียใจด้วยนะ sǐa-jai dûai ná\n＝ ご愁傷さまです';
+
+  @override
+  String get loadTip_condolence_point => '親しい相手ならこれで伝わる';
+
+  @override
+  String get loadTip_babyNaaKliat_head => '赤ちゃんを逆の言葉で褒める';
+
+  @override
+  String get loadTip_babyNaaKliat_thai =>
+      'น่าเกลียดน่าชัง\nnâa-klìat nâa-chang';
+
+  @override
+  String get loadTip_babyNaaKliat_point => '直訳は「醜くて憎らしい」';
+
+  @override
+  String get loadTip_elderBlessing_head => '目上の誕生日に贈る言葉';
+
+  @override
+  String get loadTip_elderBlessing_thai =>
+      'ขอให้อายุยืน khɔ̌ɔ hâi aa-yú yʉʉn\n＝ 長生きしてね';
+
+  @override
+  String get loadTip_elderBlessing_point => '「いつまでもお元気で」と続ける';
+
+  @override
+  String get loadTip_newHouse_head => '新築祝いの一言';
+
+  @override
+  String get loadTip_newHouse_thai =>
+      'อยู่เย็นเป็นสุข yùu yen pen sùk\n＝ 穏やかに幸せに';
+
+  @override
+  String get loadTip_newHouse_point => 'เย็น yen は「涼しい」で「穏やか」';
+
+  @override
+  String get loadTip_anumodana_head => '人の徳積みを一緒に喜ぶ';
+
+  @override
+  String get loadTip_anumodana_thai => 'สาธุ sǎa-thú ＝ 善きかな';
+
+  @override
+  String get loadTip_anumodana_point => 'お経や祝福の終わりに合掌して';
 
   @override
   String tipWordExample(String thai, String reading, String meaning) {
@@ -2099,248 +2868,6 @@ class L10nJa extends L10n {
   String tipGrammarExample(String thai, String meaning) {
     return '$thai（$meaning）';
   }
-
-  @override
-  String get tip_vowelUea_title => 'เอือ （ʉa）';
-
-  @override
-  String get tip_vowelUea_content => 'เอือ は日本語にない母音。「ʉa」と表記されます。';
-
-  @override
-  String get tip_vowelUea_example => 'เมือง（mʉʉang＝街・国）';
-
-  @override
-  String get tip_vowelIa_title => 'เอีย （ia）';
-
-  @override
-  String get tip_vowelIa_content => 'เอีย は「ia」。i から a へ滑らかにつなげます。';
-
-  @override
-  String get tip_vowelIa_example => 'เรียน（riian＝学ぶ）';
-
-  @override
-  String get tip_vowelUa_title => 'อัว （ua）';
-
-  @override
-  String get tip_vowelUa_content => 'อัว は「ua」。u から a へ滑らかにつなげます。';
-
-  @override
-  String get tip_vowelUa_example => 'ตัว（tuua＝体・匹）';
-
-  @override
-  String get tip_vowelAw_title => 'เอา （aw）';
-
-  @override
-  String get tip_vowelAw_content => 'เอา は「aw」。口を開けてからすぼめます。';
-
-  @override
-  String get tip_vowelAw_example => 'เอา（aw＝要る・取る）';
-
-  @override
-  String get tip_vowelAi_title => 'ไอ / ใอ （ai）';
-
-  @override
-  String get tip_vowelAi_content => 'ไอ と ใอ は同じ「ai」の発音。ใ を使う語は20語だけ。';
-
-  @override
-  String get tip_vowelAi_example => 'ไป（pai＝行く） / ใจ（jai＝心）';
-
-  @override
-  String get tip_cultureWai_title => 'wâi（合掌・ไหว้）';
-
-  @override
-  String get tip_cultureWai_content => '両手を合わせるタイ式挨拶。目上の人には鼻の高さ、同年代は胸の高さで。';
-
-  @override
-  String get tip_cultureTemple_title => '寺院参拝のマナー';
-
-  @override
-  String get tip_cultureTemple_content => '寺院では靴を脱ぎ、肩と膝を隠す服装で。仏像より高い位置に座らないこと。';
-
-  @override
-  String get tip_cultureSongkran_title => 'sǒngkraan（水かけ祭り）';
-
-  @override
-  String get tip_cultureSongkran_content => '毎年4月13〜15日のタイ正月。水をかけ合い新年を祝います。';
-
-  @override
-  String get tip_cultureLoyKrathong_title => 'lɔɔi krathong（灯篭流し）';
-
-  @override
-  String get tip_cultureLoyKrathong_content =>
-      '陰暦12月の満月に川へ灯篭を流す祭り。水の精霊に感謝を捧げます。';
-
-  @override
-  String get tip_cultureEating_title => 'タイ料理の食べ方';
-
-  @override
-  String get tip_cultureEating_content => 'フォークとスプーンを使い、スプーンで口に運びます。箸は麺料理の時だけ。';
-
-  @override
-  String get tip_cultureMaiPenRai_title => 'ไม่เป็นไร（mâi pen rai）';
-
-  @override
-  String get tip_cultureMaiPenRai_content =>
-      '「気にしないで・大丈夫」。タイ人の寛容さを表す代表的フレーズです。';
-
-  @override
-  String get tip_toneMistake_title => '声調を間違えると…';
-
-  @override
-  String get tip_toneMistake_content =>
-      'สวย（sǔuai＝美しい）と ซวย（suuai＝ついてない）のように声調で意味が激変。';
-
-  @override
-  String get tip_toneRelative_title => '声調は相対的な高さ';
-
-  @override
-  String get tip_toneRelative_content => '声調の高さは前の音節で変わります。フレーズごと覚えるのが効果的。';
-
-  @override
-  String get tip_consonant44_title => 'タイ語は44の子音字';
-
-  @override
-  String get tip_consonant44_content =>
-      '44文字ありますが、現在使われるのは42文字。発音は21種類に集約されます。';
-
-  @override
-  String get tip_consonantHigh_title => '高子音（àksɔ̌ɔn sǔung）';
-
-  @override
-  String get tip_consonantHigh_content =>
-      'ข ฃ ข ฉ ฐ ถ ผ ฝ ศ ษ ส ห の11文字。声調ルールが中・低子音と異なります。';
-
-  @override
-  String get tip_consonantMid_title => '中子音（àksɔ̌ɔn klaang）';
-
-  @override
-  String get tip_consonantMid_content =>
-      'ก จ ฎ ฏ ด ต บ ป อ の9文字。声調記号がそのまま反映される基本グループ。';
-
-  @override
-  String get tip_consonantLow_title => '低子音（àksɔ̌ɔn tàm）';
-
-  @override
-  String get tip_consonantLow_content =>
-      '残り24文字が低子音。対応する高子音がある「対応字」と「単独字」に分かれます。';
-
-  @override
-  String get tip_consonantSilent_title => '黙字記号 ์（kaa-ran）';
-
-  @override
-  String get tip_consonantSilent_content =>
-      '文字の上に付く ์ は「この子音は読まない」という記号。外来語に多いです。';
-
-  @override
-  String get tip_consonantSilent_example => 'จันทร์（jan＝月） ← ร์ は読まない';
-
-  @override
-  String get tip_consonantCluster_title => '二重子音（àksɔ̌ɔn khûap）';
-
-  @override
-  String get tip_consonantCluster_content =>
-      '子音が2つ連続する場合、一緒に発音します。kr, kl, pr, pl などのパターン。';
-
-  @override
-  String get tip_consonantCluster_example => 'กรุง（krung＝都） / ปลา（plaa＝魚）';
-
-  @override
-  String get tip_numberThai_title => 'タイ数字';
-
-  @override
-  String get tip_numberThai_content =>
-      'タイには独自の数字があります。๐๑๒๓๔๕๖๗๘๙（0〜9）。看板や公文書で使われます。';
-
-  @override
-  String get tip_number1to5_title => '1〜5の読み方';
-
-  @override
-  String get tip_number1to5_content => '๑ nʉ̀ng、๒ sɔ̌ɔng、๓ sǎam、๔ sìi、๕ hâa';
-
-  @override
-  String get tip_number6to10_title => '6〜10の読み方';
-
-  @override
-  String get tip_number6to10_content => '๖ hòk、๗ jèt、๘ pɛ̀ɛt、๙ kâw、๑๐ sìp';
-
-  @override
-  String get tip_number11and21_title => '11と21の特殊な読み方';
-
-  @override
-  String get tip_number11and21_content =>
-      '11は sìp èt、21は yîi sìp èt。1の位と2の十の位が特殊。';
-
-  @override
-  String get tip_numberBig_title => '百・千・万の位';
-
-  @override
-  String get tip_numberBig_content =>
-      'rɔ́ɔi（百）、phan（千）、mʉ̀ʉn（万）、sǎen（十万）、láan（百万）';
-
-  @override
-  String get tip_numberPrice_title => '値段の聞き方';
-
-  @override
-  String get tip_numberPrice_content =>
-      '「いくらですか？」は thâo rài。raakhaa（価格）と合わせて覚えましょう。';
-
-  @override
-  String get tip_numberPrice_example => 'an-níi thâo rài（これいくら？）';
-
-  @override
-  String get tip_dailyHello_title => 'สวัสดี（sà-wàt-dii）';
-
-  @override
-  String get tip_dailyHello_content => '「こんにちは」朝昼夜いつでも使える万能挨拶。別れ際にも使います。';
-
-  @override
-  String get tip_dailyThanks_title => 'ขอบคุณ（khɔ̀ɔp khun）';
-
-  @override
-  String get tip_dailyThanks_content => '「ありがとう」。khɔ̀ɔp khun mâak で「大変ありがとう」。';
-
-  @override
-  String get tip_dailySorry_title => 'ขอโทษ（khɔ̌ɔ thôot）';
-
-  @override
-  String get tip_dailySorry_content => '「すみません・ごめんなさい」。謝罪にも呼びかけにも使えます。';
-
-  @override
-  String get tip_dailyYesNo_title => 'ใช่ / ไม่ใช่（châi / mâi châi）';
-
-  @override
-  String get tip_dailyYesNo_content => '「はい / いいえ」。確認に対する返答に使います。';
-
-  @override
-  String get tip_dailyYesNo_example => 'châi mǎi（そうですか？）→ châi khráp（はい）';
-
-  @override
-  String get tip_dailyEat_title => 'กิน（kin）＝食べる';
-
-  @override
-  String get tip_dailyEat_content => '「ご飯食べた？」kin khâao rʉ̌ʉ yang はタイの定番挨拶です。';
-
-  @override
-  String get tip_dailyDelicious_title => 'อร่อย（à-ròi）＝おいしい';
-
-  @override
-  String get tip_dailyDelicious_content =>
-      'タイ料理を食べたら à-ròi！mâak を付けると「とてもおいしい」。';
-
-  @override
-  String get tip_dailyPronouns_title => '人称代名詞の使い分け';
-
-  @override
-  String get tip_dailyPronouns_content => 'phǒm（僕）は男性、dì-chǎn（私）は女性のフォーマルな一人称。';
-
-  @override
-  String get tip_dailyPronouns_example => 'カジュアルでは rao や chǎn も使います';
-
-  @override
-  String get tip_studyThaiOnly_title => 'タイ語だけでクイズに挑戦';
-
-  @override
-  String get tip_studyThaiOnly_content => '例文や解説を見ずにタイ語だけで意味が分かるか、クイズで挑戦してみよう！';
 
   @override
   String get errPurchaseStatusFailed => '購入状態の取得に失敗しました';

@@ -1682,11 +1682,6 @@ class L10nKo extends L10n {
   String get pronunciationListenModelWord => '모범 발음 듣기';
 
   @override
-  String tipWithExample(String content, String example) {
-    return '$content\n예: $example';
-  }
-
-  @override
   String get errQuizGenerationFailed => '퀴즈를 만들지 못했어요. 다시 시도해 주세요.';
 
   @override
@@ -2071,34 +2066,808 @@ class L10nKo extends L10n {
       '제4성조 부호예요. 중자음에 쓰며 저자음·고자음에서는 예외적으로 쓰여요.';
 
   @override
-  String get tipCatVowel => '모음';
+  String get loadingNextTip => '다음 팁';
 
   @override
-  String get tipCatCulture => '문화';
+  String get loadTip_toneSuay_head => '\'예쁘다\'와 \'재수 없다\'';
 
   @override
-  String get tipCatTone => '성조';
+  String get loadTip_toneSuay_thai => 'สวย sǔai (상승) 예쁘다\nซวย suai (평성) 재수 없다';
 
   @override
-  String get tipCatConsonant => '자음';
+  String get loadTip_toneSuay_point => '차이는 성조뿐';
 
   @override
-  String get tipCatNumber => '숫자';
+  String get loadTip_maiPenRai_head => '태국에서 가장 많이 듣는 말';
 
   @override
-  String get tipCatDaily => '일상 표현';
+  String get loadTip_maiPenRai_thai => 'ไม่เป็นไร mâi pen rai';
 
   @override
-  String get tipCatStudy => '학습 팁';
+  String get loadTip_maiPenRai_point => '괜찮아요・신경 쓰지 마요・천만에요';
 
   @override
-  String get tipCatGrammar => '문법';
+  String get loadTip_silentMark_head => '읽지 않는 글자 표시';
 
   @override
-  String get tipCatPronunciation => '발음';
+  String get loadTip_silentMark_thai => 'จันทร์ jan ＝ 달';
 
   @override
-  String get tipCatScript => '문자';
+  String get loadTip_silentMark_point => '◌์ 가 붙은 글자는 읽지 않는다';
+
+  @override
+  String get loadTip_number11_head => '끝자리 1은 \'엣\'';
+
+  @override
+  String get loadTip_number11_thai => 'สิบเอ็ด sìp èt ＝ 11';
+
+  @override
+  String get loadTip_number11_point => '두 자리 이상 끝자리 1은 เอ็ด èt';
+
+  @override
+  String get loadTip_classifier_head => '태국어에도 \'~마리\'가 있다';
+
+  @override
+  String get loadTip_classifier_thai => 'หมาสองตัว mǎa sɔ̌ɔng tua\n＝ 개 두 마리';
+
+  @override
+  String get loadTip_classifier_point => '수 뒤에 단위 명사를 둔다';
+
+  @override
+  String get loadTip_price_head => '시장에서 가장 많이 쓰는 말';
+
+  @override
+  String get loadTip_price_thai => 'อันนี้เท่าไร an-níi thâw rài\n＝ 이거 얼마예요?';
+
+  @override
+  String get loadTip_price_point => 'ครับ khráp／คะ khá 를 붙이면 공손하게';
+
+  @override
+  String get loadTip_wai_head => '합장 인사 \'와이\'';
+
+  @override
+  String get loadTip_wai_thai => 'ไหว้ wâi';
+
+  @override
+  String get loadTip_wai_point => '윗사람일수록 손을 높게(코 높이)';
+
+  @override
+  String get loadTip_finalEight_head => '끝소리는 8개뿐';
+
+  @override
+  String get loadTip_finalEight_thai => 'บ ป พ ภ ฟ → 끝에서는 모두 p';
+
+  @override
+  String get loadTip_finalEight_point => 'k t p n m ng y w 의 8개';
+
+  @override
+  String get loadTip_pronoun_head => '\'나\'는 남녀가 다르다';
+
+  @override
+  String get loadTip_pronoun_thai => 'ผม phǒm (남성)\nดิฉัน dì-chǎn (여성)';
+
+  @override
+  String get loadTip_pronoun_point => '편한 자리에선 ฉัน chǎn';
+
+  @override
+  String get loadTip_politeEnding_head => '여성의 어미는 질문에서 바뀐다';
+
+  @override
+  String get loadTip_politeEnding_thai => 'ค่ะ khâ (대답)\nคะ khá (질문)';
+
+  @override
+  String get loadTip_politeEnding_point => '남성은 ครับ khráp 그대로';
+
+  @override
+  String get loadTip_aiTwoLetters_head => '\'아이\' 글자는 두 개';
+
+  @override
+  String get loadTip_aiTwoLetters_thai => 'ไป pai 가다\nใจ jai 마음';
+
+  @override
+  String get loadTip_aiTwoLetters_point => 'ใ 는 20단어뿐, 나머지는 모두 ไ';
+
+  @override
+  String get loadTip_thaiDigits_head => '태국 고유의 숫자';
+
+  @override
+  String get loadTip_thaiDigits_thai => '๑ ๒ ๓ ＝ 1 2 3';
+
+  @override
+  String get loadTip_thaiDigits_point => '절・공문서・가격표에서 보인다';
+
+  @override
+  String get loadTip_kinKhaaw_head => '\'안녕하세요\' 대신 하는 말';
+
+  @override
+  String get loadTip_kinKhaaw_thai =>
+      'กินข้าวหรือยัง kin khâaw rʉ̌ʉ yang\n＝ 밥 먹었어?';
+
+  @override
+  String get loadTip_kinKhaaw_point => '대답은 กินแล้ว kin lɛ́ɛw 면 OK';
+
+  @override
+  String get loadTip_aroi_head => '먹고 나면 먼저 이 말';
+
+  @override
+  String get loadTip_aroi_thai => 'อร่อยมาก à-ròi mâak\n＝ 아주 맛있어요';
+
+  @override
+  String get loadTip_aroi_point => '가게 사람이 무척 좋아한다';
+
+  @override
+  String get loadTip_khothot_head => '\'미안해요\'만이 아니다';
+
+  @override
+  String get loadTip_khothot_thai => 'ขอโทษ khɔ̌ɔ thôot';
+
+  @override
+  String get loadTip_khothot_point => '사과・사람을 부를 때・앞을 지나갈 때';
+
+  @override
+  String get loadTip_chaiMai_head => '\'네\'는 동사로 대답';
+
+  @override
+  String get loadTip_chaiMai_thai => 'ไปไหม pai mǎi ＝ 갈래?\n→ ไป pai ＝ 가';
+
+  @override
+  String get loadTip_chaiMai_point => '\'네\'보다 동사를 반복';
+
+  @override
+  String get loadTip_maiEkTho_head => '기호 ◌้ 는 자음에 따라 바뀐다';
+
+  @override
+  String get loadTip_maiEkTho_thai => 'บ้าน bâan (하강) 집\nน้ำ náam (고성) 물';
+
+  @override
+  String get loadTip_maiEkTho_point => '자음 그룹에 따라 성조가 다르다';
+
+  @override
+  String get loadTip_eating_head => '태국 음식 먹는 법';
+
+  @override
+  String get loadTip_eating_thai => 'ช้อน chɔ́ɔn 숟가락\nส้อม sɔ̂ɔm 포크';
+
+  @override
+  String get loadTip_eating_point => '포크는 입에 넣지 않는다';
+
+  @override
+  String get loadTip_temple_head => '절에서의 매너';
+
+  @override
+  String get loadTip_temple_thai => 'วัด wát ＝ 절';
+
+  @override
+  String get loadTip_temple_point => '신발 벗기・어깨와 무릎 가리기';
+
+  @override
+  String get loadTip_songkran_head => '태국의 설날은 4월';
+
+  @override
+  String get loadTip_songkran_thai => 'สงกรานต์ sǒngkraan';
+
+  @override
+  String get loadTip_songkran_point => '4월 13~15일, 물을 뿌리며 축하';
+
+  @override
+  String get loadTip_loyKrathong_head => '등불 띄우기 \'로이끄라통\'';
+
+  @override
+  String get loadTip_loyKrathong_thai => 'ลอยกระทง lɔɔi kràthong';
+
+  @override
+  String get loadTip_loyKrathong_point => '보름달 밤, 강에 등불을 띄운다';
+
+  @override
+  String get loadTip_cluster_head => '자음 두 개를 한 번에';
+
+  @override
+  String get loadTip_cluster_thai => 'ปลา plaa 생선\nกรุง krung 수도';
+
+  @override
+  String get loadTip_cluster_point => '\'푸・라\'로 나누지 않고 한 번에';
+
+  @override
+  String get loadTip_ueaVowel_head => '까다로운 모음';
+
+  @override
+  String get loadTip_ueaVowel_thai => 'เรือ rʉa ＝ 배';
+
+  @override
+  String get loadTip_ueaVowel_point => '\'이\' 입 모양으로 \'으\'→\'아\'';
+
+  @override
+  String get loadTip_tha_head => '\'그녀\'와 \'너\'가 같은 단어';
+
+  @override
+  String get loadTip_tha_thai => 'เธอ thəə';
+
+  @override
+  String get loadTip_tha_point => '노래와 드라마에 정말 자주 나온다';
+
+  @override
+  String get loadTip_555_head => '\'ㅋㅋㅋ\'는 555';
+
+  @override
+  String get loadTip_555_thai => 'ห้า hâa ＝ 5';
+
+  @override
+  String get loadTip_555_point => '5의 발음이 웃음소리와 같다';
+
+  @override
+  String get loadTip_maiYamok_head => '\'한 번 더\' 기호';
+
+  @override
+  String get loadTip_maiYamok_thai => 'เด็กๆ dèk dèk ＝ 아이들';
+
+  @override
+  String get loadTip_maiYamok_point => 'ๆ 는 앞 단어를 반복해 읽는다';
+
+  @override
+  String get loadTip_noSpaces_head => '단어 사이에 띄어쓰기가 없다';
+
+  @override
+  String get loadTip_noSpaces_thai => 'กินข้าวผัด kin khâaw phàt\n＝ 볶음밥을 먹다';
+
+  @override
+  String get loadTip_noSpaces_point => '띄어쓰기는 문장 구분에 쓴다';
+
+  @override
+  String get loadTip_finalR_head => '끝의 ร・ล 은 n';
+
+  @override
+  String get loadTip_finalR_thai => 'อาหาร aahǎan ＝ 음식';
+
+  @override
+  String get loadTip_finalR_point => '앞에선 r・l, 끝에선 n';
+
+  @override
+  String get loadTip_fourS_head => '\'s\' 글자는 4개';
+
+  @override
+  String get loadTip_fourS_thai => 'ส ซ ศ ษ';
+
+  @override
+  String get loadTip_fourS_point => '모두 s, ศ・ษ 는 산스크리트어 유래';
+
+  @override
+  String get loadTip_krengJai_head => '태국인이 소중히 여기는 마음';
+
+  @override
+  String get loadTip_krengJai_thai => 'เกรงใจ kreeng jai';
+
+  @override
+  String get loadTip_krengJai_point => '남에게 폐를 끼치지 않으려는 마음';
+
+  @override
+  String get loadTip_paiNaiMaa_head => '\'어디 갔다 와?\'는 인사';
+
+  @override
+  String get loadTip_paiNaiMaa_thai => 'ไปไหนมา pai nǎi maa';
+
+  @override
+  String get loadTip_paiNaiMaa_point => '대답은 ไปธุระมา pai thúrá maa 면 OK';
+
+  @override
+  String get loadTip_diao_head => '\'잠깐만\'도 \'이따가\'도';
+
+  @override
+  String get loadTip_diao_thai => 'เดี๋ยวก่อน dǐao kɔ̀ɔn\n＝ 잠깐만';
+
+  @override
+  String get loadTip_diao_point => '\'곧\'이 얼마나 걸릴지는 사람마다';
+
+  @override
+  String get loadTip_nickname_head => '거의 모두 별명이 있다';
+
+  @override
+  String get loadTip_nickname_thai => 'ชื่อเล่น chʉ̂ʉ lên ＝ 별명';
+
+  @override
+  String get loadTip_nickname_point => 'กุ้ง kûng(새우)처럼 짧은 이름';
+
+  @override
+  String get loadTip_buddhistYear_head => '태국의 연도는 서기＋543';
+
+  @override
+  String get loadTip_buddhistYear_thai => 'พ.ศ. phɔɔ sɔ̌ɔ ＝ 불기';
+
+  @override
+  String get loadTip_buddhistYear_point => '2026년은 불기 2569년';
+
+  @override
+  String get loadTip_thaiTime_head => '시각은 시간대마다 말이 다르다';
+
+  @override
+  String get loadTip_thaiTime_thai => 'สองทุ่ม sɔ̌ɔng thûm ＝ 밤 8시';
+
+  @override
+  String get loadTip_thaiTime_point => '밤은 7시부터 다시 센다';
+
+  @override
+  String get loadTip_rue_head => '44자에 들지 않는 특별한 글자';
+
+  @override
+  String get loadTip_rue_thai => 'ฤดู rʉ́duu ＝ 계절';
+
+  @override
+  String get loadTip_rue_point => 'ฤ 는 모음 취급, 산스크리트어 유래';
+
+  @override
+  String get loadTip_oAng_head => 'อ 는 모음의 \'받침대\'';
+
+  @override
+  String get loadTip_oAng_thai => 'อ่าน àan ＝ 읽다';
+
+  @override
+  String get loadTip_oAng_point => '모음으로 시작하는 말은 อ 에 모음을 붙인다';
+
+  @override
+  String get loadTip_similarLetters_head => '조금만 달라도 다른 글자';
+
+  @override
+  String get loadTip_similarLetters_thai => 'ด d ／ ต t\nบ b ／ ป p';
+
+  @override
+  String get loadTip_similarLetters_point => 'ป 는 세로선이 위로 튀어나온다';
+
+  @override
+  String get loadTip_hoNam_head => '읽지 않는 ห 로 성조가 바뀐다';
+
+  @override
+  String get loadTip_hoNam_thai => 'มา maa 오다\nหมา mǎa 개';
+
+  @override
+  String get loadTip_hoNam_point => 'ห 는 읽지 않고 뒷글자 성조를 바꾼다';
+
+  @override
+  String get loadTip_oNam_head => '읽지 않는 อ 는 4단어뿐';
+
+  @override
+  String get loadTip_oNam_thai => 'อยาก yàak ＝ ~하고 싶다';
+
+  @override
+  String get loadTip_oNam_point => 'อยู่・อย่า・อย่าง・อยาก 의 4개';
+
+  @override
+  String get loadTip_sabaai_head => '\'잘 지내\'도 \'편하다\'도 같은 말';
+
+  @override
+  String get loadTip_sabaai_thai => 'สบายดีไหม sabaai dii mǎi\n＝ 잘 지내?';
+
+  @override
+  String get loadTip_sabaai_point => 'ไม่สบาย mâi sabaai 는 \'몸이 안 좋다\'';
+
+  @override
+  String get loadTip_jaiWords_head => '\'마음\'으로 된 말이 많다';
+
+  @override
+  String get loadTip_jaiWords_thai => 'ใจเย็น jai yen ＝ 침착한';
+
+  @override
+  String get loadTip_jaiWords_point => 'ใจเย็นๆ jai yen yen ＝ 진정해';
+
+  @override
+  String get loadTip_na_head => '문장 끝 한마디로 부드럽게';
+
+  @override
+  String get loadTip_na_thai => 'ขอบคุณนะ khɔ̀ɔp khun ná\n＝ 고마워';
+
+  @override
+  String get loadTip_na_point => '다정한 느낌을 더한다';
+
+  @override
+  String get loadTip_khrapReply_head => '어미만으로 \'네\'가 된다';
+
+  @override
+  String get loadTip_khrapReply_thai => 'ครับ khráp／ค่ะ khâ';
+
+  @override
+  String get loadTip_khrapReply_point => '부를 때 대답이나 맞장구로';
+
+  @override
+  String get loadTip_jaa_head => '부드러운 \'네~\'';
+
+  @override
+  String get loadTip_jaa_thai => 'จ้า jâa';
+
+  @override
+  String get loadTip_jaa_point => '친구・가족과의 편한 대답';
+
+  @override
+  String get loadTip_phiNong_head => '남도 \'형・언니\', \'동생\'';
+
+  @override
+  String get loadTip_phiNong_thai => 'พี่ phîi 손위\nน้อง nɔ́ɔng 손아래';
+
+  @override
+  String get loadTip_phiNong_point => '이름 앞에도 붙인다';
+
+  @override
+  String get loadTip_baht_head => '돈은 바트와 사땅';
+
+  @override
+  String get loadTip_baht_thai => 'บาท bàat ＝ 바트';
+
+  @override
+  String get loadTip_baht_point => '100사땅＝1바트';
+
+  @override
+  String get loadTip_order_head => '노점에서 \'곱빼기\'';
+
+  @override
+  String get loadTip_order_thai => 'พิเศษ phísèet ＝ 특별';
+
+  @override
+  String get loadTip_order_point => '재료나 면이 늘고 추가 요금';
+
+  @override
+  String get loadTip_dayColors_head => '요일마다 색이 있다';
+
+  @override
+  String get loadTip_dayColors_thai => 'สีเหลือง sǐi lʉ̌ang ＝ 노랑(월요일)';
+
+  @override
+  String get loadTip_dayColors_point => '태어난 요일의 색을 소중히 여긴다';
+
+  @override
+  String get loadTip_tuktuk_head => '타기 전에 요금 확인';
+
+  @override
+  String get loadTip_tuktuk_thai => 'ไป…เท่าไหร่ pai … thâorài\n＝ ~까지 얼마예요?';
+
+  @override
+  String get loadTip_tuktuk_point => '뚝뚝은 기본적으로 미터기가 없다';
+
+  @override
+  String get loadTip_thamPen_head => '\'할 줄 안다\'와 \'~인 척\'';
+
+  @override
+  String get loadTip_thamPen_thai => 'ทำเป็นไม่รู้ tham pen mâi rúu\n＝ 모르는 척';
+
+  @override
+  String get loadTip_thamPen_point => '동사 뒤라면 \'할 줄 안다\'';
+
+  @override
+  String get loadTip_klai_head => '\'가깝다\'와 \'멀다\'는 성조뿐';
+
+  @override
+  String get loadTip_klai_thai => 'ใกล้ klâi (하강) 가깝다\nไกล klai (평성) 멀다';
+
+  @override
+  String get loadTip_klai_point => '평평하게 들리면 각오하세요';
+
+  @override
+  String get loadTip_khaaw_head => '\'카오\'는 세 가지';
+
+  @override
+  String get loadTip_khaaw_thai => 'ข้าว khâaw 밥\nขาว khǎaw 하얗다';
+
+  @override
+  String get loadTip_khaaw_point => 'ข่าว khàaw 는 \'뉴스\'';
+
+  @override
+  String get loadTip_suea_head => '\'옷\'과 \'호랑이\'';
+
+  @override
+  String get loadTip_suea_thai => 'เสื้อ sʉ̂a (하강) 옷\nเสือ sʉ̌a (상승) 호랑이';
+
+  @override
+  String get loadTip_suea_point => '차이는 기호 ◌้ 하나';
+
+  @override
+  String get loadTip_maiMai_head => '잰말놀이 \'마이×5\'';
+
+  @override
+  String get loadTip_maiMai_thai => 'ไม้ใหม่ไม่ไหม้ไหม\nmái mài mâi mâi mǎi';
+
+  @override
+  String get loadTip_maiMai_point => '새 나무는 안 타?';
+
+  @override
+  String get loadTip_puu_head => '\'게\'와 \'할아버지\'';
+
+  @override
+  String get loadTip_puu_thai => 'ปู puu (평성) 게\nปู่ pùu (저성) 할아버지';
+
+  @override
+  String get loadTip_puu_point => '기호 하나로 주문이 바뀐다';
+
+  @override
+  String get loadTip_paa_head => '\'빠\'로 숲・아주머니・던지다';
+
+  @override
+  String get loadTip_paa_thai => 'ป่า pàa (저성) 숲\nป้า pâa (하강) 아주머니';
+
+  @override
+  String get loadTip_paa_point => 'ปา paa (평성)는 \'던지다\'';
+
+  @override
+  String get loadTip_checkBin_head => '가게에서 \'계산이요\'';
+
+  @override
+  String get loadTip_checkBin_thai => 'เช็คบิล chék bin';
+
+  @override
+  String get loadTip_checkBin_point => '노점이라면 เก็บเงินด้วย kèp ngən dûay';
+
+  @override
+  String get loadTip_maiPhet_head => '\'맵기\' 주문하는 법';
+
+  @override
+  String get loadTip_maiPhet_thai => 'ไม่เผ็ด mâi phèt ＝ 안 맵게';
+
+  @override
+  String get loadTip_maiPhet_point => '\'조금 맵게\'도 태국 기준';
+
+  @override
+  String get loadTip_hongNaam_head => '여행에서 가장 유용한 말';
+
+  @override
+  String get loadTip_hongNaam_thai =>
+      'ห้องน้ำอยู่ที่ไหน hɔ̂ng náam yùu thîi nǎi\n＝ 화장실 어디예요?';
+
+  @override
+  String get loadTip_hongNaam_point => 'ห้องน้ำ hɔ̂ng náam 은 \'물의 방\'';
+
+  @override
+  String get loadTip_araiKorDai_head => '\'아무거나 괜찮아\' 만들기';
+
+  @override
+  String get loadTip_araiKorDai_thai => 'อะไรก็ได้ à-rai kɔ̂ɔ dâai\n＝ 아무거나 괜찮아';
+
+  @override
+  String get loadTip_araiKorDai_point => '의문사＋ก็ได้ kɔ̂ɔ dâai 로 \'~든 괜찮아\'';
+
+  @override
+  String get loadTip_suuSuu_head => '\'힘내!\'';
+
+  @override
+  String get loadTip_suuSuu_thai => 'สู้ๆ sûu sûu';
+
+  @override
+  String get loadTip_suuSuu_point => 'สู้ sûu 는 \'싸우다\'';
+
+  @override
+  String get loadTip_keng_head => '\'대단해! 잘한다!\'';
+
+  @override
+  String get loadTip_keng_thai => 'เก่งจัง kèng jang ＝ 대단하다';
+
+  @override
+  String get loadTip_keng_point => '대답은 ยังไม่เก่ง yang mâi kèng(아직 멀었어요)';
+
+  @override
+  String get loadTip_khitThueng_head => '\'보고 싶어\', \'그리워\'';
+
+  @override
+  String get loadTip_khitThueng_thai => 'คิดถึงนะ khít thʉ̌ng ná\n＝ 보고 싶어';
+
+  @override
+  String get loadTip_khitThueng_point => '가족에게도 태국 음식에도 쓴다';
+
+  @override
+  String get loadTip_yinDii_head => '\'처음 뵙겠습니다\'';
+
+  @override
+  String get loadTip_yinDii_thai =>
+      'ยินดีที่ได้รู้จัก\nyin-dii thîi dâai rúu-jàk';
+
+  @override
+  String get loadTip_yinDii_point => '직역은 \'알게 되어 기쁘다\'';
+
+  @override
+  String get loadTip_naam_head => '\'물\'만이 아니다';
+
+  @override
+  String get loadTip_naam_thai => 'น้ำปลา náam plaa ＝ 피시 소스';
+
+  @override
+  String get loadTip_naam_point => '직역은 \'생선의 물\'';
+
+  @override
+  String get loadTip_khaawPhat_head => '요리 이름은 순서로 읽힌다';
+
+  @override
+  String get loadTip_khaawPhat_thai => 'ข้าวผัดกุ้ง khâaw phàt kûng\n＝ 새우 볶음밥';
+
+  @override
+  String get loadTip_khaawPhat_point => '주재료→조리법→재료 순';
+
+  @override
+  String get loadTip_yiiSip_head => '20은 \'둘의 10\'이 아니다';
+
+  @override
+  String get loadTip_yiiSip_thai => 'ยี่สิบ yîi-sìp ＝ 20';
+
+  @override
+  String get loadTip_yiiSip_point => '20대의 2는 สอง sɔ̌ɔng 이 아니라 ยี่ yîi';
+
+  @override
+  String get loadTip_bigNumbers_head => '\'십만\' 단위가 있다';
+
+  @override
+  String get loadTip_bigNumbers_thai => 'แสน sɛ̌ɛn ＝ 10만';
+
+  @override
+  String get loadTip_bigNumbers_point => '가격이나 집세에서 자주 본다';
+
+  @override
+  String get loadTip_kiiMoong_head => '\'몇 시?\'와 \'몇 시간?\'';
+
+  @override
+  String get loadTip_kiiMoong_thai =>
+      'กี่โมง kìi moong 몇 시?\nกี่ชั่วโมง kìi chûa-moong 몇 시간?';
+
+  @override
+  String get loadTip_kiiMoong_point => '한 단어 차이로 뜻이 바뀐다';
+
+  @override
+  String get loadTip_farang_head => '\'서양인\'도 \'구아바\'도';
+
+  @override
+  String get loadTip_farang_thai => 'ฝรั่ง fà-ràng';
+
+  @override
+  String get loadTip_farang_point => '노점의 ฝรั่ง fà-ràng 은 아마 과일';
+
+  @override
+  String get loadTip_fin_head => '덕질할 때 쓰는 말';
+
+  @override
+  String get loadTip_fin_thai => 'ฟินมาก fin mâak ＝ 너무 좋아';
+
+  @override
+  String get loadTip_fin_point => '행복이 가득한 기분';
+
+  @override
+  String get loadTip_pang_head => 'SNS에서 자주 보는 말';
+
+  @override
+  String get loadTip_pang_thai => 'ปังมาก pang mâak ＝ 완전 대박';
+
+  @override
+  String get loadTip_pang_point => '옷・노래・드라마가 대박일 때';
+
+  @override
+  String get loadTip_chill_head => 'chill 은 태국어로 \'친\'';
+
+  @override
+  String get loadTip_chill_thai => 'ชิลๆ chin chin ＝ 느긋하게';
+
+  @override
+  String get loadTip_chill_point => '끝의 ล 은 n 으로 읽는다';
+
+  @override
+  String get loadTip_thee_head => '\'붓다\'와 \'바람맞히다\'';
+
+  @override
+  String get loadTip_thee_thai => 'โดนเท doon thee\n＝ 바람맞았다';
+
+  @override
+  String get loadTip_thee_point => '약속을 버린다는 이미지';
+
+  @override
+  String get loadTip_faen_head => '태국어로 \'애인\'';
+
+  @override
+  String get loadTip_faen_thai => 'แฟน fɛɛn ＝ 애인';
+
+  @override
+  String get loadTip_faen_point => '영어 fan 에서 온 말';
+
+  @override
+  String get loadTip_headFeet_head => '\'머리\'와 \'발\' 조심';
+
+  @override
+  String get loadTip_headFeet_thai => 'หัว hǔa 머리\nเท้า tháao 발';
+
+  @override
+  String get loadTip_headFeet_point => '머리 쓰다듬지 않기, 발로 가리키지 않기';
+
+  @override
+  String get loadTip_seasons_head => '계절은 대부분 지역에서 3개';
+
+  @override
+  String get loadTip_seasons_thai => 'หน้าฝน nâa fǒn ＝ 우기';
+
+  @override
+  String get loadTip_seasons_point => '더운 철・우기・선선한 철';
+
+  @override
+  String get loadTip_convenience_head => '편의점 계산대에서 듣는 말';
+
+  @override
+  String get loadTip_convenience_thai => 'รับถุงไหม ráp thǔng mǎi\n＝ 봉투 필요하세요?';
+
+  @override
+  String get loadTip_convenience_point => 'เอา ao(필요해요)／ไม่เอา mâi ao(괜찮아요)';
+
+  @override
+  String get loadTip_khopJai_head => '손아랫사람에게 \'고마워\'';
+
+  @override
+  String get loadTip_khopJai_thai => 'ขอบใจ khɔ̀ɔp jai';
+
+  @override
+  String get loadTip_khopJai_point => '헷갈리면 ขอบคุณ khɔ̀ɔp khun';
+
+  @override
+  String get loadTip_paaLung_head => '모르는 연장자도 \'아주머니・아저씨\'';
+
+  @override
+  String get loadTip_paaLung_thai => 'ป้า pâa 연상 여성\nลุง lung 연상 남성';
+
+  @override
+  String get loadTip_paaLung_point => '노점 주인에게도 자주 쓴다';
+
+  @override
+  String get loadTip_rorHan_head => 'รร 은 짧은 a';
+
+  @override
+  String get loadTip_rorHan_thai => 'กรรม kam ＝ 업(카르마)';
+
+  @override
+  String get loadTip_rorHan_point => '받침이 없으면 an(บรร ban)';
+
+  @override
+  String get loadTip_weddingCongrats_head => '결혼식에서 건네는 한마디';
+
+  @override
+  String get loadTip_weddingCongrats_thai =>
+      'ยินดีด้วยนะ yin-dii dûai ná\n＝ 축하해요';
+
+  @override
+  String get loadTip_weddingCongrats_point => 'ขอให้ khɔ̌ɔ hâi 를 붙이면 축복의 말이 된다';
+
+  @override
+  String get loadTip_condolence_head => '장례식에서 유족에게 건네는 말';
+
+  @override
+  String get loadTip_condolence_thai =>
+      'เสียใจด้วยนะ sǐa-jai dûai ná\n＝ 정말 유감이에요';
+
+  @override
+  String get loadTip_condolence_point => '친한 사이라면 이걸로 충분하다';
+
+  @override
+  String get loadTip_babyNaaKliat_head => '아기를 반대말로 칭찬한다';
+
+  @override
+  String get loadTip_babyNaaKliat_thai =>
+      'น่าเกลียดน่าชัง\nnâa-klìat nâa-chang';
+
+  @override
+  String get loadTip_babyNaaKliat_point => '직역은 \'못생기고 밉다\'';
+
+  @override
+  String get loadTip_elderBlessing_head => '윗사람 생일에 드리는 말';
+
+  @override
+  String get loadTip_elderBlessing_thai =>
+      'ขอให้อายุยืน khɔ̌ɔ hâi aa-yú yʉʉn\n＝ 오래오래 사세요';
+
+  @override
+  String get loadTip_elderBlessing_point => '\'늘 건강하세요\'로 이어간다';
+
+  @override
+  String get loadTip_newHouse_head => '집들이 한마디';
+
+  @override
+  String get loadTip_newHouse_thai =>
+      'อยู่เย็นเป็นสุข yùu yen pen sùk\n＝ 평온하고 행복하게';
+
+  @override
+  String get loadTip_newHouse_point => 'เย็น yen 은 \'시원하다\'이자 \'평온하다\'';
+
+  @override
+  String get loadTip_anumodana_head => '남의 공덕을 함께 기뻐하다';
+
+  @override
+  String get loadTip_anumodana_thai => 'สาธุ sǎa-thú ＝ 선재(善哉)';
+
+  @override
+  String get loadTip_anumodana_point => '독경이나 축복 끝에 합장하며';
 
   @override
   String tipWordExample(String thai, String reading, String meaning) {
@@ -2109,259 +2878,6 @@ class L10nKo extends L10n {
   String tipGrammarExample(String thai, String meaning) {
     return '$thai($meaning)';
   }
-
-  @override
-  String get tip_vowelUea_title => 'เอือ (ʉa)';
-
-  @override
-  String get tip_vowelUea_content => 'เอือ는 한국어에 없는 모음으로 ‘ʉa’라고 표기해요.';
-
-  @override
-  String get tip_vowelUea_example => 'เมือง(mʉʉang=도시·나라)';
-
-  @override
-  String get tip_vowelIa_title => 'เอีย (ia)';
-
-  @override
-  String get tip_vowelIa_content => 'เอีย는 ‘ia’예요. i에서 a로 부드럽게 이어 주세요.';
-
-  @override
-  String get tip_vowelIa_example => 'เรียน(riian=배우다)';
-
-  @override
-  String get tip_vowelUa_title => 'อัว (ua)';
-
-  @override
-  String get tip_vowelUa_content => 'อัว는 ‘ua’예요. u에서 a로 부드럽게 이어 주세요.';
-
-  @override
-  String get tip_vowelUa_example => 'ตัว(tuua=몸·마리)';
-
-  @override
-  String get tip_vowelAw_title => 'เอา (aw)';
-
-  @override
-  String get tip_vowelAw_content => 'เอา는 ‘aw’예요. 입을 벌렸다가 오므려요.';
-
-  @override
-  String get tip_vowelAw_example => 'เอา(aw=원하다·집다)';
-
-  @override
-  String get tip_vowelAi_title => 'ไอ / ใอ (ai)';
-
-  @override
-  String get tip_vowelAi_content => 'ไอ와 ใอ는 모두 ‘ai’로 발음해요. ใ를 쓰는 단어는 20개뿐이에요.';
-
-  @override
-  String get tip_vowelAi_example => 'ไป(pai=가다) / ใจ(jai=마음)';
-
-  @override
-  String get tip_cultureWai_title => 'wâi(합장 인사·ไหว้)';
-
-  @override
-  String get tip_cultureWai_content =>
-      '두 손을 모으는 태국식 인사예요. 윗사람에게는 코 높이, 또래에게는 가슴 높이에서 해요.';
-
-  @override
-  String get tip_cultureTemple_title => '사원 방문 예절';
-
-  @override
-  String get tip_cultureTemple_content =>
-      '사원에서는 신발을 벗고 어깨와 무릎을 가리는 옷을 입어요. 불상보다 높은 곳에 앉지 마세요.';
-
-  @override
-  String get tip_cultureSongkran_title => 'sǒngkraan(물 축제)';
-
-  @override
-  String get tip_cultureSongkran_content =>
-      '매년 4월 13~15일에 열리는 태국 설날 축제예요. 서로 물을 뿌리며 새해를 축하해요.';
-
-  @override
-  String get tip_cultureLoyKrathong_title => 'lɔɔi krathong(등불 띄우기)';
-
-  @override
-  String get tip_cultureLoyKrathong_content =>
-      '음력 12월 보름에 강에 등불을 띄우는 축제예요. 물의 정령에게 감사를 전해요.';
-
-  @override
-  String get tip_cultureEating_title => '태국 음식 먹는 법';
-
-  @override
-  String get tip_cultureEating_content =>
-      '포크와 숟가락을 사용하고 숟가락으로 음식을 먹어요. 젓가락은 면 요리를 먹을 때만 써요.';
-
-  @override
-  String get tip_cultureMaiPenRai_title => 'ไม่เป็นไร(mâi pen rai)';
-
-  @override
-  String get tip_cultureMaiPenRai_content =>
-      '‘신경 쓰지 마세요·괜찮아요’라는 뜻으로, 태국인의 관용적인 태도를 보여 주는 대표 표현이에요.';
-
-  @override
-  String get tip_toneMistake_title => '성조를 틀리면…';
-
-  @override
-  String get tip_toneMistake_content =>
-      'สวย(sǔuai=아름답다)와 ซวย(suuai=운이 나쁘다)처럼 성조에 따라 뜻이 크게 달라져요.';
-
-  @override
-  String get tip_toneRelative_title => '성조는 상대적인 음높이';
-
-  @override
-  String get tip_toneRelative_content =>
-      '성조의 높이는 앞 음절에 따라 달라져요. 구절 단위로 익히는 것이 효과적이에요.';
-
-  @override
-  String get tip_consonant44_title => '태국어의 자음 문자 44개';
-
-  @override
-  String get tip_consonant44_content =>
-      '44개가 있지만 현재 쓰이는 문자는 42개예요. 발음은 21가지로 모여요.';
-
-  @override
-  String get tip_consonantHigh_title => '고자음(àksɔ̌ɔn sǔung)';
-
-  @override
-  String get tip_consonantHigh_content =>
-      'ข ฃ ข ฉ ฐ ถ ผ ฝ ศ ษ ส ห의 11개예요. 성조 규칙이 중자음·저자음과 달라요.';
-
-  @override
-  String get tip_consonantMid_title => '중자음(àksɔ̌ɔn klaang)';
-
-  @override
-  String get tip_consonantMid_content =>
-      'ก จ ฎ ฏ ด ต บ ป อ의 9개예요. 성조 부호가 그대로 반영되는 기본 그룹이에요.';
-
-  @override
-  String get tip_consonantLow_title => '저자음(àksɔ̌ɔn tàm)';
-
-  @override
-  String get tip_consonantLow_content =>
-      '나머지 24개가 저자음이에요. 대응하는 고자음이 있는 ‘짝자음’과 ‘단독 자음’으로 나뉘어요.';
-
-  @override
-  String get tip_consonantSilent_title => '묵음 부호 ์(kaa-ran)';
-
-  @override
-  String get tip_consonantSilent_content =>
-      '문자 위에 붙는 ์는 ‘이 자음은 읽지 않는다’는 부호예요. 외래어에 많이 쓰여요.';
-
-  @override
-  String get tip_consonantSilent_example => 'จันทร์(jan=달) ← ร์는 읽지 않음';
-
-  @override
-  String get tip_consonantCluster_title => '자음군(àksɔ̌ɔn khûap)';
-
-  @override
-  String get tip_consonantCluster_content =>
-      '자음이 두 개 연속되면 함께 발음해요. kr, kl, pr, pl 같은 형태가 있어요.';
-
-  @override
-  String get tip_consonantCluster_example => 'กรุง(krung=도시) / ปลา(plaa=물고기)';
-
-  @override
-  String get tip_numberThai_title => '태국 숫자';
-
-  @override
-  String get tip_numberThai_content =>
-      '태국에는 고유한 숫자가 있어요. ๐๑๒๓๔๕๖๗๘๙(0~9)이며 간판이나 공문서에 쓰여요.';
-
-  @override
-  String get tip_number1to5_title => '1~5 읽는 법';
-
-  @override
-  String get tip_number1to5_content =>
-      '๑ nʉ̀ng, ๒ sɔ̌ɔng, ๓ sǎam, ๔ sìi, ๕ hâa';
-
-  @override
-  String get tip_number6to10_title => '6~10 읽는 법';
-
-  @override
-  String get tip_number6to10_content => '๖ hòk, ๗ jèt, ๘ pɛ̀ɛt, ๙ kâw, ๑๐ sìp';
-
-  @override
-  String get tip_number11and21_title => '11과 21의 특별한 읽는 법';
-
-  @override
-  String get tip_number11and21_content =>
-      '11은 sìp èt, 21은 yîi sìp èt이에요. 일의 자리 1과 십의 자리 2를 특별하게 읽어요.';
-
-  @override
-  String get tip_numberBig_title => '백·천·만 단위';
-
-  @override
-  String get tip_numberBig_content =>
-      'rɔ́ɔi(백), phan(천), mʉ̀ʉn(만), sǎen(십만), láan(백만)';
-
-  @override
-  String get tip_numberPrice_title => '가격 묻는 법';
-
-  @override
-  String get tip_numberPrice_content =>
-      '‘얼마예요?’는 thâo rài예요. raakhaa(가격)와 함께 익혀 보세요.';
-
-  @override
-  String get tip_numberPrice_example => 'an-níi thâo rài(이거 얼마예요?)';
-
-  @override
-  String get tip_dailyHello_title => 'สวัสดี(sà-wàt-dii)';
-
-  @override
-  String get tip_dailyHello_content =>
-      '‘안녕하세요.’ 아침, 낮, 저녁 언제나 쓸 수 있는 만능 인사예요. 헤어질 때도 써요.';
-
-  @override
-  String get tip_dailyThanks_title => 'ขอบคุณ(khɔ̀ɔp khun)';
-
-  @override
-  String get tip_dailyThanks_content =>
-      '‘고마워요.’ khɔ̀ɔp khun mâak은 ‘정말 고마워요’라는 뜻이에요.';
-
-  @override
-  String get tip_dailySorry_title => 'ขอโทษ(khɔ̌ɔ thôot)';
-
-  @override
-  String get tip_dailySorry_content => '‘죄송해요·미안해요.’ 사과하거나 사람을 부를 때 쓸 수 있어요.';
-
-  @override
-  String get tip_dailyYesNo_title => 'ใช่ / ไม่ใช่(châi / mâi châi)';
-
-  @override
-  String get tip_dailyYesNo_content => '‘네 / 아니요.’ 확인 질문에 답할 때 써요.';
-
-  @override
-  String get tip_dailyYesNo_example => 'châi mǎi(그런가요?) → châi khráp(네)';
-
-  @override
-  String get tip_dailyEat_title => 'กิน(kin)=먹다';
-
-  @override
-  String get tip_dailyEat_content =>
-      '‘밥 먹었어요?’라는 뜻의 kin khâao rʉ̌ʉ yang은 태국의 대표적인 인사예요.';
-
-  @override
-  String get tip_dailyDelicious_title => 'อร่อย(à-ròi)=맛있다';
-
-  @override
-  String get tip_dailyDelicious_content =>
-      '태국 음식을 먹었다면 à-ròi! mâak을 붙이면 ‘정말 맛있다’가 돼요.';
-
-  @override
-  String get tip_dailyPronouns_title => '인칭대명사 구분하기';
-
-  @override
-  String get tip_dailyPronouns_content =>
-      'phǒm(저)은 남성, dì-chǎn(저)은 여성이 쓰는 격식 있는 1인칭이에요.';
-
-  @override
-  String get tip_dailyPronouns_example => '편한 사이에서는 rao나 chǎn도 써요';
-
-  @override
-  String get tip_studyThaiOnly_title => '태국어만 보고 퀴즈 풀기';
-
-  @override
-  String get tip_studyThaiOnly_content =>
-      '예문이나 해설 없이 태국어만 보고 뜻을 알 수 있는지 퀴즈로 도전해 보세요!';
 
   @override
   String get errPurchaseStatusFailed => '구매 상태를 가져오지 못했어요';

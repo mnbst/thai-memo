@@ -2962,12 +2962,6 @@ abstract class L10n {
   /// **'お手本を聞く'**
   String get pronunciationListenModelWord;
 
-  /// No description provided for @tipWithExample.
-  ///
-  /// In ja, this message translates to:
-  /// **'{content}\n例: {example}'**
-  String tipWithExample(String content, String example);
-
   /// No description provided for @errQuizGenerationFailed.
   ///
   /// In ja, this message translates to:
@@ -3640,65 +3634,1595 @@ abstract class L10n {
   /// **'第4声調記号。中子音で使用。低子音・高子音では例外的です。'**
   String get toneMarkMaiChattawaDesc;
 
-  /// No description provided for @tipCatVowel.
+  /// No description provided for @loadingNextTip.
   ///
   /// In ja, this message translates to:
-  /// **'母音'**
-  String get tipCatVowel;
+  /// **'次の Tips'**
+  String get loadingNextTip;
 
-  /// No description provided for @tipCatCulture.
+  /// No description provided for @loadTip_toneSuay_head.
   ///
   /// In ja, this message translates to:
-  /// **'文化'**
-  String get tipCatCulture;
+  /// **'「キレイ」と「ついてない」'**
+  String get loadTip_toneSuay_head;
 
-  /// No description provided for @tipCatTone.
+  /// No description provided for @loadTip_toneSuay_thai.
   ///
   /// In ja, this message translates to:
-  /// **'声調'**
-  String get tipCatTone;
+  /// **'สวย sǔai（上がる）美しい\nซวย suai（平ら）ついてない'**
+  String get loadTip_toneSuay_thai;
 
-  /// No description provided for @tipCatConsonant.
+  /// No description provided for @loadTip_toneSuay_point.
   ///
   /// In ja, this message translates to:
-  /// **'子音'**
-  String get tipCatConsonant;
+  /// **'違いは声調だけ'**
+  String get loadTip_toneSuay_point;
 
-  /// No description provided for @tipCatNumber.
+  /// No description provided for @loadTip_maiPenRai_head.
   ///
   /// In ja, this message translates to:
-  /// **'数字'**
-  String get tipCatNumber;
+  /// **'タイで一番聞く言葉'**
+  String get loadTip_maiPenRai_head;
 
-  /// No description provided for @tipCatDaily.
+  /// No description provided for @loadTip_maiPenRai_thai.
   ///
   /// In ja, this message translates to:
-  /// **'日常表現'**
-  String get tipCatDaily;
+  /// **'ไม่เป็นไร mâi pen rai'**
+  String get loadTip_maiPenRai_thai;
 
-  /// No description provided for @tipCatStudy.
+  /// No description provided for @loadTip_maiPenRai_point.
   ///
   /// In ja, this message translates to:
-  /// **'学習のコツ'**
-  String get tipCatStudy;
+  /// **'大丈夫・気にしないで・どういたしまして'**
+  String get loadTip_maiPenRai_point;
 
-  /// No description provided for @tipCatGrammar.
+  /// No description provided for @loadTip_silentMark_head.
   ///
   /// In ja, this message translates to:
-  /// **'文法'**
-  String get tipCatGrammar;
+  /// **'読まない文字の印'**
+  String get loadTip_silentMark_head;
 
-  /// No description provided for @tipCatPronunciation.
+  /// No description provided for @loadTip_silentMark_thai.
   ///
   /// In ja, this message translates to:
-  /// **'発音'**
-  String get tipCatPronunciation;
+  /// **'จันทร์ jan ＝ 月'**
+  String get loadTip_silentMark_thai;
 
-  /// No description provided for @tipCatScript.
+  /// No description provided for @loadTip_silentMark_point.
   ///
   /// In ja, this message translates to:
-  /// **'文字'**
-  String get tipCatScript;
+  /// **'◌์ の付いた文字は読まない'**
+  String get loadTip_silentMark_point;
+
+  /// No description provided for @loadTip_number11_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'末尾の1は「エット」'**
+  String get loadTip_number11_head;
+
+  /// No description provided for @loadTip_number11_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'สิบเอ็ด sìp èt ＝ 11'**
+  String get loadTip_number11_thai;
+
+  /// No description provided for @loadTip_number11_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'2桁以上の末尾の1は เอ็ด èt'**
+  String get loadTip_number11_point;
+
+  /// No description provided for @loadTip_classifier_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ語にも「〜匹」がある'**
+  String get loadTip_classifier_head;
+
+  /// No description provided for @loadTip_classifier_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'หมาสองตัว mǎa sɔ̌ɔng tua\n＝ 犬2匹'**
+  String get loadTip_classifier_thai;
+
+  /// No description provided for @loadTip_classifier_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'数のあとに類別詞を置く'**
+  String get loadTip_classifier_point;
+
+  /// No description provided for @loadTip_price_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'市場で一番使うひとこと'**
+  String get loadTip_price_head;
+
+  /// No description provided for @loadTip_price_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'อันนี้เท่าไร an-níi thâw rài\n＝ これいくら？'**
+  String get loadTip_price_thai;
+
+  /// No description provided for @loadTip_price_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ครับ khráp／คะ khá で丁寧に'**
+  String get loadTip_price_point;
+
+  /// No description provided for @loadTip_wai_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'合掌のあいさつ「ワイ」'**
+  String get loadTip_wai_head;
+
+  /// No description provided for @loadTip_wai_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ไหว้ wâi'**
+  String get loadTip_wai_thai;
+
+  /// No description provided for @loadTip_wai_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'目上の人ほど手を高く（鼻の高さ）'**
+  String get loadTip_wai_point;
+
+  /// No description provided for @loadTip_finalEight_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'語末の音は8つだけ'**
+  String get loadTip_finalEight_head;
+
+  /// No description provided for @loadTip_finalEight_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'บ ป พ ภ ฟ → 語末は全部 p'**
+  String get loadTip_finalEight_thai;
+
+  /// No description provided for @loadTip_finalEight_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'k t p n m ng y w の8つ'**
+  String get loadTip_finalEight_point;
+
+  /// No description provided for @loadTip_pronoun_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「私」は男女で違う'**
+  String get loadTip_pronoun_head;
+
+  /// No description provided for @loadTip_pronoun_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ผม phǒm（男性）\nดิฉัน dì-chǎn（女性）'**
+  String get loadTip_pronoun_thai;
+
+  /// No description provided for @loadTip_pronoun_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'くだけた場面は ฉัน chǎn'**
+  String get loadTip_pronoun_point;
+
+  /// No description provided for @loadTip_politeEnding_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'女性の語尾は質問で変わる'**
+  String get loadTip_politeEnding_head;
+
+  /// No description provided for @loadTip_politeEnding_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ค่ะ khâ（答える）\nคะ khá（聞く）'**
+  String get loadTip_politeEnding_thai;
+
+  /// No description provided for @loadTip_politeEnding_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'男性は ครับ khráp のままでOK'**
+  String get loadTip_politeEnding_point;
+
+  /// No description provided for @loadTip_aiTwoLetters_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「アイ」の字は2つ'**
+  String get loadTip_aiTwoLetters_head;
+
+  /// No description provided for @loadTip_aiTwoLetters_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ไป pai 行く\nใจ jai 心'**
+  String get loadTip_aiTwoLetters_thai;
+
+  /// No description provided for @loadTip_aiTwoLetters_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ใ は20語だけ。残りは全部 ไ'**
+  String get loadTip_aiTwoLetters_point;
+
+  /// No description provided for @loadTip_thaiDigits_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ独自の数字'**
+  String get loadTip_thaiDigits_head;
+
+  /// No description provided for @loadTip_thaiDigits_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'๑ ๒ ๓ ＝ 1 2 3'**
+  String get loadTip_thaiDigits_thai;
+
+  /// No description provided for @loadTip_thaiDigits_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'お寺・公文書・値札で見かける'**
+  String get loadTip_thaiDigits_point;
+
+  /// No description provided for @loadTip_kinKhaaw_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「こんにちは」代わりのひとこと'**
+  String get loadTip_kinKhaaw_head;
+
+  /// No description provided for @loadTip_kinKhaaw_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'กินข้าวหรือยัง kin khâaw rʉ̌ʉ yang\n＝ ご飯食べた？'**
+  String get loadTip_kinKhaaw_thai;
+
+  /// No description provided for @loadTip_kinKhaaw_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'返事は กินแล้ว kin lɛ́ɛw でOK'**
+  String get loadTip_kinKhaaw_point;
+
+  /// No description provided for @loadTip_aroi_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'食べたらまずこれ'**
+  String get loadTip_aroi_head;
+
+  /// No description provided for @loadTip_aroi_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'อร่อยมาก à-ròi mâak\n＝ とてもおいしい'**
+  String get loadTip_aroi_thai;
+
+  /// No description provided for @loadTip_aroi_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'お店の人がかなり喜ぶ'**
+  String get loadTip_aroi_point;
+
+  /// No description provided for @loadTip_khothot_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「ごめんなさい」だけじゃない'**
+  String get loadTip_khothot_head;
+
+  /// No description provided for @loadTip_khothot_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ขอโทษ khɔ̌ɔ thôot'**
+  String get loadTip_khothot_thai;
+
+  /// No description provided for @loadTip_khothot_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'謝る・人を呼ぶ・前を通るときに'**
+  String get loadTip_khothot_point;
+
+  /// No description provided for @loadTip_chaiMai_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「はい」は動詞で答える'**
+  String get loadTip_chaiMai_head;
+
+  /// No description provided for @loadTip_chaiMai_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ไปไหม pai mǎi ＝ 行く？\n→ ไป pai ＝ 行く'**
+  String get loadTip_chaiMai_thai;
+
+  /// No description provided for @loadTip_chaiMai_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'「はい」より動詞をくり返す'**
+  String get loadTip_chaiMai_point;
+
+  /// No description provided for @loadTip_maiEkTho_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'記号 ◌้ は子音で変わる'**
+  String get loadTip_maiEkTho_head;
+
+  /// No description provided for @loadTip_maiEkTho_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'บ้าน bâan（下がる）家\nน้ำ náam（高い）水'**
+  String get loadTip_maiEkTho_thai;
+
+  /// No description provided for @loadTip_maiEkTho_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'子音のグループで声調が違う'**
+  String get loadTip_maiEkTho_point;
+
+  /// No description provided for @loadTip_eating_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ料理の食べ方'**
+  String get loadTip_eating_head;
+
+  /// No description provided for @loadTip_eating_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ช้อน chɔ́ɔn スプーン\nส้อม sɔ̂ɔm フォーク'**
+  String get loadTip_eating_thai;
+
+  /// No description provided for @loadTip_eating_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'フォークは口に入れない'**
+  String get loadTip_eating_point;
+
+  /// No description provided for @loadTip_temple_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'お寺のマナー'**
+  String get loadTip_temple_head;
+
+  /// No description provided for @loadTip_temple_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'วัด wát ＝ お寺'**
+  String get loadTip_temple_thai;
+
+  /// No description provided for @loadTip_temple_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'靴を脱ぐ・肩と膝を隠す'**
+  String get loadTip_temple_point;
+
+  /// No description provided for @loadTip_songkran_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイのお正月は4月'**
+  String get loadTip_songkran_head;
+
+  /// No description provided for @loadTip_songkran_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'สงกรานต์ sǒngkraan'**
+  String get loadTip_songkran_thai;
+
+  /// No description provided for @loadTip_songkran_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'4月13〜15日、水をかけ合って祝う'**
+  String get loadTip_songkran_point;
+
+  /// No description provided for @loadTip_loyKrathong_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'灯篭流し「ローイクラトン」'**
+  String get loadTip_loyKrathong_head;
+
+  /// No description provided for @loadTip_loyKrathong_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ลอยกระทง lɔɔi kràthong'**
+  String get loadTip_loyKrathong_thai;
+
+  /// No description provided for @loadTip_loyKrathong_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'満月の夜、川に灯篭を流す'**
+  String get loadTip_loyKrathong_point;
+
+  /// No description provided for @loadTip_cluster_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'子音2つを一息で'**
+  String get loadTip_cluster_head;
+
+  /// No description provided for @loadTip_cluster_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ปลา plaa 魚\nกรุง krung 都'**
+  String get loadTip_cluster_thai;
+
+  /// No description provided for @loadTip_cluster_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'「プ・ラー」でなく「プラー」'**
+  String get loadTip_cluster_point;
+
+  /// No description provided for @loadTip_ueaVowel_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'日本人が苦手な母音'**
+  String get loadTip_ueaVowel_head;
+
+  /// No description provided for @loadTip_ueaVowel_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'เรือ rʉa ＝ 船'**
+  String get loadTip_ueaVowel_thai;
+
+  /// No description provided for @loadTip_ueaVowel_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'「イ」の口で「ウ」→「ア」'**
+  String get loadTip_ueaVowel_point;
+
+  /// No description provided for @loadTip_tha_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「彼女」と「あなた」が同じ単語'**
+  String get loadTip_tha_head;
+
+  /// No description provided for @loadTip_tha_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'เธอ thəə'**
+  String get loadTip_tha_thai;
+
+  /// No description provided for @loadTip_tha_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'歌やドラマで本当によく出る'**
+  String get loadTip_tha_point;
+
+  /// No description provided for @loadTip_555_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「笑」は 555'**
+  String get loadTip_555_head;
+
+  /// No description provided for @loadTip_555_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ห้า hâa ＝ 5'**
+  String get loadTip_555_thai;
+
+  /// No description provided for @loadTip_555_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'5の読みが笑い声と同じ'**
+  String get loadTip_555_point;
+
+  /// No description provided for @loadTip_maiYamok_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「もう一回」の記号'**
+  String get loadTip_maiYamok_head;
+
+  /// No description provided for @loadTip_maiYamok_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'เด็กๆ dèk dèk ＝ 子どもたち'**
+  String get loadTip_maiYamok_thai;
+
+  /// No description provided for @loadTip_maiYamok_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ๆ は前の語をくり返して読む'**
+  String get loadTip_maiYamok_point;
+
+  /// No description provided for @loadTip_noSpaces_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'単語の間にスペースなし'**
+  String get loadTip_noSpaces_head;
+
+  /// No description provided for @loadTip_noSpaces_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'กินข้าวผัด kin khâaw phàt\n＝ チャーハンを食べる'**
+  String get loadTip_noSpaces_thai;
+
+  /// No description provided for @loadTip_noSpaces_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'スペースは文の区切りに入れる'**
+  String get loadTip_noSpaces_point;
+
+  /// No description provided for @loadTip_finalR_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'語末の ร・ล は n'**
+  String get loadTip_finalR_head;
+
+  /// No description provided for @loadTip_finalR_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'อาหาร aahǎan ＝ 料理'**
+  String get loadTip_finalR_thai;
+
+  /// No description provided for @loadTip_finalR_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'語頭では r・l、語末では n'**
+  String get loadTip_finalR_point;
+
+  /// No description provided for @loadTip_fourS_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「s」の字は4つ'**
+  String get loadTip_fourS_head;
+
+  /// No description provided for @loadTip_fourS_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ส ซ ศ ษ'**
+  String get loadTip_fourS_thai;
+
+  /// No description provided for @loadTip_fourS_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'どれも s。ศ・ษ はサンスクリット由来'**
+  String get loadTip_fourS_point;
+
+  /// No description provided for @loadTip_krengJai_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ人が大事にする気持ち'**
+  String get loadTip_krengJai_head;
+
+  /// No description provided for @loadTip_krengJai_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'เกรงใจ kreeng jai'**
+  String get loadTip_krengJai_thai;
+
+  /// No description provided for @loadTip_krengJai_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'日本語の「遠慮」に近い'**
+  String get loadTip_krengJai_point;
+
+  /// No description provided for @loadTip_paiNaiMaa_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「どこ行ってたの？」はあいさつ'**
+  String get loadTip_paiNaiMaa_head;
+
+  /// No description provided for @loadTip_paiNaiMaa_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ไปไหนมา pai nǎi maa'**
+  String get loadTip_paiNaiMaa_thai;
+
+  /// No description provided for @loadTip_paiNaiMaa_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'答えは ไปธุระมา pai thúrá maa でOK'**
+  String get loadTip_paiNaiMaa_point;
+
+  /// No description provided for @loadTip_diao_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「ちょっと待って」も「あとで」も'**
+  String get loadTip_diao_head;
+
+  /// No description provided for @loadTip_diao_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'เดี๋ยวก่อน dǐao kɔ̀ɔn\n＝ ちょっと待って'**
+  String get loadTip_diao_thai;
+
+  /// No description provided for @loadTip_diao_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'「すぐ」の長さは人による'**
+  String get loadTip_diao_point;
+
+  /// No description provided for @loadTip_nickname_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'ほぼ全員ニックネームがある'**
+  String get loadTip_nickname_head;
+
+  /// No description provided for @loadTip_nickname_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ชื่อเล่น chʉ̂ʉ lên ＝ ニックネーム'**
+  String get loadTip_nickname_thai;
+
+  /// No description provided for @loadTip_nickname_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'กุ้ง kûng（エビ）など短い名前'**
+  String get loadTip_nickname_point;
+
+  /// No description provided for @loadTip_buddhistYear_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイの年は西暦＋543'**
+  String get loadTip_buddhistYear_head;
+
+  /// No description provided for @loadTip_buddhistYear_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'พ.ศ. phɔɔ sɔ̌ɔ ＝ 仏暦'**
+  String get loadTip_buddhistYear_thai;
+
+  /// No description provided for @loadTip_buddhistYear_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'2026年は仏暦2569年'**
+  String get loadTip_buddhistYear_point;
+
+  /// No description provided for @loadTip_thaiTime_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'時刻は時間帯で言い方が変わる'**
+  String get loadTip_thaiTime_head;
+
+  /// No description provided for @loadTip_thaiTime_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'สองทุ่ม sɔ̌ɔng thûm ＝ 夜8時'**
+  String get loadTip_thaiTime_thai;
+
+  /// No description provided for @loadTip_thaiTime_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'夜は7時から数え直す'**
+  String get loadTip_thaiTime_point;
+
+  /// No description provided for @loadTip_rue_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'44字に入らない特別な字'**
+  String get loadTip_rue_head;
+
+  /// No description provided for @loadTip_rue_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ฤดู rʉ́duu ＝ 季節'**
+  String get loadTip_rue_thai;
+
+  /// No description provided for @loadTip_rue_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ฤ は母音の仲間。サンスクリット由来'**
+  String get loadTip_rue_point;
+
+  /// No description provided for @loadTip_oAng_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'อ は母音の「土台」'**
+  String get loadTip_oAng_head;
+
+  /// No description provided for @loadTip_oAng_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'อ่าน àan ＝ 読む'**
+  String get loadTip_oAng_thai;
+
+  /// No description provided for @loadTip_oAng_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'母音で始まる語は อ に母音を付ける'**
+  String get loadTip_oAng_point;
+
+  /// No description provided for @loadTip_similarLetters_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'ちょっとの違いで別の字'**
+  String get loadTip_similarLetters_head;
+
+  /// No description provided for @loadTip_similarLetters_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ด d ／ ต t\nบ b ／ ป p'**
+  String get loadTip_similarLetters_thai;
+
+  /// No description provided for @loadTip_similarLetters_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ป は縦線が上に飛び出す'**
+  String get loadTip_similarLetters_point;
+
+  /// No description provided for @loadTip_hoNam_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'読まない ห で声調が変わる'**
+  String get loadTip_hoNam_head;
+
+  /// No description provided for @loadTip_hoNam_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'มา maa 来る\nหมา mǎa 犬'**
+  String get loadTip_hoNam_thai;
+
+  /// No description provided for @loadTip_hoNam_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ห は読まず、後ろの字の声調を変える'**
+  String get loadTip_hoNam_point;
+
+  /// No description provided for @loadTip_oNam_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'読まない อ は4語だけ'**
+  String get loadTip_oNam_head;
+
+  /// No description provided for @loadTip_oNam_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'อยาก yàak ＝ 〜したい'**
+  String get loadTip_oNam_thai;
+
+  /// No description provided for @loadTip_oNam_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'อยู่・อย่า・อย่าง・อยาก の4つ'**
+  String get loadTip_oNam_point;
+
+  /// No description provided for @loadTip_sabaai_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「元気」も「楽」も同じ語'**
+  String get loadTip_sabaai_head;
+
+  /// No description provided for @loadTip_sabaai_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'สบายดีไหม sabaai dii mǎi\n＝ 元気？'**
+  String get loadTip_sabaai_thai;
+
+  /// No description provided for @loadTip_sabaai_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ไม่สบาย mâi sabaai は「具合が悪い」'**
+  String get loadTip_sabaai_point;
+
+  /// No description provided for @loadTip_jaiWords_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「心」でできた言葉が多い'**
+  String get loadTip_jaiWords_head;
+
+  /// No description provided for @loadTip_jaiWords_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ใจเย็น jai yen ＝ 落ち着いた'**
+  String get loadTip_jaiWords_thai;
+
+  /// No description provided for @loadTip_jaiWords_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ใจเย็นๆ jai yen yen ＝ 落ち着いて'**
+  String get loadTip_jaiWords_point;
+
+  /// No description provided for @loadTip_na_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'文末のひとことで柔らかく'**
+  String get loadTip_na_head;
+
+  /// No description provided for @loadTip_na_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ขอบคุณนะ khɔ̀ɔp khun ná\n＝ ありがとうね'**
+  String get loadTip_na_thai;
+
+  /// No description provided for @loadTip_na_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'日本語の「ね」「よ」に近い'**
+  String get loadTip_na_point;
+
+  /// No description provided for @loadTip_khrapReply_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'語尾だけで「はい」になる'**
+  String get loadTip_khrapReply_head;
+
+  /// No description provided for @loadTip_khrapReply_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ครับ khráp／ค่ะ khâ'**
+  String get loadTip_khrapReply_thai;
+
+  /// No description provided for @loadTip_khrapReply_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'呼ばれた返事や相づちにも'**
+  String get loadTip_khrapReply_point;
+
+  /// No description provided for @loadTip_jaa_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'柔らかい「はーい」'**
+  String get loadTip_jaa_head;
+
+  /// No description provided for @loadTip_jaa_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'จ้า jâa'**
+  String get loadTip_jaa_thai;
+
+  /// No description provided for @loadTip_jaa_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'友だち・家族とのくだけた返事'**
+  String get loadTip_jaa_point;
+
+  /// No description provided for @loadTip_phiNong_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'他人も「兄・姉」「弟・妹」'**
+  String get loadTip_phiNong_head;
+
+  /// No description provided for @loadTip_phiNong_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'พี่ phîi 年上\nน้อง nɔ́ɔng 年下'**
+  String get loadTip_phiNong_thai;
+
+  /// No description provided for @loadTip_phiNong_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'名前の前にも付ける'**
+  String get loadTip_phiNong_point;
+
+  /// No description provided for @loadTip_baht_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'お金はバーツとサタン'**
+  String get loadTip_baht_head;
+
+  /// No description provided for @loadTip_baht_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'บาท bàat ＝ バーツ'**
+  String get loadTip_baht_thai;
+
+  /// No description provided for @loadTip_baht_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'100サタン＝1バーツ'**
+  String get loadTip_baht_point;
+
+  /// No description provided for @loadTip_order_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'屋台で「大盛り」'**
+  String get loadTip_order_head;
+
+  /// No description provided for @loadTip_order_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'พิเศษ phísèet ＝ 特別'**
+  String get loadTip_order_thai;
+
+  /// No description provided for @loadTip_order_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'具や麺が増えて追加料金に'**
+  String get loadTip_order_point;
+
+  /// No description provided for @loadTip_dayColors_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'曜日ごとに色がある'**
+  String get loadTip_dayColors_head;
+
+  /// No description provided for @loadTip_dayColors_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'สีเหลือง sǐi lʉ̌ang ＝ 黄色（月曜）'**
+  String get loadTip_dayColors_thai;
+
+  /// No description provided for @loadTip_dayColors_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'生まれた曜日の色を大事にする'**
+  String get loadTip_dayColors_point;
+
+  /// No description provided for @loadTip_tuktuk_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'乗る前に値段を確認'**
+  String get loadTip_tuktuk_head;
+
+  /// No description provided for @loadTip_tuktuk_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ไป…เท่าไหร่ pai … thâorài\n＝ 〜までいくら？'**
+  String get loadTip_tuktuk_thai;
+
+  /// No description provided for @loadTip_tuktuk_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'トゥクトゥクは基本メーターなし'**
+  String get loadTip_tuktuk_point;
+
+  /// No description provided for @loadTip_thamPen_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「できる」と「ふり」'**
+  String get loadTip_thamPen_head;
+
+  /// No description provided for @loadTip_thamPen_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ทำเป็นไม่รู้ tham pen mâi rúu\n＝ 知らないふり'**
+  String get loadTip_thamPen_thai;
+
+  /// No description provided for @loadTip_thamPen_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'動詞の後なら「できる」'**
+  String get loadTip_thamPen_point;
+
+  /// No description provided for @loadTip_klai_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「近い」と「遠い」は声調だけ'**
+  String get loadTip_klai_head;
+
+  /// No description provided for @loadTip_klai_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ใกล้ klâi（下がる）近い\nไกล klai（平ら）遠い'**
+  String get loadTip_klai_thai;
+
+  /// No description provided for @loadTip_klai_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'平らに言われたら覚悟して'**
+  String get loadTip_klai_point;
+
+  /// No description provided for @loadTip_khaaw_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「カーオ」は3つある'**
+  String get loadTip_khaaw_head;
+
+  /// No description provided for @loadTip_khaaw_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ข้าว khâaw ご飯\nขาว khǎaw 白い'**
+  String get loadTip_khaaw_thai;
+
+  /// No description provided for @loadTip_khaaw_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ข่าว khàaw は「ニュース」'**
+  String get loadTip_khaaw_point;
+
+  /// No description provided for @loadTip_suea_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「服」と「虎」'**
+  String get loadTip_suea_head;
+
+  /// No description provided for @loadTip_suea_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'เสื้อ sʉ̂a（下がる）服\nเสือ sʉ̌a（上がる）虎'**
+  String get loadTip_suea_thai;
+
+  /// No description provided for @loadTip_suea_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'違いは記号 ◌้ ひとつ'**
+  String get loadTip_suea_point;
+
+  /// No description provided for @loadTip_maiMai_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'早口言葉「マイ×5」'**
+  String get loadTip_maiMai_head;
+
+  /// No description provided for @loadTip_maiMai_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ไม้ใหม่ไม่ไหม้ไหม\nmái mài mâi mâi mǎi'**
+  String get loadTip_maiMai_thai;
+
+  /// No description provided for @loadTip_maiMai_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しい木は燃えないの？'**
+  String get loadTip_maiMai_point;
+
+  /// No description provided for @loadTip_puu_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「カニ」と「おじいちゃん」'**
+  String get loadTip_puu_head;
+
+  /// No description provided for @loadTip_puu_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ปู puu（平ら）カニ\nปู่ pùu（低い）祖父'**
+  String get loadTip_puu_thai;
+
+  /// No description provided for @loadTip_puu_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'記号ひとつで注文が変わる'**
+  String get loadTip_puu_point;
+
+  /// No description provided for @loadTip_paa_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「パー」で森・おばさん・投げる'**
+  String get loadTip_paa_head;
+
+  /// No description provided for @loadTip_paa_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ป่า pàa（低い）森\nป้า pâa（下がる）おばさん'**
+  String get loadTip_paa_thai;
+
+  /// No description provided for @loadTip_paa_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ปา paa（平ら）は「投げる」'**
+  String get loadTip_paa_point;
+
+  /// No description provided for @loadTip_checkBin_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'お店で「お会計」'**
+  String get loadTip_checkBin_head;
+
+  /// No description provided for @loadTip_checkBin_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'เช็คบิล chék bin'**
+  String get loadTip_checkBin_thai;
+
+  /// No description provided for @loadTip_checkBin_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'屋台なら เก็บเงินด้วย kèp ngən dûay'**
+  String get loadTip_checkBin_point;
+
+  /// No description provided for @loadTip_maiPhet_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「辛さ」の頼み方'**
+  String get loadTip_maiPhet_head;
+
+  /// No description provided for @loadTip_maiPhet_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ไม่เผ็ด mâi phèt ＝ 辛くしないで'**
+  String get loadTip_maiPhet_thai;
+
+  /// No description provided for @loadTip_maiPhet_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'「少し辛く」もタイ基準'**
+  String get loadTip_maiPhet_point;
+
+  /// No description provided for @loadTip_hongNaam_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'旅行で一番助かるひとこと'**
+  String get loadTip_hongNaam_head;
+
+  /// No description provided for @loadTip_hongNaam_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ห้องน้ำอยู่ที่ไหน hɔ̂ng náam yùu thîi nǎi\n＝ トイレはどこ？'**
+  String get loadTip_hongNaam_thai;
+
+  /// No description provided for @loadTip_hongNaam_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ห้องน้ำ hɔ̂ng náam は「水の部屋」'**
+  String get loadTip_hongNaam_point;
+
+  /// No description provided for @loadTip_araiKorDai_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「何でもいい」の作り方'**
+  String get loadTip_araiKorDai_head;
+
+  /// No description provided for @loadTip_araiKorDai_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'อะไรก็ได้ à-rai kɔ̂ɔ dâai\n＝ 何でもいい'**
+  String get loadTip_araiKorDai_thai;
+
+  /// No description provided for @loadTip_araiKorDai_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'疑問詞＋ก็ได้ kɔ̂ɔ dâai で「〜でもいい」'**
+  String get loadTip_araiKorDai_point;
+
+  /// No description provided for @loadTip_suuSuu_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「がんばって！」'**
+  String get loadTip_suuSuu_head;
+
+  /// No description provided for @loadTip_suuSuu_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'สู้ๆ sûu sûu'**
+  String get loadTip_suuSuu_thai;
+
+  /// No description provided for @loadTip_suuSuu_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'สู้ sûu は「戦う」。推しにも使える'**
+  String get loadTip_suuSuu_point;
+
+  /// No description provided for @loadTip_keng_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「すごい！上手！」'**
+  String get loadTip_keng_head;
+
+  /// No description provided for @loadTip_keng_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'เก่งจัง kèng jang ＝ すごいね'**
+  String get loadTip_keng_thai;
+
+  /// No description provided for @loadTip_keng_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'返事は ยังไม่เก่ง yang mâi kèng（まだまだ）'**
+  String get loadTip_keng_point;
+
+  /// No description provided for @loadTip_khitThueng_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「会いたい」「恋しい」'**
+  String get loadTip_khitThueng_head;
+
+  /// No description provided for @loadTip_khitThueng_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'คิดถึงนะ khít thʉ̌ng ná\n＝ 会いたいな'**
+  String get loadTip_khitThueng_thai;
+
+  /// No description provided for @loadTip_khitThueng_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'家族にもタイ料理にも使える'**
+  String get loadTip_khitThueng_point;
+
+  /// No description provided for @loadTip_yinDii_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「はじめまして」'**
+  String get loadTip_yinDii_head;
+
+  /// No description provided for @loadTip_yinDii_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ยินดีที่ได้รู้จัก\nyin-dii thîi dâai rúu-jàk'**
+  String get loadTip_yinDii_thai;
+
+  /// No description provided for @loadTip_yinDii_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'直訳は「知り合えて嬉しい」'**
+  String get loadTip_yinDii_point;
+
+  /// No description provided for @loadTip_naam_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「水」だけじゃない'**
+  String get loadTip_naam_head;
+
+  /// No description provided for @loadTip_naam_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'น้ำปลา náam plaa ＝ ナンプラー'**
+  String get loadTip_naam_thai;
+
+  /// No description provided for @loadTip_naam_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'直訳は「魚の水」'**
+  String get loadTip_naam_point;
+
+  /// No description provided for @loadTip_khaawPhat_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'料理名は並べ方で読める'**
+  String get loadTip_khaawPhat_head;
+
+  /// No description provided for @loadTip_khaawPhat_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ข้าวผัดกุ้ง khâaw phàt kûng\n＝ エビチャーハン'**
+  String get loadTip_khaawPhat_thai;
+
+  /// No description provided for @loadTip_khaawPhat_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'主役→調理法→具の順'**
+  String get loadTip_khaawPhat_point;
+
+  /// No description provided for @loadTip_yiiSip_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'20は「2つの10」じゃない'**
+  String get loadTip_yiiSip_head;
+
+  /// No description provided for @loadTip_yiiSip_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ยี่สิบ yîi-sìp ＝ 20'**
+  String get loadTip_yiiSip_thai;
+
+  /// No description provided for @loadTip_yiiSip_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'20台の2は สอง sɔ̌ɔng でなく ยี่ yîi'**
+  String get loadTip_yiiSip_point;
+
+  /// No description provided for @loadTip_bigNumbers_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「十万」の単位がある'**
+  String get loadTip_bigNumbers_head;
+
+  /// No description provided for @loadTip_bigNumbers_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'แสน sɛ̌ɛn ＝ 10万'**
+  String get loadTip_bigNumbers_thai;
+
+  /// No description provided for @loadTip_bigNumbers_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'値段や家賃でよく見る'**
+  String get loadTip_bigNumbers_point;
+
+  /// No description provided for @loadTip_kiiMoong_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「何時？」と「何時間？」'**
+  String get loadTip_kiiMoong_head;
+
+  /// No description provided for @loadTip_kiiMoong_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'กี่โมง kìi moong 何時？\nกี่ชั่วโมง kìi chûa-moong 何時間？'**
+  String get loadTip_kiiMoong_thai;
+
+  /// No description provided for @loadTip_kiiMoong_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'1語の差で意味が変わる'**
+  String get loadTip_kiiMoong_point;
+
+  /// No description provided for @loadTip_farang_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「西洋人」にも「グァバ」にも'**
+  String get loadTip_farang_head;
+
+  /// No description provided for @loadTip_farang_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ฝรั่ง fà-ràng'**
+  String get loadTip_farang_thai;
+
+  /// No description provided for @loadTip_farang_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'屋台の ฝรั่ง fà-ràng はたぶん果物'**
+  String get loadTip_farang_point;
+
+  /// No description provided for @loadTip_fin_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'推し活で使える言葉'**
+  String get loadTip_fin_head;
+
+  /// No description provided for @loadTip_fin_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ฟินมาก fin mâak ＝ 最高すぎる'**
+  String get loadTip_fin_thai;
+
+  /// No description provided for @loadTip_fin_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'幸せいっぱいの気持ち'**
+  String get loadTip_fin_point;
+
+  /// No description provided for @loadTip_pang_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'SNSでよく見る言葉'**
+  String get loadTip_pang_head;
+
+  /// No description provided for @loadTip_pang_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ปังมาก pang mâak ＝ めちゃくちゃいい'**
+  String get loadTip_pang_thai;
+
+  /// No description provided for @loadTip_pang_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'服・曲・ドラマが大当たりのとき'**
+  String get loadTip_pang_point;
+
+  /// No description provided for @loadTip_chill_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'chill はタイ語で「チン」'**
+  String get loadTip_chill_head;
+
+  /// No description provided for @loadTip_chill_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ชิลๆ chin chin ＝ まったり'**
+  String get loadTip_chill_thai;
+
+  /// No description provided for @loadTip_chill_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'語末の ล は n と読む'**
+  String get loadTip_chill_point;
+
+  /// No description provided for @loadTip_thee_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「注ぐ」と「すっぽかす」'**
+  String get loadTip_thee_head;
+
+  /// No description provided for @loadTip_thee_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'โดนเท doon thee\n＝ すっぽかされた'**
+  String get loadTip_thee_thai;
+
+  /// No description provided for @loadTip_thee_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'約束を捨てられたイメージ'**
+  String get loadTip_thee_point;
+
+  /// No description provided for @loadTip_faen_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ語の「恋人」'**
+  String get loadTip_faen_head;
+
+  /// No description provided for @loadTip_faen_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'แฟน fɛɛn ＝ 恋人'**
+  String get loadTip_faen_thai;
+
+  /// No description provided for @loadTip_faen_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'英語の fan から来た言葉'**
+  String get loadTip_faen_point;
+
+  /// No description provided for @loadTip_headFeet_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「頭」と「足」に注意'**
+  String get loadTip_headFeet_head;
+
+  /// No description provided for @loadTip_headFeet_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'หัว hǔa 頭\nเท้า tháao 足'**
+  String get loadTip_headFeet_thai;
+
+  /// No description provided for @loadTip_headFeet_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'頭はなでない、足で指さない'**
+  String get loadTip_headFeet_point;
+
+  /// No description provided for @loadTip_seasons_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'季節は多くの地域で3つ'**
+  String get loadTip_seasons_head;
+
+  /// No description provided for @loadTip_seasons_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'หน้าฝน nâa fǒn ＝ 雨季'**
+  String get loadTip_seasons_thai;
+
+  /// No description provided for @loadTip_seasons_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'暑季・雨季・涼季'**
+  String get loadTip_seasons_point;
+
+  /// No description provided for @loadTip_convenience_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'コンビニのレジで聞かれる'**
+  String get loadTip_convenience_head;
+
+  /// No description provided for @loadTip_convenience_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'รับถุงไหม ráp thǔng mǎi\n＝ 袋いりますか？'**
+  String get loadTip_convenience_thai;
+
+  /// No description provided for @loadTip_convenience_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'เอา ao（いる）／ไม่เอา mâi ao（いらない）'**
+  String get loadTip_convenience_point;
+
+  /// No description provided for @loadTip_khopJai_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'年下への「ありがとう」'**
+  String get loadTip_khopJai_head;
+
+  /// No description provided for @loadTip_khopJai_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ขอบใจ khɔ̀ɔp jai'**
+  String get loadTip_khopJai_thai;
+
+  /// No description provided for @loadTip_khopJai_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'迷ったら ขอบคุณ khɔ̀ɔp khun'**
+  String get loadTip_khopJai_point;
+
+  /// No description provided for @loadTip_paaLung_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'知らない年上も「おじさん・おばさん」'**
+  String get loadTip_paaLung_head;
+
+  /// No description provided for @loadTip_paaLung_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ป้า pâa 年上の女性\nลุง lung 年上の男性'**
+  String get loadTip_paaLung_thai;
+
+  /// No description provided for @loadTip_paaLung_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'屋台の店主にもよく使う'**
+  String get loadTip_paaLung_point;
+
+  /// No description provided for @loadTip_rorHan_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'รร は短い a'**
+  String get loadTip_rorHan_head;
+
+  /// No description provided for @loadTip_rorHan_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'กรรม kam ＝ 業（カルマ）'**
+  String get loadTip_rorHan_thai;
+
+  /// No description provided for @loadTip_rorHan_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'末子音がなければ an（บรร ban）'**
+  String get loadTip_rorHan_point;
+
+  /// No description provided for @loadTip_weddingCongrats_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'結婚式でかける一言'**
+  String get loadTip_weddingCongrats_head;
+
+  /// No description provided for @loadTip_weddingCongrats_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ยินดีด้วยนะ yin-dii dûai ná\n＝ おめでとう'**
+  String get loadTip_weddingCongrats_thai;
+
+  /// No description provided for @loadTip_weddingCongrats_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ขอให้ khɔ̌ɔ hâi を付けると祝福の言葉に'**
+  String get loadTip_weddingCongrats_point;
+
+  /// No description provided for @loadTip_condolence_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'お葬式で遺族にかける一言'**
+  String get loadTip_condolence_head;
+
+  /// No description provided for @loadTip_condolence_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'เสียใจด้วยนะ sǐa-jai dûai ná\n＝ ご愁傷さまです'**
+  String get loadTip_condolence_thai;
+
+  /// No description provided for @loadTip_condolence_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'親しい相手ならこれで伝わる'**
+  String get loadTip_condolence_point;
+
+  /// No description provided for @loadTip_babyNaaKliat_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'赤ちゃんを逆の言葉で褒める'**
+  String get loadTip_babyNaaKliat_head;
+
+  /// No description provided for @loadTip_babyNaaKliat_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'น่าเกลียดน่าชัง\nnâa-klìat nâa-chang'**
+  String get loadTip_babyNaaKliat_thai;
+
+  /// No description provided for @loadTip_babyNaaKliat_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'直訳は「醜くて憎らしい」'**
+  String get loadTip_babyNaaKliat_point;
+
+  /// No description provided for @loadTip_elderBlessing_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'目上の誕生日に贈る言葉'**
+  String get loadTip_elderBlessing_head;
+
+  /// No description provided for @loadTip_elderBlessing_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ขอให้อายุยืน khɔ̌ɔ hâi aa-yú yʉʉn\n＝ 長生きしてね'**
+  String get loadTip_elderBlessing_thai;
+
+  /// No description provided for @loadTip_elderBlessing_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'「いつまでもお元気で」と続ける'**
+  String get loadTip_elderBlessing_point;
+
+  /// No description provided for @loadTip_newHouse_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'新築祝いの一言'**
+  String get loadTip_newHouse_head;
+
+  /// No description provided for @loadTip_newHouse_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'อยู่เย็นเป็นสุข yùu yen pen sùk\n＝ 穏やかに幸せに'**
+  String get loadTip_newHouse_thai;
+
+  /// No description provided for @loadTip_newHouse_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'เย็น yen は「涼しい」で「穏やか」'**
+  String get loadTip_newHouse_point;
+
+  /// No description provided for @loadTip_anumodana_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'人の徳積みを一緒に喜ぶ'**
+  String get loadTip_anumodana_head;
+
+  /// No description provided for @loadTip_anumodana_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'สาธุ sǎa-thú ＝ 善きかな'**
+  String get loadTip_anumodana_thai;
+
+  /// No description provided for @loadTip_anumodana_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'お経や祝福の終わりに合掌して'**
+  String get loadTip_anumodana_point;
 
   /// No description provided for @tipWordExample.
   ///
@@ -3711,462 +5235,6 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'{thai}（{meaning}）'**
   String tipGrammarExample(String thai, String meaning);
-
-  /// No description provided for @tip_vowelUea_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'เอือ （ʉa）'**
-  String get tip_vowelUea_title;
-
-  /// No description provided for @tip_vowelUea_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'เอือ は日本語にない母音。「ʉa」と表記されます。'**
-  String get tip_vowelUea_content;
-
-  /// No description provided for @tip_vowelUea_example.
-  ///
-  /// In ja, this message translates to:
-  /// **'เมือง（mʉʉang＝街・国）'**
-  String get tip_vowelUea_example;
-
-  /// No description provided for @tip_vowelIa_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'เอีย （ia）'**
-  String get tip_vowelIa_title;
-
-  /// No description provided for @tip_vowelIa_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'เอีย は「ia」。i から a へ滑らかにつなげます。'**
-  String get tip_vowelIa_content;
-
-  /// No description provided for @tip_vowelIa_example.
-  ///
-  /// In ja, this message translates to:
-  /// **'เรียน（riian＝学ぶ）'**
-  String get tip_vowelIa_example;
-
-  /// No description provided for @tip_vowelUa_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'อัว （ua）'**
-  String get tip_vowelUa_title;
-
-  /// No description provided for @tip_vowelUa_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'อัว は「ua」。u から a へ滑らかにつなげます。'**
-  String get tip_vowelUa_content;
-
-  /// No description provided for @tip_vowelUa_example.
-  ///
-  /// In ja, this message translates to:
-  /// **'ตัว（tuua＝体・匹）'**
-  String get tip_vowelUa_example;
-
-  /// No description provided for @tip_vowelAw_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'เอา （aw）'**
-  String get tip_vowelAw_title;
-
-  /// No description provided for @tip_vowelAw_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'เอา は「aw」。口を開けてからすぼめます。'**
-  String get tip_vowelAw_content;
-
-  /// No description provided for @tip_vowelAw_example.
-  ///
-  /// In ja, this message translates to:
-  /// **'เอา（aw＝要る・取る）'**
-  String get tip_vowelAw_example;
-
-  /// No description provided for @tip_vowelAi_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'ไอ / ใอ （ai）'**
-  String get tip_vowelAi_title;
-
-  /// No description provided for @tip_vowelAi_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'ไอ と ใอ は同じ「ai」の発音。ใ を使う語は20語だけ。'**
-  String get tip_vowelAi_content;
-
-  /// No description provided for @tip_vowelAi_example.
-  ///
-  /// In ja, this message translates to:
-  /// **'ไป（pai＝行く） / ใจ（jai＝心）'**
-  String get tip_vowelAi_example;
-
-  /// No description provided for @tip_cultureWai_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'wâi（合掌・ไหว้）'**
-  String get tip_cultureWai_title;
-
-  /// No description provided for @tip_cultureWai_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'両手を合わせるタイ式挨拶。目上の人には鼻の高さ、同年代は胸の高さで。'**
-  String get tip_cultureWai_content;
-
-  /// No description provided for @tip_cultureTemple_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'寺院参拝のマナー'**
-  String get tip_cultureTemple_title;
-
-  /// No description provided for @tip_cultureTemple_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'寺院では靴を脱ぎ、肩と膝を隠す服装で。仏像より高い位置に座らないこと。'**
-  String get tip_cultureTemple_content;
-
-  /// No description provided for @tip_cultureSongkran_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'sǒngkraan（水かけ祭り）'**
-  String get tip_cultureSongkran_title;
-
-  /// No description provided for @tip_cultureSongkran_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'毎年4月13〜15日のタイ正月。水をかけ合い新年を祝います。'**
-  String get tip_cultureSongkran_content;
-
-  /// No description provided for @tip_cultureLoyKrathong_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'lɔɔi krathong（灯篭流し）'**
-  String get tip_cultureLoyKrathong_title;
-
-  /// No description provided for @tip_cultureLoyKrathong_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'陰暦12月の満月に川へ灯篭を流す祭り。水の精霊に感謝を捧げます。'**
-  String get tip_cultureLoyKrathong_content;
-
-  /// No description provided for @tip_cultureEating_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'タイ料理の食べ方'**
-  String get tip_cultureEating_title;
-
-  /// No description provided for @tip_cultureEating_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'フォークとスプーンを使い、スプーンで口に運びます。箸は麺料理の時だけ。'**
-  String get tip_cultureEating_content;
-
-  /// No description provided for @tip_cultureMaiPenRai_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'ไม่เป็นไร（mâi pen rai）'**
-  String get tip_cultureMaiPenRai_title;
-
-  /// No description provided for @tip_cultureMaiPenRai_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'「気にしないで・大丈夫」。タイ人の寛容さを表す代表的フレーズです。'**
-  String get tip_cultureMaiPenRai_content;
-
-  /// No description provided for @tip_toneMistake_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'声調を間違えると…'**
-  String get tip_toneMistake_title;
-
-  /// No description provided for @tip_toneMistake_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'สวย（sǔuai＝美しい）と ซวย（suuai＝ついてない）のように声調で意味が激変。'**
-  String get tip_toneMistake_content;
-
-  /// No description provided for @tip_toneRelative_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'声調は相対的な高さ'**
-  String get tip_toneRelative_title;
-
-  /// No description provided for @tip_toneRelative_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'声調の高さは前の音節で変わります。フレーズごと覚えるのが効果的。'**
-  String get tip_toneRelative_content;
-
-  /// No description provided for @tip_consonant44_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'タイ語は44の子音字'**
-  String get tip_consonant44_title;
-
-  /// No description provided for @tip_consonant44_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'44文字ありますが、現在使われるのは42文字。発音は21種類に集約されます。'**
-  String get tip_consonant44_content;
-
-  /// No description provided for @tip_consonantHigh_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'高子音（àksɔ̌ɔn sǔung）'**
-  String get tip_consonantHigh_title;
-
-  /// No description provided for @tip_consonantHigh_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'ข ฃ ข ฉ ฐ ถ ผ ฝ ศ ษ ส ห の11文字。声調ルールが中・低子音と異なります。'**
-  String get tip_consonantHigh_content;
-
-  /// No description provided for @tip_consonantMid_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'中子音（àksɔ̌ɔn klaang）'**
-  String get tip_consonantMid_title;
-
-  /// No description provided for @tip_consonantMid_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'ก จ ฎ ฏ ด ต บ ป อ の9文字。声調記号がそのまま反映される基本グループ。'**
-  String get tip_consonantMid_content;
-
-  /// No description provided for @tip_consonantLow_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'低子音（àksɔ̌ɔn tàm）'**
-  String get tip_consonantLow_title;
-
-  /// No description provided for @tip_consonantLow_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'残り24文字が低子音。対応する高子音がある「対応字」と「単独字」に分かれます。'**
-  String get tip_consonantLow_content;
-
-  /// No description provided for @tip_consonantSilent_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'黙字記号 ์（kaa-ran）'**
-  String get tip_consonantSilent_title;
-
-  /// No description provided for @tip_consonantSilent_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'文字の上に付く ์ は「この子音は読まない」という記号。外来語に多いです。'**
-  String get tip_consonantSilent_content;
-
-  /// No description provided for @tip_consonantSilent_example.
-  ///
-  /// In ja, this message translates to:
-  /// **'จันทร์（jan＝月） ← ร์ は読まない'**
-  String get tip_consonantSilent_example;
-
-  /// No description provided for @tip_consonantCluster_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'二重子音（àksɔ̌ɔn khûap）'**
-  String get tip_consonantCluster_title;
-
-  /// No description provided for @tip_consonantCluster_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'子音が2つ連続する場合、一緒に発音します。kr, kl, pr, pl などのパターン。'**
-  String get tip_consonantCluster_content;
-
-  /// No description provided for @tip_consonantCluster_example.
-  ///
-  /// In ja, this message translates to:
-  /// **'กรุง（krung＝都） / ปลา（plaa＝魚）'**
-  String get tip_consonantCluster_example;
-
-  /// No description provided for @tip_numberThai_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'タイ数字'**
-  String get tip_numberThai_title;
-
-  /// No description provided for @tip_numberThai_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'タイには独自の数字があります。๐๑๒๓๔๕๖๗๘๙（0〜9）。看板や公文書で使われます。'**
-  String get tip_numberThai_content;
-
-  /// No description provided for @tip_number1to5_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'1〜5の読み方'**
-  String get tip_number1to5_title;
-
-  /// No description provided for @tip_number1to5_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'๑ nʉ̀ng、๒ sɔ̌ɔng、๓ sǎam、๔ sìi、๕ hâa'**
-  String get tip_number1to5_content;
-
-  /// No description provided for @tip_number6to10_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'6〜10の読み方'**
-  String get tip_number6to10_title;
-
-  /// No description provided for @tip_number6to10_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'๖ hòk、๗ jèt、๘ pɛ̀ɛt、๙ kâw、๑๐ sìp'**
-  String get tip_number6to10_content;
-
-  /// No description provided for @tip_number11and21_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'11と21の特殊な読み方'**
-  String get tip_number11and21_title;
-
-  /// No description provided for @tip_number11and21_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'11は sìp èt、21は yîi sìp èt。1の位と2の十の位が特殊。'**
-  String get tip_number11and21_content;
-
-  /// No description provided for @tip_numberBig_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'百・千・万の位'**
-  String get tip_numberBig_title;
-
-  /// No description provided for @tip_numberBig_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'rɔ́ɔi（百）、phan（千）、mʉ̀ʉn（万）、sǎen（十万）、láan（百万）'**
-  String get tip_numberBig_content;
-
-  /// No description provided for @tip_numberPrice_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'値段の聞き方'**
-  String get tip_numberPrice_title;
-
-  /// No description provided for @tip_numberPrice_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'「いくらですか？」は thâo rài。raakhaa（価格）と合わせて覚えましょう。'**
-  String get tip_numberPrice_content;
-
-  /// No description provided for @tip_numberPrice_example.
-  ///
-  /// In ja, this message translates to:
-  /// **'an-níi thâo rài（これいくら？）'**
-  String get tip_numberPrice_example;
-
-  /// No description provided for @tip_dailyHello_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'สวัสดี（sà-wàt-dii）'**
-  String get tip_dailyHello_title;
-
-  /// No description provided for @tip_dailyHello_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'「こんにちは」朝昼夜いつでも使える万能挨拶。別れ際にも使います。'**
-  String get tip_dailyHello_content;
-
-  /// No description provided for @tip_dailyThanks_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'ขอบคุณ（khɔ̀ɔp khun）'**
-  String get tip_dailyThanks_title;
-
-  /// No description provided for @tip_dailyThanks_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'「ありがとう」。khɔ̀ɔp khun mâak で「大変ありがとう」。'**
-  String get tip_dailyThanks_content;
-
-  /// No description provided for @tip_dailySorry_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'ขอโทษ（khɔ̌ɔ thôot）'**
-  String get tip_dailySorry_title;
-
-  /// No description provided for @tip_dailySorry_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'「すみません・ごめんなさい」。謝罪にも呼びかけにも使えます。'**
-  String get tip_dailySorry_content;
-
-  /// No description provided for @tip_dailyYesNo_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'ใช่ / ไม่ใช่（châi / mâi châi）'**
-  String get tip_dailyYesNo_title;
-
-  /// No description provided for @tip_dailyYesNo_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'「はい / いいえ」。確認に対する返答に使います。'**
-  String get tip_dailyYesNo_content;
-
-  /// No description provided for @tip_dailyYesNo_example.
-  ///
-  /// In ja, this message translates to:
-  /// **'châi mǎi（そうですか？）→ châi khráp（はい）'**
-  String get tip_dailyYesNo_example;
-
-  /// No description provided for @tip_dailyEat_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'กิน（kin）＝食べる'**
-  String get tip_dailyEat_title;
-
-  /// No description provided for @tip_dailyEat_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'「ご飯食べた？」kin khâao rʉ̌ʉ yang はタイの定番挨拶です。'**
-  String get tip_dailyEat_content;
-
-  /// No description provided for @tip_dailyDelicious_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'อร่อย（à-ròi）＝おいしい'**
-  String get tip_dailyDelicious_title;
-
-  /// No description provided for @tip_dailyDelicious_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'タイ料理を食べたら à-ròi！mâak を付けると「とてもおいしい」。'**
-  String get tip_dailyDelicious_content;
-
-  /// No description provided for @tip_dailyPronouns_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'人称代名詞の使い分け'**
-  String get tip_dailyPronouns_title;
-
-  /// No description provided for @tip_dailyPronouns_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'phǒm（僕）は男性、dì-chǎn（私）は女性のフォーマルな一人称。'**
-  String get tip_dailyPronouns_content;
-
-  /// No description provided for @tip_dailyPronouns_example.
-  ///
-  /// In ja, this message translates to:
-  /// **'カジュアルでは rao や chǎn も使います'**
-  String get tip_dailyPronouns_example;
-
-  /// No description provided for @tip_studyThaiOnly_title.
-  ///
-  /// In ja, this message translates to:
-  /// **'タイ語だけでクイズに挑戦'**
-  String get tip_studyThaiOnly_title;
-
-  /// No description provided for @tip_studyThaiOnly_content.
-  ///
-  /// In ja, this message translates to:
-  /// **'例文や解説を見ずにタイ語だけで意味が分かるか、クイズで挑戦してみよう！'**
-  String get tip_studyThaiOnly_content;
 
   /// No description provided for @errPurchaseStatusFailed.
   ///

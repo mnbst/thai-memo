@@ -1,15 +1,13 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
-import '../../core/config/app_config.dart';
-import '../../l10n/app_localizations.dart';
 import '../../core/constants/loading_tips.dart';
+import '../../l10n/app_localizations.dart';
 
 /// 生成待ちの面。待っている画面はどれもこの1枚に揃える。
 ///
 /// 待ち時間の見た目が画面ごとに違うと、同じ「生成中」でも別のことが
-/// 起きているように見える。
+/// 起きているように見える。上に Tips、下に何を待っているか。
+/// 読み込みが終わったら呼び出し側がすぐ中身へ切り替える。
 class LoadingCard extends StatelessWidget {
   const LoadingCard({super.key, required this.message});
 
@@ -18,19 +16,34 @@ class LoadingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Center(
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(AppConfig.defaultPadding * 2),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const CircularProgressIndicator(),
-              const SizedBox(height: 16),
-              Text(message),
-              const SizedBox(height: 24),
-              const LoadingTipCarousel(),
-            ],
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 24, 16, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const LoadingTipCarousel(),
+                const SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2.5),
+                    ),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(message, style: theme.textTheme.bodyMedium),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -38,7 +51,9 @@ class LoadingCard extends StatelessWidget {
   }
 }
 
-/// 例文生成中に母音の読み方や文化Tipsを8秒ごとに自動切替＋スワイプで手動切替するウィジェット
+/// 読み込み中の Tips。自動では替えず、タップで次へ。
+///
+/// 下からふわっと浮かせて出す。表示順は起動中で共有し、一巡するまで重ねない。
 class LoadingTipCarousel extends StatefulWidget {
   const LoadingTipCarousel({super.key});
 
@@ -47,100 +62,183 @@ class LoadingTipCarousel extends StatefulWidget {
 }
 
 class _LoadingTipCarouselState extends State<LoadingTipCarousel> {
-  /// 表示順（Tipsの添字）。文言は言語で変わるので、順番だけを覚えておき
-  /// 実際の Tip は build 時に解決する。
   static List<int> _order = _shuffledOrder();
-  static int _index = 0;
+  static int _next = 0;
 
   static List<int> _shuffledOrder() =>
       List<int>.generate(LoadingTips.count, (i) => i)..shuffle();
 
-  late int _currentTipIndex;
-  Timer? _timer;
-  bool _swipingRight = true;
+  late int _current = _pick();
 
-  @override
-  void initState() {
-    super.initState();
-    _currentTipIndex = _nextTip();
-    _startTimer();
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  void _startTimer() {
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 14), (_) {
-      _swipingRight = true;
-      setState(() => _currentTipIndex = _nextTip());
-    });
-  }
-
-  void _switchTip({required bool swipeRight}) {
-    _swipingRight = swipeRight;
-    setState(() => _currentTipIndex = _nextTip());
-    _startTimer();
-  }
-
-  int _nextTip() {
-    if (_index >= _order.length) {
+  int _pick() {
+    if (_next >= _order.length) {
       _order = _shuffledOrder();
-      _index = 0;
+      _next = 0;
     }
-    return _order[_index++];
+    return _order[_next++];
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final currentTip = LoadingTips.at(L10n.of(context), _currentTipIndex);
-
-    return GestureDetector(
-      onHorizontalDragEnd: (details) {
-        if (details.primaryVelocity == null) return;
-        _switchTip(swipeRight: details.primaryVelocity! > 0);
-      },
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 400),
-        transitionBuilder: (child, animation) {
-          final isEntering = child.key == ValueKey(_currentTipIndex);
-          final offset = _swipingRight
-              ? (isEntering ? const Offset(1, 0) : const Offset(-1, 0))
-              : (isEntering ? const Offset(-1, 0) : const Offset(1, 0));
-          return SlideTransition(
-            position: Tween<Offset>(begin: offset, end: Offset.zero).animate(
-                CurvedAnimation(parent: animation, curve: Curves.easeInOut)),
-            child: FadeTransition(opacity: animation, child: child),
-          );
-        },
-        child: Padding(
-          key: ValueKey(_currentTipIndex),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                currentTip.title,
-                style: theme.textTheme.titleSmall
-                    ?.copyWith(fontWeight: FontWeight.bold),
+    final tip = LoadingTips.at(L10n.of(context), _current);
+    return Semantics(
+      button: true,
+      label: L10n.of(context).loadingNextTip,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => _current = _pick()),
+        // 次へ進めることは、文字ではなく右端の薄い山かっこで示す。
+        child: Stack(
+          alignment: Alignment.centerRight,
+          children: [
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 700),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              layoutBuilder: (current, previous) => Stack(
+                alignment: Alignment.topCenter,
+                children: [...previous, if (current != null) current],
               ),
-              const SizedBox(height: 4),
-              Text(
-                currentTip.example != null
-                    ? L10n.of(context)
-                        .tipWithExample(currentTip.content, currentTip.example!)
-                    : currentTip.content,
-                style: theme.textTheme.bodySmall,
+              transitionBuilder: (child, anim) => FadeTransition(
+                opacity: anim,
+                child: SlideTransition(
+                  position:
+                      Tween(begin: const Offset(0, 0.06), end: Offset.zero)
+                          .animate(anim),
+                  child: ScaleTransition(
+                    scale: Tween(begin: 0.97, end: 1.0).animate(anim),
+                    child: child,
+                  ),
+                ),
               ),
-            ],
-          ),
+              child: _TipBody(key: ValueKey(_current), tip: tip),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: Icon(Icons.chevron_right_rounded,
+                  size: 22,
+                  color: theme.colorScheme.onSurfaceVariant
+                      .withValues(alpha: 0.45)),
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+/// 見出し → タイ語 → 要点を 0.15秒ずつずらして、下からふわっと出す。
+class _TipBody extends StatefulWidget {
+  const _TipBody({super.key, required this.tip});
+
+  final LoadingTip tip;
+
+  @override
+  State<_TipBody> createState() => _TipBodyState();
+}
+
+class _TipBodyState extends State<_TipBody>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1000),
+  )..forward();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  Widget _rise(int i, Widget child) {
+    final start = i * 0.15;
+    final anim = CurvedAnimation(
+      parent: _c,
+      curve: Interval(start, start + 0.6, curve: Curves.easeOutCubic),
+    );
+    return FadeTransition(
+      opacity: anim,
+      child: SlideTransition(
+        position:
+            Tween(begin: const Offset(0, 0.4), end: Offset.zero).animate(anim),
+        child: child,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final tip = widget.tip;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerHighest.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          _rise(
+            0,
+            Text('${tip.emoji} ${tip.head}',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold)),
+          ),
+          const SizedBox(height: 12),
+          _rise(
+            1,
+            _styledLine(
+              tip.thai,
+              theme.textTheme.titleLarge?.copyWith(height: 1.4),
+              cs,
+            ),
+          ),
+          const SizedBox(height: 10),
+          _rise(
+            2,
+            _styledLine(tip.point, theme.textTheme.bodyMedium, cs),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// タイ文字の並び（読まない印の説明に使う ◌ も含む）と、
+/// 読みのローマ字（声調記号付きのラテン文字の並び）。
+final _scriptRun = RegExp(r"([฀-๿◌]+)"
+    r"|([A-Za-zÀ-ʯ][A-Za-zÀ-ʯ̀-ͯ-]*"
+    r"(?: [A-Za-zÀ-ʯ][A-Za-zÀ-ʯ̀-ͯ-]*)*)");
+
+/// 文字の種類で色を分ける。タイ語＝紺、読み＝小さめの薄いグレー、それ以外＝グレー。
+/// どの行でも同じ決まりにして、「紺はタイ語」と一目で分かるようにする。
+///
+/// 英語の訳もラテン文字なので、英語表示では訳も読みと同じ見た目になる
+/// （紺のタイ語との区別は保たれる）。
+Widget _styledLine(String text, TextStyle? base, ColorScheme cs) {
+  final thai = base?.copyWith(color: cs.primary);
+  final roman = base?.copyWith(
+    color: cs.onSurfaceVariant.withValues(alpha: 0.9),
+    fontSize: (base.fontSize ?? 14) * 0.85 + 2.1,
+    fontWeight: FontWeight.normal,
+  );
+  final spans = <TextSpan>[];
+  var last = 0;
+  for (final m in _scriptRun.allMatches(text)) {
+    if (m.start > last) {
+      spans.add(TextSpan(text: text.substring(last, m.start)));
+    }
+    spans.add(TextSpan(text: m[0], style: m[1] != null ? thai : roman));
+    last = m.end;
+  }
+  if (last < text.length) spans.add(TextSpan(text: text.substring(last)));
+  return Text.rich(
+    TextSpan(
+        style: base?.copyWith(color: cs.onSurfaceVariant), children: spans),
+    textAlign: TextAlign.center,
+  );
 }
