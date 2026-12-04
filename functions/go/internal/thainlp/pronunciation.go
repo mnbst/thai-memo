@@ -139,6 +139,8 @@ var pronunciationOverrides = map[string]string{
 	"ลิขสิทธิ์":      "lík-khà-sìt",
 	"อัตรา":          "àt-traa",
 	"เหอะ":           "hə̀",
+	"เนอะ":           "nə́",
+	"แคชเชียร์":      "khɛ́t-chiia",
 	"เอ้ย":           "ə̂əi",
 	"โอ้ย":           "ôoi",
 	"อืมม":           "ʉʉm",
@@ -185,8 +187,14 @@ var pronunciationParts = map[string]string{
 	"สตรีม":    "sà-triim",
 	"สงกรานต์": "sǒng-kraan",
 	"มีตติ้ง":  "mîit-tîng",
-	"ภรรยา":    "phan-rá-yaa",
-	"พลาสติก":  "phlâat-sà-tìk",
+	// 2026-12-04: 複合語の中で読みが崩れていた外来語（ทริปนี้ → síp-níi、เดตนี้ → dee-tà-nîi、
+	// เฟซบุ๊ก → fee-sá-búk、อัปเดต → àp-pà-dèet、งานแฟนมีต → ngaan-fɛɛ-ná-mîit）。
+	"ทริป":    "thríp",
+	"เดต":     "dèet",
+	"เฟซ":     "féet",
+	"แฟนมีต":  "fɛɛn-mîit",
+	"ภรรยา":   "phan-rá-yaa",
+	"พลาสติก": "phlâat-sà-tìk",
 }
 
 // partKeys は pronunciationParts のキーを長い順に並べたもの（同じ位置で長い綴りを先に当てる）。

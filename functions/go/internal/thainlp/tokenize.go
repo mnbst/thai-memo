@@ -429,7 +429,7 @@ func SubwordTokenize(word string) ([]string, error) {
 		return nil, err
 	}
 	var segments []string
-	for _, w := range words {
+	for _, w := range mergeStranded(words) {
 		part, err := wordTokenize(w, st)
 		if err != nil {
 			return nil, err
@@ -439,7 +439,33 @@ func SubwordTokenize(word string) ([]string, error) {
 	if segments == nil {
 		segments = []string{}
 	}
-	return segments, nil
+	// 音節辞書で切り直しても末子音が残る語がある（แอคเคานต์ → แอ|ค|เคานต์）。
+	return mergeStranded(segments), nil
+}
+
+// mergeStranded は単語辞書で切った結果のうち、子音1字（声調記号・การันต์ 付きを含む）だけの
+// 切れ端を前の切れ端に戻す。単語辞書に無い外来語・口語（แอป・จอย・แม่ง）は แอ|ป のように
+// 末子音だけが取り残され、音節辞書で切り直しても戻らなかった（2026-12-04）。
+// 戻した切れ端は呼び出し側で音節辞書にかけ直す。単独で語になる ณ は戻さない。
+func mergeStranded(words []string) []string {
+	out := make([]string, 0, len(words))
+	for _, w := range words {
+		if len(out) > 0 && strandedPiece(w) {
+			out[len(out)-1] += w
+			continue
+		}
+		out = append(out, w)
+	}
+	return out
+}
+
+func strandedPiece(w string) bool {
+	r := []rune(w)
+	if len(r) == 0 || len(r) > 2 || !isThaiConsonant(r[0]) || r[0] == 'ณ' {
+		return false
+	}
+	// 2字目は声調記号（่ ้ ๊ ๋）か การันต์（์）だけ。
+	return len(r) == 1 || (r[1] >= 0x0E48 && r[1] <= 0x0E4C)
 }
 
 // SegmentSyllables は nlp.py:segment_syllables:209。
