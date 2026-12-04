@@ -251,6 +251,8 @@ test/screenshots/streak_burst_screenshot.dart
 
 test/screenshots/streak_burst_mock_app.dart
 連続日数の炎の演出を、日数ボタンで何度でも出してシミュレーターで確かめるモック（flutter run -t）。
+test/screenshots/loading_tips_mock_app.dart
+読み込み中の Tips（X の Tips を3行に縮めたもの）をふわっと出し（タップで次へ）、読み込み後は「→」ボタンを押すまで待つモック（flutter run -t）。
 
 test/screenshots/notify_schedule_screenshot.dart
 通知時刻の設定画面を Firebase なしで描画して PNG に書き出すモック（X 告知・見た目確認用）。プラン（premium/free）・言語を dart-define で切り替える。
