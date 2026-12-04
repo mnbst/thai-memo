@@ -101,6 +101,10 @@ class AppConfig {
   static const String prefKeyPremiumTrialStartedNotified =
       'premium_trial_started_notified';
 
+  /// アップデートのお知らせ（WhatsNewDialog）を最後に出したバージョン。
+  /// 新規インストールの初回起動でも、そのバージョンを記録して出さない。
+  static const String prefKeyWhatsNewShownVersion = 'whats_new_shown_version';
+
   /// 買い切りへの無償移行の案内を、この端末で処理し終えたか。
   ///
   /// 対象（移行時点で課金中）だったかに関わらず、起動時に一度だけ決着させる。

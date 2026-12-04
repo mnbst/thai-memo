@@ -4323,4 +4323,30 @@ class L10nJa extends L10n {
 
   @override
   String get tipQuizS7Choices => '4つ|2つ|3つ|5つ';
+
+  @override
+  String get whatsNewTitle => 'アップデートのお知らせ';
+
+  @override
+  String whatsNewVersion(String version) {
+    return 'バージョン $version';
+  }
+
+  @override
+  String get whatsNewKindFeature => '新機能';
+
+  @override
+  String get whatsNewKindImprovement => '改善';
+
+  @override
+  String get whatsNewKindBugFix => '不具合修正';
+
+  @override
+  String get whatsNewOk => 'OK';
+
+  @override
+  String get whatsNew1442StreakTitle => '連続学習日数';
+
+  @override
+  String get whatsNew1442StreakBody => '連続日数が正しく反映されるように修正しました。';
 }

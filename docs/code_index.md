@@ -64,6 +64,9 @@ lib/core/constants/word_order_rules.dart
 lib/core/constants/tips_quiz.dart
 コツ問題（ガイド出典の4択）のデータと出題の選び方。まとめクイズが5問に満たないとき端末で1問だけ足し、出した問題は一巡するまで重ねない。一覧は docs/tips_quiz_questions.md。
 
+lib/core/constants/whats_new.dart
+起動時に一度だけ出すアップデートのお知らせの中身。アプリのバージョンと一致するときだけ出すので、リリースごとに書き換える。
+
 lib/core/constants/guide_sections.dart
 ガイド画面の節の名前（声調・タイ文字）と発音ガイドの「読みの記号」の番号。コツ問題から出典の節を開くのに使う。
 
@@ -257,6 +260,9 @@ test/screenshots/loading_tips_mock_app.dart
 test/screenshots/notify_schedule_screenshot.dart
 通知時刻の設定画面を Firebase なしで描画して PNG に書き出すモック（X 告知・見た目確認用）。プラン（premium/free）・言語を dart-define で切り替える。
 
+test/screenshots/whats_new_mock_app.dart / whats_new_screenshot.dart
+アップデート内容ダイアログを Firebase なしでシミュレーターに出すモックと PNG 書き出し（中身は whats_new.dart）。
+
 test/screenshots/settings_screenshot.dart
 設定画面を Firebase なしで描画して PNG に書き出す見た目確認用モック。プラン（trial/free/premium）・言語・高さを dart-define で切り替える。
 
@@ -360,6 +366,9 @@ lib/presentation/widgets/premium_lifetime_migration_dialog.dart
 
 lib/presentation/widgets/premium_trial_ended_dialog.dart
 プレミアム体験トライアル終了を伝えて登録へ誘導するダイアログ。起動時に一度だけ表示。失う実数（例文の回数、語彙テストで測った値→free上限）だけを並べる。
+
+lib/presentation/widgets/whats_new_dialog.dart
+アップデート内容（バージョンと項目の一覧）を知らせるダイアログ。起動時に一度だけ出す判定は home_screen.dart の _maybeShowWhatsNew。
 
 lib/presentation/widgets/premium_trial_started_dialog.dart
 後から配られたプレミアム体験の開放を伝えるダイアログ（premium_trial_backfilled_at が目印）。課金は勧めない。

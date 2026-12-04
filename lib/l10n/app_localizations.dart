@@ -7905,6 +7905,54 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'4つ|2つ|3つ|5つ'**
   String get tipQuizS7Choices;
+
+  /// No description provided for @whatsNewTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'アップデートのお知らせ'**
+  String get whatsNewTitle;
+
+  /// No description provided for @whatsNewVersion.
+  ///
+  /// In ja, this message translates to:
+  /// **'バージョン {version}'**
+  String whatsNewVersion(String version);
+
+  /// No description provided for @whatsNewKindFeature.
+  ///
+  /// In ja, this message translates to:
+  /// **'新機能'**
+  String get whatsNewKindFeature;
+
+  /// No description provided for @whatsNewKindImprovement.
+  ///
+  /// In ja, this message translates to:
+  /// **'改善'**
+  String get whatsNewKindImprovement;
+
+  /// No description provided for @whatsNewKindBugFix.
+  ///
+  /// In ja, this message translates to:
+  /// **'不具合修正'**
+  String get whatsNewKindBugFix;
+
+  /// No description provided for @whatsNewOk.
+  ///
+  /// In ja, this message translates to:
+  /// **'OK'**
+  String get whatsNewOk;
+
+  /// No description provided for @whatsNew1442StreakTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'連続学習日数'**
+  String get whatsNew1442StreakTitle;
+
+  /// No description provided for @whatsNew1442StreakBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'連続日数が正しく反映されるように修正しました。'**
+  String get whatsNew1442StreakBody;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

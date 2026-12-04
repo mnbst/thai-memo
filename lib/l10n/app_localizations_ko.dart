@@ -4348,4 +4348,30 @@ class L10nKo extends L10n {
 
   @override
   String get tipQuizS7Choices => '4개|2개|3개|5개';
+
+  @override
+  String get whatsNewTitle => '업데이트 안내';
+
+  @override
+  String whatsNewVersion(String version) {
+    return '버전 $version';
+  }
+
+  @override
+  String get whatsNewKindFeature => '새 기능';
+
+  @override
+  String get whatsNewKindImprovement => '개선';
+
+  @override
+  String get whatsNewKindBugFix => '버그 수정';
+
+  @override
+  String get whatsNewOk => '확인';
+
+  @override
+  String get whatsNew1442StreakTitle => '연속 학습일';
+
+  @override
+  String get whatsNew1442StreakBody => '연속 학습일이 올바르게 반영되도록 수정했어요.';
 }

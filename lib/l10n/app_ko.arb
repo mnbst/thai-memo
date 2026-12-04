@@ -2121,5 +2121,13 @@
   "tipQuizS6Question": "받침 ด는 어떤 소리일까요?",
   "tipQuizS6Choices": "t|d|n|읽지 않음",
   "tipQuizS7Question": "성조 기호는 몇 개일까요?",
-  "tipQuizS7Choices": "4개|2개|3개|5개"
+  "tipQuizS7Choices": "4개|2개|3개|5개",
+  "whatsNewTitle": "업데이트 안내",
+  "whatsNewVersion": "버전 {version}",
+  "whatsNewKindFeature": "새 기능",
+  "whatsNewKindImprovement": "개선",
+  "whatsNewKindBugFix": "버그 수정",
+  "whatsNewOk": "확인",
+  "whatsNew1442StreakTitle": "연속 학습일",
+  "whatsNew1442StreakBody": "연속 학습일이 올바르게 반영되도록 수정했어요."
 }
