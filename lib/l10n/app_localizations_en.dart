@@ -2170,20 +2170,20 @@ class L10nEn extends L10n {
   String get loadingNextTip => 'Next tip';
 
   @override
-  String get loadTip_toneSuay_head => '\"Beautiful\" vs. \"unlucky\"';
+  String get loadTip_toneSuay_head => 'Rising pitch means \"beautiful\"';
 
   @override
   String get loadTip_toneSuay_thai =>
-      'สวย sǔai (rising) beautiful\nซวย suai (mid) unlucky';
+      'สวย sǔuai (rising) beautiful\nซวย suuai (mid) unlucky';
 
   @override
-  String get loadTip_toneSuay_point => 'Only the tone differs';
+  String get loadTip_toneSuay_point => 'A flat pitch means \"unlucky\"';
 
   @override
   String get loadTip_maiPenRai_head => 'The phrase you hear most';
 
   @override
-  String get loadTip_maiPenRai_thai => 'ไม่เป็นไร mâi pen rai';
+  String get loadTip_maiPenRai_thai => 'ไม่เป็นไร mâi-pen-rai';
 
   @override
   String get loadTip_maiPenRai_point =>
@@ -2193,7 +2193,7 @@ class L10nEn extends L10n {
   String get loadTip_silentMark_head => 'The \"silent\" mark';
 
   @override
-  String get loadTip_silentMark_thai => 'จันทร์ jan ＝ moon';
+  String get loadTip_silentMark_thai => 'เบอร์ bəə ＝ number';
 
   @override
   String get loadTip_silentMark_point => 'Letters marked with ◌์ are silent';
@@ -2202,7 +2202,7 @@ class L10nEn extends L10n {
   String get loadTip_number11_head => 'A final 1 is \"et\"';
 
   @override
-  String get loadTip_number11_thai => 'สิบเอ็ด sìp èt ＝ 11';
+  String get loadTip_number11_thai => 'สิบเอ็ด sìp-èt ＝ 11';
 
   @override
   String get loadTip_number11_point => 'In 11, 21, 31…, the final 1 is เอ็ด èt';
@@ -2211,7 +2211,7 @@ class L10nEn extends L10n {
   String get loadTip_classifier_head => 'Thai has counters too';
 
   @override
-  String get loadTip_classifier_thai => 'หมาสองตัว mǎa sɔ̌ɔng tua\n＝ two dogs';
+  String get loadTip_classifier_thai => 'หมาสองตัว mǎa-sɔ̌ɔng-tuua\n＝ two dogs';
 
   @override
   String get loadTip_classifier_point => 'The counter comes after the number';
@@ -2221,7 +2221,7 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_price_thai =>
-      'อันนี้เท่าไร an-níi thâw rài\n＝ How much is this?';
+      'อันนี้เท่าไร an-níi-thâw-rai\n＝ How much is this?';
 
   @override
   String get loadTip_price_point => 'Add ครับ khráp／คะ khá to be polite';
@@ -2236,7 +2236,7 @@ class L10nEn extends L10n {
   String get loadTip_wai_point => 'Hands go higher for elders (nose level)';
 
   @override
-  String get loadTip_finalEight_head => 'Only 8 final sounds';
+  String get loadTip_finalEight_head => 'Words end in only 8 sounds';
 
   @override
   String get loadTip_finalEight_thai => 'บ ป พ ภ ฟ → all p at the end';
@@ -2289,25 +2289,25 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_kinKhaaw_thai =>
-      'กินข้าวหรือยัง kin khâaw rʉ̌ʉ yang\n＝ Have you eaten?';
+      'กินข้าวหรือยัง kin-khâaw-rʉ̌ʉ-yang\n＝ Have you eaten?';
 
   @override
-  String get loadTip_kinKhaaw_point => 'Reply: กินแล้ว kin lɛ́ɛw';
+  String get loadTip_kinKhaaw_point => 'Reply: กินแล้ว kin-lɛ́ɛw';
 
   @override
   String get loadTip_aroi_head => 'Say this after eating';
 
   @override
-  String get loadTip_aroi_thai => 'อร่อยมาก à-ròi mâak\n＝ really delicious';
+  String get loadTip_aroi_thai => 'อร่อยมาก à-rɔ̀ɔi-mâak\n＝ really delicious';
 
   @override
   String get loadTip_aroi_point => 'Shop owners love hearing it';
 
   @override
-  String get loadTip_khothot_head => 'Not just \"sorry\"';
+  String get loadTip_khothot_head => '\"Excuse me\" to call someone, too';
 
   @override
-  String get loadTip_khothot_thai => 'ขอโทษ khɔ̌ɔ thôot';
+  String get loadTip_khothot_thai => 'ขอโทษ khɔ̌ɔ-thôot';
 
   @override
   String get loadTip_khothot_point => 'To apologize, get attention, or pass by';
@@ -2316,20 +2316,21 @@ class L10nEn extends L10n {
   String get loadTip_chaiMai_head => 'Answer \"yes\" with the verb';
 
   @override
-  String get loadTip_chaiMai_thai => 'ไปไหม pai mǎi ＝ Going?\n→ ไป pai ＝ Going';
+  String get loadTip_chaiMai_thai => 'ไปไหม pai-mǎi ＝ Going?\n→ ไป pai ＝ Going';
 
   @override
   String get loadTip_chaiMai_point => 'Repeat the verb instead of \"yes\"';
 
   @override
-  String get loadTip_maiEkTho_head => '◌้ depends on the consonant';
+  String get loadTip_maiEkTho_head => 'Same mark ◌้, different sound';
 
   @override
   String get loadTip_maiEkTho_thai =>
       'บ้าน bâan (falling) house\nน้ำ náam (high) water';
 
   @override
-  String get loadTip_maiEkTho_point => 'The consonant class sets the tone';
+  String get loadTip_maiEkTho_point =>
+      'The letter it sits on makes it falling or high';
 
   @override
   String get loadTip_eating_head => 'How Thais eat';
@@ -2353,7 +2354,7 @@ class L10nEn extends L10n {
   String get loadTip_songkran_head => 'Thai New Year is in April';
 
   @override
-  String get loadTip_songkran_thai => 'สงกรานต์ sǒngkraan';
+  String get loadTip_songkran_thai => 'สงกรานต์ sǒng-kraan';
 
   @override
   String get loadTip_songkran_point => 'April 13–15, with water fights';
@@ -2362,7 +2363,7 @@ class L10nEn extends L10n {
   String get loadTip_loyKrathong_head => 'Loy Krathong';
 
   @override
-  String get loadTip_loyKrathong_thai => 'ลอยกระทง lɔɔi kràthong';
+  String get loadTip_loyKrathong_thai => 'ลอยกระทง lɔɔi-krà-thong';
 
   @override
   String get loadTip_loyKrathong_point =>
@@ -2381,7 +2382,7 @@ class L10nEn extends L10n {
   String get loadTip_ueaVowel_head => 'A tricky vowel';
 
   @override
-  String get loadTip_ueaVowel_thai => 'เรือ rʉa ＝ boat';
+  String get loadTip_ueaVowel_thai => 'เรือ rʉʉa ＝ boat';
 
   @override
   String get loadTip_ueaVowel_point =>
@@ -2409,7 +2410,7 @@ class L10nEn extends L10n {
   String get loadTip_maiYamok_head => 'The \"say it again\" mark';
 
   @override
-  String get loadTip_maiYamok_thai => 'เด็กๆ dèk dèk ＝ kids';
+  String get loadTip_maiYamok_thai => 'เด็กๆ dèk-dèk ＝ kids';
 
   @override
   String get loadTip_maiYamok_point => 'ๆ repeats the word before it';
@@ -2419,7 +2420,7 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_noSpaces_thai =>
-      'กินข้าวผัด kin khâaw phàt\n＝ eat fried rice';
+      'กินข้าวผัด kin-khâaw-phàt\n＝ eat fried rice';
 
   @override
   String get loadTip_noSpaces_point => 'Spaces mark sentence breaks';
@@ -2428,7 +2429,7 @@ class L10nEn extends L10n {
   String get loadTip_finalR_head => 'Final ร and ล sound like n';
 
   @override
-  String get loadTip_finalR_thai => 'อาหาร aahǎan ＝ food';
+  String get loadTip_finalR_thai => 'อาหาร aa-hǎan ＝ food';
 
   @override
   String get loadTip_finalR_point => 'r/l at the start, n at the end';
@@ -2447,7 +2448,7 @@ class L10nEn extends L10n {
   String get loadTip_krengJai_head => 'A key Thai feeling';
 
   @override
-  String get loadTip_krengJai_thai => 'เกรงใจ kreeng jai';
+  String get loadTip_krengJai_thai => 'เกรงใจ kreeng-jai';
 
   @override
   String get loadTip_krengJai_point => 'Not wanting to impose on others';
@@ -2456,26 +2457,28 @@ class L10nEn extends L10n {
   String get loadTip_paiNaiMaa_head => '\"Where\'ve you been?\" is a greeting';
 
   @override
-  String get loadTip_paiNaiMaa_thai => 'ไปไหนมา pai nǎi maa';
+  String get loadTip_paiNaiMaa_thai => 'ไปไหนมา pai-nǎi-maa';
 
   @override
   String get loadTip_paiNaiMaa_point =>
-      'Reply ไปธุระมา pai thúrá maa (\"just errands\")';
+      'Reply ไปธุระมา pai-thú-rá-maa (\"just errands\")';
 
   @override
-  String get loadTip_diao_head => '\"Wait\" and \"later\" in one word';
+  String get loadTip_diao_head => '\"Wait\" and \"right back\" in one word';
 
   @override
-  String get loadTip_diao_thai => 'เดี๋ยวก่อน dǐao kɔ̀ɔn\n＝ wait a sec';
+  String get loadTip_diao_thai =>
+      'เดี๋ยวก่อน dǐiaw-kɔ̀ɔn ＝ wait a sec\nเดี๋ยวมา dǐiaw-maa ＝ be right back';
 
   @override
-  String get loadTip_diao_point => 'How soon \"soon\" is varies';
+  String get loadTip_diao_point =>
+      'เดี๋ยว dǐiaw changes with the word after it';
 
   @override
   String get loadTip_nickname_head => 'Almost everyone has a nickname';
 
   @override
-  String get loadTip_nickname_thai => 'ชื่อเล่น chʉ̂ʉ lên ＝ nickname';
+  String get loadTip_nickname_thai => 'ชื่อเล่น chʉ̂ʉ-lên ＝ nickname';
 
   @override
   String get loadTip_nickname_point => 'Short ones like กุ้ง kûng (\"shrimp\")';
@@ -2493,29 +2496,28 @@ class L10nEn extends L10n {
   String get loadTip_thaiTime_head => 'Time words change through the day';
 
   @override
-  String get loadTip_thaiTime_thai => 'สองทุ่ม sɔ̌ɔng thûm ＝ 8 p.m.';
+  String get loadTip_thaiTime_thai => 'สองทุ่ม sɔ̌ɔng-thûm ＝ 8 p.m.';
 
   @override
   String get loadTip_thaiTime_point => 'Night hours restart from 7 p.m.';
 
   @override
-  String get loadTip_rue_head => 'A letter outside the 44';
+  String get loadTip_rue_head => 'A letter outside the 44 consonants';
 
   @override
-  String get loadTip_rue_thai => 'ฤดู rʉ́duu ＝ season';
+  String get loadTip_rue_thai => 'ฤดู rʉ́-duu ＝ season';
 
   @override
   String get loadTip_rue_point => 'ฤ acts like a vowel; from Sanskrit';
 
   @override
-  String get loadTip_oAng_head => 'อ is a base for vowels';
+  String get loadTip_oAng_head => 'Words starting with a vowel begin with อ';
 
   @override
   String get loadTip_oAng_thai => 'อ่าน àan ＝ read';
 
   @override
-  String get loadTip_oAng_point =>
-      'Words starting with a vowel are written on อ';
+  String get loadTip_oAng_point => 'อ is silent; it is a seat for the vowel';
 
   @override
   String get loadTip_similarLetters_head =>
@@ -2528,13 +2530,14 @@ class L10nEn extends L10n {
   String get loadTip_similarLetters_point => 'ป\'s line sticks out at the top';
 
   @override
-  String get loadTip_hoNam_head => 'A silent ห changes the tone';
+  String get loadTip_hoNam_head => 'A silent ห changes the pitch';
 
   @override
   String get loadTip_hoNam_thai => 'มา maa come\nหมา mǎa dog';
 
   @override
-  String get loadTip_hoNam_point => 'ห is silent but changes the tone';
+  String get loadTip_hoNam_point =>
+      'มา maa is flat; หมา mǎa starts low and rises';
 
   @override
   String get loadTip_oNam_head => 'Only 4 words have a silent อ';
@@ -2543,31 +2546,32 @@ class L10nEn extends L10n {
   String get loadTip_oNam_thai => 'อยาก yàak ＝ want to';
 
   @override
-  String get loadTip_oNam_point => 'อยู่, อย่า, อย่าง and อยาก';
+  String get loadTip_oNam_point => 'อยู่ yùu, อย่า yàa, อย่าง yàang, อยาก yàak';
 
   @override
   String get loadTip_sabaai_head => 'Well, relaxed, comfy: one word';
 
   @override
-  String get loadTip_sabaai_thai => 'สบายดีไหม sabaai dii mǎi\n＝ How are you?';
+  String get loadTip_sabaai_thai => 'สบายดีไหม sà-baai-dii-mǎi\n＝ How are you?';
 
   @override
-  String get loadTip_sabaai_point => 'ไม่สบาย mâi sabaai means \"sick\"';
+  String get loadTip_sabaai_point =>
+      'สบาย sà-baai alone means \"relaxed, comfy\"';
 
   @override
   String get loadTip_jaiWords_head => 'Many words are built on \"heart\"';
 
   @override
-  String get loadTip_jaiWords_thai => 'ใจเย็น jai yen ＝ calm';
+  String get loadTip_jaiWords_thai => 'ใจเย็น jai-yen ＝ calm';
 
   @override
-  String get loadTip_jaiWords_point => 'ใจเย็นๆ jai yen yen ＝ calm down';
+  String get loadTip_jaiWords_point => 'ใจเย็นๆ jai-yen-yen ＝ calm down';
 
   @override
   String get loadTip_na_head => 'One word softens a sentence';
 
   @override
-  String get loadTip_na_thai => 'ขอบคุณนะ khɔ̀ɔp khun ná\n＝ thanks so much';
+  String get loadTip_na_thai => 'ขอบคุณนะ khɔ̀ɔp-khun-ná\n＝ thanks so much';
 
   @override
   String get loadTip_na_point => 'Adds a warm, friendly touch';
@@ -2613,7 +2617,7 @@ class L10nEn extends L10n {
   String get loadTip_order_head => '\"Large\" at street stalls';
 
   @override
-  String get loadTip_order_thai => 'พิเศษ phísèet ＝ special';
+  String get loadTip_order_thai => 'พิเศษ phí-sèet ＝ special';
 
   @override
   String get loadTip_order_point => 'More toppings or noodles, at extra cost';
@@ -2622,7 +2626,7 @@ class L10nEn extends L10n {
   String get loadTip_dayColors_head => 'Each day has a color';
 
   @override
-  String get loadTip_dayColors_thai => 'สีเหลือง sǐi lʉ̌ang ＝ yellow (Monday)';
+  String get loadTip_dayColors_thai => 'สีเหลือง sǐi-lʉ̌ʉang ＝ yellow (Monday)';
 
   @override
   String get loadTip_dayColors_point =>
@@ -2633,55 +2637,57 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_tuktuk_thai =>
-      'ไป…เท่าไหร่ pai … thâorài\n＝ How much to …?';
+      'ไป…เท่าไหร่ pai … thâw-rài\n＝ How much to …?';
 
   @override
   String get loadTip_tuktuk_point => 'Tuk-tuks usually have no meter';
 
   @override
-  String get loadTip_thamPen_head => '\"Can do\" or \"pretend\"';
+  String get loadTip_thamPen_head => '\"Can\" vs. \"pretend\": just word order';
 
   @override
   String get loadTip_thamPen_thai =>
-      'ทำเป็นไม่รู้ tham pen mâi rúu\n＝ pretend not to know';
+      'ทำเป็นไม่รู้ tham-pen-mâi-rúu ＝ pretend not to know\nทำอาหารเป็น tham-aa-hǎan-pen ＝ can cook';
 
   @override
-  String get loadTip_thamPen_point => 'After a verb, it means \"can\"';
+  String get loadTip_thamPen_point =>
+      'ทำเป็น tham-pen + verb = pretend / verb + เป็น pen = can';
 
   @override
-  String get loadTip_klai_head => '\"Near\" and \"far\": only the tone';
+  String get loadTip_klai_head => '\"Near\" falls, \"far\" stays flat';
 
   @override
   String get loadTip_klai_thai =>
       'ใกล้ klâi (falling) near\nไกล klai (mid) far';
 
   @override
-  String get loadTip_klai_point => 'A flat tone? Get ready to walk';
+  String get loadTip_klai_point => 'Falling or flat flips the meaning';
 
   @override
-  String get loadTip_khaaw_head => 'Three kinds of \"khaaw\"';
+  String get loadTip_khaaw_head => '\"Khaaw\": three words by pitch';
 
   @override
-  String get loadTip_khaaw_thai => 'ข้าว khâaw rice\nขาว khǎaw white';
+  String get loadTip_khaaw_thai =>
+      'ข้าว khâaw (falling) rice\nขาว khǎaw (rising) white';
 
   @override
-  String get loadTip_khaaw_point => 'ข่าว khàaw means \"news\"';
+  String get loadTip_khaaw_point => 'ข่าว khàaw (low) means \"news\"';
 
   @override
-  String get loadTip_suea_head => '\"Shirt\" vs. \"tiger\"';
+  String get loadTip_suea_head => '\"Shirt\" falls, \"tiger\" rises';
 
   @override
   String get loadTip_suea_thai =>
-      'เสื้อ sʉ̂a (falling) shirt\nเสือ sʉ̌a (rising) tiger';
+      'เสื้อ sʉ̂ʉa (falling) shirt\nเสือ sʉ̌ʉa (rising) tiger';
 
   @override
-  String get loadTip_suea_point => 'Just one mark ◌้ apart';
+  String get loadTip_suea_point => 'Falling or rising changes the word';
 
   @override
   String get loadTip_maiMai_head => 'The \"mai ×5\" tongue twister';
 
   @override
-  String get loadTip_maiMai_thai => 'ไม้ใหม่ไม่ไหม้ไหม\nmái mài mâi mâi mǎi';
+  String get loadTip_maiMai_thai => 'ไม้ใหม่ไม่ไหม้ไหม\nmái-mài-mâi-mâi-mǎi';
 
   @override
   String get loadTip_maiMai_point => 'Doesn\'t new wood burn?';
@@ -2693,61 +2699,62 @@ class L10nEn extends L10n {
   String get loadTip_puu_thai => 'ปู puu (mid) crab\nปู่ pùu (low) grandpa';
 
   @override
-  String get loadTip_puu_point => 'One mark changes your order';
+  String get loadTip_puu_point => 'Mid is crab, low is grandpa';
 
   @override
-  String get loadTip_paa_head => '\"Paa\": forest, auntie, throw';
+  String get loadTip_paa_head => '\"Paa\": three words by pitch';
 
   @override
   String get loadTip_paa_thai =>
-      'ป่า pàa (low) forest\nป้า pâa (falling) auntie';
+      'ปา paa (mid) throw\nป่า pàa (low) forest\nป้า pâa (falling) auntie';
 
   @override
-  String get loadTip_paa_point => 'ปา paa (mid) means \"throw\"';
+  String get loadTip_paa_point => 'Mid, low, or falling changes the meaning';
 
   @override
   String get loadTip_checkBin_head => 'Asking for the bill';
 
   @override
-  String get loadTip_checkBin_thai => 'เช็คบิล chék bin';
+  String get loadTip_checkBin_thai => 'เช็คบิล chék-bin';
 
   @override
-  String get loadTip_checkBin_point => 'At stalls: เก็บเงินด้วย kèp ngən dûay';
+  String get loadTip_checkBin_point => 'At stalls: เก็บเงินด้วย kèp-ngən-dûuai';
 
   @override
   String get loadTip_maiPhet_head => 'Ordering your spice level';
 
   @override
-  String get loadTip_maiPhet_thai => 'ไม่เผ็ด mâi phèt ＝ not spicy';
+  String get loadTip_maiPhet_thai => 'ไม่เผ็ด mâi-phèt ＝ not spicy';
 
   @override
-  String get loadTip_maiPhet_point => '\"A little spicy\" is by Thai standards';
+  String get loadTip_maiPhet_point =>
+      'Thai \"a little spicy\" can be very spicy for visitors';
 
   @override
   String get loadTip_hongNaam_head => 'The most useful travel phrase';
 
   @override
   String get loadTip_hongNaam_thai =>
-      'ห้องน้ำอยู่ที่ไหน hɔ̂ng náam yùu thîi nǎi\n＝ Where\'s the toilet?';
+      'ห้องน้ำอยู่ที่ไหน hɔ̂ɔng-náam-yùu-thîi-nǎi\n＝ Where\'s the toilet?';
 
   @override
-  String get loadTip_hongNaam_point => 'ห้องน้ำ hɔ̂ng náam = \"water room\"';
+  String get loadTip_hongNaam_point => 'ห้องน้ำ hɔ̂ɔng-náam = \"water room\"';
 
   @override
   String get loadTip_araiKorDai_head => 'How to say \"anything\'s fine\"';
 
   @override
   String get loadTip_araiKorDai_thai =>
-      'อะไรก็ได้ à-rai kɔ̂ɔ dâai\n＝ anything\'s fine';
+      'อะไรก็ได้ à-rai-kɔ̂ɔ-dâi\n＝ anything\'s fine';
 
   @override
-  String get loadTip_araiKorDai_point => 'Question word + ก็ได้ kɔ̂ɔ dâai';
+  String get loadTip_araiKorDai_point => 'Question word + ก็ได้ kɔ̂ɔ-dâi';
 
   @override
   String get loadTip_suuSuu_head => '\"You\'ve got this!\"';
 
   @override
-  String get loadTip_suuSuu_thai => 'สู้ๆ sûu sûu';
+  String get loadTip_suuSuu_thai => 'สู้ๆ sûu-sûu';
 
   @override
   String get loadTip_suuSuu_point => 'สู้ sûu means \"fight\"';
@@ -2756,17 +2763,17 @@ class L10nEn extends L10n {
   String get loadTip_keng_head => '\"Wow, you\'re good!\"';
 
   @override
-  String get loadTip_keng_thai => 'เก่งจัง kèng jang ＝ so good';
+  String get loadTip_keng_thai => 'เก่งจัง kèng-jang ＝ so good';
 
   @override
   String get loadTip_keng_point =>
-      'Reply ยังไม่เก่ง yang mâi kèng (\"not yet\")';
+      'Reply ยังไม่เก่ง yang-mâi-kèng (\"not yet\")';
 
   @override
   String get loadTip_khitThueng_head => '\"I miss you\"';
 
   @override
-  String get loadTip_khitThueng_thai => 'คิดถึงนะ khít thʉ̌ng ná\n＝ I miss you';
+  String get loadTip_khitThueng_thai => 'คิดถึงนะ khít-thʉ̌ng-ná\n＝ I miss you';
 
   @override
   String get loadTip_khitThueng_point => 'Works for family—and Thai food';
@@ -2776,16 +2783,16 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_yinDii_thai =>
-      'ยินดีที่ได้รู้จัก\nyin-dii thîi dâai rúu-jàk';
+      'ยินดีที่ได้รู้จัก\nyin-dii-thîi-dâi-rúu-jàk';
 
   @override
   String get loadTip_yinDii_point => 'Literally \"glad to get to know you\"';
 
   @override
-  String get loadTip_naam_head => 'Not just \"water\"';
+  String get loadTip_naam_head => 'น้ำ (water) also means juice or sauce';
 
   @override
-  String get loadTip_naam_thai => 'น้ำปลา náam plaa ＝ fish sauce';
+  String get loadTip_naam_thai => 'น้ำปลา náam-plaa ＝ fish sauce';
 
   @override
   String get loadTip_naam_point => 'Literally \"fish water\"';
@@ -2795,13 +2802,13 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_khaawPhat_thai =>
-      'ข้าวผัดกุ้ง khâaw phàt kûng\n＝ shrimp fried rice';
+      'ข้าวผัดกุ้ง khâaw-phàt-kûng\n＝ shrimp fried rice';
 
   @override
   String get loadTip_khaawPhat_point => 'Base → cooking method → topping';
 
   @override
-  String get loadTip_yiiSip_head => '20 isn\'t \"two tens\"';
+  String get loadTip_yiiSip_head => 'Only 20 says \"2\" differently';
 
   @override
   String get loadTip_yiiSip_thai => 'ยี่สิบ yîi-sìp ＝ 20';
@@ -2823,7 +2830,7 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_kiiMoong_thai =>
-      'กี่โมง kìi moong what time?\nกี่ชั่วโมง kìi chûa-moong how many hours?';
+      'กี่โมง kìi-moong what time?\nกี่ชั่วโมง kìi-chûua-moong how many hours?';
 
   @override
   String get loadTip_kiiMoong_point => 'One word makes the difference';
@@ -2841,7 +2848,7 @@ class L10nEn extends L10n {
   String get loadTip_fin_head => 'A word for fan life';
 
   @override
-  String get loadTip_fin_thai => 'ฟินมาก fin mâak ＝ so blissful';
+  String get loadTip_fin_thai => 'ฟินมาก fin-mâak ＝ so blissful';
 
   @override
   String get loadTip_fin_point => 'Pure joy over a favorite scene';
@@ -2850,7 +2857,7 @@ class L10nEn extends L10n {
   String get loadTip_pang_head => 'All over Thai social media';
 
   @override
-  String get loadTip_pang_thai => 'ปังมาก pang mâak ＝ totally awesome';
+  String get loadTip_pang_thai => 'ปังมาก pang-mâak ＝ totally awesome';
 
   @override
   String get loadTip_pang_point => 'For a hit outfit, song or drama';
@@ -2859,7 +2866,7 @@ class L10nEn extends L10n {
   String get loadTip_chill_head => '\"Chill\" becomes \"chin\"';
 
   @override
-  String get loadTip_chill_thai => 'ชิลๆ chin chin ＝ chilling';
+  String get loadTip_chill_thai => 'ชิลๆ chin-chin ＝ chilling';
 
   @override
   String get loadTip_chill_point => 'A final ล is read n';
@@ -2868,10 +2875,11 @@ class L10nEn extends L10n {
   String get loadTip_thee_head => '\"Pour\" and \"stand someone up\"';
 
   @override
-  String get loadTip_thee_thai => 'โดนเท doon thee\n＝ got stood up';
+  String get loadTip_thee_thai => 'โดนเท doon-thee\n＝ got stood up';
 
   @override
-  String get loadTip_thee_point => 'Like a promise being tossed out';
+  String get loadTip_thee_point =>
+      'เท thee = pour or dump: your plans got dumped';
 
   @override
   String get loadTip_faen_head => 'The Thai word for \"partner\"';
@@ -2886,7 +2894,7 @@ class L10nEn extends L10n {
   String get loadTip_headFeet_head => 'Mind the head and feet';
 
   @override
-  String get loadTip_headFeet_thai => 'หัว hǔa head\nเท้า tháao foot';
+  String get loadTip_headFeet_thai => 'หัว hǔua head\nเท้า tháw foot';
 
   @override
   String get loadTip_headFeet_point => 'Don\'t touch heads or point with feet';
@@ -2895,7 +2903,7 @@ class L10nEn extends L10n {
   String get loadTip_seasons_head => 'Most regions have 3 seasons';
 
   @override
-  String get loadTip_seasons_thai => 'หน้าฝน nâa fǒn ＝ rainy season';
+  String get loadTip_seasons_thai => 'หน้าฝน nâa-fǒn ＝ rainy season';
 
   @override
   String get loadTip_seasons_point => 'Hot, rainy and cool';
@@ -2905,19 +2913,19 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_convenience_thai =>
-      'รับถุงไหม ráp thǔng mǎi\n＝ Need a bag?';
+      'รับถุงไหม ráp-thǔng-mǎi\n＝ Need a bag?';
 
   @override
-  String get loadTip_convenience_point => 'เอา ao (yes)／ไม่เอา mâi ao (no)';
+  String get loadTip_convenience_point => 'เอา aw (yes)／ไม่เอา mâi-aw (no)';
 
   @override
   String get loadTip_khopJai_head => '\"Thanks\" to someone younger';
 
   @override
-  String get loadTip_khopJai_thai => 'ขอบใจ khɔ̀ɔp jai';
+  String get loadTip_khopJai_thai => 'ขอบใจ khɔ̀ɔp-jai';
 
   @override
-  String get loadTip_khopJai_point => 'When unsure, use ขอบคุณ khɔ̀ɔp khun';
+  String get loadTip_khopJai_point => 'When unsure, use ขอบคุณ khɔ̀ɔp-khun';
 
   @override
   String get loadTip_paaLung_head => 'Older strangers: \"auntie\", \"uncle\"';
@@ -2929,31 +2937,31 @@ class L10nEn extends L10n {
   String get loadTip_paaLung_point => 'Common with street vendors';
 
   @override
-  String get loadTip_rorHan_head => 'รร is a short \"a\"';
+  String get loadTip_rorHan_head => 'รร reads \"a\" or \"an\"';
 
   @override
-  String get loadTip_rorHan_thai => 'กรรม kam ＝ karma';
+  String get loadTip_rorHan_thai => 'กรรม kam karma\nกรรไกร kan-krai scissors';
 
   @override
-  String get loadTip_rorHan_point => 'With no final consonant: an (บรร ban)';
+  String get loadTip_rorHan_point => 'Consonant right after → a; none → an';
 
   @override
-  String get loadTip_weddingCongrats_head => 'For a wedding';
+  String get loadTip_weddingCongrats_head => '\"Be happy\" at a wedding';
 
   @override
   String get loadTip_weddingCongrats_thai =>
-      'ยินดีด้วยนะ yin-dii dûai ná\n＝ congratulations';
+      'ขอให้มีความสุขนะ khɔ̌ɔ-hâi-mii-khwaam-sùk-ná\n＝ wishing you happiness';
 
   @override
   String get loadTip_weddingCongrats_point =>
-      'ขอให้ khɔ̌ɔ hâi turns wishes into blessings';
+      'ขอให้ khɔ̌ɔ-hâi + a wish = \"may you…\"';
 
   @override
   String get loadTip_condolence_head => 'Condolences at a funeral';
 
   @override
   String get loadTip_condolence_thai =>
-      'เสียใจด้วยนะ sǐa-jai dûai ná\n＝ I\'m so sorry';
+      'เสียใจด้วยนะ sǐia-jai-dûuai-ná\n＝ I\'m so sorry';
 
   @override
   String get loadTip_condolence_point => 'Fine with someone close to you';
@@ -2963,7 +2971,7 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_babyNaaKliat_thai =>
-      'น่าเกลียดน่าชัง\nnâa-klìat nâa-chang';
+      'น่าเกลียดน่าชัง\nnâa-klìiat-nâa-chang';
 
   @override
   String get loadTip_babyNaaKliat_point => 'Literally \"ugly and hateful\"';
@@ -2973,23 +2981,24 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_elderBlessing_thai =>
-      'ขอให้อายุยืน khɔ̌ɔ hâi aa-yú yʉʉn\n＝ wishing you long life';
+      'ขอให้อายุยืน khɔ̌ɔ-hâi-aa-yú-yʉʉn\n＝ wishing you long life';
 
   @override
-  String get loadTip_elderBlessing_point => 'Follow with \"stay healthy\"';
+  String get loadTip_elderBlessing_point =>
+      'Then add ขอให้แข็งแรง khɔ̌ɔ-hâi-khɛ̌ng-rɛɛng ＝ stay healthy';
 
   @override
   String get loadTip_newHouse_head => 'For a new home';
 
   @override
   String get loadTip_newHouse_thai =>
-      'อยู่เย็นเป็นสุข yùu yen pen sùk\n＝ live in peace and joy';
+      'อยู่เย็นเป็นสุข yùu-yen-pen-sùk\n＝ live in peace and joy';
 
   @override
   String get loadTip_newHouse_point => 'เย็น yen: \"cool\" and \"calm\"';
 
   @override
-  String get loadTip_anumodana_head => 'Rejoicing in others\' merit';
+  String get loadTip_anumodana_head => 'A Thai word like \"amen\"';
 
   @override
   String get loadTip_anumodana_thai => 'สาธุ sǎa-thú ＝ \"so be it\"';
