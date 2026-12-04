@@ -3643,19 +3643,19 @@ abstract class L10n {
   /// No description provided for @loadTip_toneSuay_head.
   ///
   /// In ja, this message translates to:
-  /// **'「キレイ」と「ついてない」'**
+  /// **'音を上げると「美しい」'**
   String get loadTip_toneSuay_head;
 
   /// No description provided for @loadTip_toneSuay_thai.
   ///
   /// In ja, this message translates to:
-  /// **'สวย sǔai（上がる）美しい\nซวย suai（平ら）ついてない'**
+  /// **'สวย sǔuai（上がる）美しい\nซวย suuai（平ら）ついてない'**
   String get loadTip_toneSuay_thai;
 
   /// No description provided for @loadTip_toneSuay_point.
   ///
   /// In ja, this message translates to:
-  /// **'違いは声調だけ'**
+  /// **'平らな音だと「ついてない」'**
   String get loadTip_toneSuay_point;
 
   /// No description provided for @loadTip_maiPenRai_head.
@@ -3667,7 +3667,7 @@ abstract class L10n {
   /// No description provided for @loadTip_maiPenRai_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ไม่เป็นไร mâi pen rai'**
+  /// **'ไม่เป็นไร mâi-pen-rai'**
   String get loadTip_maiPenRai_thai;
 
   /// No description provided for @loadTip_maiPenRai_point.
@@ -3685,7 +3685,7 @@ abstract class L10n {
   /// No description provided for @loadTip_silentMark_thai.
   ///
   /// In ja, this message translates to:
-  /// **'จันทร์ jan ＝ 月'**
+  /// **'เบอร์ bəə ＝ 番号'**
   String get loadTip_silentMark_thai;
 
   /// No description provided for @loadTip_silentMark_point.
@@ -3703,7 +3703,7 @@ abstract class L10n {
   /// No description provided for @loadTip_number11_thai.
   ///
   /// In ja, this message translates to:
-  /// **'สิบเอ็ด sìp èt ＝ 11'**
+  /// **'สิบเอ็ด sìp-èt ＝ 11'**
   String get loadTip_number11_thai;
 
   /// No description provided for @loadTip_number11_point.
@@ -3721,7 +3721,7 @@ abstract class L10n {
   /// No description provided for @loadTip_classifier_thai.
   ///
   /// In ja, this message translates to:
-  /// **'หมาสองตัว mǎa sɔ̌ɔng tua\n＝ 犬2匹'**
+  /// **'หมาสองตัว mǎa-sɔ̌ɔng-tuua\n＝ 犬2匹'**
   String get loadTip_classifier_thai;
 
   /// No description provided for @loadTip_classifier_point.
@@ -3739,7 +3739,7 @@ abstract class L10n {
   /// No description provided for @loadTip_price_thai.
   ///
   /// In ja, this message translates to:
-  /// **'อันนี้เท่าไร an-níi thâw rài\n＝ これいくら？'**
+  /// **'อันนี้เท่าไร an-níi-thâw-rai\n＝ これいくら？'**
   String get loadTip_price_thai;
 
   /// No description provided for @loadTip_price_point.
@@ -3769,7 +3769,7 @@ abstract class L10n {
   /// No description provided for @loadTip_finalEight_head.
   ///
   /// In ja, this message translates to:
-  /// **'語末の音は8つだけ'**
+  /// **'単語の最後の音は8種類だけ'**
   String get loadTip_finalEight_head;
 
   /// No description provided for @loadTip_finalEight_thai.
@@ -3865,13 +3865,13 @@ abstract class L10n {
   /// No description provided for @loadTip_kinKhaaw_thai.
   ///
   /// In ja, this message translates to:
-  /// **'กินข้าวหรือยัง kin khâaw rʉ̌ʉ yang\n＝ ご飯食べた？'**
+  /// **'กินข้าวหรือยัง kin-khâaw-rʉ̌ʉ-yang\n＝ ご飯食べた？'**
   String get loadTip_kinKhaaw_thai;
 
   /// No description provided for @loadTip_kinKhaaw_point.
   ///
   /// In ja, this message translates to:
-  /// **'返事は กินแล้ว kin lɛ́ɛw でOK'**
+  /// **'返事は กินแล้ว kin-lɛ́ɛw でOK'**
   String get loadTip_kinKhaaw_point;
 
   /// No description provided for @loadTip_aroi_head.
@@ -3883,7 +3883,7 @@ abstract class L10n {
   /// No description provided for @loadTip_aroi_thai.
   ///
   /// In ja, this message translates to:
-  /// **'อร่อยมาก à-ròi mâak\n＝ とてもおいしい'**
+  /// **'อร่อยมาก à-rɔ̀ɔi-mâak\n＝ とてもおいしい'**
   String get loadTip_aroi_thai;
 
   /// No description provided for @loadTip_aroi_point.
@@ -3895,13 +3895,13 @@ abstract class L10n {
   /// No description provided for @loadTip_khothot_head.
   ///
   /// In ja, this message translates to:
-  /// **'「ごめんなさい」だけじゃない'**
+  /// **'「すみません」は呼びかけにも使う'**
   String get loadTip_khothot_head;
 
   /// No description provided for @loadTip_khothot_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ขอโทษ khɔ̌ɔ thôot'**
+  /// **'ขอโทษ khɔ̌ɔ-thôot'**
   String get loadTip_khothot_thai;
 
   /// No description provided for @loadTip_khothot_point.
@@ -3919,7 +3919,7 @@ abstract class L10n {
   /// No description provided for @loadTip_chaiMai_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ไปไหม pai mǎi ＝ 行く？\n→ ไป pai ＝ 行く'**
+  /// **'ไปไหม pai-mǎi ＝ 行く？\n→ ไป pai ＝ 行く'**
   String get loadTip_chaiMai_thai;
 
   /// No description provided for @loadTip_chaiMai_point.
@@ -3931,7 +3931,7 @@ abstract class L10n {
   /// No description provided for @loadTip_maiEkTho_head.
   ///
   /// In ja, this message translates to:
-  /// **'記号 ◌้ は子音で変わる'**
+  /// **'同じ記号 ◌้ でも音が変わる'**
   String get loadTip_maiEkTho_head;
 
   /// No description provided for @loadTip_maiEkTho_thai.
@@ -3943,7 +3943,7 @@ abstract class L10n {
   /// No description provided for @loadTip_maiEkTho_point.
   ///
   /// In ja, this message translates to:
-  /// **'子音のグループで声調が違う'**
+  /// **'どの字に付くかで、下がる音にも高い音にもなる'**
   String get loadTip_maiEkTho_point;
 
   /// No description provided for @loadTip_eating_head.
@@ -3991,7 +3991,7 @@ abstract class L10n {
   /// No description provided for @loadTip_songkran_thai.
   ///
   /// In ja, this message translates to:
-  /// **'สงกรานต์ sǒngkraan'**
+  /// **'สงกรานต์ sǒng-kraan'**
   String get loadTip_songkran_thai;
 
   /// No description provided for @loadTip_songkran_point.
@@ -4009,7 +4009,7 @@ abstract class L10n {
   /// No description provided for @loadTip_loyKrathong_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ลอยกระทง lɔɔi kràthong'**
+  /// **'ลอยกระทง lɔɔi-krà-thong'**
   String get loadTip_loyKrathong_thai;
 
   /// No description provided for @loadTip_loyKrathong_point.
@@ -4045,7 +4045,7 @@ abstract class L10n {
   /// No description provided for @loadTip_ueaVowel_thai.
   ///
   /// In ja, this message translates to:
-  /// **'เรือ rʉa ＝ 船'**
+  /// **'เรือ rʉʉa ＝ 船'**
   String get loadTip_ueaVowel_thai;
 
   /// No description provided for @loadTip_ueaVowel_point.
@@ -4099,7 +4099,7 @@ abstract class L10n {
   /// No description provided for @loadTip_maiYamok_thai.
   ///
   /// In ja, this message translates to:
-  /// **'เด็กๆ dèk dèk ＝ 子どもたち'**
+  /// **'เด็กๆ dèk-dèk ＝ 子どもたち'**
   String get loadTip_maiYamok_thai;
 
   /// No description provided for @loadTip_maiYamok_point.
@@ -4117,7 +4117,7 @@ abstract class L10n {
   /// No description provided for @loadTip_noSpaces_thai.
   ///
   /// In ja, this message translates to:
-  /// **'กินข้าวผัด kin khâaw phàt\n＝ チャーハンを食べる'**
+  /// **'กินข้าวผัด kin-khâaw-phàt\n＝ チャーハンを食べる'**
   String get loadTip_noSpaces_thai;
 
   /// No description provided for @loadTip_noSpaces_point.
@@ -4135,7 +4135,7 @@ abstract class L10n {
   /// No description provided for @loadTip_finalR_thai.
   ///
   /// In ja, this message translates to:
-  /// **'อาหาร aahǎan ＝ 料理'**
+  /// **'อาหาร aa-hǎan ＝ 料理'**
   String get loadTip_finalR_thai;
 
   /// No description provided for @loadTip_finalR_point.
@@ -4171,7 +4171,7 @@ abstract class L10n {
   /// No description provided for @loadTip_krengJai_thai.
   ///
   /// In ja, this message translates to:
-  /// **'เกรงใจ kreeng jai'**
+  /// **'เกรงใจ kreeng-jai'**
   String get loadTip_krengJai_thai;
 
   /// No description provided for @loadTip_krengJai_point.
@@ -4189,31 +4189,31 @@ abstract class L10n {
   /// No description provided for @loadTip_paiNaiMaa_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ไปไหนมา pai nǎi maa'**
+  /// **'ไปไหนมา pai-nǎi-maa'**
   String get loadTip_paiNaiMaa_thai;
 
   /// No description provided for @loadTip_paiNaiMaa_point.
   ///
   /// In ja, this message translates to:
-  /// **'答えは ไปธุระมา pai thúrá maa でOK'**
+  /// **'答えは ไปธุระมา pai-thú-rá-maa でOK'**
   String get loadTip_paiNaiMaa_point;
 
   /// No description provided for @loadTip_diao_head.
   ///
   /// In ja, this message translates to:
-  /// **'「ちょっと待って」も「あとで」も'**
+  /// **'「ちょっと待って」も「すぐ」も'**
   String get loadTip_diao_head;
 
   /// No description provided for @loadTip_diao_thai.
   ///
   /// In ja, this message translates to:
-  /// **'เดี๋ยวก่อน dǐao kɔ̀ɔn\n＝ ちょっと待って'**
+  /// **'เดี๋ยวก่อน dǐiaw-kɔ̀ɔn ＝ ちょっと待って\nเดี๋ยวมา dǐiaw-maa ＝ すぐ戻る'**
   String get loadTip_diao_thai;
 
   /// No description provided for @loadTip_diao_point.
   ///
   /// In ja, this message translates to:
-  /// **'「すぐ」の長さは人による'**
+  /// **'เดี๋ยว dǐiaw は後ろの言葉で意味が変わる'**
   String get loadTip_diao_point;
 
   /// No description provided for @loadTip_nickname_head.
@@ -4225,7 +4225,7 @@ abstract class L10n {
   /// No description provided for @loadTip_nickname_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ชื่อเล่น chʉ̂ʉ lên ＝ ニックネーム'**
+  /// **'ชื่อเล่น chʉ̂ʉ-lên ＝ ニックネーム'**
   String get loadTip_nickname_thai;
 
   /// No description provided for @loadTip_nickname_point.
@@ -4261,7 +4261,7 @@ abstract class L10n {
   /// No description provided for @loadTip_thaiTime_thai.
   ///
   /// In ja, this message translates to:
-  /// **'สองทุ่ม sɔ̌ɔng thûm ＝ 夜8時'**
+  /// **'สองทุ่ม sɔ̌ɔng-thûm ＝ 夜8時'**
   String get loadTip_thaiTime_thai;
 
   /// No description provided for @loadTip_thaiTime_point.
@@ -4273,13 +4273,13 @@ abstract class L10n {
   /// No description provided for @loadTip_rue_head.
   ///
   /// In ja, this message translates to:
-  /// **'44字に入らない特別な字'**
+  /// **'タイ文字の子音44字に入らない字'**
   String get loadTip_rue_head;
 
   /// No description provided for @loadTip_rue_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ฤดู rʉ́duu ＝ 季節'**
+  /// **'ฤดู rʉ́-duu ＝ 季節'**
   String get loadTip_rue_thai;
 
   /// No description provided for @loadTip_rue_point.
@@ -4291,7 +4291,7 @@ abstract class L10n {
   /// No description provided for @loadTip_oAng_head.
   ///
   /// In ja, this message translates to:
-  /// **'อ は母音の「土台」'**
+  /// **'母音で始まる語は อ から書く'**
   String get loadTip_oAng_head;
 
   /// No description provided for @loadTip_oAng_thai.
@@ -4303,7 +4303,7 @@ abstract class L10n {
   /// No description provided for @loadTip_oAng_point.
   ///
   /// In ja, this message translates to:
-  /// **'母音で始まる語は อ に母音を付ける'**
+  /// **'อ は読まず、母音を載せる台になる'**
   String get loadTip_oAng_point;
 
   /// No description provided for @loadTip_similarLetters_head.
@@ -4327,7 +4327,7 @@ abstract class L10n {
   /// No description provided for @loadTip_hoNam_head.
   ///
   /// In ja, this message translates to:
-  /// **'読まない ห で声調が変わる'**
+  /// **'読まない ห で音の高さが変わる'**
   String get loadTip_hoNam_head;
 
   /// No description provided for @loadTip_hoNam_thai.
@@ -4339,7 +4339,7 @@ abstract class L10n {
   /// No description provided for @loadTip_hoNam_point.
   ///
   /// In ja, this message translates to:
-  /// **'ห は読まず、後ろの字の声調を変える'**
+  /// **'มา maa は平ら、หมา mǎa は低い音から上げる'**
   String get loadTip_hoNam_point;
 
   /// No description provided for @loadTip_oNam_head.
@@ -4357,7 +4357,7 @@ abstract class L10n {
   /// No description provided for @loadTip_oNam_point.
   ///
   /// In ja, this message translates to:
-  /// **'อยู่・อย่า・อย่าง・อยาก の4つ'**
+  /// **'อยู่ yùu・อย่า yàa・อย่าง yàang・อยาก yàak の4つ'**
   String get loadTip_oNam_point;
 
   /// No description provided for @loadTip_sabaai_head.
@@ -4369,13 +4369,13 @@ abstract class L10n {
   /// No description provided for @loadTip_sabaai_thai.
   ///
   /// In ja, this message translates to:
-  /// **'สบายดีไหม sabaai dii mǎi\n＝ 元気？'**
+  /// **'สบายดีไหม sà-baai-dii-mǎi\n＝ 元気？'**
   String get loadTip_sabaai_thai;
 
   /// No description provided for @loadTip_sabaai_point.
   ///
   /// In ja, this message translates to:
-  /// **'ไม่สบาย mâi sabaai は「具合が悪い」'**
+  /// **'สบาย sà-baai だけだと「楽・快適」'**
   String get loadTip_sabaai_point;
 
   /// No description provided for @loadTip_jaiWords_head.
@@ -4387,13 +4387,13 @@ abstract class L10n {
   /// No description provided for @loadTip_jaiWords_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ใจเย็น jai yen ＝ 落ち着いた'**
+  /// **'ใจเย็น jai-yen ＝ 落ち着いた'**
   String get loadTip_jaiWords_thai;
 
   /// No description provided for @loadTip_jaiWords_point.
   ///
   /// In ja, this message translates to:
-  /// **'ใจเย็นๆ jai yen yen ＝ 落ち着いて'**
+  /// **'ใจเย็นๆ jai-yen-yen ＝ 落ち着いて'**
   String get loadTip_jaiWords_point;
 
   /// No description provided for @loadTip_na_head.
@@ -4405,7 +4405,7 @@ abstract class L10n {
   /// No description provided for @loadTip_na_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ขอบคุณนะ khɔ̀ɔp khun ná\n＝ ありがとうね'**
+  /// **'ขอบคุณนะ khɔ̀ɔp-khun-ná\n＝ ありがとうね'**
   String get loadTip_na_thai;
 
   /// No description provided for @loadTip_na_point.
@@ -4495,7 +4495,7 @@ abstract class L10n {
   /// No description provided for @loadTip_order_thai.
   ///
   /// In ja, this message translates to:
-  /// **'พิเศษ phísèet ＝ 特別'**
+  /// **'พิเศษ phí-sèet ＝ 特別'**
   String get loadTip_order_thai;
 
   /// No description provided for @loadTip_order_point.
@@ -4513,7 +4513,7 @@ abstract class L10n {
   /// No description provided for @loadTip_dayColors_thai.
   ///
   /// In ja, this message translates to:
-  /// **'สีเหลือง sǐi lʉ̌ang ＝ 黄色（月曜）'**
+  /// **'สีเหลือง sǐi-lʉ̌ʉang ＝ 黄色（月曜）'**
   String get loadTip_dayColors_thai;
 
   /// No description provided for @loadTip_dayColors_point.
@@ -4531,7 +4531,7 @@ abstract class L10n {
   /// No description provided for @loadTip_tuktuk_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ไป…เท่าไหร่ pai … thâorài\n＝ 〜までいくら？'**
+  /// **'ไป…เท่าไหร่ pai … thâw-rài\n＝ 〜までいくら？'**
   String get loadTip_tuktuk_thai;
 
   /// No description provided for @loadTip_tuktuk_point.
@@ -4543,25 +4543,25 @@ abstract class L10n {
   /// No description provided for @loadTip_thamPen_head.
   ///
   /// In ja, this message translates to:
-  /// **'「できる」と「ふり」'**
+  /// **'「〜できる」と「〜ふり」は語順だけの違い'**
   String get loadTip_thamPen_head;
 
   /// No description provided for @loadTip_thamPen_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ทำเป็นไม่รู้ tham pen mâi rúu\n＝ 知らないふり'**
+  /// **'ทำเป็นไม่รู้ tham-pen-mâi-rúu ＝ 知らないふり\nทำอาหารเป็น tham-aa-hǎan-pen ＝ 料理ができる'**
   String get loadTip_thamPen_thai;
 
   /// No description provided for @loadTip_thamPen_point.
   ///
   /// In ja, this message translates to:
-  /// **'動詞の後なら「できる」'**
+  /// **'ทำเป็น tham-pen＋動詞＝ふり／動詞＋เป็น pen＝できる'**
   String get loadTip_thamPen_point;
 
   /// No description provided for @loadTip_klai_head.
   ///
   /// In ja, this message translates to:
-  /// **'「近い」と「遠い」は声調だけ'**
+  /// **'「近い」は下げる、「遠い」は平ら'**
   String get loadTip_klai_head;
 
   /// No description provided for @loadTip_klai_thai.
@@ -4573,43 +4573,43 @@ abstract class L10n {
   /// No description provided for @loadTip_klai_point.
   ///
   /// In ja, this message translates to:
-  /// **'平らに言われたら覚悟して'**
+  /// **'音を下げるか平らにするかで意味が反対に'**
   String get loadTip_klai_point;
 
   /// No description provided for @loadTip_khaaw_head.
   ///
   /// In ja, this message translates to:
-  /// **'「カーオ」は3つある'**
+  /// **'「カーオ」は音の高さで3つ'**
   String get loadTip_khaaw_head;
 
   /// No description provided for @loadTip_khaaw_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ข้าว khâaw ご飯\nขาว khǎaw 白い'**
+  /// **'ข้าว khâaw（下がる）ご飯\nขาว khǎaw（上がる）白い'**
   String get loadTip_khaaw_thai;
 
   /// No description provided for @loadTip_khaaw_point.
   ///
   /// In ja, this message translates to:
-  /// **'ข่าว khàaw は「ニュース」'**
+  /// **'ข่าว khàaw（低い）は「ニュース」'**
   String get loadTip_khaaw_point;
 
   /// No description provided for @loadTip_suea_head.
   ///
   /// In ja, this message translates to:
-  /// **'「服」と「虎」'**
+  /// **'「服」は下げる、「虎」は上げる'**
   String get loadTip_suea_head;
 
   /// No description provided for @loadTip_suea_thai.
   ///
   /// In ja, this message translates to:
-  /// **'เสื้อ sʉ̂a（下がる）服\nเสือ sʉ̌a（上がる）虎'**
+  /// **'เสื้อ sʉ̂ʉa（下がる）服\nเสือ sʉ̌ʉa（上がる）虎'**
   String get loadTip_suea_thai;
 
   /// No description provided for @loadTip_suea_point.
   ///
   /// In ja, this message translates to:
-  /// **'違いは記号 ◌้ ひとつ'**
+  /// **'音を下げるか上げるかで意味が変わる'**
   String get loadTip_suea_point;
 
   /// No description provided for @loadTip_maiMai_head.
@@ -4621,7 +4621,7 @@ abstract class L10n {
   /// No description provided for @loadTip_maiMai_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ไม้ใหม่ไม่ไหม้ไหม\nmái mài mâi mâi mǎi'**
+  /// **'ไม้ใหม่ไม่ไหม้ไหม\nmái-mài-mâi-mâi-mǎi'**
   String get loadTip_maiMai_thai;
 
   /// No description provided for @loadTip_maiMai_point.
@@ -4645,25 +4645,25 @@ abstract class L10n {
   /// No description provided for @loadTip_puu_point.
   ///
   /// In ja, this message translates to:
-  /// **'記号ひとつで注文が変わる'**
+  /// **'平らならカニ、低い音なら祖父'**
   String get loadTip_puu_point;
 
   /// No description provided for @loadTip_paa_head.
   ///
   /// In ja, this message translates to:
-  /// **'「パー」で森・おばさん・投げる'**
+  /// **'「パー」は音の高さで3つ'**
   String get loadTip_paa_head;
 
   /// No description provided for @loadTip_paa_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ป่า pàa（低い）森\nป้า pâa（下がる）おばさん'**
+  /// **'ปา paa（平ら）投げる\nป่า pàa（低い）森\nป้า pâa（下がる）おばさん'**
   String get loadTip_paa_thai;
 
   /// No description provided for @loadTip_paa_point.
   ///
   /// In ja, this message translates to:
-  /// **'ปา paa（平ら）は「投げる」'**
+  /// **'平ら・低い・下がるで意味が変わる'**
   String get loadTip_paa_point;
 
   /// No description provided for @loadTip_checkBin_head.
@@ -4675,13 +4675,13 @@ abstract class L10n {
   /// No description provided for @loadTip_checkBin_thai.
   ///
   /// In ja, this message translates to:
-  /// **'เช็คบิล chék bin'**
+  /// **'เช็คบิล chék-bin'**
   String get loadTip_checkBin_thai;
 
   /// No description provided for @loadTip_checkBin_point.
   ///
   /// In ja, this message translates to:
-  /// **'屋台なら เก็บเงินด้วย kèp ngən dûay'**
+  /// **'屋台なら เก็บเงินด้วย kèp-ngən-dûuai'**
   String get loadTip_checkBin_point;
 
   /// No description provided for @loadTip_maiPhet_head.
@@ -4693,13 +4693,13 @@ abstract class L10n {
   /// No description provided for @loadTip_maiPhet_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ไม่เผ็ด mâi phèt ＝ 辛くしないで'**
+  /// **'ไม่เผ็ด mâi-phèt ＝ 辛くしないで'**
   String get loadTip_maiPhet_thai;
 
   /// No description provided for @loadTip_maiPhet_point.
   ///
   /// In ja, this message translates to:
-  /// **'「少し辛く」もタイ基準'**
+  /// **'タイの「少し辛い」は日本人にはかなり辛いことも'**
   String get loadTip_maiPhet_point;
 
   /// No description provided for @loadTip_hongNaam_head.
@@ -4711,13 +4711,13 @@ abstract class L10n {
   /// No description provided for @loadTip_hongNaam_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ห้องน้ำอยู่ที่ไหน hɔ̂ng náam yùu thîi nǎi\n＝ トイレはどこ？'**
+  /// **'ห้องน้ำอยู่ที่ไหน hɔ̂ɔng-náam-yùu-thîi-nǎi\n＝ トイレはどこ？'**
   String get loadTip_hongNaam_thai;
 
   /// No description provided for @loadTip_hongNaam_point.
   ///
   /// In ja, this message translates to:
-  /// **'ห้องน้ำ hɔ̂ng náam は「水の部屋」'**
+  /// **'ห้องน้ำ hɔ̂ɔng-náam は「水の部屋」'**
   String get loadTip_hongNaam_point;
 
   /// No description provided for @loadTip_araiKorDai_head.
@@ -4729,13 +4729,13 @@ abstract class L10n {
   /// No description provided for @loadTip_araiKorDai_thai.
   ///
   /// In ja, this message translates to:
-  /// **'อะไรก็ได้ à-rai kɔ̂ɔ dâai\n＝ 何でもいい'**
+  /// **'อะไรก็ได้ à-rai-kɔ̂ɔ-dâi\n＝ 何でもいい'**
   String get loadTip_araiKorDai_thai;
 
   /// No description provided for @loadTip_araiKorDai_point.
   ///
   /// In ja, this message translates to:
-  /// **'疑問詞＋ก็ได้ kɔ̂ɔ dâai で「〜でもいい」'**
+  /// **'疑問詞＋ก็ได้ kɔ̂ɔ-dâi で「〜でもいい」'**
   String get loadTip_araiKorDai_point;
 
   /// No description provided for @loadTip_suuSuu_head.
@@ -4747,7 +4747,7 @@ abstract class L10n {
   /// No description provided for @loadTip_suuSuu_thai.
   ///
   /// In ja, this message translates to:
-  /// **'สู้ๆ sûu sûu'**
+  /// **'สู้ๆ sûu-sûu'**
   String get loadTip_suuSuu_thai;
 
   /// No description provided for @loadTip_suuSuu_point.
@@ -4765,13 +4765,13 @@ abstract class L10n {
   /// No description provided for @loadTip_keng_thai.
   ///
   /// In ja, this message translates to:
-  /// **'เก่งจัง kèng jang ＝ すごいね'**
+  /// **'เก่งจัง kèng-jang ＝ すごいね'**
   String get loadTip_keng_thai;
 
   /// No description provided for @loadTip_keng_point.
   ///
   /// In ja, this message translates to:
-  /// **'返事は ยังไม่เก่ง yang mâi kèng（まだまだ）'**
+  /// **'返事は ยังไม่เก่ง yang-mâi-kèng（まだまだ）'**
   String get loadTip_keng_point;
 
   /// No description provided for @loadTip_khitThueng_head.
@@ -4783,7 +4783,7 @@ abstract class L10n {
   /// No description provided for @loadTip_khitThueng_thai.
   ///
   /// In ja, this message translates to:
-  /// **'คิดถึงนะ khít thʉ̌ng ná\n＝ 会いたいな'**
+  /// **'คิดถึงนะ khít-thʉ̌ng-ná\n＝ 会いたいな'**
   String get loadTip_khitThueng_thai;
 
   /// No description provided for @loadTip_khitThueng_point.
@@ -4801,7 +4801,7 @@ abstract class L10n {
   /// No description provided for @loadTip_yinDii_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ยินดีที่ได้รู้จัก\nyin-dii thîi dâai rúu-jàk'**
+  /// **'ยินดีที่ได้รู้จัก\nyin-dii-thîi-dâi-rúu-jàk'**
   String get loadTip_yinDii_thai;
 
   /// No description provided for @loadTip_yinDii_point.
@@ -4813,13 +4813,13 @@ abstract class L10n {
   /// No description provided for @loadTip_naam_head.
   ///
   /// In ja, this message translates to:
-  /// **'「水」だけじゃない'**
+  /// **'น้ำ（水）は「汁・ソース」にも使う'**
   String get loadTip_naam_head;
 
   /// No description provided for @loadTip_naam_thai.
   ///
   /// In ja, this message translates to:
-  /// **'น้ำปลา náam plaa ＝ ナンプラー'**
+  /// **'น้ำปลา náam-plaa ＝ ナンプラー'**
   String get loadTip_naam_thai;
 
   /// No description provided for @loadTip_naam_point.
@@ -4837,7 +4837,7 @@ abstract class L10n {
   /// No description provided for @loadTip_khaawPhat_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ข้าวผัดกุ้ง khâaw phàt kûng\n＝ エビチャーハン'**
+  /// **'ข้าวผัดกุ้ง khâaw-phàt-kûng\n＝ エビチャーハン'**
   String get loadTip_khaawPhat_thai;
 
   /// No description provided for @loadTip_khaawPhat_point.
@@ -4849,7 +4849,7 @@ abstract class L10n {
   /// No description provided for @loadTip_yiiSip_head.
   ///
   /// In ja, this message translates to:
-  /// **'20は「2つの10」じゃない'**
+  /// **'20だけ「2」の言い方が違う'**
   String get loadTip_yiiSip_head;
 
   /// No description provided for @loadTip_yiiSip_thai.
@@ -4891,7 +4891,7 @@ abstract class L10n {
   /// No description provided for @loadTip_kiiMoong_thai.
   ///
   /// In ja, this message translates to:
-  /// **'กี่โมง kìi moong 何時？\nกี่ชั่วโมง kìi chûa-moong 何時間？'**
+  /// **'กี่โมง kìi-moong 何時？\nกี่ชั่วโมง kìi-chûua-moong 何時間？'**
   String get loadTip_kiiMoong_thai;
 
   /// No description provided for @loadTip_kiiMoong_point.
@@ -4927,7 +4927,7 @@ abstract class L10n {
   /// No description provided for @loadTip_fin_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ฟินมาก fin mâak ＝ 最高すぎる'**
+  /// **'ฟินมาก fin-mâak ＝ 最高すぎる'**
   String get loadTip_fin_thai;
 
   /// No description provided for @loadTip_fin_point.
@@ -4945,7 +4945,7 @@ abstract class L10n {
   /// No description provided for @loadTip_pang_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ปังมาก pang mâak ＝ めちゃくちゃいい'**
+  /// **'ปังมาก pang-mâak ＝ めちゃくちゃいい'**
   String get loadTip_pang_thai;
 
   /// No description provided for @loadTip_pang_point.
@@ -4963,7 +4963,7 @@ abstract class L10n {
   /// No description provided for @loadTip_chill_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ชิลๆ chin chin ＝ まったり'**
+  /// **'ชิลๆ chin-chin ＝ まったり'**
   String get loadTip_chill_thai;
 
   /// No description provided for @loadTip_chill_point.
@@ -4981,13 +4981,13 @@ abstract class L10n {
   /// No description provided for @loadTip_thee_thai.
   ///
   /// In ja, this message translates to:
-  /// **'โดนเท doon thee\n＝ すっぽかされた'**
+  /// **'โดนเท doon-thee\n＝ すっぽかされた'**
   String get loadTip_thee_thai;
 
   /// No description provided for @loadTip_thee_point.
   ///
   /// In ja, this message translates to:
-  /// **'約束を捨てられたイメージ'**
+  /// **'เท thee は「注ぐ・捨てる」。約束を捨てられた、の意味'**
   String get loadTip_thee_point;
 
   /// No description provided for @loadTip_faen_head.
@@ -5017,7 +5017,7 @@ abstract class L10n {
   /// No description provided for @loadTip_headFeet_thai.
   ///
   /// In ja, this message translates to:
-  /// **'หัว hǔa 頭\nเท้า tháao 足'**
+  /// **'หัว hǔua 頭\nเท้า tháw 足'**
   String get loadTip_headFeet_thai;
 
   /// No description provided for @loadTip_headFeet_point.
@@ -5035,7 +5035,7 @@ abstract class L10n {
   /// No description provided for @loadTip_seasons_thai.
   ///
   /// In ja, this message translates to:
-  /// **'หน้าฝน nâa fǒn ＝ 雨季'**
+  /// **'หน้าฝน nâa-fǒn ＝ 雨季'**
   String get loadTip_seasons_thai;
 
   /// No description provided for @loadTip_seasons_point.
@@ -5053,13 +5053,13 @@ abstract class L10n {
   /// No description provided for @loadTip_convenience_thai.
   ///
   /// In ja, this message translates to:
-  /// **'รับถุงไหม ráp thǔng mǎi\n＝ 袋いりますか？'**
+  /// **'รับถุงไหม ráp-thǔng-mǎi\n＝ 袋いりますか？'**
   String get loadTip_convenience_thai;
 
   /// No description provided for @loadTip_convenience_point.
   ///
   /// In ja, this message translates to:
-  /// **'เอา ao（いる）／ไม่เอา mâi ao（いらない）'**
+  /// **'เอา aw（いる）／ไม่เอา mâi-aw（いらない）'**
   String get loadTip_convenience_point;
 
   /// No description provided for @loadTip_khopJai_head.
@@ -5071,13 +5071,13 @@ abstract class L10n {
   /// No description provided for @loadTip_khopJai_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ขอบใจ khɔ̀ɔp jai'**
+  /// **'ขอบใจ khɔ̀ɔp-jai'**
   String get loadTip_khopJai_thai;
 
   /// No description provided for @loadTip_khopJai_point.
   ///
   /// In ja, this message translates to:
-  /// **'迷ったら ขอบคุณ khɔ̀ɔp khun'**
+  /// **'迷ったら ขอบคุณ khɔ̀ɔp-khun'**
   String get loadTip_khopJai_point;
 
   /// No description provided for @loadTip_paaLung_head.
@@ -5101,37 +5101,37 @@ abstract class L10n {
   /// No description provided for @loadTip_rorHan_head.
   ///
   /// In ja, this message translates to:
-  /// **'รร は短い a'**
+  /// **'รร は「ア」か「アン」と読む'**
   String get loadTip_rorHan_head;
 
   /// No description provided for @loadTip_rorHan_thai.
   ///
   /// In ja, this message translates to:
-  /// **'กรรม kam ＝ 業（カルマ）'**
+  /// **'กรรม kam 業\nกรรไกร kan-krai はさみ'**
   String get loadTip_rorHan_thai;
 
   /// No description provided for @loadTip_rorHan_point.
   ///
   /// In ja, this message translates to:
-  /// **'末子音がなければ an（บรร ban）'**
+  /// **'直後に子音あり→a／なければ an'**
   String get loadTip_rorHan_point;
 
   /// No description provided for @loadTip_weddingCongrats_head.
   ///
   /// In ja, this message translates to:
-  /// **'結婚式でかける一言'**
+  /// **'結婚式で「お幸せに」'**
   String get loadTip_weddingCongrats_head;
 
   /// No description provided for @loadTip_weddingCongrats_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ยินดีด้วยนะ yin-dii dûai ná\n＝ おめでとう'**
+  /// **'ขอให้มีความสุขนะ khɔ̌ɔ-hâi-mii-khwaam-sùk-ná\n＝ お幸せに'**
   String get loadTip_weddingCongrats_thai;
 
   /// No description provided for @loadTip_weddingCongrats_point.
   ///
   /// In ja, this message translates to:
-  /// **'ขอให้ khɔ̌ɔ hâi を付けると祝福の言葉に'**
+  /// **'ขอให้ khɔ̌ɔ-hâi＋願い で「〜しますように」'**
   String get loadTip_weddingCongrats_point;
 
   /// No description provided for @loadTip_condolence_head.
@@ -5143,7 +5143,7 @@ abstract class L10n {
   /// No description provided for @loadTip_condolence_thai.
   ///
   /// In ja, this message translates to:
-  /// **'เสียใจด้วยนะ sǐa-jai dûai ná\n＝ ご愁傷さまです'**
+  /// **'เสียใจด้วยนะ sǐia-jai-dûuai-ná\n＝ ご愁傷さまです'**
   String get loadTip_condolence_thai;
 
   /// No description provided for @loadTip_condolence_point.
@@ -5161,7 +5161,7 @@ abstract class L10n {
   /// No description provided for @loadTip_babyNaaKliat_thai.
   ///
   /// In ja, this message translates to:
-  /// **'น่าเกลียดน่าชัง\nnâa-klìat nâa-chang'**
+  /// **'น่าเกลียดน่าชัง\nnâa-klìiat-nâa-chang'**
   String get loadTip_babyNaaKliat_thai;
 
   /// No description provided for @loadTip_babyNaaKliat_point.
@@ -5179,13 +5179,13 @@ abstract class L10n {
   /// No description provided for @loadTip_elderBlessing_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ขอให้อายุยืน khɔ̌ɔ hâi aa-yú yʉʉn\n＝ 長生きしてね'**
+  /// **'ขอให้อายุยืน khɔ̌ɔ-hâi-aa-yú-yʉʉn\n＝ 長生きしてね'**
   String get loadTip_elderBlessing_thai;
 
   /// No description provided for @loadTip_elderBlessing_point.
   ///
   /// In ja, this message translates to:
-  /// **'「いつまでもお元気で」と続ける'**
+  /// **'続けて ขอให้แข็งแรง khɔ̌ɔ-hâi-khɛ̌ng-rɛɛng ＝ 元気でいてね'**
   String get loadTip_elderBlessing_point;
 
   /// No description provided for @loadTip_newHouse_head.
@@ -5197,7 +5197,7 @@ abstract class L10n {
   /// No description provided for @loadTip_newHouse_thai.
   ///
   /// In ja, this message translates to:
-  /// **'อยู่เย็นเป็นสุข yùu yen pen sùk\n＝ 穏やかに幸せに'**
+  /// **'อยู่เย็นเป็นสุข yùu-yen-pen-sùk\n＝ 穏やかに幸せに'**
   String get loadTip_newHouse_thai;
 
   /// No description provided for @loadTip_newHouse_point.
@@ -5209,7 +5209,7 @@ abstract class L10n {
   /// No description provided for @loadTip_anumodana_head.
   ///
   /// In ja, this message translates to:
-  /// **'人の徳積みを一緒に喜ぶ'**
+  /// **'「アーメン」のようなタイの一言'**
   String get loadTip_anumodana_head;
 
   /// No description provided for @loadTip_anumodana_thai.

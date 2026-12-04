@@ -2059,19 +2059,19 @@ class L10nJa extends L10n {
   String get loadingNextTip => '次の Tips';
 
   @override
-  String get loadTip_toneSuay_head => '「キレイ」と「ついてない」';
+  String get loadTip_toneSuay_head => '音を上げると「美しい」';
 
   @override
-  String get loadTip_toneSuay_thai => 'สวย sǔai（上がる）美しい\nซวย suai（平ら）ついてない';
+  String get loadTip_toneSuay_thai => 'สวย sǔuai（上がる）美しい\nซวย suuai（平ら）ついてない';
 
   @override
-  String get loadTip_toneSuay_point => '違いは声調だけ';
+  String get loadTip_toneSuay_point => '平らな音だと「ついてない」';
 
   @override
   String get loadTip_maiPenRai_head => 'タイで一番聞く言葉';
 
   @override
-  String get loadTip_maiPenRai_thai => 'ไม่เป็นไร mâi pen rai';
+  String get loadTip_maiPenRai_thai => 'ไม่เป็นไร mâi-pen-rai';
 
   @override
   String get loadTip_maiPenRai_point => '大丈夫・気にしないで・どういたしまして';
@@ -2080,7 +2080,7 @@ class L10nJa extends L10n {
   String get loadTip_silentMark_head => '読まない文字の印';
 
   @override
-  String get loadTip_silentMark_thai => 'จันทร์ jan ＝ 月';
+  String get loadTip_silentMark_thai => 'เบอร์ bəə ＝ 番号';
 
   @override
   String get loadTip_silentMark_point => '◌์ の付いた文字は読まない';
@@ -2089,7 +2089,7 @@ class L10nJa extends L10n {
   String get loadTip_number11_head => '末尾の1は「エット」';
 
   @override
-  String get loadTip_number11_thai => 'สิบเอ็ด sìp èt ＝ 11';
+  String get loadTip_number11_thai => 'สิบเอ็ด sìp-èt ＝ 11';
 
   @override
   String get loadTip_number11_point => '2桁以上の末尾の1は เอ็ด èt';
@@ -2098,7 +2098,7 @@ class L10nJa extends L10n {
   String get loadTip_classifier_head => 'タイ語にも「〜匹」がある';
 
   @override
-  String get loadTip_classifier_thai => 'หมาสองตัว mǎa sɔ̌ɔng tua\n＝ 犬2匹';
+  String get loadTip_classifier_thai => 'หมาสองตัว mǎa-sɔ̌ɔng-tuua\n＝ 犬2匹';
 
   @override
   String get loadTip_classifier_point => '数のあとに類別詞を置く';
@@ -2107,7 +2107,7 @@ class L10nJa extends L10n {
   String get loadTip_price_head => '市場で一番使うひとこと';
 
   @override
-  String get loadTip_price_thai => 'อันนี้เท่าไร an-níi thâw rài\n＝ これいくら？';
+  String get loadTip_price_thai => 'อันนี้เท่าไร an-níi-thâw-rai\n＝ これいくら？';
 
   @override
   String get loadTip_price_point => 'ครับ khráp／คะ khá で丁寧に';
@@ -2122,7 +2122,7 @@ class L10nJa extends L10n {
   String get loadTip_wai_point => '目上の人ほど手を高く（鼻の高さ）';
 
   @override
-  String get loadTip_finalEight_head => '語末の音は8つだけ';
+  String get loadTip_finalEight_head => '単語の最後の音は8種類だけ';
 
   @override
   String get loadTip_finalEight_thai => 'บ ป พ ภ ฟ → 語末は全部 p';
@@ -2171,25 +2171,25 @@ class L10nJa extends L10n {
 
   @override
   String get loadTip_kinKhaaw_thai =>
-      'กินข้าวหรือยัง kin khâaw rʉ̌ʉ yang\n＝ ご飯食べた？';
+      'กินข้าวหรือยัง kin-khâaw-rʉ̌ʉ-yang\n＝ ご飯食べた？';
 
   @override
-  String get loadTip_kinKhaaw_point => '返事は กินแล้ว kin lɛ́ɛw でOK';
+  String get loadTip_kinKhaaw_point => '返事は กินแล้ว kin-lɛ́ɛw でOK';
 
   @override
   String get loadTip_aroi_head => '食べたらまずこれ';
 
   @override
-  String get loadTip_aroi_thai => 'อร่อยมาก à-ròi mâak\n＝ とてもおいしい';
+  String get loadTip_aroi_thai => 'อร่อยมาก à-rɔ̀ɔi-mâak\n＝ とてもおいしい';
 
   @override
   String get loadTip_aroi_point => 'お店の人がかなり喜ぶ';
 
   @override
-  String get loadTip_khothot_head => '「ごめんなさい」だけじゃない';
+  String get loadTip_khothot_head => '「すみません」は呼びかけにも使う';
 
   @override
-  String get loadTip_khothot_thai => 'ขอโทษ khɔ̌ɔ thôot';
+  String get loadTip_khothot_thai => 'ขอโทษ khɔ̌ɔ-thôot';
 
   @override
   String get loadTip_khothot_point => '謝る・人を呼ぶ・前を通るときに';
@@ -2198,19 +2198,19 @@ class L10nJa extends L10n {
   String get loadTip_chaiMai_head => '「はい」は動詞で答える';
 
   @override
-  String get loadTip_chaiMai_thai => 'ไปไหม pai mǎi ＝ 行く？\n→ ไป pai ＝ 行く';
+  String get loadTip_chaiMai_thai => 'ไปไหม pai-mǎi ＝ 行く？\n→ ไป pai ＝ 行く';
 
   @override
   String get loadTip_chaiMai_point => '「はい」より動詞をくり返す';
 
   @override
-  String get loadTip_maiEkTho_head => '記号 ◌้ は子音で変わる';
+  String get loadTip_maiEkTho_head => '同じ記号 ◌้ でも音が変わる';
 
   @override
   String get loadTip_maiEkTho_thai => 'บ้าน bâan（下がる）家\nน้ำ náam（高い）水';
 
   @override
-  String get loadTip_maiEkTho_point => '子音のグループで声調が違う';
+  String get loadTip_maiEkTho_point => 'どの字に付くかで、下がる音にも高い音にもなる';
 
   @override
   String get loadTip_eating_head => 'タイ料理の食べ方';
@@ -2234,7 +2234,7 @@ class L10nJa extends L10n {
   String get loadTip_songkran_head => 'タイのお正月は4月';
 
   @override
-  String get loadTip_songkran_thai => 'สงกรานต์ sǒngkraan';
+  String get loadTip_songkran_thai => 'สงกรานต์ sǒng-kraan';
 
   @override
   String get loadTip_songkran_point => '4月13〜15日、水をかけ合って祝う';
@@ -2243,7 +2243,7 @@ class L10nJa extends L10n {
   String get loadTip_loyKrathong_head => '灯篭流し「ローイクラトン」';
 
   @override
-  String get loadTip_loyKrathong_thai => 'ลอยกระทง lɔɔi kràthong';
+  String get loadTip_loyKrathong_thai => 'ลอยกระทง lɔɔi-krà-thong';
 
   @override
   String get loadTip_loyKrathong_point => '満月の夜、川に灯篭を流す';
@@ -2261,7 +2261,7 @@ class L10nJa extends L10n {
   String get loadTip_ueaVowel_head => '日本人が苦手な母音';
 
   @override
-  String get loadTip_ueaVowel_thai => 'เรือ rʉa ＝ 船';
+  String get loadTip_ueaVowel_thai => 'เรือ rʉʉa ＝ 船';
 
   @override
   String get loadTip_ueaVowel_point => '「イ」の口で「ウ」→「ア」';
@@ -2288,7 +2288,7 @@ class L10nJa extends L10n {
   String get loadTip_maiYamok_head => '「もう一回」の記号';
 
   @override
-  String get loadTip_maiYamok_thai => 'เด็กๆ dèk dèk ＝ 子どもたち';
+  String get loadTip_maiYamok_thai => 'เด็กๆ dèk-dèk ＝ 子どもたち';
 
   @override
   String get loadTip_maiYamok_point => 'ๆ は前の語をくり返して読む';
@@ -2297,7 +2297,7 @@ class L10nJa extends L10n {
   String get loadTip_noSpaces_head => '単語の間にスペースなし';
 
   @override
-  String get loadTip_noSpaces_thai => 'กินข้าวผัด kin khâaw phàt\n＝ チャーハンを食べる';
+  String get loadTip_noSpaces_thai => 'กินข้าวผัด kin-khâaw-phàt\n＝ チャーハンを食べる';
 
   @override
   String get loadTip_noSpaces_point => 'スペースは文の区切りに入れる';
@@ -2306,7 +2306,7 @@ class L10nJa extends L10n {
   String get loadTip_finalR_head => '語末の ร・ล は n';
 
   @override
-  String get loadTip_finalR_thai => 'อาหาร aahǎan ＝ 料理';
+  String get loadTip_finalR_thai => 'อาหาร aa-hǎan ＝ 料理';
 
   @override
   String get loadTip_finalR_point => '語頭では r・l、語末では n';
@@ -2324,7 +2324,7 @@ class L10nJa extends L10n {
   String get loadTip_krengJai_head => 'タイ人が大事にする気持ち';
 
   @override
-  String get loadTip_krengJai_thai => 'เกรงใจ kreeng jai';
+  String get loadTip_krengJai_thai => 'เกรงใจ kreeng-jai';
 
   @override
   String get loadTip_krengJai_point => '日本語の「遠慮」に近い';
@@ -2333,25 +2333,26 @@ class L10nJa extends L10n {
   String get loadTip_paiNaiMaa_head => '「どこ行ってたの？」はあいさつ';
 
   @override
-  String get loadTip_paiNaiMaa_thai => 'ไปไหนมา pai nǎi maa';
+  String get loadTip_paiNaiMaa_thai => 'ไปไหนมา pai-nǎi-maa';
 
   @override
-  String get loadTip_paiNaiMaa_point => '答えは ไปธุระมา pai thúrá maa でOK';
+  String get loadTip_paiNaiMaa_point => '答えは ไปธุระมา pai-thú-rá-maa でOK';
 
   @override
-  String get loadTip_diao_head => '「ちょっと待って」も「あとで」も';
+  String get loadTip_diao_head => '「ちょっと待って」も「すぐ」も';
 
   @override
-  String get loadTip_diao_thai => 'เดี๋ยวก่อน dǐao kɔ̀ɔn\n＝ ちょっと待って';
+  String get loadTip_diao_thai =>
+      'เดี๋ยวก่อน dǐiaw-kɔ̀ɔn ＝ ちょっと待って\nเดี๋ยวมา dǐiaw-maa ＝ すぐ戻る';
 
   @override
-  String get loadTip_diao_point => '「すぐ」の長さは人による';
+  String get loadTip_diao_point => 'เดี๋ยว dǐiaw は後ろの言葉で意味が変わる';
 
   @override
   String get loadTip_nickname_head => 'ほぼ全員ニックネームがある';
 
   @override
-  String get loadTip_nickname_thai => 'ชื่อเล่น chʉ̂ʉ lên ＝ ニックネーム';
+  String get loadTip_nickname_thai => 'ชื่อเล่น chʉ̂ʉ-lên ＝ ニックネーム';
 
   @override
   String get loadTip_nickname_point => 'กุ้ง kûng（エビ）など短い名前';
@@ -2369,28 +2370,28 @@ class L10nJa extends L10n {
   String get loadTip_thaiTime_head => '時刻は時間帯で言い方が変わる';
 
   @override
-  String get loadTip_thaiTime_thai => 'สองทุ่ม sɔ̌ɔng thûm ＝ 夜8時';
+  String get loadTip_thaiTime_thai => 'สองทุ่ม sɔ̌ɔng-thûm ＝ 夜8時';
 
   @override
   String get loadTip_thaiTime_point => '夜は7時から数え直す';
 
   @override
-  String get loadTip_rue_head => '44字に入らない特別な字';
+  String get loadTip_rue_head => 'タイ文字の子音44字に入らない字';
 
   @override
-  String get loadTip_rue_thai => 'ฤดู rʉ́duu ＝ 季節';
+  String get loadTip_rue_thai => 'ฤดู rʉ́-duu ＝ 季節';
 
   @override
   String get loadTip_rue_point => 'ฤ は母音の仲間。サンスクリット由来';
 
   @override
-  String get loadTip_oAng_head => 'อ は母音の「土台」';
+  String get loadTip_oAng_head => '母音で始まる語は อ から書く';
 
   @override
   String get loadTip_oAng_thai => 'อ่าน àan ＝ 読む';
 
   @override
-  String get loadTip_oAng_point => '母音で始まる語は อ に母音を付ける';
+  String get loadTip_oAng_point => 'อ は読まず、母音を載せる台になる';
 
   @override
   String get loadTip_similarLetters_head => 'ちょっとの違いで別の字';
@@ -2402,13 +2403,13 @@ class L10nJa extends L10n {
   String get loadTip_similarLetters_point => 'ป は縦線が上に飛び出す';
 
   @override
-  String get loadTip_hoNam_head => '読まない ห で声調が変わる';
+  String get loadTip_hoNam_head => '読まない ห で音の高さが変わる';
 
   @override
   String get loadTip_hoNam_thai => 'มา maa 来る\nหมา mǎa 犬';
 
   @override
-  String get loadTip_hoNam_point => 'ห は読まず、後ろの字の声調を変える';
+  String get loadTip_hoNam_point => 'มา maa は平ら、หมา mǎa は低い音から上げる';
 
   @override
   String get loadTip_oNam_head => '読まない อ は4語だけ';
@@ -2417,31 +2418,32 @@ class L10nJa extends L10n {
   String get loadTip_oNam_thai => 'อยาก yàak ＝ 〜したい';
 
   @override
-  String get loadTip_oNam_point => 'อยู่・อย่า・อย่าง・อยาก の4つ';
+  String get loadTip_oNam_point =>
+      'อยู่ yùu・อย่า yàa・อย่าง yàang・อยาก yàak の4つ';
 
   @override
   String get loadTip_sabaai_head => '「元気」も「楽」も同じ語';
 
   @override
-  String get loadTip_sabaai_thai => 'สบายดีไหม sabaai dii mǎi\n＝ 元気？';
+  String get loadTip_sabaai_thai => 'สบายดีไหม sà-baai-dii-mǎi\n＝ 元気？';
 
   @override
-  String get loadTip_sabaai_point => 'ไม่สบาย mâi sabaai は「具合が悪い」';
+  String get loadTip_sabaai_point => 'สบาย sà-baai だけだと「楽・快適」';
 
   @override
   String get loadTip_jaiWords_head => '「心」でできた言葉が多い';
 
   @override
-  String get loadTip_jaiWords_thai => 'ใจเย็น jai yen ＝ 落ち着いた';
+  String get loadTip_jaiWords_thai => 'ใจเย็น jai-yen ＝ 落ち着いた';
 
   @override
-  String get loadTip_jaiWords_point => 'ใจเย็นๆ jai yen yen ＝ 落ち着いて';
+  String get loadTip_jaiWords_point => 'ใจเย็นๆ jai-yen-yen ＝ 落ち着いて';
 
   @override
   String get loadTip_na_head => '文末のひとことで柔らかく';
 
   @override
-  String get loadTip_na_thai => 'ขอบคุณนะ khɔ̀ɔp khun ná\n＝ ありがとうね';
+  String get loadTip_na_thai => 'ขอบคุณนะ khɔ̀ɔp-khun-ná\n＝ ありがとうね';
 
   @override
   String get loadTip_na_point => '日本語の「ね」「よ」に近い';
@@ -2486,7 +2488,7 @@ class L10nJa extends L10n {
   String get loadTip_order_head => '屋台で「大盛り」';
 
   @override
-  String get loadTip_order_thai => 'พิเศษ phísèet ＝ 特別';
+  String get loadTip_order_thai => 'พิเศษ phí-sèet ＝ 特別';
 
   @override
   String get loadTip_order_point => '具や麺が増えて追加料金に';
@@ -2495,7 +2497,7 @@ class L10nJa extends L10n {
   String get loadTip_dayColors_head => '曜日ごとに色がある';
 
   @override
-  String get loadTip_dayColors_thai => 'สีเหลือง sǐi lʉ̌ang ＝ 黄色（月曜）';
+  String get loadTip_dayColors_thai => 'สีเหลือง sǐi-lʉ̌ʉang ＝ 黄色（月曜）';
 
   @override
   String get loadTip_dayColors_point => '生まれた曜日の色を大事にする';
@@ -2504,52 +2506,53 @@ class L10nJa extends L10n {
   String get loadTip_tuktuk_head => '乗る前に値段を確認';
 
   @override
-  String get loadTip_tuktuk_thai => 'ไป…เท่าไหร่ pai … thâorài\n＝ 〜までいくら？';
+  String get loadTip_tuktuk_thai => 'ไป…เท่าไหร่ pai … thâw-rài\n＝ 〜までいくら？';
 
   @override
   String get loadTip_tuktuk_point => 'トゥクトゥクは基本メーターなし';
 
   @override
-  String get loadTip_thamPen_head => '「できる」と「ふり」';
+  String get loadTip_thamPen_head => '「〜できる」と「〜ふり」は語順だけの違い';
 
   @override
-  String get loadTip_thamPen_thai => 'ทำเป็นไม่รู้ tham pen mâi rúu\n＝ 知らないふり';
+  String get loadTip_thamPen_thai =>
+      'ทำเป็นไม่รู้ tham-pen-mâi-rúu ＝ 知らないふり\nทำอาหารเป็น tham-aa-hǎan-pen ＝ 料理ができる';
 
   @override
-  String get loadTip_thamPen_point => '動詞の後なら「できる」';
+  String get loadTip_thamPen_point => 'ทำเป็น tham-pen＋動詞＝ふり／動詞＋เป็น pen＝できる';
 
   @override
-  String get loadTip_klai_head => '「近い」と「遠い」は声調だけ';
+  String get loadTip_klai_head => '「近い」は下げる、「遠い」は平ら';
 
   @override
   String get loadTip_klai_thai => 'ใกล้ klâi（下がる）近い\nไกล klai（平ら）遠い';
 
   @override
-  String get loadTip_klai_point => '平らに言われたら覚悟して';
+  String get loadTip_klai_point => '音を下げるか平らにするかで意味が反対に';
 
   @override
-  String get loadTip_khaaw_head => '「カーオ」は3つある';
+  String get loadTip_khaaw_head => '「カーオ」は音の高さで3つ';
 
   @override
-  String get loadTip_khaaw_thai => 'ข้าว khâaw ご飯\nขาว khǎaw 白い';
+  String get loadTip_khaaw_thai => 'ข้าว khâaw（下がる）ご飯\nขาว khǎaw（上がる）白い';
 
   @override
-  String get loadTip_khaaw_point => 'ข่าว khàaw は「ニュース」';
+  String get loadTip_khaaw_point => 'ข่าว khàaw（低い）は「ニュース」';
 
   @override
-  String get loadTip_suea_head => '「服」と「虎」';
+  String get loadTip_suea_head => '「服」は下げる、「虎」は上げる';
 
   @override
-  String get loadTip_suea_thai => 'เสื้อ sʉ̂a（下がる）服\nเสือ sʉ̌a（上がる）虎';
+  String get loadTip_suea_thai => 'เสื้อ sʉ̂ʉa（下がる）服\nเสือ sʉ̌ʉa（上がる）虎';
 
   @override
-  String get loadTip_suea_point => '違いは記号 ◌้ ひとつ';
+  String get loadTip_suea_point => '音を下げるか上げるかで意味が変わる';
 
   @override
   String get loadTip_maiMai_head => '早口言葉「マイ×5」';
 
   @override
-  String get loadTip_maiMai_thai => 'ไม้ใหม่ไม่ไหม้ไหม\nmái mài mâi mâi mǎi';
+  String get loadTip_maiMai_thai => 'ไม้ใหม่ไม่ไหม้ไหม\nmái-mài-mâi-mâi-mǎi';
 
   @override
   String get loadTip_maiMai_point => '新しい木は燃えないの？';
@@ -2561,59 +2564,60 @@ class L10nJa extends L10n {
   String get loadTip_puu_thai => 'ปู puu（平ら）カニ\nปู่ pùu（低い）祖父';
 
   @override
-  String get loadTip_puu_point => '記号ひとつで注文が変わる';
+  String get loadTip_puu_point => '平らならカニ、低い音なら祖父';
 
   @override
-  String get loadTip_paa_head => '「パー」で森・おばさん・投げる';
+  String get loadTip_paa_head => '「パー」は音の高さで3つ';
 
   @override
-  String get loadTip_paa_thai => 'ป่า pàa（低い）森\nป้า pâa（下がる）おばさん';
+  String get loadTip_paa_thai =>
+      'ปา paa（平ら）投げる\nป่า pàa（低い）森\nป้า pâa（下がる）おばさん';
 
   @override
-  String get loadTip_paa_point => 'ปา paa（平ら）は「投げる」';
+  String get loadTip_paa_point => '平ら・低い・下がるで意味が変わる';
 
   @override
   String get loadTip_checkBin_head => 'お店で「お会計」';
 
   @override
-  String get loadTip_checkBin_thai => 'เช็คบิล chék bin';
+  String get loadTip_checkBin_thai => 'เช็คบิล chék-bin';
 
   @override
-  String get loadTip_checkBin_point => '屋台なら เก็บเงินด้วย kèp ngən dûay';
+  String get loadTip_checkBin_point => '屋台なら เก็บเงินด้วย kèp-ngən-dûuai';
 
   @override
   String get loadTip_maiPhet_head => '「辛さ」の頼み方';
 
   @override
-  String get loadTip_maiPhet_thai => 'ไม่เผ็ด mâi phèt ＝ 辛くしないで';
+  String get loadTip_maiPhet_thai => 'ไม่เผ็ด mâi-phèt ＝ 辛くしないで';
 
   @override
-  String get loadTip_maiPhet_point => '「少し辛く」もタイ基準';
+  String get loadTip_maiPhet_point => 'タイの「少し辛い」は日本人にはかなり辛いことも';
 
   @override
   String get loadTip_hongNaam_head => '旅行で一番助かるひとこと';
 
   @override
   String get loadTip_hongNaam_thai =>
-      'ห้องน้ำอยู่ที่ไหน hɔ̂ng náam yùu thîi nǎi\n＝ トイレはどこ？';
+      'ห้องน้ำอยู่ที่ไหน hɔ̂ɔng-náam-yùu-thîi-nǎi\n＝ トイレはどこ？';
 
   @override
-  String get loadTip_hongNaam_point => 'ห้องน้ำ hɔ̂ng náam は「水の部屋」';
+  String get loadTip_hongNaam_point => 'ห้องน้ำ hɔ̂ɔng-náam は「水の部屋」';
 
   @override
   String get loadTip_araiKorDai_head => '「何でもいい」の作り方';
 
   @override
-  String get loadTip_araiKorDai_thai => 'อะไรก็ได้ à-rai kɔ̂ɔ dâai\n＝ 何でもいい';
+  String get loadTip_araiKorDai_thai => 'อะไรก็ได้ à-rai-kɔ̂ɔ-dâi\n＝ 何でもいい';
 
   @override
-  String get loadTip_araiKorDai_point => '疑問詞＋ก็ได้ kɔ̂ɔ dâai で「〜でもいい」';
+  String get loadTip_araiKorDai_point => '疑問詞＋ก็ได้ kɔ̂ɔ-dâi で「〜でもいい」';
 
   @override
   String get loadTip_suuSuu_head => '「がんばって！」';
 
   @override
-  String get loadTip_suuSuu_thai => 'สู้ๆ sûu sûu';
+  String get loadTip_suuSuu_thai => 'สู้ๆ sûu-sûu';
 
   @override
   String get loadTip_suuSuu_point => 'สู้ sûu は「戦う」。推しにも使える';
@@ -2622,16 +2626,16 @@ class L10nJa extends L10n {
   String get loadTip_keng_head => '「すごい！上手！」';
 
   @override
-  String get loadTip_keng_thai => 'เก่งจัง kèng jang ＝ すごいね';
+  String get loadTip_keng_thai => 'เก่งจัง kèng-jang ＝ すごいね';
 
   @override
-  String get loadTip_keng_point => '返事は ยังไม่เก่ง yang mâi kèng（まだまだ）';
+  String get loadTip_keng_point => '返事は ยังไม่เก่ง yang-mâi-kèng（まだまだ）';
 
   @override
   String get loadTip_khitThueng_head => '「会いたい」「恋しい」';
 
   @override
-  String get loadTip_khitThueng_thai => 'คิดถึงนะ khít thʉ̌ng ná\n＝ 会いたいな';
+  String get loadTip_khitThueng_thai => 'คิดถึงนะ khít-thʉ̌ng-ná\n＝ 会いたいな';
 
   @override
   String get loadTip_khitThueng_point => '家族にもタイ料理にも使える';
@@ -2641,16 +2645,16 @@ class L10nJa extends L10n {
 
   @override
   String get loadTip_yinDii_thai =>
-      'ยินดีที่ได้รู้จัก\nyin-dii thîi dâai rúu-jàk';
+      'ยินดีที่ได้รู้จัก\nyin-dii-thîi-dâi-rúu-jàk';
 
   @override
   String get loadTip_yinDii_point => '直訳は「知り合えて嬉しい」';
 
   @override
-  String get loadTip_naam_head => '「水」だけじゃない';
+  String get loadTip_naam_head => 'น้ำ（水）は「汁・ソース」にも使う';
 
   @override
-  String get loadTip_naam_thai => 'น้ำปลา náam plaa ＝ ナンプラー';
+  String get loadTip_naam_thai => 'น้ำปลา náam-plaa ＝ ナンプラー';
 
   @override
   String get loadTip_naam_point => '直訳は「魚の水」';
@@ -2659,13 +2663,13 @@ class L10nJa extends L10n {
   String get loadTip_khaawPhat_head => '料理名は並べ方で読める';
 
   @override
-  String get loadTip_khaawPhat_thai => 'ข้าวผัดกุ้ง khâaw phàt kûng\n＝ エビチャーハン';
+  String get loadTip_khaawPhat_thai => 'ข้าวผัดกุ้ง khâaw-phàt-kûng\n＝ エビチャーハン';
 
   @override
   String get loadTip_khaawPhat_point => '主役→調理法→具の順';
 
   @override
-  String get loadTip_yiiSip_head => '20は「2つの10」じゃない';
+  String get loadTip_yiiSip_head => '20だけ「2」の言い方が違う';
 
   @override
   String get loadTip_yiiSip_thai => 'ยี่สิบ yîi-sìp ＝ 20';
@@ -2687,7 +2691,7 @@ class L10nJa extends L10n {
 
   @override
   String get loadTip_kiiMoong_thai =>
-      'กี่โมง kìi moong 何時？\nกี่ชั่วโมง kìi chûa-moong 何時間？';
+      'กี่โมง kìi-moong 何時？\nกี่ชั่วโมง kìi-chûua-moong 何時間？';
 
   @override
   String get loadTip_kiiMoong_point => '1語の差で意味が変わる';
@@ -2705,7 +2709,7 @@ class L10nJa extends L10n {
   String get loadTip_fin_head => '推し活で使える言葉';
 
   @override
-  String get loadTip_fin_thai => 'ฟินมาก fin mâak ＝ 最高すぎる';
+  String get loadTip_fin_thai => 'ฟินมาก fin-mâak ＝ 最高すぎる';
 
   @override
   String get loadTip_fin_point => '幸せいっぱいの気持ち';
@@ -2714,7 +2718,7 @@ class L10nJa extends L10n {
   String get loadTip_pang_head => 'SNSでよく見る言葉';
 
   @override
-  String get loadTip_pang_thai => 'ปังมาก pang mâak ＝ めちゃくちゃいい';
+  String get loadTip_pang_thai => 'ปังมาก pang-mâak ＝ めちゃくちゃいい';
 
   @override
   String get loadTip_pang_point => '服・曲・ドラマが大当たりのとき';
@@ -2723,7 +2727,7 @@ class L10nJa extends L10n {
   String get loadTip_chill_head => 'chill はタイ語で「チン」';
 
   @override
-  String get loadTip_chill_thai => 'ชิลๆ chin chin ＝ まったり';
+  String get loadTip_chill_thai => 'ชิลๆ chin-chin ＝ まったり';
 
   @override
   String get loadTip_chill_point => '語末の ล は n と読む';
@@ -2732,10 +2736,10 @@ class L10nJa extends L10n {
   String get loadTip_thee_head => '「注ぐ」と「すっぽかす」';
 
   @override
-  String get loadTip_thee_thai => 'โดนเท doon thee\n＝ すっぽかされた';
+  String get loadTip_thee_thai => 'โดนเท doon-thee\n＝ すっぽかされた';
 
   @override
-  String get loadTip_thee_point => '約束を捨てられたイメージ';
+  String get loadTip_thee_point => 'เท thee は「注ぐ・捨てる」。約束を捨てられた、の意味';
 
   @override
   String get loadTip_faen_head => 'タイ語の「恋人」';
@@ -2750,7 +2754,7 @@ class L10nJa extends L10n {
   String get loadTip_headFeet_head => '「頭」と「足」に注意';
 
   @override
-  String get loadTip_headFeet_thai => 'หัว hǔa 頭\nเท้า tháao 足';
+  String get loadTip_headFeet_thai => 'หัว hǔua 頭\nเท้า tháw 足';
 
   @override
   String get loadTip_headFeet_point => '頭はなでない、足で指さない';
@@ -2759,7 +2763,7 @@ class L10nJa extends L10n {
   String get loadTip_seasons_head => '季節は多くの地域で3つ';
 
   @override
-  String get loadTip_seasons_thai => 'หน้าฝน nâa fǒn ＝ 雨季';
+  String get loadTip_seasons_thai => 'หน้าฝน nâa-fǒn ＝ 雨季';
 
   @override
   String get loadTip_seasons_point => '暑季・雨季・涼季';
@@ -2768,19 +2772,19 @@ class L10nJa extends L10n {
   String get loadTip_convenience_head => 'コンビニのレジで聞かれる';
 
   @override
-  String get loadTip_convenience_thai => 'รับถุงไหม ráp thǔng mǎi\n＝ 袋いりますか？';
+  String get loadTip_convenience_thai => 'รับถุงไหม ráp-thǔng-mǎi\n＝ 袋いりますか？';
 
   @override
-  String get loadTip_convenience_point => 'เอา ao（いる）／ไม่เอา mâi ao（いらない）';
+  String get loadTip_convenience_point => 'เอา aw（いる）／ไม่เอา mâi-aw（いらない）';
 
   @override
   String get loadTip_khopJai_head => '年下への「ありがとう」';
 
   @override
-  String get loadTip_khopJai_thai => 'ขอบใจ khɔ̀ɔp jai';
+  String get loadTip_khopJai_thai => 'ขอบใจ khɔ̀ɔp-jai';
 
   @override
-  String get loadTip_khopJai_point => '迷ったら ขอบคุณ khɔ̀ɔp khun';
+  String get loadTip_khopJai_point => '迷ったら ขอบคุณ khɔ̀ɔp-khun';
 
   @override
   String get loadTip_paaLung_head => '知らない年上も「おじさん・おばさん」';
@@ -2792,30 +2796,30 @@ class L10nJa extends L10n {
   String get loadTip_paaLung_point => '屋台の店主にもよく使う';
 
   @override
-  String get loadTip_rorHan_head => 'รร は短い a';
+  String get loadTip_rorHan_head => 'รร は「ア」か「アン」と読む';
 
   @override
-  String get loadTip_rorHan_thai => 'กรรม kam ＝ 業（カルマ）';
+  String get loadTip_rorHan_thai => 'กรรม kam 業\nกรรไกร kan-krai はさみ';
 
   @override
-  String get loadTip_rorHan_point => '末子音がなければ an（บรร ban）';
+  String get loadTip_rorHan_point => '直後に子音あり→a／なければ an';
 
   @override
-  String get loadTip_weddingCongrats_head => '結婚式でかける一言';
+  String get loadTip_weddingCongrats_head => '結婚式で「お幸せに」';
 
   @override
   String get loadTip_weddingCongrats_thai =>
-      'ยินดีด้วยนะ yin-dii dûai ná\n＝ おめでとう';
+      'ขอให้มีความสุขนะ khɔ̌ɔ-hâi-mii-khwaam-sùk-ná\n＝ お幸せに';
 
   @override
-  String get loadTip_weddingCongrats_point => 'ขอให้ khɔ̌ɔ hâi を付けると祝福の言葉に';
+  String get loadTip_weddingCongrats_point => 'ขอให้ khɔ̌ɔ-hâi＋願い で「〜しますように」';
 
   @override
   String get loadTip_condolence_head => 'お葬式で遺族にかける一言';
 
   @override
   String get loadTip_condolence_thai =>
-      'เสียใจด้วยนะ sǐa-jai dûai ná\n＝ ご愁傷さまです';
+      'เสียใจด้วยนะ sǐia-jai-dûuai-ná\n＝ ご愁傷さまです';
 
   @override
   String get loadTip_condolence_point => '親しい相手ならこれで伝わる';
@@ -2825,7 +2829,7 @@ class L10nJa extends L10n {
 
   @override
   String get loadTip_babyNaaKliat_thai =>
-      'น่าเกลียดน่าชัง\nnâa-klìat nâa-chang';
+      'น่าเกลียดน่าชัง\nnâa-klìiat-nâa-chang';
 
   @override
   String get loadTip_babyNaaKliat_point => '直訳は「醜くて憎らしい」';
@@ -2835,23 +2839,24 @@ class L10nJa extends L10n {
 
   @override
   String get loadTip_elderBlessing_thai =>
-      'ขอให้อายุยืน khɔ̌ɔ hâi aa-yú yʉʉn\n＝ 長生きしてね';
+      'ขอให้อายุยืน khɔ̌ɔ-hâi-aa-yú-yʉʉn\n＝ 長生きしてね';
 
   @override
-  String get loadTip_elderBlessing_point => '「いつまでもお元気で」と続ける';
+  String get loadTip_elderBlessing_point =>
+      '続けて ขอให้แข็งแรง khɔ̌ɔ-hâi-khɛ̌ng-rɛɛng ＝ 元気でいてね';
 
   @override
   String get loadTip_newHouse_head => '新築祝いの一言';
 
   @override
   String get loadTip_newHouse_thai =>
-      'อยู่เย็นเป็นสุข yùu yen pen sùk\n＝ 穏やかに幸せに';
+      'อยู่เย็นเป็นสุข yùu-yen-pen-sùk\n＝ 穏やかに幸せに';
 
   @override
   String get loadTip_newHouse_point => 'เย็น yen は「涼しい」で「穏やか」';
 
   @override
-  String get loadTip_anumodana_head => '人の徳積みを一緒に喜ぶ';
+  String get loadTip_anumodana_head => '「アーメン」のようなタイの一言';
 
   @override
   String get loadTip_anumodana_thai => 'สาธุ sǎa-thú ＝ 善きかな';
