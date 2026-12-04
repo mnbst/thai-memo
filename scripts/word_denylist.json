@@ -1,7 +1,7 @@
 {
   "_comment": "静的コーパスの key_word から外す語。freq_rank は字幕コーパス由来で、日常タイ語学習に使えない語を含む。functions/go/internal/uvm/excluded.go は稼働中サービスの台帳で『実測で壊れた語だけ』という方針なので分けてある。cmd/corpus が読む。 分類ごとの _strip_freq_rank が true のものは、稼働中サービスが読む freq_rank からも strip_denylist.py で落とす（語として成立していない語だけ）。",
   "royal": {
-    "_reason": "王室・宮廷語。タイでは刑法112条の対象になりうる話題で、LLM生成文を固定して配布する形にはできない。日常会話語でもない。",
+    "_reason": "王室・宮廷語。タイでは刑法112条の対象になりうる話題で、LLM生成文を固定して配布する形にはできない。日常会話語でもない。2026-12-04 から、うち39語は手書き・Codex確認済みのプール文だけで出題する（uvm.IsPoolOnlyTargetWord。LLM では作らない）。",
     "words": [
       "กร",
       "กระหม่อม",

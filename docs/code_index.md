@@ -734,6 +734,9 @@ functions/go/sentence_audit_test.go
 functions/go/internal/sentence/produce_check_test.go
 生成直後の品質判定（QualityCheck）のテスト。1文1回だけ判定・不合格は作り直さずセットから外す・判定失敗時は元の文・バンク由来は判定しない。
 
+functions/go/internal/sentence/produce_poolonly_test.go
+在庫だけの語（王室の語、uvm.IsPoolOnlyTargetWord）を在庫切れで LLM に回さず、別の語を引き直してセットを埋めるテスト。
+
 functions/go/internal/sentence/reuse.go
 未出語だけで例文を作る版（UsesUnseenOnly）で、最低2本に足りないぶんを本人の既出例文（帯の既出語を P の小さい順）で埋める。LLM を呼ばない。出し直しは新しい doc を作り、同じ本文の元 doc に削除印を付けて置き換える（配信は読まれてから）。
 
@@ -1366,6 +1369,9 @@ docs/scene_gap_words.json
 
 docs/pool_fix_log.md
 prod 例文プールを手で直した（削除・訳・空白）・見送った履歴。
+
+docs/formal_borderline.json
+語クラス formal（書き言葉・改まった場の語）に入れるか判断が分かれた語と、会話文を生成して確かめた判定結果。
 
 ---
 
