@@ -11,6 +11,7 @@ name: Post Daily Sentence to X
 # platform=tiktok は投稿せず、日本語の例文の縦動画（9:16）を1本作って Google Drive に置く（tiktok ジョブ。
 # 枠は Terraform の tiktok_daily）。WIF がこのファイルに限られるので、ワークフローは分けずにジョブで分ける。
 # platform=youtube は日本語の例文の縦動画を YouTube Shorts に出す（X と別の文。枠は Terraform の youtube_post_slots）。
+# kind=study は Tips かガイド（日替わり）。YouTube は Tips・ガイドのカード画像を数秒の静止画動画にして出す。
 
 on:
   # 毎朝 07:00 JST に Cloud Scheduler（terraform/main.tf の post_daily_x）が
@@ -30,9 +31,9 @@ on:
         type: string
         default: ''
       kind:
-        description: '出すもの（sentence: 例文 / tip: Tips / guide: ガイド / feature: 機能紹介）'
+        description: '出すもの（sentence: 例文 / tip: Tips / guide: ガイド / study: Tips かガイド（日替わり） / feature: 機能紹介）'
         type: choice
-        options: [sentence, tip, guide, feature]
+        options: [sentence, tip, guide, study, feature]
         default: sentence
       platform:
         description: '投稿先（x / youtube: Shorts / tiktok: Drive に日本語の例文動画を置くだけ）'
@@ -81,9 +82,9 @@ jobs:
           echo "lang=$LANG_CODE は例文の X 投稿だけ（kind=$KIND platform=$PLATFORM）"
           exit 1
       - name: Check inputs (YouTube)
-        if: env.PLATFORM == 'youtube' && env.KIND != 'sentence'
+        if: env.PLATFORM == 'youtube' && env.KIND == 'feature'
         run: |
-          echo "YouTube は例文の動画だけ（kind=$KIND）"
+          echo "YouTube は例文と Tips・ガイドだけ（kind=$KIND）"
           exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
@@ -135,7 +136,7 @@ jobs:
         run: |
           flutter pub get
           pip install -r tools/x_post/requirements.txt
-          if [ "$KIND" = sentence ]; then
+          if [ "$KIND" = sentence ] || [ "$PLATFORM" = youtube ]; then
             sudo apt-get update && sudo apt-get install -y ffmpeg
           fi
 
@@ -169,6 +170,7 @@ jobs:
         run: python tools/x_post/build_quiz.py --out "$OUT_DIR" || true
 
       - name: Pick tip or guide
+        id: study
         if: env.KIND != 'sentence'
         # X の鍵は、同じ種類の過去の投稿の反応を引くのに使う。
         env:
@@ -176,15 +178,21 @@ jobs:
           X_API_SECRET: ${{ steps.secrets.outputs.X_API_SECRET }}
           X_ACCESS_TOKEN: ${{ steps.secrets.outputs.X_ACCESS_TOKEN }}
           X_ACCESS_TOKEN_SECRET: ${{ steps.secrets.outputs.X_ACCESS_TOKEN_SECRET }}
+        # study は Tips とガイドを日替わりに（TikTok と逆の日にして、毎日どちらも出す）。
         run: |
+          STUDY_KIND=$KIND
+          if [ "$KIND" = study ]; then
+            STUDY_KIND=guide; [ $(( 10#$(TZ=$POST_TZ date +%j) % 2 )) = 1 ] && STUDY_KIND=tip
+          fi
+          echo "kind=$STUDY_KIND" >> "$GITHUB_OUTPUT"
           python tools/x_post/pick_study_post.py \
-            --project "$GCP_PROJECT" --out "$OUT_DIR" --kind "$KIND" \
+            --project "$GCP_PROJECT" --out "$OUT_DIR" --kind "$STUDY_KIND" \
             --platform "$PLATFORM"
 
       # ガイドはアプリのガイド画面から、該当する欄（Card）だけを切り出して貼る。
       # 描けなくても本文だけで出す。
       - name: Render guide section
-        if: env.KIND == 'guide'
+        if: env.KIND == 'guide' && env.PLATFORM != 'youtube'
         continue-on-error: true
         run: |
           set -a; . "$OUT_DIR/guide_shot.env"; set +a
@@ -202,9 +210,9 @@ jobs:
             --sentence "$OUT_DIR/sentence.json" --out "$OUT_DIR"
 
       # BGM（GCS の x_post/bgm/ から1曲）。取れなければ BGM なしで作る。
-      # X は BGM を付けない（取らなければ build_video.py が BGM なしで作る）。
+      # BGM を付けるのは YouTube だけ（X・TikTok は付けない）。
       - name: Fetch BGM
-        if: env.KIND == 'sentence' && env.PLATFORM != 'x'
+        if: env.PLATFORM == 'youtube'
         env:
           SLOT: ${{ inputs.slot }}
         run: |
@@ -230,12 +238,26 @@ jobs:
           python tools/x_post/build_video.py --out "$OUT_DIR" \
             --frames "$OUT_DIR/video_$FORMAT" --format "$FORMAT" --bgm "$OUT_DIR/bgm.mp3"
 
+      # YouTube の Tips・ガイド: TikTok と同じカード画像を、読み切れる尺の静止画動画にする。
+      - name: Render card video
+        if: env.KIND != 'sentence' && env.PLATFORM == 'youtube'
+        run: |
+          LABEL=Tips; [ "${{ steps.study.outputs.kind }}" = guide ] && LABEL=Guide
+          flutter test test/screenshots/tip_card_screenshot.dart \
+            --dart-define=TIP_TEXT="$OUT_DIR/text.txt" \
+            --dart-define=TIP_OUT="$OUT_DIR/card.png" \
+            --dart-define=TIP_LABEL=$LABEL \
+            --dart-define=X_POST_LANG=$LANG_CODE
+          python tools/x_post/build_card_video.py --card "$OUT_DIR/card.png" \
+            --text "$OUT_DIR/text.txt" --out "$OUT_DIR/post.mp4" --bgm "$OUT_DIR/bgm.mp3"
+
       - name: Upload media as artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ env.PLATFORM }}-${{ env.LANG_CODE }}-post-media
           path: |
             ${{ env.OUT_DIR }}/image_*.png
+            ${{ env.OUT_DIR }}/card.png
             ${{ env.OUT_DIR }}/post.mp4
             ${{ env.OUT_DIR }}/text.txt
           retention-days: 7

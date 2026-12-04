@@ -1,4 +1,4 @@
-"""例文の縦動画を YouTube Shorts に出し、投稿済みを x_post/youtube/posted.json に記録する。
+"""例文の縦動画（または Tips・ガイドのカード動画）を YouTube Shorts に出し、投稿済みを x_post/youtube/posted.json に記録する。
 
 鍵は環境変数 YOUTUBE_UPLOAD（secret `youtube-upload` の JSON。issue_youtube_token.py が作る）。
 縦（9:16）で3分以内の動画は Shorts として扱われる。タイトルに #Shorts も付ける。
@@ -97,6 +97,16 @@ def build_title(text: str, thai: str) -> str:
     return f"今日のタイ語{tail}"
 
 
+def build_study_title(text: str) -> str:
+    """Tips・ガイドは本文の1段落目（見出し）をタイトルにする。"""
+    tail = " #タイ語 #Shorts"
+    head = text.strip().split("\n\n")[0].replace("\n", " ").strip()
+    limit = TITLE_LIMIT - len(tail)
+    if len(head) > limit:
+        head = head[: limit - 1] + "…"
+    return (head or "タイ語のコツ") + tail
+
+
 def build_description(text: str) -> str:
     """X と同じ本文（タイ語・読み・訳）のあとにアプリの案内を足す。"""
     lines = text.splitlines()
@@ -164,13 +174,17 @@ def main() -> int:
     out = Path(args.out)
     text = (out / "text.txt").read_text(encoding="utf-8")
     key = (out / "key.txt").read_text(encoding="utf-8").strip()
-    sentence = json.loads((out / "sentence.json").read_text(encoding="utf-8"))
+    # Tips・ガイドには sentence.json が無い。
+    sentence_file = out / "sentence.json"
+    sentence = (json.loads(sentence_file.read_text(encoding="utf-8"))
+                if sentence_file.exists() else None)
     video = out / "post.mp4"
     if not video.exists():
         print("post.mp4 が無いので出さない", file=sys.stderr)
         return 1
 
-    title = build_title(text, sentence.get("thai_text", ""))
+    title = (build_title(text, sentence.get("thai_text", "")) if sentence
+             else build_study_title(text))
     description = build_description(text)
     if args.dry_run:
         print(f"--- title\n{title}\n--- description\n{description}")
