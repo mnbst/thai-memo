@@ -1708,7 +1708,7 @@ class L10nEn extends L10n {
 
   @override
   String pronunciationSegmentVowelUe(String word) {
-    return 'For the vowel in \"$word\", say \"oo\" while keeping your lips stretched sideways, never pushed forward (ʉ).';
+    return 'For the vowel in \"$word\", shape your mouth for \"ee,\" then say \"oo\" (ʉ).';
   }
 
   @override
@@ -3514,7 +3514,7 @@ class L10nEn extends L10n {
 
   @override
   String get pronSymbolsDescs =>
-      'ɛ is an open \"e\" as in \"bed\"; ɔ is an open \"o\" as in \"law\"|Said with rounded lips, as in \"go\" and \"too\"|\"u\" said with spread lips, not rounded|A relaxed sound like the \"u\" in \"fur\", without the r|A doubled vowel is long|k has no puff of air and often sounds close to \"g\"; kh has a strong puff|With h, a strong puff of air. t and p have none|\"ng\" as in \"sing\". It can start a word|Tones: no mark is mid, à low, â falling, á high, ǎ rising';
+      'ɛ is an open \"e\" as in \"bed\"; ɔ is an open \"o\" as in \"law\"|Said with rounded lips, as in \"go\" and \"too\"|Shape your mouth for \"ee,\" then say \"oo\"|A relaxed sound like the \"u\" in \"fur\", without the r|A doubled vowel is long|k has no puff of air and often sounds close to \"g\"; kh has a strong puff|With h, a strong puff of air. t and p have none|\"ng\" as in \"sing\". It can start a word|Tones: no mark is mid, à low, â falling, á high, ǎ rising';
 
   @override
   String get pronAspTitle => 'With or without a puff of air';
@@ -3546,7 +3546,7 @@ class L10nEn extends L10n {
 
   @override
   String get pronVowelBody =>
-      'e/ɛ, o/ɔ and u/ʉ are different vowels. Open your mouth wide for ɛ and ɔ, and keep your lips spread for ʉ.';
+      'e/ɛ, o/ɔ and u/ʉ are different vowels. Open your mouth wide for ɛ and ɔ, and for ʉ, shape your mouth for \"ee,\" then say \"oo.\"';
 
   @override
   String get pronVowelMeanings =>
@@ -3900,7 +3900,7 @@ class L10nEn extends L10n {
 
   @override
   String get tipQuizP6Choices =>
-      '“oo” said with spread lips|“oo” said with rounded lips|“ee” followed by “oo”|A nasal “oo”';
+      '“oo” said with your mouth shaped for “ee”|“oo” said with rounded lips|“ee” followed by “oo”|A nasal “oo”';
 
   @override
   String get tipQuizP7Question => 'How do you pronounce final k and t?';

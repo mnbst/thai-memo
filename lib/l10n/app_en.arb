@@ -858,7 +858,7 @@
       }
     }
   },
-  "pronunciationSegmentVowelUe": "For the vowel in \"{word}\", say \"oo\" while keeping your lips stretched sideways, never pushed forward (ʉ).",
+  "pronunciationSegmentVowelUe": "For the vowel in \"{word}\", shape your mouth for \"ee,\" then say \"oo\" (ʉ).",
   "@pronunciationSegmentVowelUe": {
     "placeholders": {
       "word": {
@@ -1593,7 +1593,7 @@
   "pronGuideIntro": "The app's readings are romanization with a few extra symbols. Learn the sounds behind them here. Tones are covered in the tone guide.",
   "pronSymbolsTitle": "Reading symbols",
   "pronSymbolsBody": "Only the symbols that read differently from plain romanization.",
-  "pronSymbolsDescs": "ɛ is an open \"e\" as in \"bed\"; ɔ is an open \"o\" as in \"law\"|Said with rounded lips, as in \"go\" and \"too\"|\"u\" said with spread lips, not rounded|A relaxed sound like the \"u\" in \"fur\", without the r|A doubled vowel is long|k has no puff of air and often sounds close to \"g\"; kh has a strong puff|With h, a strong puff of air. t and p have none|\"ng\" as in \"sing\". It can start a word|Tones: no mark is mid, à low, â falling, á high, ǎ rising",
+  "pronSymbolsDescs": "ɛ is an open \"e\" as in \"bed\"; ɔ is an open \"o\" as in \"law\"|Said with rounded lips, as in \"go\" and \"too\"|Shape your mouth for \"ee,\" then say \"oo\"|A relaxed sound like the \"u\" in \"fur\", without the r|A doubled vowel is long|k has no puff of air and often sounds close to \"g\"; kh has a strong puff|With h, a strong puff of air. t and p have none|\"ng\" as in \"sing\". It can start a word|Tones: no mark is mid, à low, â falling, á high, ǎ rising",
   "pronAspTitle": "With or without a puff of air",
   "pronAspBody": "kh, th, ph and ch have a strong puff of air; k, t, p and j have none, like the p in \"spin\" or the t in \"stop\". In Thai this difference changes the word.",
   "pronAspMeanings": "chicken|egg|eye|to apply|to throw|to take along",
@@ -1602,7 +1602,7 @@
   "pronLengthBody": "A doubled vowel such as aa or ii is long. Length alone can change the word.",
   "pronLengthMeanings": "to enter|rice|he/she|white",
   "pronVowelTitle": "Telling similar vowels apart",
-  "pronVowelBody": "e/ɛ, o/ɔ and u/ʉ are different vowels. Open your mouth wide for ɛ and ɔ, and keep your lips spread for ʉ.",
+  "pronVowelBody": "e/ɛ, o/ɔ and u/ʉ are different vowels. Open your mouth wide for ɛ and ɔ, and for ʉ, shape your mouth for \"ee,\" then say \"oo.\"",
   "pronVowelMeanings": "child|sunshine|table|room|to look|hand|money|to walk",
   "pronFinalTitle": "Final k, t, p are not released",
   "pronFinalBody": "At the end of a word, k, t and p are stopped without releasing air. Also keep n and ng apart.",
@@ -1724,7 +1724,7 @@
   "tipQuizP5Question": "What kind of sound is the ɛ in “sunlight”?",
   "tipQuizP5Choices": "An open “e” with the mouth wide|An “e” with rounded lips|A sound close to “ee”|A nasal “e”",
   "tipQuizP6Question": "What kind of sound is the ʉ in “hand”?",
-  "tipQuizP6Choices": "“oo” said with spread lips|“oo” said with rounded lips|“ee” followed by “oo”|A nasal “oo”",
+  "tipQuizP6Choices": "“oo” said with your mouth shaped for “ee”|“oo” said with rounded lips|“ee” followed by “oo”|A nasal “oo”",
   "tipQuizP7Question": "How do you pronounce final k and t?",
   "tipQuizP7Choices": "Stop without releasing or adding a vowel|Release them clearly with a vowel|Voice them like g and d|Hold them longer",
   "tipQuizP8Question": "“Plate” and “pale”: what distinguishes the two words?",

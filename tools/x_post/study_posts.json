@@ -22,12 +22,12 @@
   {
     "id": "guide_pron_vowels",
     "kind": "guide",
-    "text": "日本人には同じに聞こえる母音3組👂\n\ne／ɛ　เด็ก dèk 子ども／แดด dɛ̀ɛt 日差し\no／ɔ　โต๊ะ tó 机／ห้อง hɔ̂ng 部屋\nu／ʉ　ดู duu 見る／มือ mʉʉ 手\n\nɛ・ɔ は口を大きく開け、ʉ は唇を丸めずに「ウ」。",
+    "text": "日本人には同じに聞こえる母音3組👂\n\ne／ɛ　เด็ก dèk 子ども／แดด dɛ̀ɛt 日差し\no／ɔ　โต๊ะ tó 机／ห้อง hɔ̂ng 部屋\nu／ʉ　ดู duu 見る／มือ mʉʉ 手\n\nɛ・ɔ は口を大きく開け、ʉ は口を「イ」の形にして「ウ」。",
     "image": {
       "screen": "pron",
       "from": "似た母音を区別する"
     },
-    "text_en": "Three Thai vowel pairs English speakers often mix up👂\n\ne／ɛ　เด็ก dèk child／แดด dɛ̀ɛt sunshine\no／ɔ　โต๊ะ tó table／ห้อง hɔ̂ng room\nu／ʉ　ดู duu look／มือ mʉʉ hand\n\nOpen your mouth wider for ɛ and ɔ. For ʉ, say \"oo\" with unrounded lips."
+    "text_en": "Three Thai vowel pairs English speakers often mix up👂\n\ne／ɛ　เด็ก dèk child／แดด dɛ̀ɛt sunshine\no／ɔ　โต๊ะ tó table／ห้อง hɔ̂ng room\nu／ʉ　ดู duu look／มือ mʉʉ hand\n\nOpen your mouth wider for ɛ and ɔ. For ʉ, shape your mouth for \"ee,\" then say \"oo.\""
   },
   {
     "id": "guide_pron_final",
@@ -262,12 +262,12 @@
   {
     "id": "guide_pron_symbols",
     "kind": "guide",
-    "text": "タイ語の読みで、ローマ字どおりに読むと外れる記号🔤\n\nɛ 口を大きく開けた「エ」\nɔ 口を丸く開けた「オ」\nʉ 口を横に引いた「ウ」\nə 力の抜けた「ウ」と「ア」の間\naa 同じ母音が2つなら長くのばす\n\nこれだけ押さえれば、読みの表記はほぼ読めます。",
+    "text": "タイ語の読みで、ローマ字どおりに読むと外れる記号🔤\n\nɛ 口を大きく開けた「エ」\nɔ 口を丸く開けた「オ」\nʉ 口を「イ」の形にして「ウ」\nə 力の抜けた「ウ」と「ア」の間\naa 同じ母音が2つなら長くのばす\n\nこれだけ押さえれば、読みの表記はほぼ読めます。",
     "image": {
       "screen": "pron",
       "from": "読みの記号"
     },
-    "text_en": "Romanized Thai has a few symbols English readers often misread🔤\n\nɛ an open \"e\" as in \"bed\"\nɔ an open \"o\" as in \"law\"\nʉ \"oo\" with your lips spread\nə a relaxed sound between \"uh\" and \"oo\"\naa a doubled vowel is held longer\n\nLearn these and you can read almost any transcription."
+    "text_en": "Romanized Thai has a few symbols English readers often misread🔤\n\nɛ an open \"e\" as in \"bed\"\nɔ an open \"o\" as in \"law\"\nʉ shape your mouth for \"ee,\" then say \"oo\"\nə a relaxed sound between \"uh\" and \"oo\"\naa a doubled vowel is held longer\n\nLearn these and you can read almost any transcription."
   },
   {
     "id": "guide_tone_syllables",
@@ -507,8 +507,8 @@
   {
     "id": "tip_uea_vowel",
     "kind": "tip",
-    "text": "日本人が一番苦手なタイ語の母音、เอือ ʉa🌀\n\nเมือง mʉang 街・国\nเรือ rʉa 船\nเสือ sʉ̌a 虎\n\n唇を丸めずに「ウ」と言ってから「ア」へ。",
-    "text_en": "One of the trickiest Thai vowels for English speakers: เอือ ʉa🌀\n\nเมือง mʉang city／country\nเรือ rʉa boat\nเสือ sʉ̌a tiger\n\nStart with an \"oo\" sound without rounding your lips, then glide into \"ah.\""
+    "text": "日本人が一番苦手なタイ語の母音、เอือ ʉa🌀\n\nเมือง mʉang 街・国\nเรือ rʉa 船\nเสือ sʉ̌a 虎\n\n口を「イ」の形にして「ウ」と言ってから「ア」へ。",
+    "text_en": "One of the trickiest Thai vowels for English speakers: เอือ ʉa🌀\n\nเมือง mʉang city／country\nเรือ rʉa boat\nเสือ sʉ̌a tiger\n\nShape your mouth for \"ee,\" say \"oo,\" then glide into \"ah.\""
   },
   {
     "id": "tip_tha",
