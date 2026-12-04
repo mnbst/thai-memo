@@ -17,6 +17,7 @@ func TestSegmentSyllablesStranded(t *testing.T) {
 		"แอคเคานต์":    "แอค|เคานต์",
 		"การเรียนภาษา": "การ|เรียน|ภา|ษา",
 		"เป็นอะไร":     "เป็น|อะ|ไร",
+		"อัปสกิล":      "อัป|สกิล",
 	}
 	for w, want := range cases {
 		got, err := SegmentSyllables(w)

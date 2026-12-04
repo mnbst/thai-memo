@@ -141,6 +141,7 @@ var pronunciationOverrides = map[string]string{
 	"เหอะ":           "hə̀",
 	"เนอะ":           "nə́",
 	"แคชเชียร์":      "khɛ́t-chiia",
+	"อัปสกิล":        "àp-sà-kin",
 	"เอ้ย":           "ə̂əi",
 	"โอ้ย":           "ôoi",
 	"อืมม":           "ʉʉm",
