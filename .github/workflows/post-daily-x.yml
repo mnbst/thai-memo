@@ -342,13 +342,7 @@ jobs:
           python tools/x_post/synth_tts.py \
             --sentence "$OUT_DIR/sentence.json" --out "$OUT_DIR"
 
-      - name: Fetch BGM
-        env:
-          SLOT: ${{ inputs.slot }}
-        run: |
-          python tools/x_post/fetch_bgm.py --project "$GCP_PROJECT" \
-            --seed "$(date -u +%F)-$SLOT-tiktok-$TIKTOK_LANG" --out "$OUT_DIR/bgm.mp3"
-
+      # TikTok は BGM を付けない。
       - name: Render video
         run: |
           AUDIO_MS=$(ffprobe -v error -show_entries format=duration \
@@ -361,7 +355,7 @@ jobs:
             --dart-define=X_POST_AUDIO_MS=$AUDIO_MS \
             --dart-define=X_POST_LANG=$TIKTOK_LANG
           python tools/x_post/build_video.py --out "$OUT_DIR" \
-            --frames "$OUT_DIR/video_tiktok" --format tiktok --bgm "$OUT_DIR/bgm.mp3"
+            --frames "$OUT_DIR/video_tiktok" --format tiktok
 
       # Tips かガイドを1日おきに交互に。作れなくても例文の動画は置く。
       - name: Pick and render tip or guide
