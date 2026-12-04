@@ -1,327 +1,568 @@
-import 'dart:ui';
-
 import '../../l10n/app_localizations.dart';
-import 'pronunciation_guide_sections.dart';
-import 'word_order_rules.dart';
 
-// =============================================================================
-// loading_tips.dart
-// 例文生成中のローディング画面に表示する「タイ語ミニ知識」のデータ定義。
-//
-// Gemini AIによる例文生成は数秒〜数十秒かかるため、待ち時間を有効活用して
-// タイ語の母音・子音・声調・数字・日常表現・文化に関するTipsをランダム表示する。
-// 各ガイド（語順・発音・声調・タイ文字・使い方の「続けるためのコツ」）の内容も
-// ガイドの文言からそのまま組み立てて混ぜる。ガイドと重なる固有Tipsは持たない。
-// ユーザーは例文生成を待つ間にタイ語の基礎知識を自然に学べる仕組みになっている。
-//
-// 各Tipはカテゴリ（母音/子音/声調/数字/日常表現/文化）、タイトル、
-// 解説テキスト、具体例（任意）で構成される。
-// =============================================================================
+// 読み込み中に出す Tips。X に投稿している Tips（tools/x_post/study_posts.json
+// の kind=tip）を、2秒で要点がつかめる3行（見出し・タイ語・要点）に縮めたもの。
+// 文言は lib/l10n/app_*.arb の loadTip_* にある。X 側の説明を直したら揃える。
 
-/// ローディング画面に表示する1件分のTipsデータを保持するクラス。
-///
-/// 例文生成の待ち時間中に、タイ語学習に役立つミニ知識を表示するために使用する。
+/// 1件分の Tips。
 class LoadingTip {
-  /// Tipsのカテゴリ（例: 母音, 子音, 声調, 数字, 日常表現, 文化）
-  final String category;
-
-  /// Tipsのタイトル（簡潔な見出し）
-  final String title;
-
-  /// Tipsの解説テキスト（詳しい説明）
-  final String content;
-
-  /// 具体的な用例（任意。タイ語とユーザーの母語訳を含む）
-  final String? example;
-
-  /// [LoadingTip] のコンストラクタ。
-  /// [category]、[title]、[content] は必須、[example] は任意。
   const LoadingTip({
-    required this.category,
-    required this.title,
-    required this.content,
-    this.example,
+    required this.emoji,
+    required this.head,
+    required this.thai,
+    required this.point,
   });
+
+  final String emoji;
+
+  /// 何の話か（1行）。
+  final String head;
+
+  /// タイ語と読み（と訳）。改行で行を分けることがある。
+  final String thai;
+
+  /// 要点（1行）。
+  final String point;
 }
 
-/// ローディングTipsの全データを管理する定数クラス。
-///
-/// [all] リストに全Tipsを保持し、ローディング画面からランダムに1件を
-/// 取得して表示する。カテゴリは以下の通り:
-///   - 母音: タイ語の短母音・長母音・複合母音の読み方
-///   - 文化: タイの挨拶・寺院・祭りなどの文化習慣
-///   - 声調: タイ語の5つの声調と声調記号の解説
-///   - 子音: タイ語44文字の子音の分類と発音ルール
-///   - 数字: タイ数字の読み方と類別詞
-///   - 日常表現: 日常会話で頻出するフレーズ
-///   - 文法: 語順ガイドの各項目（word_order_rules.dart から組み立てる）
-///   - 発音: 発音ガイドの各節（pronunciation_guide_sections.dart から組み立てる）
-///   - 文字: タイ文字ガイドの各説明
 class LoadingTips {
-  /// インスタンス化を禁止するプライベートコンストラクタ
   LoadingTips._();
 
-  /// Tipsの件数。表示順を決めるだけなら文言を解決する必要はない。
-  static final int count = all(lookupL10n(const Locale('ja'))).length;
+  /// 件数。表示順を決めるだけなら文言を解決する必要はない。
+  static const int count = 88;
 
   /// 添字で1件だけ解決する。
   static LoadingTip at(L10n l10n, int index) => all(l10n)[index];
 
-  /// 全Tipsデータ。文言は言語設定に追従するため、定数ではなく都度組み立てる。
+  /// 全件。文言は言語設定に追従するため、定数ではなく都度組み立てる。
   static List<LoadingTip> all(L10n l10n) => [
         LoadingTip(
-          category: l10n.tipCatVowel,
-          title: l10n.tip_vowelUea_title,
-          content: l10n.tip_vowelUea_content,
-          example: l10n.tip_vowelUea_example,
+          emoji: '😇',
+          head: l10n.loadTip_toneSuay_head,
+          thai: l10n.loadTip_toneSuay_thai,
+          point: l10n.loadTip_toneSuay_point,
         ),
         LoadingTip(
-          category: l10n.tipCatVowel,
-          title: l10n.tip_vowelIa_title,
-          content: l10n.tip_vowelIa_content,
-          example: l10n.tip_vowelIa_example,
+          emoji: '🙏',
+          head: l10n.loadTip_maiPenRai_head,
+          thai: l10n.loadTip_maiPenRai_thai,
+          point: l10n.loadTip_maiPenRai_point,
         ),
         LoadingTip(
-          category: l10n.tipCatVowel,
-          title: l10n.tip_vowelUa_title,
-          content: l10n.tip_vowelUa_content,
-          example: l10n.tip_vowelUa_example,
+          emoji: '🤫',
+          head: l10n.loadTip_silentMark_head,
+          thai: l10n.loadTip_silentMark_thai,
+          point: l10n.loadTip_silentMark_point,
         ),
         LoadingTip(
-          category: l10n.tipCatVowel,
-          title: l10n.tip_vowelAw_title,
-          content: l10n.tip_vowelAw_content,
-          example: l10n.tip_vowelAw_example,
+          emoji: '🔢',
+          head: l10n.loadTip_number11_head,
+          thai: l10n.loadTip_number11_thai,
+          point: l10n.loadTip_number11_point,
         ),
         LoadingTip(
-          category: l10n.tipCatVowel,
-          title: l10n.tip_vowelAi_title,
-          content: l10n.tip_vowelAi_content,
-          example: l10n.tip_vowelAi_example,
+          emoji: '📏',
+          head: l10n.loadTip_classifier_head,
+          thai: l10n.loadTip_classifier_thai,
+          point: l10n.loadTip_classifier_point,
         ),
         LoadingTip(
-          category: l10n.tipCatCulture,
-          title: l10n.tip_cultureWai_title,
-          content: l10n.tip_cultureWai_content,
+          emoji: '🛍',
+          head: l10n.loadTip_price_head,
+          thai: l10n.loadTip_price_thai,
+          point: l10n.loadTip_price_point,
         ),
         LoadingTip(
-          category: l10n.tipCatCulture,
-          title: l10n.tip_cultureTemple_title,
-          content: l10n.tip_cultureTemple_content,
+          emoji: '🙏',
+          head: l10n.loadTip_wai_head,
+          thai: l10n.loadTip_wai_thai,
+          point: l10n.loadTip_wai_point,
         ),
         LoadingTip(
-          category: l10n.tipCatCulture,
-          title: l10n.tip_cultureSongkran_title,
-          content: l10n.tip_cultureSongkran_content,
+          emoji: '🤔',
+          head: l10n.loadTip_finalEight_head,
+          thai: l10n.loadTip_finalEight_thai,
+          point: l10n.loadTip_finalEight_point,
         ),
         LoadingTip(
-          category: l10n.tipCatCulture,
-          title: l10n.tip_cultureLoyKrathong_title,
-          content: l10n.tip_cultureLoyKrathong_content,
+          emoji: '👫',
+          head: l10n.loadTip_pronoun_head,
+          thai: l10n.loadTip_pronoun_thai,
+          point: l10n.loadTip_pronoun_point,
         ),
         LoadingTip(
-          category: l10n.tipCatCulture,
-          title: l10n.tip_cultureEating_title,
-          content: l10n.tip_cultureEating_content,
+          emoji: '⚠️',
+          head: l10n.loadTip_politeEnding_head,
+          thai: l10n.loadTip_politeEnding_thai,
+          point: l10n.loadTip_politeEnding_point,
         ),
         LoadingTip(
-          category: l10n.tipCatCulture,
-          title: l10n.tip_cultureMaiPenRai_title,
-          content: l10n.tip_cultureMaiPenRai_content,
+          emoji: '✍️',
+          head: l10n.loadTip_aiTwoLetters_head,
+          thai: l10n.loadTip_aiTwoLetters_thai,
+          point: l10n.loadTip_aiTwoLetters_point,
         ),
         LoadingTip(
-          category: l10n.tipCatTone,
-          title: l10n.tip_toneMistake_title,
-          content: l10n.tip_toneMistake_content,
+          emoji: '🔢',
+          head: l10n.loadTip_thaiDigits_head,
+          thai: l10n.loadTip_thaiDigits_thai,
+          point: l10n.loadTip_thaiDigits_point,
         ),
         LoadingTip(
-          category: l10n.tipCatTone,
-          title: l10n.tip_toneRelative_title,
-          content: l10n.tip_toneRelative_content,
+          emoji: '🍚',
+          head: l10n.loadTip_kinKhaaw_head,
+          thai: l10n.loadTip_kinKhaaw_thai,
+          point: l10n.loadTip_kinKhaaw_point,
         ),
         LoadingTip(
-          category: l10n.tipCatConsonant,
-          title: l10n.tip_consonant44_title,
-          content: l10n.tip_consonant44_content,
+          emoji: '😋',
+          head: l10n.loadTip_aroi_head,
+          thai: l10n.loadTip_aroi_thai,
+          point: l10n.loadTip_aroi_point,
         ),
         LoadingTip(
-          category: l10n.tipCatConsonant,
-          title: l10n.tip_consonantHigh_title,
-          content: l10n.tip_consonantHigh_content,
+          emoji: '🙇',
+          head: l10n.loadTip_khothot_head,
+          thai: l10n.loadTip_khothot_thai,
+          point: l10n.loadTip_khothot_point,
         ),
         LoadingTip(
-          category: l10n.tipCatConsonant,
-          title: l10n.tip_consonantMid_title,
-          content: l10n.tip_consonantMid_content,
+          emoji: '🙆',
+          head: l10n.loadTip_chaiMai_head,
+          thai: l10n.loadTip_chaiMai_thai,
+          point: l10n.loadTip_chaiMai_point,
         ),
         LoadingTip(
-          category: l10n.tipCatConsonant,
-          title: l10n.tip_consonantLow_title,
-          content: l10n.tip_consonantLow_content,
+          emoji: '🎵',
+          head: l10n.loadTip_maiEkTho_head,
+          thai: l10n.loadTip_maiEkTho_thai,
+          point: l10n.loadTip_maiEkTho_point,
         ),
         LoadingTip(
-          category: l10n.tipCatConsonant,
-          title: l10n.tip_consonantSilent_title,
-          content: l10n.tip_consonantSilent_content,
-          example: l10n.tip_consonantSilent_example,
+          emoji: '🍛',
+          head: l10n.loadTip_eating_head,
+          thai: l10n.loadTip_eating_thai,
+          point: l10n.loadTip_eating_point,
         ),
         LoadingTip(
-          category: l10n.tipCatConsonant,
-          title: l10n.tip_consonantCluster_title,
-          content: l10n.tip_consonantCluster_content,
-          example: l10n.tip_consonantCluster_example,
+          emoji: '🛕',
+          head: l10n.loadTip_temple_head,
+          thai: l10n.loadTip_temple_thai,
+          point: l10n.loadTip_temple_point,
         ),
         LoadingTip(
-          category: l10n.tipCatNumber,
-          title: l10n.tip_numberThai_title,
-          content: l10n.tip_numberThai_content,
+          emoji: '🎉',
+          head: l10n.loadTip_songkran_head,
+          thai: l10n.loadTip_songkran_thai,
+          point: l10n.loadTip_songkran_point,
         ),
         LoadingTip(
-          category: l10n.tipCatNumber,
-          title: l10n.tip_number1to5_title,
-          content: l10n.tip_number1to5_content,
+          emoji: '🏮',
+          head: l10n.loadTip_loyKrathong_head,
+          thai: l10n.loadTip_loyKrathong_thai,
+          point: l10n.loadTip_loyKrathong_point,
         ),
         LoadingTip(
-          category: l10n.tipCatNumber,
-          title: l10n.tip_number6to10_title,
-          content: l10n.tip_number6to10_content,
+          emoji: '🐟',
+          head: l10n.loadTip_cluster_head,
+          thai: l10n.loadTip_cluster_thai,
+          point: l10n.loadTip_cluster_point,
         ),
         LoadingTip(
-          category: l10n.tipCatNumber,
-          title: l10n.tip_number11and21_title,
-          content: l10n.tip_number11and21_content,
+          emoji: '🌀',
+          head: l10n.loadTip_ueaVowel_head,
+          thai: l10n.loadTip_ueaVowel_thai,
+          point: l10n.loadTip_ueaVowel_point,
         ),
         LoadingTip(
-          category: l10n.tipCatNumber,
-          title: l10n.tip_numberBig_title,
-          content: l10n.tip_numberBig_content,
+          emoji: '💬',
+          head: l10n.loadTip_tha_head,
+          thai: l10n.loadTip_tha_thai,
+          point: l10n.loadTip_tha_point,
         ),
         LoadingTip(
-          category: l10n.tipCatNumber,
-          title: l10n.tip_numberPrice_title,
-          content: l10n.tip_numberPrice_content,
-          example: l10n.tip_numberPrice_example,
+          emoji: '😂',
+          head: l10n.loadTip_555_head,
+          thai: l10n.loadTip_555_thai,
+          point: l10n.loadTip_555_point,
         ),
         LoadingTip(
-          category: l10n.tipCatDaily,
-          title: l10n.tip_dailyHello_title,
-          content: l10n.tip_dailyHello_content,
+          emoji: '🔁',
+          head: l10n.loadTip_maiYamok_head,
+          thai: l10n.loadTip_maiYamok_thai,
+          point: l10n.loadTip_maiYamok_point,
         ),
         LoadingTip(
-          category: l10n.tipCatDaily,
-          title: l10n.tip_dailyThanks_title,
-          content: l10n.tip_dailyThanks_content,
+          emoji: '📝',
+          head: l10n.loadTip_noSpaces_head,
+          thai: l10n.loadTip_noSpaces_thai,
+          point: l10n.loadTip_noSpaces_point,
         ),
         LoadingTip(
-          category: l10n.tipCatDaily,
-          title: l10n.tip_dailySorry_title,
-          content: l10n.tip_dailySorry_content,
+          emoji: '🔤',
+          head: l10n.loadTip_finalR_head,
+          thai: l10n.loadTip_finalR_thai,
+          point: l10n.loadTip_finalR_point,
         ),
         LoadingTip(
-          category: l10n.tipCatDaily,
-          title: l10n.tip_dailyYesNo_title,
-          content: l10n.tip_dailyYesNo_content,
-          example: l10n.tip_dailyYesNo_example,
+          emoji: '🐍',
+          head: l10n.loadTip_fourS_head,
+          thai: l10n.loadTip_fourS_thai,
+          point: l10n.loadTip_fourS_point,
         ),
         LoadingTip(
-          category: l10n.tipCatDaily,
-          title: l10n.tip_dailyEat_title,
-          content: l10n.tip_dailyEat_content,
+          emoji: '🙏',
+          head: l10n.loadTip_krengJai_head,
+          thai: l10n.loadTip_krengJai_thai,
+          point: l10n.loadTip_krengJai_point,
         ),
         LoadingTip(
-          category: l10n.tipCatDaily,
-          title: l10n.tip_dailyDelicious_title,
-          content: l10n.tip_dailyDelicious_content,
+          emoji: '👋',
+          head: l10n.loadTip_paiNaiMaa_head,
+          thai: l10n.loadTip_paiNaiMaa_thai,
+          point: l10n.loadTip_paiNaiMaa_point,
         ),
         LoadingTip(
-          category: l10n.tipCatDaily,
-          title: l10n.tip_dailyPronouns_title,
-          content: l10n.tip_dailyPronouns_content,
-          example: l10n.tip_dailyPronouns_example,
+          emoji: '⏳',
+          head: l10n.loadTip_diao_head,
+          thai: l10n.loadTip_diao_thai,
+          point: l10n.loadTip_diao_point,
         ),
         LoadingTip(
-          category: l10n.tipCatStudy,
-          title: l10n.tip_studyThaiOnly_title,
-          content: l10n.tip_studyThaiOnly_content,
+          emoji: '🏷️',
+          head: l10n.loadTip_nickname_head,
+          thai: l10n.loadTip_nickname_thai,
+          point: l10n.loadTip_nickname_point,
         ),
-        ..._guideTips(l10n),
+        LoadingTip(
+          emoji: '📅',
+          head: l10n.loadTip_buddhistYear_head,
+          thai: l10n.loadTip_buddhistYear_thai,
+          point: l10n.loadTip_buddhistYear_point,
+        ),
+        LoadingTip(
+          emoji: '🕰️',
+          head: l10n.loadTip_thaiTime_head,
+          thai: l10n.loadTip_thaiTime_thai,
+          point: l10n.loadTip_thaiTime_point,
+        ),
+        LoadingTip(
+          emoji: '🤔',
+          head: l10n.loadTip_rue_head,
+          thai: l10n.loadTip_rue_thai,
+          point: l10n.loadTip_rue_point,
+        ),
+        LoadingTip(
+          emoji: '🫙',
+          head: l10n.loadTip_oAng_head,
+          thai: l10n.loadTip_oAng_thai,
+          point: l10n.loadTip_oAng_point,
+        ),
+        LoadingTip(
+          emoji: '👀',
+          head: l10n.loadTip_similarLetters_head,
+          thai: l10n.loadTip_similarLetters_thai,
+          point: l10n.loadTip_similarLetters_point,
+        ),
+        LoadingTip(
+          emoji: '🐶',
+          head: l10n.loadTip_hoNam_head,
+          thai: l10n.loadTip_hoNam_thai,
+          point: l10n.loadTip_hoNam_point,
+        ),
+        LoadingTip(
+          emoji: '4️⃣',
+          head: l10n.loadTip_oNam_head,
+          thai: l10n.loadTip_oNam_thai,
+          point: l10n.loadTip_oNam_point,
+        ),
+        LoadingTip(
+          emoji: '😌',
+          head: l10n.loadTip_sabaai_head,
+          thai: l10n.loadTip_sabaai_thai,
+          point: l10n.loadTip_sabaai_point,
+        ),
+        LoadingTip(
+          emoji: '❤️',
+          head: l10n.loadTip_jaiWords_head,
+          thai: l10n.loadTip_jaiWords_thai,
+          point: l10n.loadTip_jaiWords_point,
+        ),
+        LoadingTip(
+          emoji: '🌸',
+          head: l10n.loadTip_na_head,
+          thai: l10n.loadTip_na_thai,
+          point: l10n.loadTip_na_point,
+        ),
+        LoadingTip(
+          emoji: '🙋',
+          head: l10n.loadTip_khrapReply_head,
+          thai: l10n.loadTip_khrapReply_thai,
+          point: l10n.loadTip_khrapReply_point,
+        ),
+        LoadingTip(
+          emoji: '💬',
+          head: l10n.loadTip_jaa_head,
+          thai: l10n.loadTip_jaa_thai,
+          point: l10n.loadTip_jaa_point,
+        ),
+        LoadingTip(
+          emoji: '👫',
+          head: l10n.loadTip_phiNong_head,
+          thai: l10n.loadTip_phiNong_thai,
+          point: l10n.loadTip_phiNong_point,
+        ),
+        LoadingTip(
+          emoji: '💰',
+          head: l10n.loadTip_baht_head,
+          thai: l10n.loadTip_baht_thai,
+          point: l10n.loadTip_baht_point,
+        ),
+        LoadingTip(
+          emoji: '🍜',
+          head: l10n.loadTip_order_head,
+          thai: l10n.loadTip_order_thai,
+          point: l10n.loadTip_order_point,
+        ),
+        LoadingTip(
+          emoji: '🌈',
+          head: l10n.loadTip_dayColors_head,
+          thai: l10n.loadTip_dayColors_thai,
+          point: l10n.loadTip_dayColors_point,
+        ),
+        LoadingTip(
+          emoji: '🛺',
+          head: l10n.loadTip_tuktuk_head,
+          thai: l10n.loadTip_tuktuk_thai,
+          point: l10n.loadTip_tuktuk_point,
+        ),
+        LoadingTip(
+          emoji: '🤔',
+          head: l10n.loadTip_thamPen_head,
+          thai: l10n.loadTip_thamPen_thai,
+          point: l10n.loadTip_thamPen_point,
+        ),
+        LoadingTip(
+          emoji: '🗺️',
+          head: l10n.loadTip_klai_head,
+          thai: l10n.loadTip_klai_thai,
+          point: l10n.loadTip_klai_point,
+        ),
+        LoadingTip(
+          emoji: '🍚',
+          head: l10n.loadTip_khaaw_head,
+          thai: l10n.loadTip_khaaw_thai,
+          point: l10n.loadTip_khaaw_point,
+        ),
+        LoadingTip(
+          emoji: '🐯',
+          head: l10n.loadTip_suea_head,
+          thai: l10n.loadTip_suea_thai,
+          point: l10n.loadTip_suea_point,
+        ),
+        LoadingTip(
+          emoji: '🔥',
+          head: l10n.loadTip_maiMai_head,
+          thai: l10n.loadTip_maiMai_thai,
+          point: l10n.loadTip_maiMai_point,
+        ),
+        LoadingTip(
+          emoji: '🦀',
+          head: l10n.loadTip_puu_head,
+          thai: l10n.loadTip_puu_thai,
+          point: l10n.loadTip_puu_point,
+        ),
+        LoadingTip(
+          emoji: '🌳',
+          head: l10n.loadTip_paa_head,
+          thai: l10n.loadTip_paa_thai,
+          point: l10n.loadTip_paa_point,
+        ),
+        LoadingTip(
+          emoji: '💳',
+          head: l10n.loadTip_checkBin_head,
+          thai: l10n.loadTip_checkBin_thai,
+          point: l10n.loadTip_checkBin_point,
+        ),
+        LoadingTip(
+          emoji: '🌶️',
+          head: l10n.loadTip_maiPhet_head,
+          thai: l10n.loadTip_maiPhet_thai,
+          point: l10n.loadTip_maiPhet_point,
+        ),
+        LoadingTip(
+          emoji: '🚻',
+          head: l10n.loadTip_hongNaam_head,
+          thai: l10n.loadTip_hongNaam_thai,
+          point: l10n.loadTip_hongNaam_point,
+        ),
+        LoadingTip(
+          emoji: '🤷',
+          head: l10n.loadTip_araiKorDai_head,
+          thai: l10n.loadTip_araiKorDai_thai,
+          point: l10n.loadTip_araiKorDai_point,
+        ),
+        LoadingTip(
+          emoji: '💪',
+          head: l10n.loadTip_suuSuu_head,
+          thai: l10n.loadTip_suuSuu_thai,
+          point: l10n.loadTip_suuSuu_point,
+        ),
+        LoadingTip(
+          emoji: '👏',
+          head: l10n.loadTip_keng_head,
+          thai: l10n.loadTip_keng_thai,
+          point: l10n.loadTip_keng_point,
+        ),
+        LoadingTip(
+          emoji: '💭',
+          head: l10n.loadTip_khitThueng_head,
+          thai: l10n.loadTip_khitThueng_thai,
+          point: l10n.loadTip_khitThueng_point,
+        ),
+        LoadingTip(
+          emoji: '🤝',
+          head: l10n.loadTip_yinDii_head,
+          thai: l10n.loadTip_yinDii_thai,
+          point: l10n.loadTip_yinDii_point,
+        ),
+        LoadingTip(
+          emoji: '💧',
+          head: l10n.loadTip_naam_head,
+          thai: l10n.loadTip_naam_thai,
+          point: l10n.loadTip_naam_point,
+        ),
+        LoadingTip(
+          emoji: '🍛',
+          head: l10n.loadTip_khaawPhat_head,
+          thai: l10n.loadTip_khaawPhat_thai,
+          point: l10n.loadTip_khaawPhat_point,
+        ),
+        LoadingTip(
+          emoji: '🔢',
+          head: l10n.loadTip_yiiSip_head,
+          thai: l10n.loadTip_yiiSip_thai,
+          point: l10n.loadTip_yiiSip_point,
+        ),
+        LoadingTip(
+          emoji: '💰',
+          head: l10n.loadTip_bigNumbers_head,
+          thai: l10n.loadTip_bigNumbers_thai,
+          point: l10n.loadTip_bigNumbers_point,
+        ),
+        LoadingTip(
+          emoji: '⏰',
+          head: l10n.loadTip_kiiMoong_head,
+          thai: l10n.loadTip_kiiMoong_thai,
+          point: l10n.loadTip_kiiMoong_point,
+        ),
+        LoadingTip(
+          emoji: '🍐',
+          head: l10n.loadTip_farang_head,
+          thai: l10n.loadTip_farang_thai,
+          point: l10n.loadTip_farang_point,
+        ),
+        LoadingTip(
+          emoji: '✨',
+          head: l10n.loadTip_fin_head,
+          thai: l10n.loadTip_fin_thai,
+          point: l10n.loadTip_fin_point,
+        ),
+        LoadingTip(
+          emoji: '💥',
+          head: l10n.loadTip_pang_head,
+          thai: l10n.loadTip_pang_thai,
+          point: l10n.loadTip_pang_point,
+        ),
+        LoadingTip(
+          emoji: '😎',
+          head: l10n.loadTip_chill_head,
+          thai: l10n.loadTip_chill_thai,
+          point: l10n.loadTip_chill_point,
+        ),
+        LoadingTip(
+          emoji: '💔',
+          head: l10n.loadTip_thee_head,
+          thai: l10n.loadTip_thee_thai,
+          point: l10n.loadTip_thee_point,
+        ),
+        LoadingTip(
+          emoji: '💑',
+          head: l10n.loadTip_faen_head,
+          thai: l10n.loadTip_faen_thai,
+          point: l10n.loadTip_faen_point,
+        ),
+        LoadingTip(
+          emoji: '🙅',
+          head: l10n.loadTip_headFeet_head,
+          thai: l10n.loadTip_headFeet_thai,
+          point: l10n.loadTip_headFeet_point,
+        ),
+        LoadingTip(
+          emoji: '☀️',
+          head: l10n.loadTip_seasons_head,
+          thai: l10n.loadTip_seasons_thai,
+          point: l10n.loadTip_seasons_point,
+        ),
+        LoadingTip(
+          emoji: '🏪',
+          head: l10n.loadTip_convenience_head,
+          thai: l10n.loadTip_convenience_thai,
+          point: l10n.loadTip_convenience_point,
+        ),
+        LoadingTip(
+          emoji: '🙂',
+          head: l10n.loadTip_khopJai_head,
+          thai: l10n.loadTip_khopJai_thai,
+          point: l10n.loadTip_khopJai_point,
+        ),
+        LoadingTip(
+          emoji: '👵',
+          head: l10n.loadTip_paaLung_head,
+          thai: l10n.loadTip_paaLung_thai,
+          point: l10n.loadTip_paaLung_point,
+        ),
+        LoadingTip(
+          emoji: '🔤',
+          head: l10n.loadTip_rorHan_head,
+          thai: l10n.loadTip_rorHan_thai,
+          point: l10n.loadTip_rorHan_point,
+        ),
+        LoadingTip(
+          emoji: '💐',
+          head: l10n.loadTip_weddingCongrats_head,
+          thai: l10n.loadTip_weddingCongrats_thai,
+          point: l10n.loadTip_weddingCongrats_point,
+        ),
+        LoadingTip(
+          emoji: '🕯️',
+          head: l10n.loadTip_condolence_head,
+          thai: l10n.loadTip_condolence_thai,
+          point: l10n.loadTip_condolence_point,
+        ),
+        LoadingTip(
+          emoji: '👶',
+          head: l10n.loadTip_babyNaaKliat_head,
+          thai: l10n.loadTip_babyNaaKliat_thai,
+          point: l10n.loadTip_babyNaaKliat_point,
+        ),
+        LoadingTip(
+          emoji: '🎂',
+          head: l10n.loadTip_elderBlessing_head,
+          thai: l10n.loadTip_elderBlessing_thai,
+          point: l10n.loadTip_elderBlessing_point,
+        ),
+        LoadingTip(
+          emoji: '🏠',
+          head: l10n.loadTip_newHouse_head,
+          thai: l10n.loadTip_newHouse_thai,
+          point: l10n.loadTip_newHouse_point,
+        ),
+        LoadingTip(
+          emoji: '🙏',
+          head: l10n.loadTip_anumodana_head,
+          thai: l10n.loadTip_anumodana_thai,
+          point: l10n.loadTip_anumodana_point,
+        ),
       ];
-
-  /// ガイドの文言から組み立てる Tips。
-  static List<LoadingTip> _guideTips(L10n l10n) {
-    // タイ文字ガイドの見出しは「1. 」のような番号付きなので外す。
-    String script(String title) => title.replaceFirst(RegExp(r'^\d+\.\s*'), '');
-    LoadingTip tone(String title, String desc, String example) => LoadingTip(
-        category: l10n.tipCatTone,
-        title: title,
-        content: desc,
-        example: example);
-    LoadingTip scriptTip(String title, String content) => LoadingTip(
-        category: l10n.tipCatScript, title: script(title), content: content);
-    LoadingTip study(String content) => LoadingTip(
-        category: l10n.tipCatStudy,
-        title: l10n.guideTipsTitle,
-        content: content);
-    return [
-      for (final rule in wordOrderRules) _grammarTip(l10n, rule),
-      for (final section in pronunciationSections)
-        _pronunciationTip(l10n, section),
-      LoadingTip(
-          category: l10n.tipCatTone,
-          title: l10n.toneGuideHeading,
-          content: l10n.toneGuideIntro),
-      tone(l10n.toneMid, l10n.toneMidDesc, l10n.toneMidExample),
-      tone(l10n.toneLow, l10n.toneLowDesc, l10n.toneLowExample),
-      tone(l10n.toneFalling, l10n.toneFallingDesc, l10n.toneFallingExample),
-      tone(l10n.toneHigh, l10n.toneHighDesc, l10n.toneHighExample),
-      tone(l10n.toneRising, l10n.toneRisingDesc, l10n.toneRisingExample),
-      scriptTip(l10n.thaiScriptBasicsTitle, l10n.thaiScriptBasicsBody),
-      scriptTip(l10n.thaiScriptBasicsTitle, l10n.thaiScriptBasicsDirection),
-      scriptTip(l10n.thaiScriptBasicsTitle, l10n.thaiScriptBasicsVowelPosition),
-      scriptTip(
-          l10n.thaiScriptConsonantsTitle, l10n.thaiScriptConsonantCarrierNote),
-      scriptTip(l10n.thaiScriptVowelPairsTitle, l10n.thaiScriptVowelPairsBody),
-      scriptTip(l10n.thaiScriptToneMarksTitle, l10n.thaiScriptToneMarksBody),
-      scriptTip(l10n.thaiScriptToneMarksTitle, l10n.thaiScriptToneRule),
-      study(l10n.guideTipsRepeat),
-      study(l10n.guideTipsScript),
-      study(l10n.guideTipsSpeak),
-    ];
-  }
-
-  /// 発音ガイドの1節を Tip にする。例は先頭の1行（会話の崩れは崩れた読みも添える）。
-  static LoadingTip _pronunciationTip(L10n l10n, PronSection section) {
-    final meanings = section.meanings?.call(l10n).split('|') ?? const [];
-    final row = section.rows.first;
-    final example = [
-      for (final (i, word) in row.words.indexed)
-        l10n.tipWordExample(
-          word.thai,
-          word.spoken == null
-              ? word.reading
-              : '${word.reading} → ${word.spoken}',
-          i < meanings.length ? meanings[i] : '',
-        ),
-    ].join(' / ');
-    final note = section.note?.call(l10n);
-    return LoadingTip(
-      category: l10n.tipCatPronunciation,
-      title: section.title(l10n),
-      content:
-          note == null ? section.body(l10n) : '${section.body(l10n)}\n$note',
-      example: example,
-    );
-  }
-
-  /// 語順ガイドの1項目を Tip にする。例は先頭の例文。
-  static LoadingTip _grammarTip(L10n l10n, WordOrderRule rule) {
-    final example = rule.examples.first;
-    return LoadingTip(
-      category: l10n.tipCatGrammar,
-      title: rule.title(l10n),
-      content: rule.body(l10n),
-      example: l10n.tipGrammarExample(
-          example.words.join(' '), example.meaning(l10n)),
-    );
-  }
 }

@@ -56,10 +56,10 @@ lib/core/constants/generation_constants.dart
 日次生成上限（free/premium別クォータ値）。
 
 lib/core/constants/loading_tips.dart
-ローディング画面のヒントメッセージ。ガイド（語順・発音・声調・タイ文字・使い方のコツ）の文言から組み立てる分と、ガイドにない固有Tips（文化・数字・日常表現など）からなる。
+読み込み中に出す Tips 88件。X の Tips（study_posts.json の kind=tip）を3行（見出し・タイ語・要点）に縮めたもので、文言は arb の loadTip_*。
 
 lib/core/constants/word_order_rules.dart
-語順ガイドの項目データ（WordOrderRule・WordOrderExample）。ガイド画面とローディングTipsで共用。
+語順ガイドの項目データ（WordOrderRule・WordOrderExample）。
 
 lib/core/constants/tips_quiz.dart
 コツ問題（ガイド出典の4択）のデータと出題の選び方。まとめクイズが5問に満たないとき端末で1問だけ足し、出した問題は一巡するまで重ねない。一覧は docs/tips_quiz_questions.md。
@@ -68,7 +68,7 @@ lib/core/constants/guide_sections.dart
 ガイド画面の節の名前（声調・タイ文字）と発音ガイドの「読みの記号」の番号。コツ問題から出典の節を開くのに使う。
 
 lib/core/constants/pronunciation_guide_sections.dart
-発音ガイドの節データ（PronSection・PronRow・PronWord）。ガイド画面とローディングTipsで共用。
+発音ガイドの節データ（PronSection・PronRow・PronWord）。
 
 ## Authentication
 
@@ -252,7 +252,7 @@ test/screenshots/streak_burst_screenshot.dart
 test/screenshots/streak_burst_mock_app.dart
 連続日数の炎の演出を、日数ボタンで何度でも出してシミュレーターで確かめるモック（flutter run -t）。
 test/screenshots/loading_tips_mock_app.dart
-読み込み中の Tips（X の Tips を3行に縮めたもの）をふわっと出し（タップで次へ）、読み込み後は「→」ボタンを押すまで待つモック（flutter run -t）。
+読み込み中の Tips（LoadingCard）を言語・待つもの・読み込み時間を変えて確かめるモック（flutter run -t）。
 
 test/screenshots/notify_schedule_screenshot.dart
 通知時刻の設定画面を Firebase なしで描画して PNG に書き出すモック（X 告知・見た目確認用）。プラン（premium/free）・言語を dart-define で切り替える。
@@ -296,7 +296,7 @@ lib/presentation/widgets/guide_section_anchor.dart
 ガイド画面の節を包み、指定された節なら開いた直後にそこまでスクロールする。
 
 lib/presentation/widgets/loading_tip_carousel.dart
-API呼び出し中のヒントカルーセルと、それを載せる生成待ちの白カード（LoadingCard）。例文生成・クイズ生成で共用。
+読み込み中の Tips（タップで次へ、3行をふわっと出す）と、それを載せる生成待ちのカード（LoadingCard）。例文・クイズの読み込みで共用。
 
 lib/presentation/widgets/tone_guide_offer.dart
 ヒアリングで「声調が難しい」と答えた人へ声調ガイドを1回だけ勧めるカード（今日タブ、確認クイズを1問解いた後から）。
