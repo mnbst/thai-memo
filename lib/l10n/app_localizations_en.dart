@@ -2217,7 +2217,7 @@ class L10nEn extends L10n {
   String get loadTip_classifier_point => 'The counter comes after the number';
 
   @override
-  String get loadTip_price_head => 'The market must-have';
+  String get loadTip_price_head => 'Your go-to market phrase';
 
   @override
   String get loadTip_price_thai =>
@@ -2254,7 +2254,8 @@ class L10nEn extends L10n {
   String get loadTip_pronoun_point => 'Casually: ฉัน chǎn';
 
   @override
-  String get loadTip_politeEnding_head => 'Women\'s polite ending changes';
+  String get loadTip_politeEnding_head =>
+      'Women\'s polite ending changes in questions';
 
   @override
   String get loadTip_politeEnding_thai =>
@@ -2297,7 +2298,7 @@ class L10nEn extends L10n {
   String get loadTip_aroi_head => 'Say this after eating';
 
   @override
-  String get loadTip_aroi_thai => 'อร่อยมาก à-ròi mâak\n＝ very delicious';
+  String get loadTip_aroi_thai => 'อร่อยมาก à-ròi mâak\n＝ really delicious';
 
   @override
   String get loadTip_aroi_point => 'Shop owners love hearing it';
@@ -2440,7 +2441,7 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_fourS_point =>
-      'All read s; ศ and ษ appear in Sanskrit loans';
+      'All read s; ศ and ษ appear in Sanskrit loanwords';
 
   @override
   String get loadTip_krengJai_head => 'A key Thai feeling';
@@ -2459,7 +2460,7 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_paiNaiMaa_point =>
-      'Reply ไปธุระมา pai thúrá maa (\"errands\")';
+      'Reply ไปธุระมา pai thúrá maa (\"just errands\")';
 
   @override
   String get loadTip_diao_head => '\"Wait\" and \"later\" in one word';
@@ -2566,7 +2567,7 @@ class L10nEn extends L10n {
   String get loadTip_na_head => 'One word softens a sentence';
 
   @override
-  String get loadTip_na_thai => 'ขอบคุณนะ khɔ̀ɔp khun ná\n＝ thanks, really';
+  String get loadTip_na_thai => 'ขอบคุณนะ khɔ̀ɔp khun ná\n＝ thanks so much';
 
   @override
   String get loadTip_na_point => 'Adds a warm, friendly touch';
@@ -2615,7 +2616,7 @@ class L10nEn extends L10n {
   String get loadTip_order_thai => 'พิเศษ phísèet ＝ special';
 
   @override
-  String get loadTip_order_point => 'More toppings or noodles, for extra';
+  String get loadTip_order_point => 'More toppings or noodles, at extra cost';
 
   @override
   String get loadTip_dayColors_head => 'Each day has a color';
@@ -2955,7 +2956,7 @@ class L10nEn extends L10n {
       'เสียใจด้วยนะ sǐa-jai dûai ná\n＝ I\'m so sorry';
 
   @override
-  String get loadTip_condolence_point => 'Enough for someone close';
+  String get loadTip_condolence_point => 'Fine with someone close to you';
 
   @override
   String get loadTip_babyNaaKliat_head => 'Praising babies with the opposite';

@@ -2072,7 +2072,7 @@ class L10nKo extends L10n {
   String get loadTip_toneSuay_head => '\'예쁘다\'와 \'재수 없다\'';
 
   @override
-  String get loadTip_toneSuay_thai => 'สวย sǔai (상승) 예쁘다\nซวย suai (평성) 재수 없다';
+  String get loadTip_toneSuay_thai => 'สวย sǔai (올라감) 예쁘다\nซวย suai (평평) 재수 없다';
 
   @override
   String get loadTip_toneSuay_point => '차이는 성조뿐';
@@ -2111,7 +2111,7 @@ class L10nKo extends L10n {
   String get loadTip_classifier_thai => 'หมาสองตัว mǎa sɔ̌ɔng tua\n＝ 개 두 마리';
 
   @override
-  String get loadTip_classifier_point => '수 뒤에 단위 명사를 둔다';
+  String get loadTip_classifier_point => '숫자 뒤에 단위를 붙인다';
 
   @override
   String get loadTip_price_head => '시장에서 가장 많이 쓰는 말';
@@ -2120,7 +2120,7 @@ class L10nKo extends L10n {
   String get loadTip_price_thai => 'อันนี้เท่าไร an-níi thâw rài\n＝ 이거 얼마예요?';
 
   @override
-  String get loadTip_price_point => 'ครับ khráp／คะ khá 를 붙이면 공손하게';
+  String get loadTip_price_point => 'ครับ khráp／คะ khá 를 붙이면 공손해진다';
 
   @override
   String get loadTip_wai_head => '합장 인사 \'와이\'';
@@ -2184,7 +2184,7 @@ class L10nKo extends L10n {
       'กินข้าวหรือยัง kin khâaw rʉ̌ʉ yang\n＝ 밥 먹었어?';
 
   @override
-  String get loadTip_kinKhaaw_point => '대답은 กินแล้ว kin lɛ́ɛw 면 OK';
+  String get loadTip_kinKhaaw_point => '대답은 กินแล้ว kin lɛ́ɛw 로 충분';
 
   @override
   String get loadTip_aroi_head => '먹고 나면 먼저 이 말';
@@ -2193,7 +2193,7 @@ class L10nKo extends L10n {
   String get loadTip_aroi_thai => 'อร่อยมาก à-ròi mâak\n＝ 아주 맛있어요';
 
   @override
-  String get loadTip_aroi_point => '가게 사람이 무척 좋아한다';
+  String get loadTip_aroi_point => '가게 사람들이 무척 좋아한다';
 
   @override
   String get loadTip_khothot_head => '\'미안해요\'만이 아니다';
@@ -2211,13 +2211,13 @@ class L10nKo extends L10n {
   String get loadTip_chaiMai_thai => 'ไปไหม pai mǎi ＝ 갈래?\n→ ไป pai ＝ 가';
 
   @override
-  String get loadTip_chaiMai_point => '\'네\'보다 동사를 반복';
+  String get loadTip_chaiMai_point => '\'네\' 대신 동사를 반복한다';
 
   @override
   String get loadTip_maiEkTho_head => '기호 ◌้ 는 자음에 따라 바뀐다';
 
   @override
-  String get loadTip_maiEkTho_thai => 'บ้าน bâan (하강) 집\nน้ำ náam (고성) 물';
+  String get loadTip_maiEkTho_thai => 'บ้าน bâan (내려감) 집\nน้ำ náam (높음) 물';
 
   @override
   String get loadTip_maiEkTho_point => '자음 그룹에 따라 성조가 다르다';
@@ -2346,7 +2346,8 @@ class L10nKo extends L10n {
   String get loadTip_paiNaiMaa_thai => 'ไปไหนมา pai nǎi maa';
 
   @override
-  String get loadTip_paiNaiMaa_point => '대답은 ไปธุระมา pai thúrá maa 면 OK';
+  String get loadTip_paiNaiMaa_point =>
+      '대답은 ไปธุระมา pai thúrá maa(볼일 보고 왔어)로 충분';
 
   @override
   String get loadTip_diao_head => '\'잠깐만\'도 \'이따가\'도';
@@ -2475,7 +2476,7 @@ class L10nKo extends L10n {
   String get loadTip_jaa_point => '친구・가족과의 편한 대답';
 
   @override
-  String get loadTip_phiNong_head => '남도 \'형・언니\', \'동생\'';
+  String get loadTip_phiNong_head => '모르는 사람도 \'형・언니\'라 부른다';
 
   @override
   String get loadTip_phiNong_thai => 'พี่ phîi 손위\nน้อง nɔ́ɔng 손아래';
@@ -2532,7 +2533,7 @@ class L10nKo extends L10n {
   String get loadTip_klai_head => '\'가깝다\'와 \'멀다\'는 성조뿐';
 
   @override
-  String get loadTip_klai_thai => 'ใกล้ klâi (하강) 가깝다\nไกล klai (평성) 멀다';
+  String get loadTip_klai_thai => 'ใกล้ klâi (내려감) 가깝다\nไกล klai (평평) 멀다';
 
   @override
   String get loadTip_klai_point => '평평하게 들리면 각오하세요';
@@ -2550,7 +2551,7 @@ class L10nKo extends L10n {
   String get loadTip_suea_head => '\'옷\'과 \'호랑이\'';
 
   @override
-  String get loadTip_suea_thai => 'เสื้อ sʉ̂a (하강) 옷\nเสือ sʉ̌a (상승) 호랑이';
+  String get loadTip_suea_thai => 'เสื้อ sʉ̂a (내려감) 옷\nเสือ sʉ̌a (올라감) 호랑이';
 
   @override
   String get loadTip_suea_point => '차이는 기호 ◌้ 하나';
@@ -2568,7 +2569,7 @@ class L10nKo extends L10n {
   String get loadTip_puu_head => '\'게\'와 \'할아버지\'';
 
   @override
-  String get loadTip_puu_thai => 'ปู puu (평성) 게\nปู่ pùu (저성) 할아버지';
+  String get loadTip_puu_thai => 'ปู puu (평평) 게\nปู่ pùu (낮음) 할아버지';
 
   @override
   String get loadTip_puu_point => '기호 하나로 주문이 바뀐다';
@@ -2577,10 +2578,10 @@ class L10nKo extends L10n {
   String get loadTip_paa_head => '\'빠\'로 숲・아주머니・던지다';
 
   @override
-  String get loadTip_paa_thai => 'ป่า pàa (저성) 숲\nป้า pâa (하강) 아주머니';
+  String get loadTip_paa_thai => 'ป่า pàa (낮음) 숲\nป้า pâa (내려감) 아주머니';
 
   @override
-  String get loadTip_paa_point => 'ปา paa (평성)는 \'던지다\'';
+  String get loadTip_paa_point => 'ปา paa (평평)는 \'던지다\'';
 
   @override
   String get loadTip_checkBin_head => '가게에서 \'계산이요\'';
@@ -2672,7 +2673,7 @@ class L10nKo extends L10n {
   String get loadTip_khaawPhat_thai => 'ข้าวผัดกุ้ง khâaw phàt kûng\n＝ 새우 볶음밥';
 
   @override
-  String get loadTip_khaawPhat_point => '주재료→조리법→재료 순';
+  String get loadTip_khaawPhat_point => '주재료→조리법→건더기 순';
 
   @override
   String get loadTip_yiiSip_head => '20은 \'둘의 10\'이 아니다';
@@ -2825,7 +2826,7 @@ class L10nKo extends L10n {
 
   @override
   String get loadTip_condolence_thai =>
-      'เสียใจด้วยนะ sǐa-jai dûai ná\n＝ 정말 유감이에요';
+      'เสียใจด้วยนะ sǐa-jai dûai ná\n＝ 위로를 전해요';
 
   @override
   String get loadTip_condolence_point => '친한 사이라면 이걸로 충분하다';
@@ -2864,7 +2865,7 @@ class L10nKo extends L10n {
   String get loadTip_anumodana_head => '남의 공덕을 함께 기뻐하다';
 
   @override
-  String get loadTip_anumodana_thai => 'สาธุ sǎa-thú ＝ 선재(善哉)';
+  String get loadTip_anumodana_thai => 'สาธุ sǎa-thú ＝ 훌륭합니다(선재)';
 
   @override
   String get loadTip_anumodana_point => '독경이나 축복 끝에 합장하며';
