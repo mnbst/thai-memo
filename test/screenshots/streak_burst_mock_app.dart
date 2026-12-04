@@ -32,7 +32,7 @@ class _MockApp extends StatelessWidget {
         localizationsDelegates: L10n.localizationsDelegates,
         supportedLocales: L10n.supportedLocales,
         theme: buildAppLightTheme(ThaiFont.sarabun),
-        home: const _Screen(),
+        home: const StreakCelebrator(child: _Screen()),
       );
 }
 
