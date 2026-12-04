@@ -11,6 +11,7 @@ import '../providers/settings_provider.dart';
 import '../../services/learning_progress_store.dart';
 import '../../services/onboarding_paywall.dart';
 import '../widgets/notification_coach_dialog.dart';
+import '../widgets/streak_widgets.dart';
 import 'quiz_screen.dart';
 import 'today_screen.dart';
 
@@ -233,7 +234,7 @@ class LearningScreenState extends ConsumerState<LearningScreen> {
     // 数えた本数が食い違うと節目がずれた。
     final offerSummaryQuiz = ref.watch(dailySetProvider).isLast;
 
-    return switch (_stage) {
+    final page = switch (_stage) {
       LearningStage.sentence => TodayScreen(
           onReload: widget.onReload,
           onStartQuiz: (sentence, offerSource) {
@@ -328,5 +329,6 @@ class LearningScreenState extends ConsumerState<LearningScreen> {
           ),
         ),
     };
+    return StreakCelebrator(child: page);
   }
 }

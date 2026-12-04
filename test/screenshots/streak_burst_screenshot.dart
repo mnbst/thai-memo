@@ -61,12 +61,14 @@ void main() {
           theme: _withFallbacks(buildAppLightTheme(ThaiFont.sarabun)),
           builder: (context, child) =>
               RepaintBoundary(key: const ValueKey('shot'), child: child),
-          home: const _Screen(),
+          home: const StreakCelebrator(child: _Screen()),
         ),
       ));
       await tester.pump(const Duration(milliseconds: 300));
 
       container.read(streakCelebrationProvider.notifier).state++;
+      await tester.pump();
+      // 演出はフレームの後に差し込まれるので、もう1フレーム進めてから動き出す。
       await tester.pump();
       // 弾み（最初の 0.25 = 650ms）が収まり、まだ消え始める前。
       await tester.pump(const Duration(milliseconds: 1200));

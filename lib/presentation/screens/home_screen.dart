@@ -208,8 +208,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     if (!mounted || !accepted) {
       return (displayed: false, imported: queued);
     }
-    // 新しい配信を受け取った日も「例文を作った日」として数える。
-    unawaited(ref.read(streakProvider.notifier).markToday());
     final shown = ref.read(dailySetProvider).current ?? delivered.first;
     return (
       displayed: _showIfNotVisible(shown, force: force),
