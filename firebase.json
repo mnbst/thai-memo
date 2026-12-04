@@ -11,6 +11,10 @@
                 "destination": "/app.html"
             },
             {
+                "source": "/update",
+                "destination": "/update.html"
+            },
+            {
                 "source": "/",
                 "destination": "/privacy-policy.html"
             }
