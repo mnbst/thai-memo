@@ -50,11 +50,19 @@ func GateTopicsForVocab(pool []string, estimatedVocab int) []string {
 	return filtered
 }
 
+// lengthHintSlope は 100〜1499 の線形補間で 1400 語ぶんに伸ばす単語数。
+const lengthHintSlope = 5
+
 // computeLengthHint は estimated_vocab から文の長さヒントを返す。
 //
 //	100未満   : introLengthHints の段階指定
-//	100-1499  : 7単語から16単語へ線形補間
+//	100-1499  : 7単語から12単語へ線形補間
 //	1500以上  : 自然な長さ
+//
+// 傾きは 2026-12-04 に 9→5（1499 で〜16単語→〜12単語）。語彙テスト669語の人が
+// 中級の〜11単語の文を難しいと問い合わせた。帯ごとの差は語の難しさではなく
+// ほぼ長さだけで付いていた（周りの語の難しさは帯によらず一定）。1500以上の
+// 「自然な長さ」の実測中央値は12単語で、そこへつながる。
 func computeLengthHint(estimatedVocab int) string {
 	if estimatedVocab >= 1500 {
 		return "自然な長さ"
@@ -67,7 +75,7 @@ func computeLengthHint(estimatedVocab int) string {
 		}
 	}
 	words := max(minLengthHintWords,
-		pyRound(7+float64(estimatedVocab-100)/1400*9))
+		pyRound(7+float64(estimatedVocab-100)/1400*lengthHintSlope))
 	return fmt.Sprintf("〜%d単語", words)
 }
 
