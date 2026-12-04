@@ -1548,6 +1548,9 @@ Google Cloud TTS（Chirp3-HD）で例文の読み上げ音声を作る。声は�
 tools/x_post/build_video.py
 例文の縦動画の連番フレームに frames.json の音声（と --bgm の BGM）を重ね、mp4 にする（1080x1920）。
 
+tools/x_post/build_card_video.py
+Tips・ガイドのカード画像を、本文の長さに合わせた尺の静止画の縦動画にする（YouTube Shorts 用、--bgm で BGM）。
+
 tools/x_post/build_quiz.py
 動画の確認クイズ（単語→意味の4択）を例文の単語分解から作る。ダミーは同じ例文のほかの語の意味。
 
@@ -1567,7 +1570,7 @@ tools/x_post/post_to_threads.py
 Threadsへ投稿し、投稿済みを x_post/threads/posted.json へ記録する。メディアはGCSの署名付きURLで渡し、動画＋画像はカルーセル。長期トークンを古ければ延長する。
 
 tools/x_post/post_to_youtube.py
-例文の縦動画を YouTube Shorts に出し、投稿済みを x_post/youtube/posted.json へ記録する。再生回数の取り直しもここ。
+例文の縦動画（と Tips・ガイドのカード動画）を YouTube Shorts に出し、投稿済みを x_post/youtube/posted.json へ記録する。再生回数の取り直しもここ。
 
 tools/x_post/issue_youtube_token.py
 YouTube 投稿用の OAuth の鍵を作り、secret youtube-upload に入れる。

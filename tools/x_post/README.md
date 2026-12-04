@@ -177,8 +177,8 @@ MaterialIcons を明示的に読み込んでいる。
 
 実際に操作したときと同じ描画を `flutter_test` 上で1コマずつ撮り、音声は読み上げが
 始まった位置ごとに重ねる。BGM は `fetch_bgm.py` が GCS の `x_post/bgm/` から1曲選んで取り、
-`build_video.py --bgm` が小さく敷く（ラウドネスを -28 LUFS にそろえ、読み上げの間はさらに下げ、最後はフェードアウト）。
-音源は OpenTracks（旧 DOVA-SYNDROME）のフリー BGM（クレジット不要）。ライセンス上、音源ファイルは公開の場所に
+`build_video.py --bgm` が小さく敷く（BGM を付けるのは YouTube だけ。X・TikTok は付けない）（ラウドネスを -28 LUFS にそろえ、読み上げの間はさらに下げ、最後はフェードアウト）。
+音源は YouTube オーディオ ライブラリの「帰属表示が不要」の10曲（2026-12-04 から。旧 OpenTracks の曲は `x_post/bgm_old/`）。ライセンス上、音源ファイルは公開の場所に
 置けないので、このリポジトリには入れない。曲を足すときは同じ場所に英数字の名前で mp3 を置く。タイ語フォントはアプリ既定の Sarabun に固定する。
 
 確認クイズのダミーは、同じ例文のほかの語の意味から選ぶ（生成しないので費用はかからない）。
@@ -293,6 +293,8 @@ URL で、開いた人の国のストアへ飛ぶ。英語アカウントの BIO
 - 記録は `x_post/youtube/posted.json`。テーマの点数は YouTube の再生回数で付ける（`videos.list`、1回 1 ユニット）。
 - 投稿は `post_to_youtube.py`。`videos.insert` は1本 1600 ユニットで、既定の 1日 10,000 ユニットなら6本まで。
 - Scheduler のジョブは `terraform/prod.tfvars` の `youtube_post_slots` に枠を足すと `post-daily-youtube-<枠>` が作られる。
+- `kind = "study"` の枠は Tips とガイドを日替わりで出す（TikTok と逆の日）。TikTok と同じカード画像を
+  `build_card_video.py` が本文の長さに合わせた尺（8〜30秒）の静止画動画にする。タイトルは本文の見出し。
 
 ### 始めるまで（本人の作業）
 
