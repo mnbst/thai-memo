@@ -15,7 +15,7 @@ import (
 	"sync"
 )
 
-//go:embed data/sylrule.lts data/BEST.dict data/sylform_var.json data/sylseg_3g.jsonl.gz data/words_th.txt data/syllables_th.txt
+//go:embed data/sylrule.lts data/BEST.dict data/sylform_var.json data/sylseg_3g.jsonl.gz data/words_th.txt data/syllables_th.txt data/syllables_extra.txt
 //go:embed data/pos_tud_unigram.json data/pos_orchid_perceptron.json.gz data/orchid_maps.json data/pos_project.json data/pos_lexicon.json data/sylrule_pron.json data/tdict.txt.gz
 //go:embed data/PhSTrigram.jsonl.gz data/FrmSTrigram.jsonl.gz data/PhSBigram.jsonl.gz data/FrmSBigram.jsonl.gz
 //go:embed data/PhSUnigram.jsonl.gz data/FrmSUnigram.jsonl.gz data/AbsUnigram.jsonl.gz data/AbsFrmSUnigram.jsonl.gz
@@ -105,6 +105,16 @@ func load() (*Data, error) {
 	}
 	if d.Syllables, err = readLines("data/syllables_th.txt"); err != nil {
 		return nil, err
+	}
+	// 本家の音節辞書に無く、音節分割で崩れていた音節（data/syllables_extra.txt の冒頭）。
+	extra, err := readLines("data/syllables_extra.txt")
+	if err != nil {
+		return nil, err
+	}
+	for _, s := range extra {
+		if !strings.HasPrefix(s, "#") {
+			d.Syllables = append(d.Syllables, s)
+		}
 	}
 
 	raw, err := dataFS.ReadFile("data/sylform_var.json")
