@@ -1,6 +1,8 @@
 // Command poolrepron は GCS の例文プールの読み（pronunciation）を今の読み変換で付け直す。
 // プールの文は入ったときの読みのまま保存されるので、読み変換を直しても既存の文は変わらない。
 //
+// -syllables を付けると音節（syllables）も今の音節分割で付け直す。-exact は -match と語全体が一致するときだけ。
+//
 // 付け直すのは -match の文字列を含む語だけ。語の読みと、文の読みのうちその語にあたる
 // 区切り（空白区切りで語と同じ位置）を書き換える。位置が合わない文は飛ばして報告する。
 //
@@ -36,8 +38,44 @@ type change struct {
 	New      string `json:"new"`
 }
 
+// resyl は match にあたる語の音節を付け直し、変えた語を返す。音節は語ごとなので文の位置合わせは要らない。
+func resyl(pool []sentence.Sentence, match []string, exact bool) ([]change, error) {
+	changes := []change{}
+	for n := range pool {
+		s := &pool[n]
+		for i := range s.WordBreakdown {
+			w := &s.WordBreakdown[i]
+			if !matches(w.Word, match, exact) {
+				continue
+			}
+			syl, err := thainlp.SegmentSyllables(w.Word)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", w.Word, err)
+			}
+			if len(syl) == 0 || reflect.DeepEqual(syl, w.Syllables) {
+				continue
+			}
+			changes = append(changes, change{s.ThaiText, w.Word, strings.Join(w.Syllables, "|"), strings.Join(syl, "|")})
+			w.Syllables = syl
+		}
+	}
+	return changes, nil
+}
+
+func matches(word string, match []string, exact bool) bool {
+	if !exact {
+		return containsAny(word, match)
+	}
+	for _, m := range match {
+		if word == m {
+			return true
+		}
+	}
+	return false
+}
+
 // repron は match を含む語の読みを付け直し、変えた語と、文の読みの位置が合わず飛ばした文を返す。
-func repron(pool []sentence.Sentence, match []string) ([]change, []string, error) {
+func repron(pool []sentence.Sentence, match []string, exact bool) ([]change, []string, error) {
 	changes := []change{}
 	skipped := []string{}
 	for n := range pool {
@@ -49,7 +87,7 @@ func repron(pool []sentence.Sentence, match []string) ([]change, []string, error
 		ok := true
 		for i := range s.WordBreakdown {
 			w := &s.WordBreakdown[i]
-			if !containsAny(w.Word, match) {
+			if !matches(w.Word, match, exact) {
 				continue
 			}
 			p, err := thainlp.ThaiToPronunciation(w.Word)
@@ -112,6 +150,8 @@ func main() {
 	matchFlag := flag.String("match", "", "付け直す語に含まれる文字列（カンマ区切り。例: ภูมิ）")
 	out := flag.String("out", "", "変える語を書き出す JSON")
 	write := flag.Bool("write", false, "GCS へ書き戻す（バックアップを取ってから）")
+	syllables := flag.Bool("syllables", false, "音節も付け直す")
+	exact := flag.Bool("exact", false, "-match と語全体が一致するときだけ付け直す")
 	flag.Parse()
 
 	var match []string
@@ -162,9 +202,19 @@ func main() {
 		log.Fatalf("%s は読み書きで内容が変わる（書き戻さない）: %v", *objName, err)
 	}
 
-	changes, skipped, err := repron(pool, match)
+	changes, skipped, err := repron(pool, match, *exact)
 	if err != nil {
 		log.Fatal(err)
+	}
+	if *syllables {
+		sc, err := resyl(pool, match, *exact)
+		if err != nil {
+			log.Fatal(err)
+		}
+		for i := range sc {
+			sc[i].Word += "（音節）"
+		}
+		changes = append(changes, sc...)
 	}
 	counts := map[string]int{}
 	for _, c := range changes {
