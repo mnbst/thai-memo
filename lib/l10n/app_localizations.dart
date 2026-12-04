@@ -2881,7 +2881,7 @@ abstract class L10n {
   /// No description provided for @pronunciationSegmentVowelUe.
   ///
   /// In ja, this message translates to:
-  /// **'「{word}」の母音は唇を横に引いたまま「ウ」と出す（ʉ）'**
+  /// **'「{word}」の母音は口を「イ」の形にして「ウ」と出す（ʉ）'**
   String pronunciationSegmentVowelUe(String word);
 
   /// No description provided for @pronunciationSummaryRecognized.
@@ -6001,7 +6001,7 @@ abstract class L10n {
   /// No description provided for @pronSymbolsDescs.
   ///
   /// In ja, this message translates to:
-  /// **'ɛ は口を大きく開けた「エ」、ɔ は口を丸く大きく開けた「オ」|日本語より口をすぼめて言う「オ」「ウ」|口を横に引いたまま言う「ウ」|口を半開きにした、力の抜けた「ウ」と「ア」の間|同じ母音が2つ並んだら長くのばす|k は息を出さない「カ」（「ガ」に近く聞こえる）、kh は息を強く出す「カ」|h が付くと息を強く出す。t・p は息を出さない|鼻に抜く「ン」。語頭にも来る|声調。記号なしは平ら、à 低い、â 下がる、á 高い、ǎ 上がる'**
+  /// **'ɛ は口を大きく開けた「エ」、ɔ は口を丸く大きく開けた「オ」|日本語より口をすぼめて言う「オ」「ウ」|口を「イ」の形にして言う「ウ」|口を半開きにした、力の抜けた「ウ」と「ア」の間|同じ母音が2つ並んだら長くのばす|k は息を出さない「カ」（「ガ」に近く聞こえる）、kh は息を強く出す「カ」|h が付くと息を強く出す。t・p は息を出さない|鼻に抜く「ン」。語頭にも来る|声調。記号なしは平ら、à 低い、â 下がる、á 高い、ǎ 上がる'**
   String get pronSymbolsDescs;
 
   /// No description provided for @pronAspTitle.
@@ -6055,7 +6055,7 @@ abstract class L10n {
   /// No description provided for @pronVowelBody.
   ///
   /// In ja, this message translates to:
-  /// **'e と ɛ、o と ɔ、u と ʉ は日本語ではどちらも同じ音に聞こえます。ɛ・ɔ は口を大きく開け、ʉ は唇を丸めずに言います。'**
+  /// **'e と ɛ、o と ɔ、u と ʉ は日本語ではどちらも同じ音に聞こえます。ɛ・ɔ は口を大きく開け、ʉ は口を「イ」の形にして「ウ」と言います。'**
   String get pronVowelBody;
 
   /// No description provided for @pronVowelMeanings.
@@ -6655,7 +6655,7 @@ abstract class L10n {
   /// No description provided for @tipQuizP6Choices.
   ///
   /// In ja, this message translates to:
-  /// **'口を横に引いたまま言う「ウ」|唇を丸めた「ウ」|「イ」と「ウ」を続けて言う|鼻に抜く「ウ」'**
+  /// **'口を「イ」の形にして言う「ウ」|唇を丸めた「ウ」|「イ」と「ウ」を続けて言う|鼻に抜く「ウ」'**
   String get tipQuizP6Choices;
 
   /// No description provided for @tipQuizP7Question.
