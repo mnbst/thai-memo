@@ -7,12 +7,25 @@ import '../../l10n/app_localizations.dart';
 ///
 /// 待ち時間の見た目が画面ごとに違うと、同じ「生成中」でも別のことが
 /// 起きているように見える。上に Tips、下に何を待っているか。
-/// 読み込みが終わったら呼び出し側がすぐ中身へ切り替える。
+/// 読み込みが終わったら、呼び出し側は中身へ切り替えるか、[onContinue] を渡して
+/// くるくるを右矢印のボタンに替え、押されるまで Tips を残す（読み切れるように）。
+/// 同じ位置に置き直せば Tips はそのまま残る。
 class LoadingCard extends StatelessWidget {
-  const LoadingCard({super.key, required this.message});
+  const LoadingCard({
+    super.key,
+    required this.message,
+    this.onContinue,
+    this.continueLabel,
+  });
 
   /// 何を待っているか（「例文を準備中…」など）。
   final String message;
+
+  /// 読み込み済み。渡すとくるくるの代わりに右矢印のボタンを出す。
+  final VoidCallback? onContinue;
+
+  /// ボタンが何をするか（読み上げとツールチップ。「例文を読む」など）。
+  final String? continueLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -28,19 +41,50 @@ class LoadingCard extends StatelessWidget {
               children: [
                 const LoadingTipCarousel(),
                 const SizedBox(height: 20),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2.5),
+                SizedBox(
+                  height: 56,
+                  width: double.infinity,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 400),
+                    switchInCurve: Curves.easeOutCubic,
+                    transitionBuilder: (child, anim) => FadeTransition(
+                      opacity: anim,
+                      child: ScaleTransition(
+                        scale: Tween(begin: 0.96, end: 1.0).animate(anim),
+                        child: child,
+                      ),
                     ),
-                    const SizedBox(width: 10),
-                    Flexible(
-                      child: Text(message, style: theme.textTheme.bodyMedium),
-                    ),
-                  ],
+                    child: onContinue != null
+                        ? Center(
+                            key: const ValueKey('done'),
+                            child: IconButton.filled(
+                              onPressed: onContinue,
+                              tooltip: continueLabel,
+                              iconSize: 28,
+                              style: IconButton.styleFrom(
+                                minimumSize: const Size(56, 56),
+                              ),
+                              icon: const Icon(Icons.arrow_forward_rounded),
+                            ),
+                          )
+                        : Row(
+                            key: const ValueKey('wait'),
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2.5),
+                              ),
+                              const SizedBox(width: 10),
+                              Flexible(
+                                child: Text(message,
+                                    style: theme.textTheme.bodyMedium),
+                              ),
+                            ],
+                          ),
+                  ),
                 ),
               ],
             ),

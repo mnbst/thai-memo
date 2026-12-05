@@ -1133,6 +1133,8 @@
   "toneMarkMaiTriDesc": "The third tone mark. Used with mid-class consonants; rare with low- or high-class ones.",
   "toneMarkMaiChattawaDesc": "The fourth tone mark. Used with mid-class consonants; rare with low- or high-class ones.",
   "loadingNextTip": "Next tip",
+  "loadingReadSentence": "Read the sentence",
+  "loadingStartSummaryQuiz": "Start the review quiz",
   "loadTip_toneSuay_head": "Rising pitch means \"beautiful\"",
   "loadTip_toneSuay_thai": "สวย sǔuai (rising) beautiful\nซวย suuai (mid) unlucky",
   "loadTip_toneSuay_point": "A flat pitch means \"unlucky\"",

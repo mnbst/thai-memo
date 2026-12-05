@@ -23,6 +23,7 @@ import '../../services/analytics_service.dart';
 import '../../data/datasources/backend_api_service.dart';
 import '../widgets/learned_word_card.dart';
 import '../providers/analytics_provider.dart';
+import '../providers/loading_hold_provider.dart';
 import '../providers/quiz_provider.dart';
 import '../providers/remaining_quota_provider.dart';
 import '../providers/review_prompt_provider.dart';
@@ -193,6 +194,9 @@ class QuizScreen extends ConsumerStatefulWidget {
   /// 確認クイズの結果から、まとめクイズの出題範囲を開く。null なら出さない。
   final VoidCallback? onReviewRange;
 
+  /// 生成中の Tips を、生成が終わっても右矢印が押されるまで残す（まとめクイズ）。
+  final bool holdAfterLoading;
+
   const QuizScreen({
     super.key,
     this.showAppBar = true,
@@ -203,6 +207,7 @@ class QuizScreen extends ConsumerStatefulWidget {
     this.nextButtonLabel,
     this.showVocabScoreTransition = false,
     this.onReviewRange,
+    this.holdAfterLoading = false,
   });
 
   @override
@@ -463,6 +468,10 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
   @override
   Widget build(BuildContext context) {
     final quizState = ref.watch(quizControllerProvider);
+    if (widget.holdAfterLoading) {
+      // 生成の始まりを見逃さないよう、最初から見ておく。
+      ref.watch(loadingHoldProvider(LoadingHoldKind.summaryQuiz));
+    }
 
     final progress = quizProgressOf(quizState);
     // 進み具合は画面の上端に細い帯で置く。本文に混ぜると、読むべき例文より
@@ -511,6 +520,22 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
       return _buildErrorState(context, state.message);
     }
     if (state is QuizAnswering) {
+      if (widget.holdAfterLoading) {
+        // 生成中の Tips を出していたら、右矢印が押されるまで残す
+        // （再起動しても矢印から。端末から読み終わるまでは待ちの面のまま）。
+        final hold =
+            ref.watch(loadingHoldProvider(LoadingHoldKind.summaryQuiz));
+        if (hold == null) return _buildGeneratingState(context);
+        if (hold) {
+          return LoadingCard(
+            message: L10n.of(context).quizGenerating,
+            continueLabel: L10n.of(context).loadingStartSummaryQuiz,
+            onContinue: () => ref
+                .read(loadingHoldProvider(LoadingHoldKind.summaryQuiz).notifier)
+                .release(),
+          );
+        }
+      }
       return _buildAnsweringState(context, state);
     }
     if (state is QuizShowResult) {

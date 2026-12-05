@@ -293,6 +293,7 @@ class LearningScreenState extends ConsumerState<LearningScreen> {
             showAppBar: false,
             title: l10n.learnSummaryQuizTitle,
             showVocabScoreTransition: true,
+            holdAfterLoading: true,
             // ここを抜けるとセットを使い切っているので、次は新しい5本を作る。
             // 「次の例文へ」だと1本だけ足すように読めるので名前を分ける。
             nextButtonLabel: l10n.learnNextSet,

@@ -2069,6 +2069,12 @@ class L10nKo extends L10n {
   String get loadingNextTip => '다음 팁';
 
   @override
+  String get loadingReadSentence => '예문 읽기';
+
+  @override
+  String get loadingStartSummaryQuiz => '복습 퀴즈 풀기';
+
+  @override
   String get loadTip_toneSuay_head => '음을 올리면 \'예쁘다\'';
 
   @override

@@ -2059,7 +2059,13 @@ class L10nJa extends L10n {
   String get loadingNextTip => '次の Tips';
 
   @override
-  String get loadTip_toneSuay_head => '音を上げると「美しい」';
+  String get loadingReadSentence => '例文を読む';
+
+  @override
+  String get loadingStartSummaryQuiz => 'まとめクイズを解く';
+
+  @override
+  String get loadTip_toneSuay_head => '語尾を上げると「美しい」';
 
   @override
   String get loadTip_toneSuay_thai => 'สวย sǔuai（上がる）美しい\nซวย suuai（平ら）ついてない';
@@ -2523,13 +2529,13 @@ class L10nJa extends L10n {
   String get loadTip_thamPen_point => 'ทำเป็น tham-pen＋動詞＝ふり／動詞＋เป็น pen＝できる';
 
   @override
-  String get loadTip_klai_head => '「近い」は下げる、「遠い」は平ら';
+  String get loadTip_klai_head => '「近い」は語尾を下げる、「遠い」は平ら';
 
   @override
   String get loadTip_klai_thai => 'ใกล้ klâi（下がる）近い\nไกล klai（平ら）遠い';
 
   @override
-  String get loadTip_klai_point => '音を下げるか平らにするかで意味が反対に';
+  String get loadTip_klai_point => '語尾を下げるか平らにするかで意味が反対に';
 
   @override
   String get loadTip_khaaw_head => '「カーオ」は音の高さで3つ';
@@ -2541,13 +2547,13 @@ class L10nJa extends L10n {
   String get loadTip_khaaw_point => 'ข่าว khàaw（低い）は「ニュース」';
 
   @override
-  String get loadTip_suea_head => '「服」は下げる、「虎」は上げる';
+  String get loadTip_suea_head => '「服」は語尾を下げる、「虎」は上げる';
 
   @override
   String get loadTip_suea_thai => 'เสื้อ sʉ̂ʉa（下がる）服\nเสือ sʉ̌ʉa（上がる）虎';
 
   @override
-  String get loadTip_suea_point => '音を下げるか上げるかで意味が変わる';
+  String get loadTip_suea_point => '語尾を下げるか上げるかで意味が変わる';
 
   @override
   String get loadTip_maiMai_head => '早口言葉「マイ×5」';

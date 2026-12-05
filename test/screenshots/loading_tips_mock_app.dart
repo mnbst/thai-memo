@@ -1,12 +1,13 @@
 // =============================================================================
 // loading_tips_mock_app.dart
-// 読み込み中の Tips（LoadingCard）の動きを確かめるモック（Firebase なし）。
-// 本体と同じウィジェットを使う。
+// 読み込み中の Tips の動きを確かめるモック（Firebase なし）。
+// 本体と同じウィジェット（LoadingCard）を使う。
 //
 //   flutter run -t test/screenshots/loading_tips_mock_app.dart
 //
-// 言語・待っているもの（例文／クイズ）・読み込み時間を選んで始める。
-// Tips はタップで次へ。読み込みが終わるとすぐ閉じる。
+// 言語・待っているもの（例文／まとめクイズ）・読み込み時間を選んで始める。
+// Tips はタップで次へ。読み込みが終わると、くるくるの位置に右矢印のボタンが出て、
+// 押すまで閉じない（Tips を読み切れるように）。
 // =============================================================================
 
 import 'dart:async';
@@ -62,6 +63,9 @@ class _ScreenState extends State<_Screen> {
   /// null＝始める前、true＝読み込み中、false＝読み込み済み。
   bool? _loading;
   int _run = 0;
+
+  /// 読み込みが終わった回。終わってもボタンが押されるまでカードを残す。
+  int _loadedRun = -1;
   Timer? _timer;
 
   void _start() {
@@ -69,8 +73,9 @@ class _ScreenState extends State<_Screen> {
       _loading = true;
       _run++;
     });
+    final run = _run;
     _timer = Timer(_load, () {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) setState(() => _loadedRun = run);
     });
   }
 
@@ -94,6 +99,12 @@ class _ScreenState extends State<_Screen> {
                   message: _wait == _Wait.sentence
                       ? l10n.sentencePreparing
                       : l10n.quizGenerating,
+                  continueLabel: _wait == _Wait.sentence
+                      ? l10n.loadingReadSentence
+                      : l10n.loadingStartSummaryQuiz,
+                  onContinue: _loadedRun == _run
+                      ? () => setState(() => _loading = false)
+                      : null,
                 )
               : Center(
                   child: FilledButton.tonal(
@@ -125,7 +136,7 @@ class _ScreenState extends State<_Screen> {
         SegmentedButton<_Wait>(
           segments: const [
             ButtonSegment(value: _Wait.sentence, label: Text('例文')),
-            ButtonSegment(value: _Wait.quiz, label: Text('クイズ')),
+            ButtonSegment(value: _Wait.quiz, label: Text('まとめクイズ')),
           ],
           selected: {_wait},
           onSelectionChanged: (s) => setState(() => _wait = s.first),

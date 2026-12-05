@@ -145,6 +145,9 @@ lib/services/learning_progress_store.dart
 lib/presentation/providers/quiz_provider.dart
 クイズ状態管理（initial→pending→generating→ready→answering→result→summary）。保存した進行は持ち主（確認クイズ=例文ID / まとめクイズ=セットID）が今の対象と一致するときだけ復元する。
 
+lib/presentation/providers/loading_hold_provider.dart
+読み込み中の Tips を、読み込み後も右矢印が押されるまで残すかの状態（例文生成・まとめクイズ）。端末に保存し、再起動しても矢印から。
+
 lib/presentation/providers/quiz_offer_experiment_provider.dart
 例文→1問確認クイズ導線のvariant定義。v1のA/Bテストはinlineカードで確定済み（全端末inline）。
 
@@ -255,7 +258,7 @@ test/screenshots/streak_burst_screenshot.dart
 test/screenshots/streak_burst_mock_app.dart
 連続日数の炎の演出を、日数ボタンで何度でも出してシミュレーターで確かめるモック（flutter run -t）。
 test/screenshots/loading_tips_mock_app.dart
-読み込み中の Tips（LoadingCard）を言語・待つもの・読み込み時間を変えて確かめるモック（flutter run -t）。
+読み込み中の Tips（LoadingCard）と読み込み後の右矢印を、言語・待つもの・読み込み時間を変えて確かめるモック（flutter run -t）。
 
 test/screenshots/notify_schedule_screenshot.dart
 通知時刻の設定画面を Firebase なしで描画して PNG に書き出すモック（X 告知・見た目確認用）。プラン（premium/free）・言語を dart-define で切り替える。
@@ -302,7 +305,7 @@ lib/presentation/widgets/guide_section_anchor.dart
 ガイド画面の節を包み、指定された節なら開いた直後にそこまでスクロールする。
 
 lib/presentation/widgets/loading_tip_carousel.dart
-読み込み中の Tips（タップで次へ、3行をふわっと出す）と、それを載せる生成待ちのカード（LoadingCard）。例文・クイズの読み込みで共用。
+読み込み中の Tips（タップで次へ、3行をふわっと出す）と、それを載せる生成待ちのカード（LoadingCard。読み込み後は右矢印のボタンに替えられる）。例文・クイズの読み込みで共用。
 
 lib/presentation/widgets/tone_guide_offer.dart
 ヒアリングで「声調が難しい」と答えた人へ声調ガイドを1回だけ勧めるカード（今日タブ、確認クイズを1問解いた後から）。
