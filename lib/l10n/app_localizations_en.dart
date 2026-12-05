@@ -4181,6 +4181,29 @@ class L10nEn extends L10n {
       'A doubled vowel in the reading is held longer. Short forms may use ะ or change shape inside a word.';
 
   @override
+  String get thaiScriptVowelChangeTitle =>
+      'Vowels that change shape before a final consonant';
+
+  @override
+  String get thaiScriptVowelChangeBody =>
+      'When a consonant follows (a final consonant), some vowel marks take another shape or disappear.';
+
+  @override
+  String get thaiScriptVowelChangeNotes =>
+      'ะ becomes ั above|The vowel mark disappears|ะ drops and ็ goes above|ะ drops and ็ goes above|ั disappears|The trailing อ becomes ิ above|Before final ย, อ disappears|The trailing อ disappears|Before final ร, อ disappears|Becomes ็ with อ (mostly loanwords)|รร reads an with no consonant after it, a with one';
+
+  @override
+  String get thaiScriptHiddenVowelTitle => 'Unwritten vowels and exceptions';
+
+  @override
+  String get thaiScriptHiddenVowelBody =>
+      'Some words add a short a even though no vowel mark is written. Some words are not read as written.';
+
+  @override
+  String get thaiScriptHiddenVowelNotes =>
+      'Add a short a after ส|Add a short a after ข|Has ็ but is read long as an exception';
+
+  @override
   String get thaiScriptToneMarksTitle => '4. Tone marks';
 
   @override

@@ -3846,6 +3846,28 @@ class L10nKo extends L10n {
       '읽기에 같은 모음이 두 번 쓰이면 길게 늘여요. 짧은 형태에는 ะ가 붙거나 단어 안에서 모양이 달라지기도 해요.';
 
   @override
+  String get thaiScriptVowelChangeTitle => '받침이 붙으면 모양이 바뀌는 모음';
+
+  @override
+  String get thaiScriptVowelChangeBody =>
+      '뒤에 자음(받침)이 붙으면 모음 기호가 다른 모양이 되거나 사라져요.';
+
+  @override
+  String get thaiScriptVowelChangeNotes =>
+      'ะ가 위의 ั로 바뀌어요|모음 기호가 사라져요|ะ가 사라지고 위에 ็가 붙어요|ะ가 사라지고 위에 ็가 붙어요|ั가 사라져요|뒤의 อ가 위의 ิ로 바뀌어요|ย로 끝나면 อ가 사라져요|뒤의 อ가 사라져요|ร로 끝나면 อ가 사라져요|็와 อ의 모양이 돼요(주로 외래어)|รร 뒤에 자음이 없으면 an, 있으면 a로 읽어요';
+
+  @override
+  String get thaiScriptHiddenVowelTitle => '쓰지 않는 모음과 예외';
+
+  @override
+  String get thaiScriptHiddenVowelBody =>
+      '모음 기호가 없어도 짧은 a를 넣어 읽는 단어가 있어요. 기호대로 읽지 않는 단어도 있어요.';
+
+  @override
+  String get thaiScriptHiddenVowelNotes =>
+      'ส 뒤에 짧은 a를 넣어 읽어요|ข 뒤에 짧은 a를 넣어 읽어요|็가 붙지만 예외로 길게 읽어요';
+
+  @override
   String get thaiScriptToneMarksTitle => '4. 성조 기호';
 
   @override

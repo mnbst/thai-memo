@@ -6976,6 +6976,42 @@ abstract class L10n {
   /// **'読みで同じ母音が2つ並ぶものは、長く伸ばします。短い形では ะ が付いたり、単語の中で形が変わったりします。'**
   String get thaiScriptVowelPairsBody;
 
+  /// No description provided for @thaiScriptVowelChangeTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'末子音が付くと形が変わる母音'**
+  String get thaiScriptVowelChangeTitle;
+
+  /// No description provided for @thaiScriptVowelChangeBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'後ろに子音（末子音）が付くと、母音の記号が別の形になったり、消えたりします。'**
+  String get thaiScriptVowelChangeBody;
+
+  /// No description provided for @thaiScriptVowelChangeNotes.
+  ///
+  /// In ja, this message translates to:
+  /// **'ะ が上の ั になる|母音の記号が消える|ะ が消え、上に ็ が付く|ะ が消え、上に ็ が付く|ั が消える|後ろの อ が上の ิ になる|ย で終わると อ が消える|後ろの อ が消える|ร で終わると อ が消える|็ と อ の形になる（主に外来語）|รร の後ろに子音がなければ an、あれば a と読む'**
+  String get thaiScriptVowelChangeNotes;
+
+  /// No description provided for @thaiScriptHiddenVowelTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'書かれない母音と例外'**
+  String get thaiScriptHiddenVowelTitle;
+
+  /// No description provided for @thaiScriptHiddenVowelBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'母音の記号がなくても、短い a を補って読む語があります。記号どおりに読まない語もあります。'**
+  String get thaiScriptHiddenVowelBody;
+
+  /// No description provided for @thaiScriptHiddenVowelNotes.
+  ///
+  /// In ja, this message translates to:
+  /// **'ส の後ろに短い a を補って読む|ข の後ろに短い a を補って読む|็ が付くが、例外として長く読む'**
+  String get thaiScriptHiddenVowelNotes;
+
   /// No description provided for @thaiScriptToneMarksTitle.
   ///
   /// In ja, this message translates to:
