@@ -70,7 +70,7 @@ const _vowelPositions = <List<List<_VowelExample>>>[
     [
       _VowelExample('เอ', 'ee'),
       _VowelExample('แอ', 'ɛɛ'),
-      _VowelExample('โอ', 'oo')
+      _VowelExample('โอ', 'oo'),
     ],
   ],
   [
@@ -97,6 +97,31 @@ const _vowelPairs = [
   [_VowelExample('โอะ', 'o'), _VowelExample('โอ', 'oo')],
   [_VowelExample('เอาะ', 'ɔ'), _VowelExample('ออ', 'ɔɔ')],
   [_VowelExample('เออะ', 'ə'), _VowelExample('เออ', 'əə')],
+];
+
+// 末子音が付くと形が変わる母音。左が末子音なしの形、右がその母音で末子音の付いた語。
+// 半幅のタイルでは読みが折り返すので、読みは文字の下に出す。
+// 変わり方の説明は arb の thaiScriptVowelChangeNotes に同じ順で並べる。
+const _vowelChanges = [
+  [_VowelExample('อะ', 'a'), _VowelExample('กัน', 'kan')],
+  [_VowelExample('โอะ', 'o'), _VowelExample('คน', 'khon')],
+  [_VowelExample('เอะ', 'e'), _VowelExample('เล็ก', 'lék')],
+  [_VowelExample('แอะ', 'ɛ'), _VowelExample('แข็ง', 'khɛ̌ng')],
+  [_VowelExample('อัว', 'ua'), _VowelExample('สวน', 'sǔan')],
+  [_VowelExample('เออ', 'əə'), _VowelExample('เดิน', 'dəən')],
+  [_VowelExample('เออ', 'əə'), _VowelExample('เลย', 'ləəi')],
+  [_VowelExample('อือ', 'ʉʉ'), _VowelExample('ลืม', 'lʉʉm')],
+  [_VowelExample('ออ', 'ɔɔ'), _VowelExample('จร', 'cɔɔn')],
+  [_VowelExample('เอาะ', 'ɔ'), _VowelExample('ล็อก', 'lɔ́k')],
+  // 2語は別の語で、形が変わるのではなく読みが変わる。
+  [_VowelExample('บรรยาย', 'ban-yaai'), _VowelExample('กรรม', 'kam')],
+];
+
+// 母音の記号が書かれない語と例外。説明は arb の thaiScriptHiddenVowelNotes に同じ順で並べる。
+const _hiddenVowels = [
+  _VowelExample('สบาย', 'sa-baai'),
+  _VowelExample('ขนม', 'kha-nǒm'),
+  _VowelExample('ก็', 'kɔ̂ɔ'),
 ];
 
 class _ToneMark {
@@ -136,8 +161,13 @@ const _words = [
   _WordExample('ไม่', 'mâi', initialConsonant: 'ม', vowel: 'ไ', toneMark: '่'),
   _WordExample('ดี', 'dii', initialConsonant: 'ด', vowel: 'ี'),
   _WordExample('เรา', 'raw', initialConsonant: 'ร', vowel: 'เ–า'),
-  _WordExample('กิน', 'kin',
-      initialConsonant: 'ก', vowel: 'ิ', finalConsonant: 'น'),
+  _WordExample(
+    'กิน',
+    'kin',
+    initialConsonant: 'ก',
+    vowel: 'ิ',
+    finalConsonant: 'น',
+  ),
   _WordExample('มา', 'maa', initialConsonant: 'ม', vowel: 'า'),
 ];
 
@@ -172,12 +202,13 @@ class ThaiScriptGuideScreen extends StatelessWidget {
               _anchor(ThaiScriptGuideSection.basics, const _BasicsCard()),
               const SizedBox(height: 12),
               _anchor(
-                  ThaiScriptGuideSection.consonants, const _ConsonantsCard()),
+                ThaiScriptGuideSection.consonants,
+                const _ConsonantsCard(),
+              ),
               const SizedBox(height: 12),
               _anchor(ThaiScriptGuideSection.vowels, const _VowelsCard()),
               const SizedBox(height: 12),
-              _anchor(
-                  ThaiScriptGuideSection.toneMarks, const _ToneMarksCard()),
+              _anchor(ThaiScriptGuideSection.toneMarks, const _ToneMarksCard()),
               const SizedBox(height: 12),
               _anchor(ThaiScriptGuideSection.words, const _WordsCard()),
               const SizedBox(height: 24),
@@ -206,22 +237,26 @@ class _IntroCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
-              Icon(Icons.info_outline, color: foreground, size: 28),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  heading,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: foreground,
+            Row(
+              children: [
+                Icon(Icons.info_outline, color: foreground, size: 28),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    heading,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: foreground,
+                    ),
                   ),
                 ),
-              ),
-            ]),
+              ],
+            ),
             const SizedBox(height: 12),
-            Text(body,
-                style: theme.textTheme.bodyMedium?.copyWith(color: foreground)),
+            Text(
+              body,
+              style: theme.textTheme.bodyMedium?.copyWith(color: foreground),
+            ),
           ],
         ),
       ),
@@ -249,17 +284,20 @@ class _GuideCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
-              Icon(icon, color: theme.colorScheme.primary, size: 22),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  title,
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
+            Row(
+              children: [
+                Icon(icon, color: theme.colorScheme.primary, size: 22),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-              ),
-            ]),
+              ],
+            ),
             const SizedBox(height: 8),
             ...children,
           ],
@@ -294,23 +332,29 @@ class _BasicsCard extends StatelessWidget {
             runSpacing: 6,
             children: [
               _PartLegend(
-                  text: 'ก',
-                  label: l10n.thaiScriptConsonantLabel,
-                  color: _consonantColor(theme)),
+                text: 'ก',
+                label: l10n.thaiScriptConsonantLabel,
+                color: _consonantColor(theme),
+              ),
               const Text('+'),
               _PartLegend(
-                  text: 'ิ',
-                  label: l10n.thaiScriptVowelLabel,
-                  color: _vowelColor(theme)),
+                text: 'ิ',
+                label: l10n.thaiScriptVowelLabel,
+                color: _vowelColor(theme),
+              ),
               const Text('+'),
               _PartLegend(
-                  text: 'น',
-                  label: l10n.thaiScriptFinalConsonantLabel,
-                  color: _consonantColor(theme)),
+                text: 'น',
+                label: l10n.thaiScriptFinalConsonantLabel,
+                color: _consonantColor(theme),
+              ),
               const Text('→'),
-              Text('กิน',
-                  style: theme.textTheme.headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.bold)),
+              Text(
+                'กิน',
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ),
         ),
@@ -335,21 +379,23 @@ class _ConsonantsCard extends StatelessWidget {
       children: [
         Text(l10n.thaiScriptConsonantsBody),
         const SizedBox(height: 12),
-        LayoutBuilder(builder: (context, constraints) {
-          const gap = 8.0;
-          final width = (constraints.maxWidth - gap) / 2;
-          return Wrap(
-            spacing: gap,
-            runSpacing: gap,
-            children: [
-              for (final consonant in _consonants)
-                SizedBox(
-                  width: width,
-                  child: _ConsonantTile(consonant: consonant),
-                ),
-            ],
-          );
-        }),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            const gap = 8.0;
+            final width = (constraints.maxWidth - gap) / 2;
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: [
+                for (final consonant in _consonants)
+                  SizedBox(
+                    width: width,
+                    child: _ConsonantTile(consonant: consonant),
+                  ),
+              ],
+            );
+          },
+        ),
         const SizedBox(height: 10),
         _InfoLine(Icons.info_outline, l10n.thaiScriptConsonantCarrierNote),
       ],
@@ -383,27 +429,40 @@ class _ConsonantTile extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
-              Expanded(
-                child: Text(consonant.letter,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    consonant.letter,
                     style: theme.textTheme.headlineMedium?.copyWith(
-                        fontSize: 44,
-                        height: 1.25,
-                        fontWeight: FontWeight.w600)),
+                      fontSize: 44,
+                      height: 1.25,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Icon(
+                  Icons.volume_up_outlined,
+                  size: 17,
+                  color: theme.colorScheme.primary,
+                ),
+              ],
+            ),
+            Text(
+              consonant.name,
+              maxLines: 1,
+              overflow: TextOverflow.fade,
+              softWrap: false,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.primary,
               ),
-              Icon(Icons.volume_up_outlined,
-                  size: 17, color: theme.colorScheme.primary),
-            ]),
-            Text(consonant.name,
-                maxLines: 1,
-                overflow: TextOverflow.fade,
-                softWrap: false,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.primary)),
+            ),
             const SizedBox(height: 4),
             Text(
               l10n.thaiScriptConsonantSounds(
-                  consonant.initial, consonant.finalSound),
+                consonant.initial,
+                consonant.finalSound,
+              ),
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 6),
@@ -440,8 +499,9 @@ class _VowelsCard extends StatelessWidget {
           if (index > 0) const Divider(height: 17),
           Text(
             index < positionNames.length ? positionNames[index] : '',
-            style: theme.textTheme.labelLarge
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 6),
           for (final (rowIndex, vowels) in rows.indexed) ...[
@@ -454,25 +514,81 @@ class _VowelsCard extends StatelessWidget {
           ],
         ],
         const SizedBox(height: 16),
-        Text(l10n.thaiScriptVowelPairsTitle,
-            style: theme.textTheme.titleSmall
-                ?.copyWith(fontWeight: FontWeight.bold)),
+        Text(
+          l10n.thaiScriptVowelPairsTitle,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         const SizedBox(height: 4),
-        Text(l10n.thaiScriptVowelPairsBody,
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        Text(
+          l10n.thaiScriptVowelPairsBody,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
         const SizedBox(height: 8),
         for (final pair in _vowelPairs) ...[
-          Row(children: [
-            Expanded(child: _VowelTile(vowel: pair[0], expanded: true)),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              // 文字の ↔ は iOS で絵文字に化けるのでアイコンにする。
-              child: Icon(Icons.swap_horiz,
-                  size: 20, color: theme.colorScheme.outline),
-            ),
-            Expanded(child: _VowelTile(vowel: pair[1], expanded: true)),
-          ]),
+          Row(
+            children: [
+              Expanded(child: _VowelTile(vowel: pair[0], expanded: true)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                // 文字の ↔ は iOS で絵文字に化けるのでアイコンにする。
+                child: Icon(
+                  Icons.swap_horiz,
+                  size: 20,
+                  color: theme.colorScheme.outline,
+                ),
+              ),
+              Expanded(child: _VowelTile(vowel: pair[1], expanded: true)),
+            ],
+          ),
+          const SizedBox(height: 8),
+        ],
+        const SizedBox(height: 8),
+        _SubHeading(
+          title: l10n.thaiScriptVowelChangeTitle,
+          body: l10n.thaiScriptVowelChangeBody,
+        ),
+        for (final (index, change) in _vowelChanges.indexed) ...[
+          Row(
+            children: [
+              Expanded(
+                child: _VowelTile(
+                  vowel: change[0],
+                  expanded: true,
+                  stacked: true,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Icon(
+                  Icons.arrow_forward,
+                  size: 20,
+                  color: theme.colorScheme.outline,
+                ),
+              ),
+              Expanded(
+                child: _VowelTile(
+                  vowel: change[1],
+                  expanded: true,
+                  stacked: true,
+                ),
+              ),
+            ],
+          ),
+          _TileNote(_noteAt(l10n.thaiScriptVowelChangeNotes, index)),
+          const SizedBox(height: 8),
+        ],
+        const SizedBox(height: 8),
+        _SubHeading(
+          title: l10n.thaiScriptHiddenVowelTitle,
+          body: l10n.thaiScriptHiddenVowelBody,
+        ),
+        for (final (index, vowel) in _hiddenVowels.indexed) ...[
+          _VowelTile(vowel: vowel, expanded: true),
+          _TileNote(_noteAt(l10n.thaiScriptHiddenVowelNotes, index)),
           const SizedBox(height: 8),
         ],
       ],
@@ -480,11 +596,75 @@ class _VowelsCard extends StatelessWidget {
   }
 }
 
+String _noteAt(String joined, int index) {
+  final notes = joined.split('|');
+  return index < notes.length ? notes[index] : '';
+}
+
+class _SubHeading extends StatelessWidget {
+  final String title;
+  final String body;
+
+  const _SubHeading({required this.title, required this.body});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            body,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TileNote extends StatelessWidget {
+  final String text;
+
+  const _TileNote(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(left: 4, top: 2),
+      child: Text(
+        text,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
 class _VowelTile extends ConsumerWidget {
   final _VowelExample vowel;
   final bool expanded;
+  // 長い語は横に収まらないので、読みを文字の下に出す。
+  final bool stacked;
 
-  const _VowelTile({required this.vowel, this.expanded = false});
+  const _VowelTile({
+    required this.vowel,
+    this.expanded = false,
+    this.stacked = false,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -493,31 +673,77 @@ class _VowelTile extends ConsumerWidget {
       spokenText: vowel.thai,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Row(
-          mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text(vowel.thai,
-                style: theme.textTheme.titleLarge?.copyWith(
-                    fontSize: 34, height: 1.4, fontWeight: FontWeight.w600)),
-            const SizedBox(width: 8),
-            if (expanded)
-              Expanded(
-                child: Text(vowel.reading,
-                    style: TextStyle(color: theme.colorScheme.primary)),
-              )
-            else
-              Text(vowel.reading,
-                  style: TextStyle(color: theme.colorScheme.primary)),
-            const SizedBox(width: 6),
-            Icon(Icons.volume_up_outlined,
-                size: 16, color: theme.colorScheme.primary),
-          ],
-        ),
+        child: stacked
+            ? _stacked(theme)
+            : Row(
+                mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    vowel.thai,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontSize: 34,
+                      height: 1.4,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  if (expanded)
+                    Expanded(
+                      child: Text(
+                        vowel.reading,
+                        style: TextStyle(color: theme.colorScheme.primary),
+                      ),
+                    )
+                  else
+                    Text(
+                      vowel.reading,
+                      style: TextStyle(color: theme.colorScheme.primary),
+                    ),
+                  const SizedBox(width: 6),
+                  Icon(
+                    Icons.volume_up_outlined,
+                    size: 16,
+                    color: theme.colorScheme.primary,
+                  ),
+                ],
+              ),
       ),
     );
   }
+
+  Widget _stacked(ThemeData theme) => Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    vowel.thai,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontSize: 34,
+                      height: 1.4,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Text(
+                  vowel.reading,
+                  style: TextStyle(color: theme.colorScheme.primary),
+                ),
+              ],
+            ),
+          ),
+          Icon(
+            Icons.volume_up_outlined,
+            size: 16,
+            color: theme.colorScheme.primary,
+          ),
+        ],
+      );
 }
 
 class _ToneMarksCard extends StatelessWidget {
@@ -533,18 +759,23 @@ class _ToneMarksCard extends StatelessWidget {
       children: [
         Text(l10n.thaiScriptToneMarksBody),
         const SizedBox(height: 12),
-        LayoutBuilder(builder: (context, constraints) {
-          const gap = 8.0;
-          final width = (constraints.maxWidth - gap) / 2;
-          return Wrap(
-            spacing: gap,
-            runSpacing: gap,
-            children: [
-              for (final tone in _toneMarks)
-                SizedBox(width: width, child: _ToneMarkTile(tone: tone)),
-            ],
-          );
-        }),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            const gap = 8.0;
+            final width = (constraints.maxWidth - gap) / 2;
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: [
+                for (final tone in _toneMarks)
+                  SizedBox(
+                    width: width,
+                    child: _ToneMarkTile(tone: tone),
+                  ),
+              ],
+            );
+          },
+        ),
         const SizedBox(height: 12),
         _InfoLine(Icons.calculate_outlined, l10n.thaiScriptToneRule),
         const SizedBox(height: 12),
@@ -562,9 +793,12 @@ class _ToneMarksCard extends StatelessWidget {
             ),
           ),
         ),
-        Text(l10n.thaiScriptToneGuideNote,
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        Text(
+          l10n.thaiScriptToneGuideNote,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
       ],
     );
   }
@@ -582,17 +816,27 @@ class _ToneMarkTile extends ConsumerWidget {
       spokenText: tone.spokenName,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 9),
-        child: Column(children: [
-          Text('อ${tone.mark}',
+        child: Column(
+          children: [
+            Text(
+              'อ${tone.mark}',
               style: theme.textTheme.headlineSmall?.copyWith(
-                  fontSize: 40, height: 1.5, fontWeight: FontWeight.w600)),
-          Text(tone.name,
+                fontSize: 40,
+                height: 1.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            Text(
+              tone.name,
               maxLines: 1,
               overflow: TextOverflow.fade,
               softWrap: false,
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: theme.colorScheme.primary)),
-        ]),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -630,11 +874,15 @@ class _PartsKey extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
     final theme = Theme.of(context);
-    return Wrap(spacing: 12, runSpacing: 5, children: [
-      _DotLabel(_consonantColor(theme), l10n.thaiScriptConsonantLabel),
-      _DotLabel(_vowelColor(theme), l10n.thaiScriptVowelLabel),
-      _DotLabel(_toneColor(theme), l10n.thaiScriptToneMarkLabel),
-    ]);
+    return Wrap(
+      spacing: 12,
+      runSpacing: 5,
+      children: [
+        _DotLabel(_consonantColor(theme), l10n.thaiScriptConsonantLabel),
+        _DotLabel(_vowelColor(theme), l10n.thaiScriptVowelLabel),
+        _DotLabel(_toneColor(theme), l10n.thaiScriptToneMarkLabel),
+      ],
+    );
   }
 }
 
@@ -658,54 +906,70 @@ class _WordTile extends ConsumerWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Text(word.thai,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                        fontSize: 40,
-                        height: 1.4,
-                        fontWeight: FontWeight.w600)),
+                Text(
+                  word.thai,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontSize: 40,
+                    height: 1.4,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(word.reading,
-                          style: theme.textTheme.titleMedium
-                              ?.copyWith(color: theme.colorScheme.primary)),
-                      Text(meaning,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant)),
+                      Text(
+                        word.reading,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                      Text(
+                        meaning,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                Icon(Icons.volume_up_outlined,
-                    size: 20, color: theme.colorScheme.primary),
+                Icon(
+                  Icons.volume_up_outlined,
+                  size: 20,
+                  color: theme.colorScheme.primary,
+                ),
               ],
             ),
             const SizedBox(height: 8),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              _PartChip(
-                text: word.initialConsonant,
-                label: l10n.thaiScriptConsonantLabel,
-                color: _consonantColor(theme),
-              ),
-              _PartChip(
-                text: word.vowel,
-                label: l10n.thaiScriptVowelLabel,
-                color: _vowelColor(theme),
-              ),
-              if (word.finalConsonant != null)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
                 _PartChip(
-                  text: word.finalConsonant!,
-                  label: l10n.thaiScriptFinalConsonantLabel,
+                  text: word.initialConsonant,
+                  label: l10n.thaiScriptConsonantLabel,
                   color: _consonantColor(theme),
                 ),
-              if (word.toneMark != null)
                 _PartChip(
-                  text: word.toneMark!,
-                  label: l10n.thaiScriptToneMarkLabel,
-                  color: _toneColor(theme),
+                  text: word.vowel,
+                  label: l10n.thaiScriptVowelLabel,
+                  color: _vowelColor(theme),
                 ),
-            ]),
+                if (word.finalConsonant != null)
+                  _PartChip(
+                    text: word.finalConsonant!,
+                    label: l10n.thaiScriptFinalConsonantLabel,
+                    color: _consonantColor(theme),
+                  ),
+                if (word.toneMark != null)
+                  _PartChip(
+                    text: word.toneMark!,
+                    label: l10n.thaiScriptToneMarkLabel,
+                    color: _toneColor(theme),
+                  ),
+              ],
+            ),
           ],
         ),
       ),
@@ -720,11 +984,13 @@ class _TappableTile extends ConsumerWidget {
   const _TappableTile({required this.spokenText, required this.child});
 
   void _speak(WidgetRef ref) {
-    unawaited(ref.read(analyticsServiceProvider).logPlayTts(
-          contentType: 'word',
-          text: spokenText,
-          source: 'thai_script_guide',
-        ));
+    unawaited(
+      ref.read(analyticsServiceProvider).logPlayTts(
+            contentType: 'word',
+            text: spokenText,
+            source: 'thai_script_guide',
+          ),
+    );
     unawaited(ref.read(ttsServiceProvider).speak(spokenText, keepVoice: true));
   }
 
@@ -756,11 +1022,14 @@ class _InfoLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(icon, size: 18, color: theme.colorScheme.primary),
-      const SizedBox(width: 8),
-      Expanded(child: Text(text)),
-    ]);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: theme.colorScheme.primary),
+        const SizedBox(width: 8),
+        Expanded(child: Text(text)),
+      ],
+    );
   }
 }
 
@@ -769,15 +1038,15 @@ class _PartLegend extends StatelessWidget {
   final String label;
   final Color color;
 
-  const _PartLegend(
-      {required this.text, required this.label, required this.color});
+  const _PartLegend({
+    required this.text,
+    required this.label,
+    required this.color,
+  });
 
   @override
-  Widget build(BuildContext context) => _PartChip(
-        text: text,
-        label: label,
-        color: color,
-      );
+  Widget build(BuildContext context) =>
+      _PartChip(text: text, label: label, color: color);
 }
 
 /// 子音の上下に付く記号（母音記号・声調記号）か。単独では台が要る。
@@ -794,14 +1063,21 @@ class _PartChip extends StatelessWidget {
   final String label;
   final Color color;
 
-  const _PartChip(
-      {required this.text, required this.label, required this.color});
+  const _PartChip({
+    required this.text,
+    required this.label,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final glyphStyle = theme.textTheme.titleMedium?.copyWith(
-        fontSize: 30, height: 1.5, color: color, fontWeight: FontWeight.w600);
+      fontSize: 30,
+      height: 1.5,
+      color: color,
+      fontWeight: FontWeight.w600,
+    );
     return Container(
       constraints: const BoxConstraints(minWidth: 64),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -810,23 +1086,35 @@ class _PartChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        if (_isCombiningMark(text))
-          // 上下に付く記号だけでは点にしか見えないので、อ を台にして子音の
-          // どこに付くかを見せる。台と記号は1つの字形に組まれて色を分けられ
-          // ないため、同じ位置に อ だけを地の色で重ねて台を薄くする。
-          Stack(children: [
-            Text('อ$text', style: glyphStyle),
-            Text('อ',
-                style: glyphStyle?.copyWith(
-                    color: Color.alphaBlend(color.withValues(alpha: 0.13),
-                            theme.colorScheme.surfaceContainerHigh)
-                        .withValues(alpha: 0.7))),
-          ])
-        else
-          Text(text, style: glyphStyle),
-        Text(label, style: theme.textTheme.labelMedium?.copyWith(color: color)),
-      ]),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (_isCombiningMark(text))
+            // 上下に付く記号だけでは点にしか見えないので、อ を台にして子音の
+            // どこに付くかを見せる。台と記号は1つの字形に組まれて色を分けられ
+            // ないため、同じ位置に อ だけを地の色で重ねて台を薄くする。
+            Stack(
+              children: [
+                Text('อ$text', style: glyphStyle),
+                Text(
+                  'อ',
+                  style: glyphStyle?.copyWith(
+                    color: Color.alphaBlend(
+                      color.withValues(alpha: 0.13),
+                      theme.colorScheme.surfaceContainerHigh,
+                    ).withValues(alpha: 0.7),
+                  ),
+                ),
+              ],
+            )
+          else
+            Text(text, style: glyphStyle),
+          Text(
+            label,
+            style: theme.textTheme.labelMedium?.copyWith(color: color),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -838,16 +1126,18 @@ class _DotLabel extends StatelessWidget {
   const _DotLabel(this.color, this.label);
 
   @override
-  Widget build(BuildContext context) =>
-      Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-          width: 9,
-          height: 9,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: 5),
-        Text(label, style: Theme.of(context).textTheme.labelMedium),
-      ]);
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 9,
+            height: 9,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 5),
+          Text(label, style: Theme.of(context).textTheme.labelMedium),
+        ],
+      );
 }
 
 Color _consonantColor(ThemeData theme) => theme.colorScheme.primary;

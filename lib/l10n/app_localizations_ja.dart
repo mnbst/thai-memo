@@ -3923,6 +3923,28 @@ class L10nJa extends L10n {
       '読みで同じ母音が2つ並ぶものは、長く伸ばします。短い形では ะ が付いたり、単語の中で形が変わったりします。';
 
   @override
+  String get thaiScriptVowelChangeTitle => '末子音が付くと形が変わる母音';
+
+  @override
+  String get thaiScriptVowelChangeBody =>
+      '後ろに子音（末子音）が付くと、母音の記号が別の形になったり、消えたりします。';
+
+  @override
+  String get thaiScriptVowelChangeNotes =>
+      'ะ が上の ั になる|母音の記号が消える|ะ が消え、上に ็ が付く|ะ が消え、上に ็ が付く|ั が消える|後ろの อ が上の ิ になる|ย で終わると อ が消える|後ろの อ が消える|ร で終わると อ が消える|็ と อ の形になる（主に外来語）|รร の後ろに子音がなければ an、あれば a と読む';
+
+  @override
+  String get thaiScriptHiddenVowelTitle => '書かれない母音と例外';
+
+  @override
+  String get thaiScriptHiddenVowelBody =>
+      '母音の記号がなくても、短い a を補って読む語があります。記号どおりに読まない語もあります。';
+
+  @override
+  String get thaiScriptHiddenVowelNotes =>
+      'ส の後ろに短い a を補って読む|ข の後ろに短い a を補って読む|็ が付くが、例外として長く読む';
+
+  @override
   String get thaiScriptToneMarksTitle => '4. 声調記号';
 
   @override
