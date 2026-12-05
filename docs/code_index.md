@@ -146,7 +146,7 @@ lib/presentation/providers/quiz_provider.dart
 クイズ状態管理（initial→pending→generating→ready→answering→result→summary）。保存した進行は持ち主（確認クイズ=例文ID / まとめクイズ=セットID）が今の対象と一致するときだけ復元する。
 
 lib/presentation/providers/loading_hold_provider.dart
-読み込み中の Tips を、読み込み後も右矢印が押されるまで残すかの状態（例文生成・まとめクイズ）。端末に保存し、再起動しても矢印から。
+読み込み中の Tips を、読み込み後も右矢印が押されるまで残すかの状態（例文生成・まとめクイズ）。正本は学習レコード（learning_progress_store）の tipsHeldSentenceId・summaryQuizTipsHeld で、再起動しても矢印から。
 
 lib/presentation/providers/quiz_offer_experiment_provider.dart
 例文→1問確認クイズ導線のvariant定義。v1のA/Bテストはinlineカードで確定済み（全端末inline）。

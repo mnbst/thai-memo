@@ -470,7 +470,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
     final quizState = ref.watch(quizControllerProvider);
     if (widget.holdAfterLoading) {
       // 生成の始まりを見逃さないよう、最初から見ておく。
-      ref.watch(loadingHoldProvider(LoadingHoldKind.summaryQuiz));
+      ref.watch(tipsHoldProvider);
     }
 
     final progress = quizProgressOf(quizState);
@@ -527,16 +527,14 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
           state.answers.isEmpty) {
         // 生成中の Tips を出していたら、右矢印が押されるまで残す
         // （再起動しても矢印から。端末から読み終わるまでは待ちの面のまま）。
-        final hold =
-            ref.watch(loadingHoldProvider(LoadingHoldKind.summaryQuiz));
+        final hold = ref.watch(tipsHoldProvider);
         if (hold == null) return _buildGeneratingState(context);
-        if (hold) {
+        if (hold.summaryQuiz) {
           return LoadingCard(
             message: L10n.of(context).quizGenerating,
             continueLabel: L10n.of(context).loadingStartSummaryQuiz,
-            onContinue: () => ref
-                .read(loadingHoldProvider(LoadingHoldKind.summaryQuiz).notifier)
-                .release(),
+            onContinue: () =>
+                ref.read(tipsHoldProvider.notifier).releaseSummaryQuiz(),
           );
         }
       }

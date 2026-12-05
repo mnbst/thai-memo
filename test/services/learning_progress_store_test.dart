@@ -182,4 +182,28 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getInt('daily_set_cursor'), 2);
   });
+
+  test('読み込み中の Tips の矢印は保存して読み直せる', () async {
+    SharedPreferences.setMockInitialValues({});
+    final store = LearningProgressStore();
+    await store.update((r) =>
+        r.copyWith(tipsHeldSentenceId: 's1', summaryQuizTipsHeld: true));
+    final record = await LearningProgressStore().load();
+    expect(record.tipsHeldSentenceId, 's1');
+    expect(record.summaryQuizTipsHeld, isTrue);
+  });
+
+  test('まとめクイズを消すと、その前の矢印も一緒に下ろす', () {
+    const record = LearningProgressRecord(
+      summaryQuiz: {'phase': 'answering'},
+      summaryQuizTipsHeld: true,
+      tipsHeldSentenceId: 's1',
+    );
+    final cleared = record.copyWith(clearSummaryQuiz: true);
+    expect(cleared.summaryQuizTipsHeld, isFalse);
+    // 例文の矢印はまとめクイズと寿命が別。
+    expect(cleared.tipsHeldSentenceId, 's1');
+    expect(record.copyWith(clearTipsHeldSentence: true).tipsHeldSentenceId,
+        isNull);
+  });
 }
