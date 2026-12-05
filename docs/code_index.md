@@ -721,6 +721,9 @@ pool-review スキルの道具。list（直近48時間の生成例文をその�
 functions/go/cmd/poolreview/native.go
 ネイティブ確認の道具。sample（-cands で未確認の文から候補を書き出す → -judged で Codex の判定を付け、指摘の文7割・Codex OK の文3割の表をスプレッドシートのタブか CSV に書き、載せた文を status=native、残りを status=screened で確認待ちへ）・sheet（記入待ちの表を書き出し直す）・native（記入済みの表で、OK は残す・案でOK は Codex の直し・FIX は Claude の直しで置き換える・NG はプールから外す。枠ごとの判定数を出す。バックアップを取ってから書く）。
 
+functions/go/cmd/poolreview/codex.go
+既存プールの未確認の文を、ネイティブ表を通さず Codex の判定どおりに反映する（codex。OK は確認の印だけ・FIX は置き換え・NG は外す）。
+
 functions/go/internal/poolreview/native.go
 ネイティブ確認の表（列・判定・直し案の欄）の書き出しと読み込み、FIX の文の組み立て、プール1本への置き換え・削除（EditPool）。
 

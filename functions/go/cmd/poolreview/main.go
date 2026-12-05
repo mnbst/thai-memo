@@ -42,7 +42,7 @@ import (
 
 func main() {
 	if len(os.Args) < 2 {
-		log.Fatal("usage: poolreview list|apply|sample|native|sheet [flags]")
+		log.Fatal("usage: poolreview list|apply|sample|native|sheet|codex [flags]")
 	}
 	project := os.Getenv("GCLOUD_PROJECT")
 	if project == "" {
@@ -62,6 +62,8 @@ func main() {
 		err = runNative(ctx, project, args)
 	case "sheet":
 		err = runSheet(ctx, project, args)
+	case "codex":
+		err = runCodex(ctx, project, args)
 	default:
 		err = fmt.Errorf("不明なサブコマンド %q", cmd)
 	}

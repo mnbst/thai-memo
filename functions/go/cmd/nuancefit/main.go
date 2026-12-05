@@ -5,6 +5,7 @@
 //
 //	GCLOUD_PROJECT=thai-memo-prod go run ./cmd/nuancefit -out /tmp/nuancefit.json
 //	GCLOUD_PROJECT=thai-memo-prod go run ./cmd/nuancefit -words ใจเย็น
+//	GCLOUD_PROJECT=thai-memo-prod go run ./cmd/nuancefit -words ราย -dir ../../scripts/corpus  # 足したショットを上げる前に
 package main
 
 import (
@@ -39,6 +40,7 @@ type row struct {
 func main() {
 	words := flag.String("words", "", "見る語（カンマ区切り）。空なら働きのある全語")
 	out := flag.String("out", "", "全行の JSON の出力先")
+	dir := flag.String("dir", "", "語・ショットの embedding を GCS でなくこのディレクトリから読む（ショットを足して上げる前に試す。例: ../../scripts/corpus）")
 	flag.Parse()
 	ctx := context.Background()
 	key, err := secrets.Get(ctx, "gemini-api-key")
@@ -48,7 +50,13 @@ func main() {
 	asker := &quality.Gemini{APIKey: key}
 	with := &themeshots.FitScorer{Asker: asker, AllNuance: true}
 	without := &themeshots.FitScorer{Asker: asker, NoNuance: true}
-	b := &themeshots.Builder{Ctx: ctx, Scenes: embeddings.Default, Tables: embeddings.Default, Rand: rand.New(rand.NewSource(1))}
+	store := embeddings.Default
+	if *dir != "" {
+		if store, err = embeddings.LoadLocalShots(*dir); err != nil {
+			log.Fatal(err)
+		}
+	}
+	b := &themeshots.Builder{Ctx: ctx, Scenes: store, Tables: store, Rand: rand.New(rand.NewSource(1))}
 
 	var targets []string
 	if *words != "" {
