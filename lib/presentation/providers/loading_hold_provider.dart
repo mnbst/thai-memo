@@ -45,6 +45,13 @@ class TipsHoldController extends Notifier<TipsHold?> {
           (r) => r.copyWith(tipsHeldSentenceId: id),
           (h) => TipsHold(sentenceId: id, summaryQuiz: h.summaryQuiz),
         );
+      } else if (next is SentenceStateSuccess &&
+          !next.generated &&
+          state?.sentenceId != null &&
+          state?.sentenceId != id) {
+        // 別の1本が出た（生成分が待機列へ回り、読みかけの1本へ戻った等）。
+        // 残すと、その生成分が後で読む番になったときに矢印が出る。
+        releaseSentence();
       }
     });
     // まとめクイズは、生成から1問目に入ったときに立て、1問答えたら下ろす。
@@ -53,7 +60,7 @@ class TipsHoldController extends Notifier<TipsHold?> {
       final summary = ref.read(quizControllerProvider.notifier).isSummaryQuiz;
       if (prev is QuizGenerating && next is QuizAnswering && summary) {
         _wroteSummaryQuiz = true;
-        _write(
+        _writeSummaryQuiz(
           (r) => r.copyWith(summaryQuizTipsHeld: true),
           (h) => TipsHold(sentenceId: h.sentenceId, summaryQuiz: true),
         );
@@ -93,6 +100,8 @@ class TipsHoldController extends Notifier<TipsHold?> {
   }
 
   Future<void> _syncSummaryQuiz() async {
+    // まとめクイズの欄はクイズの待ち行列で書くので、積まれた分を待ってから読む。
+    await ref.read(quizControllerProvider.notifier).waitForSavedQuizWrites();
     final record = await _store.load();
     final current = state;
     if (current == null || current.summaryQuiz == record.summaryQuizTipsHeld) {
@@ -116,7 +125,7 @@ class TipsHoldController extends Notifier<TipsHold?> {
   /// まとめクイズの前の右矢印が押された（または1問答えた）。
   void releaseSummaryQuiz() {
     _wroteSummaryQuiz = true;
-    _write(
+    _writeSummaryQuiz(
       (r) => r.copyWith(summaryQuizTipsHeld: false),
       (h) => TipsHold(sentenceId: h.sentenceId),
     );
@@ -128,6 +137,15 @@ class TipsHoldController extends Notifier<TipsHold?> {
   ) {
     state = next(state ?? const TipsHold());
     _store.update(change);
+  }
+
+  /// まとめクイズの欄は、クイズの保存・消去と同じ待ち行列で書く。
+  void _writeSummaryQuiz(
+    LearningProgressRecord Function(LearningProgressRecord) change,
+    TipsHold Function(TipsHold) next,
+  ) {
+    state = next(state ?? const TipsHold());
+    ref.read(quizControllerProvider.notifier).updateProgressInOrder(change);
   }
 }
 
