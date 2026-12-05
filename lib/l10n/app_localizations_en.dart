@@ -2176,850 +2176,1020 @@ class L10nEn extends L10n {
   String get loadingStartSummaryQuiz => 'Start the review quiz';
 
   @override
-  String get loadTip_toneSuay_head => 'Rising pitch means \"beautiful\"';
+  String get loadTip_toneSuay_head =>
+      'Try to say \"beautiful\" and you might accidentally say \"unlucky\"';
 
   @override
   String get loadTip_toneSuay_thai =>
-      'สวย sǔuai (rising) beautiful\nซวย suuai (mid) unlucky';
+      'สวย sǔai (rising)＝beautiful\nซวย suai (mid)＝unlucky';
 
   @override
-  String get loadTip_toneSuay_point => 'A flat pitch means \"unlucky\"';
+  String get loadTip_toneSuay_point =>
+      'The only difference is the tone. When giving the compliment, let your pitch rise at the end.';
 
   @override
-  String get loadTip_maiPenRai_head => 'The phrase you hear most';
+  String get loadTip_maiPenRai_head =>
+      'The phrase you\'ll hear everywhere in Thailand: ไม่เป็นไร (mâi pen rai)';
 
   @override
-  String get loadTip_maiPenRai_thai => 'ไม่เป็นไร mâi-pen-rai';
+  String get loadTip_maiPenRai_thai =>
+      'It can mean \"It\'s okay,\" \"Don\'t worry,\" or even \"You\'re welcome.\"';
 
   @override
   String get loadTip_maiPenRai_point =>
-      'It\'s OK / Don\'t worry / You\'re welcome';
+      'A bump, a delay, or a thank-you—the same phrase works for them all.';
 
   @override
-  String get loadTip_silentMark_head => 'The \"silent\" mark';
+  String get loadTip_silentMark_head =>
+      'Thai has a mark that tells you, \"Don\'t pronounce these letters\"';
 
   @override
-  String get loadTip_silentMark_thai => 'เบอร์ bəə ＝ number';
+  String get loadTip_silentMark_thai => 'จันทร์ jan (moon)\n→ ทร์ is silent';
 
   @override
-  String get loadTip_silentMark_point => 'Letters marked with ◌์ are silent';
+  String get loadTip_silentMark_point =>
+      'Look for ์ above the letters. It\'s especially common in loanwords.';
 
   @override
-  String get loadTip_number11_head => 'A final 1 is \"et\"';
+  String get loadTip_number11_head =>
+      'Watch out for 1 at the end of Thai numbers';
 
   @override
-  String get loadTip_number11_thai => 'สิบเอ็ด sìp-èt ＝ 11';
+  String get loadTip_number11_thai =>
+      '1＝หนึ่ง nʉ̀ng\n11＝สิบเอ็ด sìp èt\n21＝ยี่สิบเอ็ด yîi sìp èt';
 
   @override
-  String get loadTip_number11_point => 'In 11, 21, 31…, the final 1 is เอ็ด èt';
+  String get loadTip_number11_point =>
+      'Above 10, a final 1 sounds like \"et.\" And 20 starts with \"yee,\" not the regular word for two. You\'ll hear both constantly when discussing prices.';
 
   @override
-  String get loadTip_classifier_head => 'Thai has counters too';
+  String get loadTip_classifier_head =>
+      'Thai uses classifier words for counting too';
 
   @override
-  String get loadTip_classifier_thai => 'หมาสองตัว mǎa-sɔ̌ɔng-tuua\n＝ two dogs';
+  String get loadTip_classifier_thai =>
+      'คน khon people\nตัว tua animals／clothes\nอัน an small objects\n\nหมาสองตัว mǎa sɔ̌ɔng tua＝dog two classifier';
 
   @override
-  String get loadTip_classifier_point => 'The counter comes after the number';
+  String get loadTip_classifier_point =>
+      'The classifier comes after the number: noun＋number＋classifier.';
 
   @override
-  String get loadTip_price_head => 'Your go-to market phrase';
+  String get loadTip_price_head => 'The most useful phrase at a market';
 
   @override
   String get loadTip_price_thai =>
-      'อันนี้เท่าไร an-níi-thâw-rai\n＝ How much is this?';
+      'อันนี้เท่าไร\nan-níi thâw rài\n＝How much is this?';
 
   @override
-  String get loadTip_price_point => 'Add ครับ khráp／คะ khá to be polite';
+  String get loadTip_price_point =>
+      'Add ครับ khráp／คะ khá at the end to be polite. If you miss the answer, handing over a calculator is completely normal.';
 
   @override
-  String get loadTip_wai_head => 'The wai greeting';
+  String get loadTip_wai_head =>
+      'Thailand\'s palms-together greeting is called the wai. Hand height depends on the person.';
 
   @override
-  String get loadTip_wai_thai => 'ไหว้ wâi';
+  String get loadTip_wai_thai =>
+      'Someone your age → chest level\nSomeone senior → nose level';
 
   @override
-  String get loadTip_wai_point => 'Hands go higher for elders (nose level)';
+  String get loadTip_wai_point =>
+      'If someone younger gives you a wai, briefly press your palms together in return.';
 
   @override
-  String get loadTip_finalEight_head => 'Words end in only 8 sounds';
+  String get loadTip_finalEight_head =>
+      'Thai has 44 consonant letters, but only eight possible final sounds';
 
   @override
-  String get loadTip_finalEight_thai => 'บ ป พ ภ ฟ → all p at the end';
+  String get loadTip_finalEight_thai => 'k／t／p／n／m／ng／y／w';
 
   @override
-  String get loadTip_finalEight_point => 'k t p n m ng y w — that\'s all';
+  String get loadTip_finalEight_point =>
+      'At the end of a word, บ・ป・พ・ภ・ฟ all become p. That\'s why different spellings can sound identical.';
 
   @override
-  String get loadTip_pronoun_head => '\"I\" depends on gender';
+  String get loadTip_pronoun_head =>
+      'The Thai word for \"I\" changes with gender and context';
 
   @override
-  String get loadTip_pronoun_thai => 'ผม phǒm (men)\nดิฉัน dì-chǎn (women)';
+  String get loadTip_pronoun_thai =>
+      'ผม phǒm＝I (male)\nดิฉัน dì-chǎn＝I (female／formal)\nฉัน chǎn＝I (casual)';
 
   @override
-  String get loadTip_pronoun_point => 'Casually: ฉัน chǎn';
+  String get loadTip_pronoun_point =>
+      'The first word of your introduction can signal both your gender and the setting.';
 
   @override
   String get loadTip_politeEnding_head =>
-      'Women\'s polite ending changes in questions';
+      'The polite ending ค่ะ (khâ) changes form when a woman asks a question';
 
   @override
   String get loadTip_politeEnding_thai =>
-      'ค่ะ khâ (answering)\nคะ khá (asking)';
+      'Answering: ค่ะ khâ (falling)\nAsking: คะ khá (high)\n\nกินไหมคะ kin mǎi khá＝Would you like to eat?\nกินแล้วค่ะ kin lɛ́ɛw khâ＝I\'ve already eaten';
 
   @override
-  String get loadTip_politeEnding_point => 'Men keep ครับ khráp';
+  String get loadTip_politeEnding_point =>
+      'For men, ครับ (khráp) stays the same.';
 
   @override
-  String get loadTip_aiTwoLetters_head => 'Two letters for \"ai\"';
+  String get loadTip_aiTwoLetters_head =>
+      'Thai has two letters for the \"ai\" sound';
 
   @override
-  String get loadTip_aiTwoLetters_thai => 'ไป pai go\nใจ jai heart';
+  String get loadTip_aiTwoLetters_thai => 'ไ (ไป pai go)\nใ (ใจ jai heart)';
 
   @override
   String get loadTip_aiTwoLetters_point =>
-      'Only 20 words use ใ; the rest use ไ';
+      'They sound exactly the same. Only 20 words use ใ, so learn those and use ไ for the rest.';
 
   @override
-  String get loadTip_thaiDigits_head => 'Thailand\'s own digits';
+  String get loadTip_thaiDigits_head =>
+      'Thailand has its own set of numerals too';
 
   @override
-  String get loadTip_thaiDigits_thai => '๑ ๒ ๓ ＝ 1 2 3';
+  String get loadTip_thaiDigits_thai =>
+      '๐ ๑ ๒ ๓ ๔ ๕ ๖ ๗ ๘ ๙\n0 1 2 3 4 5 6 7 8 9';
 
   @override
   String get loadTip_thaiDigits_point =>
-      'Seen at temples, on documents and price tags';
+      'Arabic numerals are more common day to day, but you\'ll see Thai numerals at temples, in official documents, and on price signs.\n๒๕ is 25.';
 
   @override
-  String get loadTip_kinKhaaw_head => 'A greeting, not an invitation';
+  String get loadTip_kinKhaaw_head =>
+      'A Thai alternative to saying \"How are you?\"';
 
   @override
   String get loadTip_kinKhaaw_thai =>
-      'กินข้าวหรือยัง kin-khâaw-rʉ̌ʉ-yang\n＝ Have you eaten?';
+      'กินข้าวหรือยัง\nkin khâaw rʉ̌ʉ yang\n＝Have you eaten yet?';
 
   @override
-  String get loadTip_kinKhaaw_point => 'Reply: กินแล้ว kin-lɛ́ɛw';
+  String get loadTip_kinKhaaw_point =>
+      'It isn\'t always a literal meal invitation. If you have eaten, simply answer กินแล้ว (kin lɛ́ɛw).';
 
   @override
-  String get loadTip_aroi_head => 'Say this after eating';
+  String get loadTip_aroi_head => 'Eating Thai food? Say this first';
 
   @override
-  String get loadTip_aroi_thai => 'อร่อยมาก à-rɔ̀ɔi-mâak\n＝ really delicious';
+  String get loadTip_aroi_thai =>
+      'อร่อย à-ròi＝delicious\nอร่อยมาก à-ròi mâak＝very delicious';
 
   @override
-  String get loadTip_aroi_point => 'Shop owners love hearing it';
+  String get loadTip_aroi_point =>
+      'Just add \"mahk\" (mâak) at the end. The people at the restaurant will love hearing it.';
 
   @override
-  String get loadTip_khothot_head => '\"Excuse me\" to call someone, too';
+  String get loadTip_khothot_head =>
+      'ขอโทษ khɔ̌ɔ thôot means more than just \"I\'m sorry\"';
 
   @override
-  String get loadTip_khothot_thai => 'ขอโทษ khɔ̌ɔ-thôot';
+  String get loadTip_khothot_thai =>
+      '・to apologize\n・to get someone\'s attention\n・to pass in front of someone';
 
   @override
-  String get loadTip_khothot_point => 'To apologize, get attention, or pass by';
+  String get loadTip_khothot_point =>
+      'It covers both \"sorry\" and \"excuse me\" in English.';
 
   @override
-  String get loadTip_chaiMai_head => 'Answer \"yes\" with the verb';
+  String get loadTip_chaiMai_head =>
+      'In Thai, answer a yes-or-no question with its verb';
 
   @override
-  String get loadTip_chaiMai_thai => 'ไปไหม pai-mǎi ＝ Going?\n→ ไป pai ＝ Going';
+  String get loadTip_chaiMai_thai =>
+      'ใช่ไหม châi mǎi＝Is that right?\n→ ใช่ châi＝That\'s right\n\nไปไหม pai mǎi＝Are you going?\n→ ไป pai＝I\'m going\n→ ไม่ไป mâi pai＝I\'m not going';
 
   @override
-  String get loadTip_chaiMai_point => 'Repeat the verb instead of \"yes\"';
+  String get loadTip_chaiMai_point =>
+      'Repeating the verb sounds more natural than using one universal word for \"yes.\"';
 
   @override
-  String get loadTip_maiEkTho_head => 'Same mark ◌้, different sound';
+  String get loadTip_maiEkTho_head =>
+      'The tone mark ้ produces different tones with different consonants';
 
   @override
   String get loadTip_maiEkTho_thai =>
-      'บ้าน bâan (falling) house\nน้ำ náam (high) water';
+      'บ้าน bâan house → falling (mid-class consonant)\nน้ำ náam water → high (low-class consonant)';
 
   @override
   String get loadTip_maiEkTho_point =>
-      'The letter it sits on makes it falling or high';
+      'Even with the same mark, the tone changes according to the consonant class.';
 
   @override
-  String get loadTip_eating_head => 'How Thais eat';
+  String get loadTip_eating_head => 'How to eat Thai food';
 
   @override
-  String get loadTip_eating_thai => 'ช้อน chɔ́ɔn spoon\nส้อม sɔ̂ɔm fork';
+  String get loadTip_eating_thai =>
+      'Hold a spoon in your right hand and a fork in your left.\nUse the fork to push food onto the spoon, then eat from the spoon.';
 
   @override
   String get loadTip_eating_point =>
-      'Eat with the spoon; the fork just pushes food';
+      'Chopsticks are mainly for noodle dishes. It\'s polite not to put the fork in your mouth.';
 
   @override
-  String get loadTip_temple_head => 'Temple manners';
+  String get loadTip_temple_head =>
+      'Three etiquette tips for visiting a Thai temple';
 
   @override
-  String get loadTip_temple_thai => 'วัด wát ＝ temple';
+  String get loadTip_temple_thai =>
+      '・remove your shoes\n・cover your shoulders and knees\n・don\'t sit higher than a Buddha image';
 
   @override
-  String get loadTip_temple_point => 'Remove shoes; cover shoulders and knees';
+  String get loadTip_temple_point =>
+      'Some temples won\'t admit visitors in shorts or tank tops.';
 
   @override
   String get loadTip_songkran_head => 'Thai New Year is in April';
 
   @override
-  String get loadTip_songkran_thai => 'สงกรานต์ sǒng-kraan';
+  String get loadTip_songkran_thai =>
+      'สงกรานต์ sǒngkraan (Songkran)\nEvery year, April 13–15';
 
   @override
-  String get loadTip_songkran_point => 'April 13–15, with water fights';
+  String get loadTip_songkran_point =>
+      'It\'s a festival where people splash water to celebrate the new year. If you get soaked in the street, smile and say สุขสันต์วันสงกรานต์ sùk-sǎn wan sǒngkraan (Happy Songkran!).';
 
   @override
-  String get loadTip_loyKrathong_head => 'Loy Krathong';
+  String get loadTip_loyKrathong_head =>
+      'Thailand\'s floating-lantern festival: Loy Krathong';
 
   @override
-  String get loadTip_loyKrathong_thai => 'ลอยกระทง lɔɔi-krà-thong';
+  String get loadTip_loyKrathong_thai =>
+      'ลอยกระทง lɔɔi kràthong\nลอย lɔɔi＝float\nกระทง kràthong＝floating basket';
 
   @override
   String get loadTip_loyKrathong_point =>
-      'Floating baskets on rivers under the full moon';
+      'On the full moon of the 12th lunar month, people float decorated baskets on rivers to thank the water spirits.';
 
   @override
-  String get loadTip_cluster_head => 'Two consonants in one breath';
+  String get loadTip_cluster_head =>
+      'Some Thai words pronounce two consonants together';
 
   @override
-  String get loadTip_cluster_thai => 'ปลา plaa fish\nกรุง krung capital';
+  String get loadTip_cluster_thai =>
+      'ปลา plaa fish\nกรุง krung city／capital\nขวา khwǎa right';
 
   @override
-  String get loadTip_cluster_point => 'Say \"plaa\", not \"pu-laa\"';
+  String get loadTip_cluster_point =>
+      'Say \"plaa\" in one smooth syllable, not \"puh-laa.\" In casual speech, the second consonant often disappears, so it may sound like \"paa.\"';
 
   @override
-  String get loadTip_ueaVowel_head => 'A tricky vowel';
+  String get loadTip_ueaVowel_head =>
+      'One of the trickiest Thai vowels for English speakers: เอือ ʉa';
 
   @override
-  String get loadTip_ueaVowel_thai => 'เรือ rʉʉa ＝ boat';
+  String get loadTip_ueaVowel_thai =>
+      'เมือง mʉang city／country\nเรือ rʉa boat\nเสือ sʉ̌a tiger';
 
   @override
   String get loadTip_ueaVowel_point =>
-      'Lips spread like \"ee\", say \"oo\", then \"a\"';
+      'Shape your mouth for \"ee,\" say \"oo,\" then glide into \"ah.\"';
 
   @override
-  String get loadTip_tha_head => '\"She\" and \"you\" are one word';
+  String get loadTip_tha_head =>
+      'In Thai, \"she\" and an intimate \"you\" can be the same word';
 
   @override
   String get loadTip_tha_thai => 'เธอ thəə';
 
   @override
-  String get loadTip_tha_point => 'Everywhere in songs and dramas';
+  String get loadTip_tha_point =>
+      'It can mean \"you\" when addressing a partner or someone close, and \"she\" when talking about someone. You\'ll hear it constantly in songs and dramas.';
 
   @override
-  String get loadTip_555_head => '\"LOL\" is 555';
+  String get loadTip_555_head => 'In Thai, \"lol\" is 555';
 
   @override
-  String get loadTip_555_thai => 'ห้า hâa ＝ 5';
+  String get loadTip_555_thai => '5＝ห้า hâa\n555＝ฮ่าฮ่าฮ่า hâa hâa hâa';
 
   @override
-  String get loadTip_555_point => '5 sounds like laughter';
+  String get loadTip_555_point =>
+      'The number 5 sounds just like a laugh. On social media and in chats, the funnier it is, the more 5s you\'ll see.';
 
   @override
-  String get loadTip_maiYamok_head => 'The \"say it again\" mark';
+  String get loadTip_maiYamok_head => 'The Thai mark ๆ means \"say it again\"';
 
   @override
-  String get loadTip_maiYamok_thai => 'เด็กๆ dèk-dèk ＝ kids';
+  String get loadTip_maiYamok_thai =>
+      'เด็กๆ dèk dèk children\nช้าๆ cháa cháa slowly\nเร็วๆ reo reo hurry up';
 
   @override
-  String get loadTip_maiYamok_point => 'ๆ repeats the word before it';
+  String get loadTip_maiYamok_point =>
+      'Read the word before it twice. It adds plurality or emphasis.';
 
   @override
-  String get loadTip_noSpaces_head => 'No spaces between words';
+  String get loadTip_noSpaces_head => 'Thai doesn\'t put spaces between words';
 
   @override
   String get loadTip_noSpaces_thai =>
-      'กินข้าวผัด kin-khâaw-phàt\n＝ eat fried rice';
+      'ฉันชอบกินข้าวผัด\nchǎn chɔ̂ɔp kin khâaw phàt\nI like fried rice';
 
   @override
-  String get loadTip_noSpaces_point => 'Spaces mark sentence breaks';
+  String get loadTip_noSpaces_point =>
+      'Spaces mark breaks between phrases or sentences. You spot word boundaries by recognizing words you know.';
 
   @override
-  String get loadTip_finalR_head => 'Final ร and ล sound like n';
+  String get loadTip_finalR_head =>
+      'At the end of a syllable, ร and ล are read as \"n\"';
 
   @override
-  String get loadTip_finalR_thai => 'อาหาร aa-hǎan ＝ food';
+  String get loadTip_finalR_thai =>
+      'อาหาร aahǎan food\nพร phɔɔn blessing\nฟุตบอล fútbɔɔn soccer';
 
   @override
-  String get loadTip_finalR_point => 'r/l at the start, n at the end';
+  String get loadTip_finalR_point =>
+      'They\'re r and l at the start of a syllable, but n at the end.';
 
   @override
-  String get loadTip_fourS_head => 'Four letters for \"s\"';
+  String get loadTip_fourS_head =>
+      'The Thai alphabet has four letters for \"s\"';
 
   @override
-  String get loadTip_fourS_thai => 'ส ซ ศ ษ';
+  String get loadTip_fourS_thai =>
+      'ส (เสือ sʉ̌a tiger)\nซ (โซ่ sôo chain)\nศ (ศาลา sǎalaa pavilion)\nษ (ฤๅษี rʉʉsǐi hermit)';
 
   @override
   String get loadTip_fourS_point =>
-      'All read s; ศ and ษ appear in Sanskrit loanwords';
+      'At the start of a syllable, all sound like s. ศ and ษ are used mainly in words from Sanskrit.';
 
   @override
-  String get loadTip_krengJai_head => 'A key Thai feeling';
+  String get loadTip_krengJai_head =>
+      'A feeling Thai people value: เกรงใจ kreeng jai';
 
   @override
-  String get loadTip_krengJai_thai => 'เกรงใจ kreeng-jai';
+  String get loadTip_krengJai_thai =>
+      'Not wanting to trouble others or make them go out of their way for you. A sense of reluctance to impose on others.';
 
   @override
-  String get loadTip_krengJai_point => 'Not wanting to impose on others';
+  String get loadTip_krengJai_point =>
+      'ไม่ต้องเกรงใจ mâi tɔ̂ng kreeng jai\nDon\'t hold back / Make yourself at home';
 
   @override
-  String get loadTip_paiNaiMaa_head => '\"Where\'ve you been?\" is a greeting';
+  String get loadTip_paiNaiMaa_head =>
+      '\"Where have you been?\" is a Thai greeting';
 
   @override
-  String get loadTip_paiNaiMaa_thai => 'ไปไหนมา pai-nǎi-maa';
+  String get loadTip_paiNaiMaa_thai =>
+      'ไปไหนมา pai nǎi maa Where have you been?\nไปไหน pai nǎi Where are you going?';
 
   @override
   String get loadTip_paiNaiMaa_point =>
-      'Just say ไปธุระมา pai-thú-rá-maa (\"on an errand\")';
+      'It\'s often used like \"Hey!\" without expecting a detailed answer.\nA reply like ไปธุระมา pai thúrá maa (Just running errands) is fine.';
 
   @override
-  String get loadTip_diao_head => '\"Wait\" and \"right back\" in one word';
+  String get loadTip_diao_head =>
+      'เดี๋ยว dǐao can mean \"wait a sec\" or \"later\"';
 
   @override
   String get loadTip_diao_thai =>
-      'เดี๋ยวก่อน dǐiaw-kɔ̀ɔn ＝ wait a sec\nเดี๋ยวมา dǐiaw-maa ＝ be right back';
+      'เดี๋ยวก่อน dǐao kɔ̀ɔn Wait a moment\nเดี๋ยวมา dǐao maa Be right back\nเดี๋ยวค่อยทำ dǐao khɔ̂i tham I\'ll do it later';
 
   @override
   String get loadTip_diao_point =>
-      'เดี๋ยว dǐiaw changes with the word after it';
+      'Just how soon \"right back\" is depends on the person.';
 
   @override
-  String get loadTip_nickname_head => 'Almost everyone has a nickname';
+  String get loadTip_nickname_head => 'Almost every Thai person has a nickname';
 
   @override
-  String get loadTip_nickname_thai => 'ชื่อเล่น chʉ̂ʉ-lên ＝ nickname';
+  String get loadTip_nickname_thai =>
+      'ชื่อเล่น chʉ̂ʉ lên nickname\n\nFormal names can be long, so people go by short nicknames—even at work.';
 
   @override
   String get loadTip_nickname_point =>
-      'Real names are long, so short ones like \"Shrimp\"';
+      'กุ้ง kûng Shrimp\nมด mót Ant\nเบียร์ bia Beer';
 
   @override
-  String get loadTip_buddhistYear_head => 'Thai years are AD + 543';
+  String get loadTip_buddhistYear_head =>
+      'Thai years are the Western year + 543';
 
   @override
-  String get loadTip_buddhistYear_thai => 'พ.ศ. phɔɔ sɔ̌ɔ ＝ Buddhist Era';
+  String get loadTip_buddhistYear_thai => 'พ.ศ. phɔɔ sɔ̌ɔ Buddhist Era';
 
   @override
-  String get loadTip_buddhistYear_point => '2026 is BE 2569';
+  String get loadTip_buddhistYear_point =>
+      '2026 is 2569 in the Buddhist Era. Official documents, calendars, and news dates use this year.';
 
   @override
-  String get loadTip_thaiTime_head => 'Time words change through the day';
+  String get loadTip_thaiTime_head =>
+      'Thai changes how it tells time depending on the part of the day';
 
   @override
-  String get loadTip_thaiTime_thai => 'สองทุ่ม sɔ̌ɔng-thûm ＝ 8 p.m.';
+  String get loadTip_thaiTime_thai =>
+      '2 a.m. ตีสอง tii sɔ̌ɔng\n7 a.m. เจ็ดโมงเช้า jèt moong cháao\n2 p.m. บ่ายสองโมง bàai sɔ̌ɔng moong\n8 p.m. สองทุ่ม sɔ̌ɔng thûm';
 
   @override
   String get loadTip_thaiTime_point =>
-      'Evening counts from 7 p.m. as 1 (ทุ่ม thûm)';
+      '8 p.m. is \"two\" because the count starts over at 7 p.m.';
 
   @override
-  String get loadTip_rue_head => 'A letter outside the 44 consonants';
+  String get loadTip_rue_head =>
+      'A special Thai letter outside the 44 consonants';
 
   @override
-  String get loadTip_rue_thai => 'ฤดู rʉ́-duu ＝ season';
+  String get loadTip_rue_thai =>
+      'ฤ rʉ／ri\n\nฤดู rʉ́duu season\nอังกฤษ angkrìt England／English';
 
   @override
-  String get loadTip_rue_point => 'ฤ acts like a vowel; from Sanskrit';
+  String get loadTip_rue_point =>
+      'It isn\'t one of the 44 consonants—it\'s treated as a kind of vowel—and appears in words from Sanskrit.';
 
   @override
-  String get loadTip_oAng_head => 'Words starting with a vowel begin with อ';
+  String get loadTip_oAng_head => 'อ is the consonant vowels sit on';
 
   @override
-  String get loadTip_oAng_thai => 'อ่าน àan ＝ read';
+  String get loadTip_oAng_thai =>
+      'อ่าน àan read\nอิ่ม ìm full (after eating)\nอ้วน ûan fat';
 
   @override
-  String get loadTip_oAng_point => 'อ is silent; it is a seat for the vowel';
+  String get loadTip_oAng_point =>
+      'Most Thai vowel signs can\'t stand alone, so words that start with a vowel are written on อ.\nIt can also be the vowel ɔɔ, as in พ่อ phɔ̂ɔ (father).';
 
   @override
   String get loadTip_similarLetters_head =>
-      'Tiny differences, different letters';
+      'In Thai, a tiny stroke turns one letter into another';
 
   @override
-  String get loadTip_similarLetters_thai => 'ด d ／ ต t\nบ b ／ ป p';
+  String get loadTip_similarLetters_thai =>
+      'ด d／ต t\nดี dii good・ตา taa eye\n\nบ b／ป p\nบิน bin fly・ปิด pìt close';
 
   @override
-  String get loadTip_similarLetters_point => 'ป\'s line sticks out at the top';
+  String get loadTip_similarLetters_point =>
+      'ป has a line sticking up, and ต has a notched top. That\'s how you tell them apart.';
 
   @override
-  String get loadTip_hoNam_head => 'A silent ห changes the pitch';
+  String get loadTip_hoNam_head => 'A silent ห changes the tone';
 
   @override
-  String get loadTip_hoNam_thai => 'มา maa come\nหมา mǎa dog';
+  String get loadTip_hoNam_thai =>
+      'มา maa come\nหมา mǎa dog\n\nหนู nǔu mouse\nหวาน wǎan sweet';
 
   @override
   String get loadTip_hoNam_point =>
-      'มา maa is flat; หมา mǎa starts low and rises';
+      'Before ง ญ น ม ย ร ล ว, ห is silent and makes the next letter follow high-consonant tone rules.';
 
   @override
-  String get loadTip_oNam_head => 'Only 4 words have a silent อ';
+  String get loadTip_oNam_head =>
+      'Only four words use a silent อ to change the tone';
 
   @override
-  String get loadTip_oNam_thai => 'อยาก yàak ＝ want to';
+  String get loadTip_oNam_thai =>
+      'อยู่ yùu be／stay\nอย่า yàa don\'t\nอย่าง yàang like／kind\nอยาก yàak want to';
 
   @override
-  String get loadTip_oNam_point => 'อยู่ yùu, อย่า yàa, อย่าง yàang, อยาก yàak';
+  String get loadTip_oNam_point =>
+      'A handy memory phrase: อย่าอยู่อย่างอยาก yàa yùu yàang yàak (Don\'t live in want).';
 
   @override
-  String get loadTip_sabaai_head => 'Well, relaxed, comfy: one word';
+  String get loadTip_sabaai_head =>
+      'สบาย sabaai covers \"well,\" \"relaxed,\" and \"comfortable\"';
 
   @override
-  String get loadTip_sabaai_thai => 'สบายดีไหม sà-baai-dii-mǎi\n＝ How are you?';
+  String get loadTip_sabaai_thai =>
+      'สบายดีไหม sabaai dii mǎi How are you?\nสบายๆ sabaai sabaai Take it easy\nไม่สบาย mâi sabaai I\'m not feeling well';
 
   @override
   String get loadTip_sabaai_point =>
-      'สบาย sà-baai alone means \"relaxed, comfy\"';
+      'Note: ไม่สบาย usually means \"sick,\" not just \"uncomfortable.\"';
 
   @override
-  String get loadTip_jaiWords_head => 'Many words are built on \"heart\"';
+  String get loadTip_jaiWords_head =>
+      'Lots of Thai words are built from ใจ jai (heart)';
 
   @override
-  String get loadTip_jaiWords_thai => 'ใจเย็น jai-yen ＝ calm';
+  String get loadTip_jaiWords_thai =>
+      'ใจดี jai dii kind\nใจร้อน jai rɔ́ɔn short-tempered (hot heart)\nใจเย็น jai yen calm (cool heart)\nเสียใจ sǐa jai sorry／sad';
 
   @override
-  String get loadTip_jaiWords_point => 'ใจเย็นๆ jai-yen-yen ＝ calm down';
+  String get loadTip_jaiWords_point =>
+      'ใจเย็นๆ jai yen yen is the go-to phrase for \"Calm down.\"';
 
   @override
-  String get loadTip_na_head => 'One word softens a sentence';
+  String get loadTip_na_head =>
+      'Adding นะ ná at the end makes Thai sound softer';
 
   @override
-  String get loadTip_na_thai => 'ขอบคุณนะ khɔ̀ɔp-khun-ná\n＝ thanks so much';
+  String get loadTip_na_thai =>
+      'ไปนะ pai ná I\'m going now\nขอบคุณนะ khɔ̀ɔp khun ná Thanks\nอย่าลืมนะ yàa lʉʉm ná Don\'t forget, OK?';
 
   @override
-  String get loadTip_na_point => 'Adds a warm, friendly touch';
+  String get loadTip_na_point =>
+      'It softens what you say or adds a friendly nudge.';
 
   @override
-  String get loadTip_khrapReply_head => 'A polite ending alone means \"yes\"';
+  String get loadTip_khrapReply_head =>
+      'ครับ khráp and ค่ะ khâ alone can mean \"yes\"';
 
   @override
-  String get loadTip_khrapReply_thai => 'ครับ khráp／ค่ะ khâ';
+  String get loadTip_khrapReply_thai =>
+      'When someone calls your name: ครับ khráp／ค่ะ khâ\nWhen you\'re listening and nodding along: ครับ khráp／ค่ะ khâ';
 
   @override
   String get loadTip_khrapReply_point =>
-      'For answering a call or nodding along';
+      'They\'re usually sentence endings, but they also work as replies on their own.';
 
   @override
-  String get loadTip_jaa_head => 'A soft, friendly \"yeah\"';
+  String get loadTip_jaa_head => 'จ้า jâa is a soft, friendly \"OK!\"';
 
   @override
-  String get loadTip_jaa_thai => 'จ้า jâa';
+  String get loadTip_jaa_thai =>
+      'จ้า jâa OK!\nขอบคุณจ้า khɔ̀ɔp khun jâa Thanks!';
 
   @override
-  String get loadTip_jaa_point => 'A casual reply among friends and family';
+  String get loadTip_jaa_point =>
+      'It\'s used as a reply or ending in informal, friendly contexts, and you\'ll see it often in chats.';
 
   @override
-  String get loadTip_phiNong_head => 'Strangers become siblings';
+  String get loadTip_phiNong_head =>
+      'In Thailand, even strangers are called \"older\" or \"younger sibling\"';
 
   @override
-  String get loadTip_phiNong_thai => 'พี่ phîi older\nน้อง nɔ́ɔng younger';
+  String get loadTip_phiNong_thai =>
+      'พี่ phîi older (brother／sister)\nน้อง nɔ́ɔng younger (brother／sister)';
 
   @override
-  String get loadTip_phiNong_point => 'Also used before names';
+  String get loadTip_phiNong_point =>
+      'People often call non-relatives พี่ phîi or น้อง nɔ́ɔng too—like calling a server น้อง nɔ́ɔng.\nIt also goes before names: พี่ต้น phîi tôn (Ton).';
 
   @override
-  String get loadTip_baht_head => 'Baht and satang';
+  String get loadTip_baht_head => 'Thai money: baht and satang';
 
   @override
-  String get loadTip_baht_thai => 'บาท bàat ＝ baht';
+  String get loadTip_baht_thai =>
+      'บาท bàat baht\nสตางค์ sataang satang\n100 satang＝1 baht\n\nยี่สิบบาท yîi sìp bàat 20 baht';
 
   @override
-  String get loadTip_baht_point => '100 satang = 1 baht';
+  String get loadTip_baht_point =>
+      'Banknotes come in 20, 50, 100, 500, and 1000 baht. Satang coins are rarely seen these days.';
 
   @override
-  String get loadTip_order_head => '\"Large\" at street stalls';
+  String get loadTip_order_head =>
+      'At Thai food stalls, \"large\" is พิเศษ phísèet (special)';
 
   @override
-  String get loadTip_order_thai => 'พิเศษ phí-sèet ＝ special';
+  String get loadTip_order_thai =>
+      'พิเศษ phísèet large／extra\nไม่เผ็ด mâi phèt not spicy\nเอาไข่ดาวด้วย ao khài daao dûai add a fried egg\nเอากลับบ้าน ao klàp bâan to go (lit. take home)';
 
   @override
   String get loadTip_order_point =>
-      'Add it after a dish name for a large (extra cost)';
+      'With พิเศษ phísèet, most shops add more meat or noodles for a bit extra.';
 
   @override
-  String get loadTip_dayColors_head => 'Each day has a color';
+  String get loadTip_dayColors_head =>
+      'In Thailand, each day of the week has a color';
 
   @override
-  String get loadTip_dayColors_thai => 'สีเหลือง sǐi-lʉ̌ʉang ＝ yellow (Monday)';
+  String get loadTip_dayColors_thai =>
+      'Sun red／Mon yellow／Tue pink／Wed green\nThu orange／Fri light blue／Sat purple\n\nสีเหลือง sǐi lʉ̌ang yellow';
 
   @override
   String get loadTip_dayColors_point =>
-      'The King was born on a Monday: yellow is royal';
+      'Many people value the color of the day they were born, and use it when choosing clothes or amulets.';
 
   @override
-  String get loadTip_tuktuk_head => 'Agree on the fare first';
+  String get loadTip_tuktuk_head =>
+      'Check the price before you ride a tuk-tuk or motorbike taxi';
 
   @override
   String get loadTip_tuktuk_thai =>
-      'ไป…เท่าไหร่ pai … thâw-rài\n＝ How much to …?';
+      'ตุ๊กตุ๊ก túk túk tuk-tuk\nไป…เท่าไหร่ pai … thâorài How much to ...?';
 
   @override
-  String get loadTip_tuktuk_point => 'Tuk-tuks usually have no meter';
+  String get loadTip_tuktuk_point =>
+      'Tuk-tuks usually have no meter, and motorbike taxis often have a fare chart—either way, confirm the price before getting on.';
 
   @override
-  String get loadTip_thamPen_head => '\"Can\" vs. \"pretend\": just word order';
+  String get loadTip_thamPen_head =>
+      'ทำเป็น tham pen: the meaning depends on position';
 
   @override
   String get loadTip_thamPen_thai =>
-      'ทำเป็นไม่รู้ tham-pen-mâi-rúu ＝ pretend not to know\nทำอาหารเป็น tham-aa-hǎan-pen ＝ can cook';
+      'ทำอาหารเป็น tham aahǎan pen can cook\nทำเป็นใจดี tham pen jai dii pretend to be nice\nทำเป็นไม่รู้ tham pen mâi rúu pretend not to know';
 
   @override
   String get loadTip_thamPen_point =>
-      'ทำเป็น tham-pen + verb = pretend / verb + เป็น pen = can';
+      'เป็น pen after a verb: \"know how to.\" ทำเป็น before a description: \"pretend,\" often sarcastic.';
 
   @override
-  String get loadTip_klai_head => '\"Near\" falls, \"far\" stays flat';
+  String get loadTip_klai_head =>
+      'In Thai, \"near\" and \"far\" differ only by tone';
 
   @override
   String get loadTip_klai_thai =>
-      'ใกล้ klâi (falling) near\nไกล klai (mid) far';
+      'ใกล้ klâi (falling)＝near\nไกล klai (mid)＝far';
 
   @override
-  String get loadTip_klai_point => 'Falling or flat flips the meaning';
+  String get loadTip_klai_point =>
+      'Ask for directions and hear a falling klâi? It\'s close. A flat klai means it\'s a long way.';
 
   @override
-  String get loadTip_khaaw_head => '\"Khaaw\": three words by pitch';
+  String get loadTip_khaaw_head => '\"Khaaw\" comes in three tones';
 
   @override
   String get loadTip_khaaw_thai =>
-      'ข้าว khâaw (falling) rice\nขาว khǎaw (rising) white';
+      'ข้าว khâaw (falling)＝rice\nข่าว khàaw (low)＝news\nขาว khǎaw (rising)＝white';
 
   @override
-  String get loadTip_khaaw_point => 'ข่าว khàaw (low) means \"news\"';
+  String get loadTip_khaaw_point =>
+      'ข้าวขาว khâaw khǎaw means \"white rice\"—a great drill for switching tones.';
 
   @override
-  String get loadTip_suea_head => '\"Shirt\" falls, \"tiger\" rises';
+  String get loadTip_suea_head =>
+      'Go shopping for a \"shirt\" and end up asking for a \"tiger\"';
 
   @override
   String get loadTip_suea_thai =>
-      'เสื้อ sʉ̂ʉa (falling) shirt\nเสือ sʉ̌ʉa (rising) tiger';
+      'เสื้อ sʉ̂a (falling)＝shirt\nเสือ sʉ̌a (rising)＝tiger';
 
   @override
-  String get loadTip_suea_point => 'Falling or rising changes the word';
+  String get loadTip_suea_point =>
+      'The only difference is one mark, ้. At a clothes shop, let your voice fall.';
 
   @override
-  String get loadTip_maiMai_head => 'The \"mai ×5\" tongue twister';
+  String get loadTip_maiMai_head =>
+      'A Thai tongue twister that\'s just \"mai\" five times';
 
   @override
-  String get loadTip_maiMai_thai => 'ไม้ใหม่ไม่ไหม้ไหม\nmái-mài-mâi-mâi-mǎi';
+  String get loadTip_maiMai_thai =>
+      'ไม้ใหม่ไม่ไหม้ไหม\nmái mài mâi mâi mǎi\nDoesn\'t new wood burn?';
 
   @override
-  String get loadTip_maiMai_point => 'Doesn\'t new wood burn?';
+  String get loadTip_maiMai_point =>
+      'ไม้ mái wood／ใหม่ mài new／ไม่ mâi not／ไหม้ mâi burn／ไหม mǎi question\nAll \"mai\"—only the tones differ.';
 
   @override
-  String get loadTip_puu_head => '\"Crab\" vs. \"grandpa\"';
+  String get loadTip_puu_head => '\"Crab\" and \"grandpa\" are one mark apart';
 
   @override
-  String get loadTip_puu_thai => 'ปู puu (mid) crab\nปู่ pùu (low) grandpa';
+  String get loadTip_puu_thai =>
+      'ปู puu (mid)＝crab\nปู่ pùu (low)＝grandfather (father\'s side)';
 
   @override
-  String get loadTip_puu_point => 'Mid is crab, low is grandpa';
+  String get loadTip_puu_point =>
+      'Say ปู่ at a seafood place and you\'re ordering grandpa.';
 
   @override
-  String get loadTip_paa_head => '\"Paa\": three words by pitch';
+  String get loadTip_paa_head => '\"Paa\" can mean throw, forest, or auntie';
 
   @override
   String get loadTip_paa_thai =>
-      'ปา paa (mid) throw\nป่า pàa (low) forest\nป้า pâa (falling) auntie';
+      'ปา paa (mid)＝throw\nป่า pàa (low)＝forest\nป้า pâa (falling)＝auntie';
 
   @override
-  String get loadTip_paa_point => 'Mid, low, or falling changes the meaning';
+  String get loadTip_paa_point =>
+      'ป้า is a parent\'s older sister, and also a friendly way to address an older woman.';
 
   @override
-  String get loadTip_checkBin_head => 'Asking for the bill';
+  String get loadTip_checkBin_head => 'How to ask for the bill in Thailand';
 
   @override
-  String get loadTip_checkBin_thai => 'เช็คบิล chék-bin';
+  String get loadTip_checkBin_thai =>
+      'เช็คบิล chék bin\nเก็บเงินด้วย kèp ngən dûay';
 
   @override
-  String get loadTip_checkBin_point => 'At stalls: เก็บเงินด้วย kèp-ngən-dûuai';
+  String get loadTip_checkBin_point =>
+      'เช็คบิล comes from English \"check bill.\" At street stalls, เก็บเงินด้วย plus ครับ khráp／ค่ะ khâ sounds more natural.';
 
   @override
-  String get loadTip_maiPhet_head => 'Ordering your spice level';
+  String get loadTip_maiPhet_head =>
+      'The first spice-level phrases to learn for Thai food';
 
   @override
-  String get loadTip_maiPhet_thai => 'ไม่เผ็ด mâi-phèt ＝ not spicy';
+  String get loadTip_maiPhet_thai =>
+      'ไม่เผ็ด mâi phèt not spicy\nเผ็ดนิดหน่อย phèt nít nɔ̀i a little spicy\nเผ็ดมาก phèt mâak very spicy';
 
   @override
   String get loadTip_maiPhet_point =>
-      'Thai \"a little spicy\" can be very spicy for visitors';
+      '\"A little\" is by Thai standards. If in doubt, start with ไม่เผ็ด mâi phèt.';
 
   @override
-  String get loadTip_hongNaam_head => 'The most useful travel phrase';
+  String get loadTip_hongNaam_head => 'The most useful phrase when traveling';
 
   @override
   String get loadTip_hongNaam_thai =>
-      'ห้องน้ำอยู่ที่ไหน hɔ̂ɔng-náam-yùu-thîi-nǎi\n＝ Where\'s the toilet?';
+      'ห้องน้ำอยู่ที่ไหน\nhɔ̂ng náam yùu thîi nǎi\nWhere is the restroom?';
 
   @override
-  String get loadTip_hongNaam_point => 'ห้องน้ำ hɔ̂ɔng-náam = \"water room\"';
+  String get loadTip_hongNaam_point =>
+      'ห้องน้ำ literally means \"water room.\" Add ครับ khráp／ค่ะ khâ at the end to sound polite.';
 
   @override
-  String get loadTip_araiKorDai_head => 'How to say \"anything\'s fine\"';
+  String get loadTip_araiKorDai_head =>
+      '\"Anything is fine\" is a question word plus ก็ได้ kɔ̂ɔ dâai';
 
   @override
   String get loadTip_araiKorDai_thai =>
-      'อะไรก็ได้ à-rai-kɔ̂ɔ-dâi\n＝ anything\'s fine';
+      'อะไรก็ได้ à-rai kɔ̂ɔ dâai anything is fine\nที่ไหนก็ได้ thîi nǎi kɔ̂ɔ dâai anywhere is fine\nเมื่อไหร่ก็ได้ mʉ̂a-rài kɔ̂ɔ dâai anytime is fine';
 
   @override
-  String get loadTip_araiKorDai_point => 'Question word + ก็ได้ kɔ̂ɔ-dâi';
+  String get loadTip_araiKorDai_point => 'Just swap the question word.';
 
   @override
-  String get loadTip_suuSuu_head => '\"You\'ve got this!\"';
+  String get loadTip_suuSuu_head =>
+      'Thai for \"You can do it!\" is สู้ๆ sûu sûu';
 
   @override
-  String get loadTip_suuSuu_thai => 'สู้ๆ sûu-sûu';
+  String get loadTip_suuSuu_thai =>
+      'สู้ๆ sûu sûu\nสู้ๆน้า sûu sûu náa softer, often by women\nสู้เว้ย sûu wə́əi rougher, among male friends';
 
   @override
-  String get loadTip_suuSuu_point => 'สู้ sûu means \"fight\"';
+  String get loadTip_suuSuu_point =>
+      'สู้ sûu means \"to fight.\" Use it before exams or for your idol. Reply with ขอบคุณ khɔ̀ɔp khun (thank you), or ขอบใจ khɔ̀ɔp jai to friends or someone younger.';
 
   @override
-  String get loadTip_keng_head => '\"Wow, you\'re good!\"';
+  String get loadTip_keng_head =>
+      'Thai for \"Great! You\'re good at it!\" is เก่ง kèng';
 
   @override
-  String get loadTip_keng_thai => 'เก่งจัง kèng-jang ＝ so good';
+  String get loadTip_keng_thai =>
+      'เก่งจัง kèng jang so good\nพูดไทยเก่ง phûut thai kèng you speak Thai well';
 
   @override
   String get loadTip_keng_point =>
-      'Reply ยังไม่เก่ง yang-mâi-kèng (\"not yet\")';
+      'You\'ll hear this a lot once you speak a little Thai. Reply with ยังไม่เก่ง yang mâi kèng (not yet).';
 
   @override
-  String get loadTip_khitThueng_head => '\"I miss you\"';
+  String get loadTip_khitThueng_head => '\"I miss you\" is คิดถึง khít thʉ̌ng';
 
   @override
-  String get loadTip_khitThueng_thai => 'คิดถึงนะ khít-thʉ̌ng-ná\n＝ I miss you';
+  String get loadTip_khitThueng_thai =>
+      'คิดถึง khít thʉ̌ng\nคิดถึงนะ khít thʉ̌ng ná I miss you';
 
   @override
-  String get loadTip_khitThueng_point => 'Works for family—and Thai food';
+  String get loadTip_khitThueng_point =>
+      'Literally \"to think of.\" Use it for a partner, family, or even Thai food.';
 
   @override
-  String get loadTip_yinDii_head => '\"Nice to meet you\"';
+  String get loadTip_yinDii_head => 'How to say \"Nice to meet you\"';
 
   @override
   String get loadTip_yinDii_thai =>
-      'ยินดีที่ได้รู้จัก\nyin-dii-thîi-dâi-rúu-jàk';
+      'ยินดีที่ได้รู้จัก\nyin-dii thîi dâai rúu-jàk';
 
   @override
-  String get loadTip_yinDii_point => 'Literally \"glad to get to know you\"';
+  String get loadTip_yinDii_point =>
+      'ยินดี yin-dii glad／ที่ได้ thîi dâai to get to／รู้จัก rúu-jàk know someone\nLiterally \"glad to get to know you.\"';
 
   @override
-  String get loadTip_naam_head => 'น้ำ (water) also means juice or sauce';
+  String get loadTip_naam_head => 'น้ำ náam isn\'t just \"water\"';
 
   @override
-  String get loadTip_naam_thai => 'น้ำปลา náam-plaa ＝ fish sauce';
+  String get loadTip_naam_thai =>
+      'น้ำส้ม náam sôm orange juice\nน้ำปลา náam plaa fish sauce\nน้ำตา náam taa tears';
 
   @override
-  String get loadTip_naam_point => 'Literally \"fish water\"';
+  String get loadTip_naam_point =>
+      'น้ำ means any liquid: \"orange water,\" \"fish water,\" \"eye water.\"';
 
   @override
-  String get loadTip_khaawPhat_head => 'Read dish names by their order';
+  String get loadTip_khaawPhat_head =>
+      'Thai dish names make sense once you know the order';
 
   @override
   String get loadTip_khaawPhat_thai =>
-      'ข้าวผัดกุ้ง khâaw-phàt-kûng\n＝ shrimp fried rice';
+      'ข้าว＋ผัด＋กุ้ง\nkhâaw phàt kûng rice＋fry＋shrimp＝shrimp fried rice\n\nข้าวต้มปลา khâaw tôm plaa fish rice soup (rice＋boil＋fish)';
 
   @override
-  String get loadTip_khaawPhat_point => 'Base → cooking method → topping';
+  String get loadTip_khaawPhat_point => 'Base → cooking method → topping.';
 
   @override
-  String get loadTip_yiiSip_head => 'Only 20 says \"2\" differently';
+  String get loadTip_yiiSip_head => 'Thai 20 isn\'t \"two tens\"';
 
   @override
-  String get loadTip_yiiSip_thai => 'ยี่สิบ yîi-sìp ＝ 20';
+  String get loadTip_yiiSip_thai =>
+      '10 สิบ sìp\n20 ยี่สิบ yîi-sìp\n30 สามสิบ sǎam-sìp';
 
   @override
-  String get loadTip_yiiSip_point => 'In the 20s, 2 is ยี่ yîi, not สอง sɔ̌ɔng';
+  String get loadTip_yiiSip_point =>
+      'When the tens digit is 2 (20–29), use ยี่ yîi instead of สอง sɔ̌ɔng (2). 21 is ยี่สิบเอ็ด yîi-sìp-èt.';
 
   @override
-  String get loadTip_bigNumbers_head => 'A word for 100,000';
+  String get loadTip_bigNumbers_head =>
+      'Thai has a word for \"hundred thousand\"';
 
   @override
-  String get loadTip_bigNumbers_thai => 'แสน sɛ̌ɛn ＝ 100,000';
+  String get loadTip_bigNumbers_thai =>
+      'หมื่น mʉ̀ʉn ten thousand\nแสน sɛ̌ɛn hundred thousand\nล้าน láan million';
 
   @override
-  String get loadTip_bigNumbers_point => 'Common in prices and rent';
+  String get loadTip_bigNumbers_point =>
+      '100,000 baht is หนึ่งแสนบาท nʉ̀ng sɛ̌ɛn bàat. You\'ll see it in prices and rent.';
 
   @override
-  String get loadTip_kiiMoong_head => '\"What time?\" vs. \"How long?\"';
+  String get loadTip_kiiMoong_head =>
+      '\"What time?\" and \"How many hours?\" differ by one word';
 
   @override
   String get loadTip_kiiMoong_thai =>
-      'กี่โมง kìi-moong what time?\nกี่ชั่วโมง kìi-chûua-moong how many hours?';
+      'กี่โมง kìi moong what time?\nกี่ชั่วโมง kìi chûa-moong how many hours?';
 
   @override
-  String get loadTip_kiiMoong_point => 'One word makes the difference';
+  String get loadTip_kiiMoong_point =>
+      'Ask when the bus leaves with กี่โมง kìi moong, and how long it takes with กี่ชั่วโมง kìi chûa-moong.';
 
   @override
-  String get loadTip_farang_head => '\"Westerner\" or \"guava\"';
+  String get loadTip_farang_head => 'ฝรั่ง can mean \"Westerner\" or \"guava\"';
 
   @override
   String get loadTip_farang_thai => 'ฝรั่ง fà-ràng';
 
   @override
   String get loadTip_farang_point =>
-      'The fruit came from abroad, so it got the same name';
+      'It refers to people from Western countries, and also to the guava fruit. At a fruit stall, it\'s probably the guava.';
 
   @override
-  String get loadTip_fin_head => 'A word for fan life';
+  String get loadTip_fin_head => 'A Thai word for fans: ฟิน fin';
 
   @override
-  String get loadTip_fin_thai => 'ฟินมาก fin-mâak ＝ so blissful';
+  String get loadTip_fin_thai =>
+      'ฟิน fin blissful, swooning\nฟินมาก fin mâak so blissful';
 
   @override
-  String get loadTip_fin_point => 'Pure joy over a favorite scene';
+  String get loadTip_fin_point =>
+      'The happy feeling after a scene you love. You\'ll see it all over drama comment sections.';
 
   @override
-  String get loadTip_pang_head => 'All over Thai social media';
+  String get loadTip_pang_head => 'ปัง pang, a word all over Thai social media';
 
   @override
-  String get loadTip_pang_thai => 'ปังมาก pang-mâak ＝ totally awesome';
+  String get loadTip_pang_thai =>
+      'ปัง pang amazing, a hit\nปังมาก pang mâak absolutely amazing';
 
   @override
-  String get loadTip_pang_point => 'For a hit outfit, song or drama';
+  String get loadTip_pang_point =>
+      'Used when an outfit, song, or drama is a hit.';
 
   @override
-  String get loadTip_chill_head => '\"Chill\" becomes \"chin\"';
+  String get loadTip_chill_head => 'English \"chill\" becomes \"chin\" in Thai';
 
   @override
-  String get loadTip_chill_thai => 'ชิลๆ chin-chin ＝ chilling';
+  String get loadTip_chill_thai => 'ชิลๆ chin chin chill, relaxed';
 
   @override
-  String get loadTip_chill_point => 'A final ล is read n';
+  String get loadTip_chill_point =>
+      'A final ล is read as n, so chill turns into chin. If asked about your day off, just say ชิลๆ chin chin.';
 
   @override
-  String get loadTip_thee_head => '\"Pour\" and \"stand someone up\"';
+  String get loadTip_thee_head => 'Thai เท means \"pour\" and \"ditch\"';
 
   @override
-  String get loadTip_thee_thai => 'โดนเท doon-thee\n＝ got stood up';
+  String get loadTip_thee_thai =>
+      'เท thee\nโดนเท doon thee got ditched, got dumped';
 
   @override
   String get loadTip_thee_point =>
-      'เท thee = pour or dump: your plans got dumped';
+      'It originally means to pour out. Picture your plans being poured away.';
 
   @override
-  String get loadTip_faen_head => 'The Thai word for \"partner\"';
+  String get loadTip_faen_head =>
+      'Thai for \"boyfriend／girlfriend\" is แฟน fɛɛn';
 
   @override
-  String get loadTip_faen_thai => 'แฟน fɛɛn ＝ boyfriend/girlfriend';
+  String get loadTip_faen_thai =>
+      'แฟน fɛɛn\nมีแฟนไหม mii fɛɛn mǎi do you have a partner?';
 
   @override
-  String get loadTip_faen_point => 'It comes from English \"fan\"';
+  String get loadTip_faen_point =>
+      'It comes from English \"fan.\" For actual fans, Thai says แฟนคลับ fɛɛn khláp.';
 
   @override
-  String get loadTip_headFeet_head => 'Mind the head and feet';
+  String get loadTip_headFeet_head => 'Mind the head and the feet in Thailand';
 
   @override
-  String get loadTip_headFeet_thai => 'หัว hǔua head\nเท้า tháw foot';
+  String get loadTip_headFeet_thai =>
+      'The head is the most respected part of the body, so avoid patting even a child\'s head.';
 
   @override
   String get loadTip_headFeet_point =>
-      'Heads are sacred, feet are low: don\'t pat or point';
+      'Feet are considered low. Pointing at things with your feet or showing someone your soles is rude.';
 
   @override
-  String get loadTip_seasons_head => 'Most regions have 3 seasons';
+  String get loadTip_seasons_head => 'Most of Thailand has three seasons';
 
   @override
-  String get loadTip_seasons_thai => 'หน้าฝน nâa-fǒn ＝ rainy season';
+  String get loadTip_seasons_thai =>
+      'หน้าร้อน nâa rɔ́ɔn hot season (Mar–May)\nหน้าฝน nâa fǒn rainy season (Jun–Oct)\nหน้าหนาว nâa nǎaw cool season (Nov–Feb)';
 
   @override
-  String get loadTip_seasons_point => 'Hot, rainy and cool';
+  String get loadTip_seasons_point =>
+      'หน้า usually means \"face,\" but here it means \"season.\" Months are approximate, and the south has just hot and rainy seasons.';
 
   @override
-  String get loadTip_convenience_head => 'At the convenience store';
+  String get loadTip_convenience_head =>
+      'What the cashier asks at a Thai convenience store';
 
   @override
   String get loadTip_convenience_thai =>
-      'รับถุงไหม ráp-thǔng-mǎi\n＝ Need a bag?';
+      'รับถุงไหม ráp thǔng mǎi do you need a bag?\nอุ่นไหม ùn mǎi shall I heat it up?';
 
   @override
-  String get loadTip_convenience_point => 'เอา aw (yes)／ไม่เอา mâi-aw (no)';
+  String get loadTip_convenience_point =>
+      'Just answer เอา ao (yes) or ไม่เอา mâi ao (no).';
 
   @override
-  String get loadTip_khopJai_head => '\"Thanks\" to someone younger';
+  String get loadTip_khopJai_head =>
+      'Use ขอบใจ khɔ̀ɔp jai to thank someone younger';
 
   @override
-  String get loadTip_khopJai_thai => 'ขอบใจ khɔ̀ɔp-jai';
+  String get loadTip_khopJai_thai =>
+      'ขอบคุณ khɔ̀ɔp khun to anyone\nขอบใจ khɔ̀ɔp jai to someone younger or close';
 
   @override
-  String get loadTip_khopJai_point => 'When unsure, use ขอบคุณ khɔ̀ɔp-khun';
+  String get loadTip_khopJai_point =>
+      'When in doubt, use ขอบคุณ khɔ̀ɔp khun. Saying ขอบใจ khɔ̀ɔp jai to an elder can sound rude.';
 
   @override
-  String get loadTip_paaLung_head => 'Older strangers: \"auntie\", \"uncle\"';
+  String get loadTip_paaLung_head =>
+      'In Thailand, you call older strangers \"auntie\" and \"uncle\"';
 
   @override
-  String get loadTip_paaLung_thai => 'ป้า pâa older woman\nลุง lung older man';
+  String get loadTip_paaLung_thai =>
+      'ป้า pâa older woman\nลุง lung older man\nน้า náa someone a bit older';
 
   @override
-  String get loadTip_paaLung_point => 'Common with street vendors';
+  String get loadTip_paaLung_point =>
+      'Originally a parent\'s older siblings (ป้า pâa, ลุง lung) and mother\'s younger siblings (น้า náa). Common with street vendors.';
 
   @override
-  String get loadTip_rorHan_head => 'รร reads \"a\" or \"an\"';
+  String get loadTip_rorHan_head =>
+      'In Thai, รร is called ร หัน rɔɔ hǎn. Like ั, it marks a short a';
 
   @override
-  String get loadTip_rorHan_thai => 'กรรม kam karma\nกรรไกร kan-krai scissors';
+  String get loadTip_rorHan_thai =>
+      'กรรม kam karma\nธรรมชาติ tham-má-châat nature\nบรรยาย ban-yaai lecture';
 
   @override
-  String get loadTip_rorHan_point => 'Consonant right after → a; none → an';
+  String get loadTip_rorHan_point =>
+      'With a final consonant after it, read a (กรรม kam); without one, read an (บรร ban).';
 
   @override
-  String get loadTip_weddingCongrats_head => '\"Be happy\" at a wedding';
+  String get loadTip_weddingCongrats_head =>
+      'Congratulating the bride and groom at a Thai wedding';
 
   @override
   String get loadTip_weddingCongrats_thai =>
-      'ขอให้มีความสุขนะ khɔ̌ɔ-hâi-mii-khwaam-sùk-ná\n＝ wishing you happiness';
+      'ยินดีด้วยนะ ขอให้รักกันนานๆ\nyin-dii dûai ná, khɔ̌ɔ hâi rák kan naan-naan';
 
   @override
   String get loadTip_weddingCongrats_point =>
-      'ขอให้ khɔ̌ɔ-hâi + a wish = \"may you…\"';
+      '\"Congratulations, may you love each other for a long, long time.\" Put ขอให้ khɔ̌ɔ hâi in front of any wish to turn it into a blessing.';
 
   @override
-  String get loadTip_condolence_head => 'Condolences at a funeral';
+  String get loadTip_condolence_head =>
+      'What to say to the family at a Thai funeral';
 
   @override
   String get loadTip_condolence_thai =>
-      'เสียใจด้วยนะ sǐia-jai-dûuai-ná\n＝ I\'m so sorry';
+      'ขอแสดงความเสียใจด้วย\nkhɔ̌ɔ sà-dɛɛng khwaam-sǐa-jai dûai';
 
   @override
-  String get loadTip_condolence_point => 'Fine with someone close to you';
+  String get loadTip_condolence_point =>
+      'The standard \"My condolences.\" With someone close, เสียใจด้วยนะ sǐa-jai dûai ná (\"I\'m so sorry\") is enough.';
 
   @override
-  String get loadTip_babyNaaKliat_head => 'Praising babies with the opposite';
+  String get loadTip_babyNaaKliat_head =>
+      'In old Thailand, you didn\'t call a baby \"cute\"';
 
   @override
   String get loadTip_babyNaaKliat_thai =>
-      'น่าเกลียดน่าชัง\nnâa-klìiat-nâa-chang';
+      'น่าเกลียดน่าชัง\nnâa-klìat nâa-chang';
 
   @override
   String get loadTip_babyNaaKliat_point =>
-      'Praise was said to lure evil spirits to the baby';
+      'Literally \"ugly and hateful.\"\nPraise was thought to attract evil spirits, so people complimented babies with the opposite. Older Thais still use it today as a compliment for babies.';
 
   @override
-  String get loadTip_elderBlessing_head => 'Birthday wishes for elders';
+  String get loadTip_elderBlessing_head => 'A birthday blessing for an elder';
 
   @override
   String get loadTip_elderBlessing_thai =>
-      'ขอให้อายุยืน khɔ̌ɔ-hâi-aa-yú-yʉʉn\n＝ wishing you long life';
+      'ขอให้อายุยืน สุขภาพแข็งแรง\nkhɔ̌ɔ hâi aa-yú yʉʉn, sùk-khà-phâap khɛ̌ng-rɛɛng';
 
   @override
   String get loadTip_elderBlessing_point =>
-      'Then add ขอให้แข็งแรง khɔ̌ɔ-hâi-khɛ̌ng-rɛɛng ＝ stay healthy';
+      '\"Wishing you a long life and good health.\" Traditionally, younger people don\'t bless elders on their own authority: they open with ขออำนาจคุณพระศรีรัตนตรัย khɔ̌ɔ am-nâat khun-phrá-sǐi-rát-tà-ná-trai (\"by the power of the Triple Gem\") to be polite.';
 
   @override
-  String get loadTip_newHouse_head => 'For a new home';
+  String get loadTip_newHouse_head =>
+      'A very Thai wish for someone\'s new home';
 
   @override
   String get loadTip_newHouse_thai =>
-      'อยู่เย็นเป็นสุข yùu-yen-pen-sùk\n＝ live in peace and joy';
+      'ขอให้อยู่เย็นเป็นสุข\nkhɔ̌ɔ hâi yùu yen pen sùk';
 
   @override
   String get loadTip_newHouse_point =>
-      'In a hot country, \"cool\" means \"calm, peaceful\"';
+      '\"May you live in peace and happiness.\" เย็น yen means both \"cool\" and \"calm.\"';
 
   @override
-  String get loadTip_anumodana_head => 'A Thai word like \"amen\"';
+  String get loadTip_anumodana_head => 'Sharing in someone\'s good deeds';
 
   @override
-  String get loadTip_anumodana_thai => 'สาธุ sǎa-thú ＝ \"so be it\"';
+  String get loadTip_anumodana_thai =>
+      'อนุโมทนา／สาธุ\nà-nú-moo-thá-naa／sǎa-thú';
 
   @override
   String get loadTip_anumodana_point =>
-      'Said with joined hands after a blessing';
+      'When a friend ordains or makes merit, say อนุโมทนาด้วยนะ à-nú-moo-thá-naa dûai ná (\"I rejoice in your merit\").\nAt the end of a chant or blessing, press your palms together and say สาธุ sǎa-thú (\"so be it\").';
 
   @override
   String tipWordExample(String thai, String reading, String meaning) {

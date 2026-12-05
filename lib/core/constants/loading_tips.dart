@@ -1,8 +1,10 @@
 import '../../l10n/app_localizations.dart';
 
 // 読み込み中に出す Tips。X に投稿している Tips（tools/x_post/study_posts.json
-// の kind=tip）を、2秒で要点がつかめる3行（見出し・タイ語・要点）に縮めたもの。
-// 文言は lib/l10n/app_*.arb の loadTip_* にある。X 側の説明を直したら揃える。
+// の kind=tip）と同じ文言で、段落を 見出し（末尾の絵文字は emoji へ）・タイ語・要点
+// に分けたもの。読み込み後は右矢印を押すまで残るので、縮めずに全文を出す。
+// 文言は lib/l10n/app_*.arb の loadTip_*（ja・en は X の text・text_en と同じ。
+// ko は X に無いので別）。X 側を直したら揃える。
 
 /// 1件分の Tips。
 class LoadingTip {
@@ -349,13 +351,13 @@ class LoadingTips {
           point: l10n.loadTip_klai_point,
         ),
         LoadingTip(
-          emoji: '🍚',
+          emoji: '🍚📰',
           head: l10n.loadTip_khaaw_head,
           thai: l10n.loadTip_khaaw_thai,
           point: l10n.loadTip_khaaw_point,
         ),
         LoadingTip(
-          emoji: '🐯',
+          emoji: '🐯👕',
           head: l10n.loadTip_suea_head,
           thai: l10n.loadTip_suea_thai,
           point: l10n.loadTip_suea_point,
@@ -367,7 +369,7 @@ class LoadingTips {
           point: l10n.loadTip_maiMai_point,
         ),
         LoadingTip(
-          emoji: '🦀',
+          emoji: '🦀👴',
           head: l10n.loadTip_puu_head,
           thai: l10n.loadTip_puu_thai,
           point: l10n.loadTip_puu_point,
@@ -499,7 +501,7 @@ class LoadingTips {
           point: l10n.loadTip_headFeet_point,
         ),
         LoadingTip(
-          emoji: '☀️',
+          emoji: '☀️🌧️',
           head: l10n.loadTip_seasons_head,
           thai: l10n.loadTip_seasons_thai,
           point: l10n.loadTip_seasons_point,
@@ -517,7 +519,7 @@ class LoadingTips {
           point: l10n.loadTip_khopJai_point,
         ),
         LoadingTip(
-          emoji: '👵',
+          emoji: '👵👴',
           head: l10n.loadTip_paaLung_head,
           thai: l10n.loadTip_paaLung_thai,
           point: l10n.loadTip_paaLung_point,

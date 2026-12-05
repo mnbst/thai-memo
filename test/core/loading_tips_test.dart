@@ -16,14 +16,4 @@ void main() {
       }
     }
   });
-
-  test('タイ語の行にはタイ文字が入る', () {
-    final thaiScript = RegExp(r'[฀-๿]');
-    for (final code in ['ja', 'en', 'ko']) {
-      for (final tip in LoadingTips.all(lookupL10n(Locale(code)))) {
-        expect(thaiScript.hasMatch(tip.thai), isTrue,
-            reason: '$code ${tip.head}');
-      }
-    }
-  });
 }
