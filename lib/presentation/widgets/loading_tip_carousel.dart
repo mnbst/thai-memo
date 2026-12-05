@@ -227,7 +227,7 @@ class _TipBodyState extends State<_TipBody>
         children: [
           _rise(
             0,
-            Text('${tip.emoji} ${tip.head}',
+            Text(tip.emoji.isEmpty ? tip.head : '${tip.emoji} ${tip.head}',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleMedium
                     ?.copyWith(fontWeight: FontWeight.bold)),

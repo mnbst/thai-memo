@@ -15,6 +15,7 @@ class LoadingTip {
     required this.point,
   });
 
+  /// 見出しの前に出す絵文字。見出しの途中に絵文字がある Tips は空。
   final String emoji;
 
   /// 何の話か（1行）。
@@ -75,7 +76,8 @@ class LoadingTips {
           point: l10n.loadTip_price_point,
         ),
         LoadingTip(
-          emoji: '🙏',
+          // 絵文字が見出しの途中にあるので、見出しのまま出す。
+          emoji: '',
           head: l10n.loadTip_wai_head,
           thai: l10n.loadTip_wai_thai,
           point: l10n.loadTip_wai_point,

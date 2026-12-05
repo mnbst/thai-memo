@@ -24,8 +24,12 @@ class LoadingHoldController extends FamilyNotifier<bool?, LoadingHoldKind> {
   bool? build(LoadingHoldKind kind) {
     switch (kind) {
       case LoadingHoldKind.sentence:
-        ref.listen<SentenceState>(sentenceControllerProvider, (_, next) {
-          if (next is SentenceStateLoading) {
+        // 立てるのはサーバーで生成した例文が届いたときだけ。起動時に端末から
+        // 読むだけの読み込みでは立てない（開くたびに矢印が出るため）。
+        ref.listen<SentenceState>(sentenceControllerProvider, (prev, next) {
+          if (prev is SentenceStateLoading &&
+              next is SentenceStateSuccess &&
+              next.generated) {
             _set(true);
           } else if (next is SentenceStateError || next is SentenceStateEmpty) {
             _set(false);
@@ -45,14 +49,10 @@ class LoadingHoldController extends FamilyNotifier<bool?, LoadingHoldKind> {
           }
         });
     }
-    // 読み込みが始まってから初めて見られた回も、Tips を出している最中なので立てる。
-    final loadingNow = switch (kind) {
-      LoadingHoldKind.sentence =>
-        ref.read(sentenceControllerProvider) is SentenceStateLoading,
-      LoadingHoldKind.summaryQuiz =>
-        ref.read(quizControllerProvider) is QuizGenerating,
-    };
-    if (loadingNow) {
+    // まとめクイズの生成が始まってから初めて見られた回も、Tips を出している
+    // 最中なので立てる。
+    if (kind == LoadingHoldKind.summaryQuiz &&
+        ref.read(quizControllerProvider) is QuizGenerating) {
       _save(true);
       return true;
     }
@@ -82,4 +82,5 @@ class LoadingHoldController extends FamilyNotifier<bool?, LoadingHoldKind> {
 
 final loadingHoldProvider =
     NotifierProvider.family<LoadingHoldController, bool?, LoadingHoldKind>(
-        LoadingHoldController.new);
+  LoadingHoldController.new,
+);

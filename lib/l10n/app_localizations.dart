@@ -3763,7 +3763,7 @@ abstract class L10n {
   /// No description provided for @loadTip_wai_head.
   ///
   /// In ja, this message translates to:
-  /// **'タイの合掌あいさつ「ワイ」。手の高さで相手が変わります。'**
+  /// **'タイの合掌あいさつ「ワイ」🙏 手の高さで相手が変わります。'**
   String get loadTip_wai_head;
 
   /// No description provided for @loadTip_wai_thai.

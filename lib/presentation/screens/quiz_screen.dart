@@ -520,7 +520,11 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
       return _buildErrorState(context, state.message);
     }
     if (state is QuizAnswering) {
-      if (widget.holdAfterLoading) {
+      // 矢印を出すのは1問目に答える前だけ。途中から再開した回に残った状態で
+      // 問題を塞がない。
+      if (widget.holdAfterLoading &&
+          state.index == 0 &&
+          state.answers.isEmpty) {
         // 生成中の Tips を出していたら、右矢印が押されるまで残す
         // （再起動しても矢印から。端末から読み終わるまでは待ちの面のまま）。
         final hold =

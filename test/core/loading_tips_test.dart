@@ -9,7 +9,6 @@ void main() {
       final tips = LoadingTips.all(lookupL10n(Locale(code)));
       expect(tips.length, LoadingTips.count, reason: code);
       for (final tip in tips) {
-        expect(tip.emoji.trim(), isNotEmpty, reason: code);
         expect(tip.head.trim(), isNotEmpty, reason: code);
         expect(tip.thai.trim(), isNotEmpty, reason: '$code ${tip.head}');
         expect(tip.point.trim(), isNotEmpty, reason: '$code ${tip.head}');
