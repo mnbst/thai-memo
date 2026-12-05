@@ -200,6 +200,7 @@ jobs:
             --dart-define=SCREEN="$SCREEN" \
             --dart-define=FROM="$FROM" \
             --dart-define=TO="${TO:-}" \
+            --dart-define=AFTER="${AFTER:-}" \
             --dart-define=EXPAND="${EXPAND:-}" \
             --dart-define=H=12000 \
             --dart-define=OUT="$OUT_DIR/image_1.png"

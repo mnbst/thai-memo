@@ -1241,8 +1241,9 @@
     "text": "母音記号が無いのに読めるタイ語👻\n\nคน khon 人\nนก nók 鳥\nรถ rót 車\n\n頭の子音と末子音だけの1音節の語は、間に短い o を補って読むことが多いです。",
     "image": {
       "screen": "script",
-      "from": "末子音が付くと形が変わる母音",
-      "to": "書かれない母音と例外"
+      "from": "โอะ",
+      "to": "เอะ",
+      "after": "末子音が付くと形が変わる母音"
     },
     "text_en": "Thai words with no vowel mark at all👻\n\nคน khon person\nนก nók bird\nรถ rót car\n\nA one-syllable word with only an initial and a final consonant usually takes a short o in between."
   },
@@ -1262,8 +1263,9 @@
     "text": "子音の上の ั は「短い a」🔤\n\nกัน kan 互いに\nวัน wan 日\nฉัน chǎn 私\n\nอะ（短い a）の後ろに末子音が付くと、ะ が ั に変わって子音の上にのります。",
     "image": {
       "screen": "script",
-      "from": "末子音が付くと形が変わる母音",
-      "to": "書かれない母音と例外"
+      "from": "อะ",
+      "to": "โอะ",
+      "after": "末子音が付くと形が変わる母音"
     },
     "text_en": "The ั above a consonant is a short a🔤\n\nกัน kan each other\nวัน wan day\nฉัน chǎn I\n\nWhen the short vowel อะ is followed by a final consonant, ะ turns into ั and sits on top."
   },
@@ -1280,35 +1282,60 @@
   {
     "id": "guide_script_mai_taikhu",
     "kind": "guide",
-    "text": "上の ็ は「短く読む」しるし✍️\n\nเอะ e → เล็ก lék 小さい\nแอะ ɛ → แข็ง khɛ̌ng 硬い\nเอาะ ɔ → ล็อก lɔ́k ロック\n\n短い母音の後ろに末子音が付くと、ะ が消えて上に ็ が付きます。",
+    "text": "上の ็ は「短く読む」しるし✍️\n\nเอะ e → เล็ก lék 小さい\nเอะ e → เป็น pen 〜である\nแอะ ɛ → แข็ง khɛ̌ng 硬い\n\n短い母音の後ろに末子音が付くと、ะ が消えて上に ็ が付きます。",
     "image": {
       "screen": "script",
-      "from": "末子音が付くと形が変わる母音",
-      "to": "書かれない母音と例外"
+      "from": "เอะ",
+      "to": "อัว",
+      "after": "末子音が付くと形が変わる母音"
     },
-    "text_en": "The ็ on top means “read it short”✍️\n\nเอะ e → เล็ก lék small\nแอะ ɛ → แข็ง khɛ̌ng hard\nเอาะ ɔ → ล็อก lɔ́k lock\n\nWhen a final consonant follows a short vowel, ะ drops and ็ goes on top."
+    "text_en": "The ็ on top means “read it short”✍️\n\nเอะ e → เล็ก lék small\nเอะ e → เป็น pen to be\nแอะ ɛ → แข็ง khɛ̌ng hard\n\nWhen a final consonant follows a short vowel, ะ drops and ็ goes on top."
   },
   {
     "id": "guide_script_vowel_drop",
     "kind": "guide",
-    "text": "末子音が付くと「消える」母音記号👻\n\nอือ ʉʉ → ลืม lʉʉm 忘れる\nออ ɔɔ → ละคร lá-khɔɔn ドラマ\nเออ əə → เดิน dəən 歩く\nอัว ua → สวน sǔan 庭\n\n後ろの อ や ั が消えたり、上の ิ に変わったりします。音は変わりません。",
+    "text": "末子音が付くと形が変わる母音記号🔄\n\nอัว ua → สวน sǔan 庭（ั が消える）\nเออ əə → เดิน dəən 歩く（อ が ิ に）\nเออ əə → เลย ləəi 全然（อ が消える）\n\n音は変わらないので、末子音を見つけたら元の形を思い出して読みます。",
     "image": {
       "screen": "script",
-      "from": "末子音が付くと形が変わる母音",
+      "from": "อัว",
+      "to": "อือ",
+      "after": "末子音が付くと形が変わる母音"
+    },
+    "text_en": "Vowel signs that change shape before a final consonant🔄\n\nอัว ua → สวน sǔan garden (ั drops)\nเออ əə → เดิน dəən walk (อ becomes ิ)\nเออ əə → เลย ləəi at all (อ drops)\n\nThe sound stays the same, so when you spot a final consonant, recall the original form."
+  },
+  {
+    "id": "guide_script_vowel_drop_o",
+    "kind": "guide",
+    "text": "末子音が付くと、後ろの อ が消える母音👻\n\nมือ mʉʉ 手 → ลืม lʉʉm 忘れる\nพ่อ phɔ̂ɔ 父 → ละคร lá-khɔɔn ドラマ\n\nอือ は末子音の前で อ が消え、ออ は ร で終わると อ が消えます。",
+    "image": {
+      "screen": "script",
+      "from": "อือ",
+      "to": "เอาะ",
+      "after": "末子音が付くと形が変わる母音"
+    },
+    "text_en": "Vowels whose trailing อ vanishes before a final consonant👻\n\nมือ mʉʉ hand → ลืม lʉʉm forget\nพ่อ phɔ̂ɔ father → ละคร lá-khɔɔn drama\n\nอือ drops its อ before a final consonant, and ออ drops it when the word ends in ร."
+  },
+  {
+    "id": "guide_script_rr",
+    "kind": "guide",
+    "text": "รร が2つ並んだら、母音を読む合図🔁\n\nบรรยาย ban-yaai 説明する\nกรรม kam 業\n\n後ろに子音がなければ an、あれば a と読みます。ร の音は出しません。",
+    "image": {
+      "screen": "script",
+      "from": "บรรยาย",
       "to": "書かれない母音と例外"
     },
-    "text_en": "Vowel signs that vanish before a final consonant👻\n\nอือ ʉʉ → ลืม lʉʉm forget\nออ ɔɔ → ละคร lá-khɔɔn drama\nเออ əə → เดิน dəən walk\nอัว ua → สวน sǔan garden\n\nThe trailing อ or ั disappears, or turns into ิ on top. The sound stays the same."
+    "text_en": "Two ร in a row signal a vowel🔁\n\nบรรยาย ban-yaai describe\nกรรม kam karma\n\nRead it an when no consonant follows, a when one does. The ร itself isn't pronounced."
   },
   {
     "id": "guide_script_hidden_a",
     "kind": "guide",
-    "text": "母音記号が無いのに a を読むタイ語🤔\n\nสบาย sa-baai 元気\nขนม kha-nǒm お菓子\n\nรร は後ろに子音がなければ an、あれば a\nบรรยาย ban-yaai 説明する\nกรรม kam 業\n\nก็ kɔ̂ɔ（〜も）は ็ があるのに長く読む例外。",
+    "text": "母音記号が無いのに a を読むタイ語🤔\n\nสบาย sa-baai 元気\nขนม kha-nǒm お菓子\n\n子音の後ろに短い a を補って読みます。\n\nก็ kɔ̂ɔ（〜も）は ็ があるのに長く読む例外。",
     "image": {
       "screen": "script",
-      "from": "บรรยาย",
+      "from": "書かれない母音と例外",
       "to": "4. 声調記号"
     },
-    "text_en": "Thai words that read an a with no vowel sign🤔\n\nสบาย sa-baai well\nขนม kha-nǒm snack\n\nรร reads an with no consonant after it, a with one\nบรรยาย ban-yaai describe\nกรรม kam karma\n\nก็ kɔ̂ɔ (also) has ็ but is read long—an exception."
+    "text_en": "Thai words that read an a with no vowel sign🤔\n\nสบาย sa-baai well\nขนม kha-nǒm snack\n\nAdd a short a after the first consonant.\n\nก็ kɔ̂ɔ (also) has ็ but is read long—an exception."
   },
   {
     "id": "guide_tone_mid_mnemonic",
