@@ -10,8 +10,10 @@ package uvm
 // 旧実装（functions/python の build_non_vocab_dict.py + non_vocab.py）は
 // Go へ未移植のまま消えた。ここはその代替で、実測で破綻した語だけを持つ。
 // 予防的に語を足さないこと（台帳「予防的ルール」）。
-// 例外は「身体・性的接触語」群（罵り・暴力の語を含む）だけで、あれは破綻率ではなく内容リスクで
-// 外している（その群のコメント参照）。
+// 例外の1つは「身体・性的接触語」群（罵り・暴力の語を含む）で、あれは破綻率ではなく内容リスクで
+// 外している（その群のコメント参照）。もう1つの例外は末尾の語ではない断片・固有名詞の群
+// （旧 noSceneWords）で、例文が壊れたからではなく、学習語として成り立たないので外している。
+// この群は頻度表を作り直すときに表から落とせば、ここから消せる。
 //
 // 複合語（เจ้าของ / เจ้านาย）は別トークンなので出題は残る。
 var excludedTargetWords = map[string]bool{
@@ -69,7 +71,7 @@ var excludedTargetWords = map[string]bool{
 	// 2026-10-18: ×ไลฟ์อยู่ดีๆ ทำไมพี่เผลอเปิดหนังโป๊ให้พวกเราดูได้ไงเนี่ย。
 	// 性的表現の禁止ルールより key_word 必須が勝つ。prod プール。
 	"หนังโป๊": true,
-	// 2026-11-01: BL の場面合致で外していた性的な語（themeshots の blNoShotWords）。
+	// 2026-11-01: BL の場面合致で外していた性的な語（旧 themeshots.blNoShotWords、12-05 に削除してここだけにした）。
 	// 出題は残してショット無しで作っていたが、BL テーマ回で作品の登場人物と
 	// 結びついた（×ผมจะหาตัวคนที่ข่มขืนพี่เมษมาลงโทษให้ได้）。ショット無しでも
 	// ×พรุ่งนี้มีฉากที่เขาข่มขืนนายเอกในละครด้วย になる。出題から外す。
@@ -126,31 +128,18 @@ var excludedTargetWords = map[string]bool{
 	// 事実の報告・指示・丁寧な文に付ける誤用で、判定（Decisions）でも分けられなかった
 	// （誤用 4/26 検出・正しい文 7/74 誤検出）。ネイティブ確認 native_20261123。
 	"อะนะ": true,
-}
 
-// noSceneWords は、どのテーマの場面にも付かない語のうち、語ではない断片と
-// 固有名詞（人名・外国の都市や州）。字幕由来の頻度表に入っていた語で、例文の
-// 学習語にしても場面が無く、名前の一部は単独で意味を持たない（2026-11-28、
-// prod の場面合致の表で場面が付かない 1,099語から手で選んだ）。国名・大陸名と、
-// 機能語・書き言葉・内容語は残している。
-var noSceneWords = map[string]bool{
+	// 以下は、どのテーマの場面にも付かない語のうち、語ではない断片と（旧 noSceneWords、12-05 にここへまとめた）
+	// 固有名詞（人名・外国の都市や州）。字幕由来の頻度表に入っていた語で、例文の
+	// 学習語にしても場面が無く、名前の一部は単独で意味を持たない（2026-11-28、
+	// prod の場面合致の表で場面が付かない 1,099語から手で選んだ）。国名・大陸名と、
+	// 機能語・書き言葉・内容語は残している。
+	// 2026-12-05、prod の頻度表（freq_rank_top10000.json、9,300語）に無い185語を消した（出題されないので効いていなかった）。
 	// 語の断片・音節（字幕の分かち書きの切れ端、外国人名の一部）。
-	"ซา": true, "ยอง": true, "เร": true, "นิ": true, "โร": true, "วิ": true, "รี": true, "โน": true,
-	"สัน": true, "รี่": true, "ยอน": true, "โกะ": true, "อึน": true, "ดง": true, "บา": true,
-	"เก": true, "จุน": true, "รุ": true, "ร่า": true, "ระ": true, "วจะ": true, "เพ": true, "แห": true,
-	"วอ": true, "ซาน": true, "สุ": true, "ซึง": true, "โร่": true, "เอ": true, "บี": true, "เส": true,
-	"ดอน": true, "บุ": true, "วี": true, "เดอะ": true, "กระ": true, "สา": true, "สะ": true,
-	"โว": true, "ประ": true, "บอน": true, "ไค": true, "แลนด์": true, "ร้า": true, "ม่อน": true,
-	"นพ": true, "ริก": true, "รน": true, "นค": true, "รงค์": true, "ยง": true, "ทุ": true,
-	"อุค": true, "ฟุ": true, "สัง": true, "ลัน": true, "แอล": true, "นิว": true, "บอง": true,
-	"เวล": true, "อิส": true, "อัส": true, "กค": true, "งิ": true, "เกตุ": true, "โอว": true,
-	"เวิร์ด": true, "เมียง": true, "สำ": true, "ซิก": true, "ไคล": true, "ฟอ": true, "สิวะ": true,
-	"ราน": true, "ลก": true, "แส": true, "กล": true, "นบี": true, "อุป": true, "สตัน": true,
-	"ทร": true, "บร": true, "รอม": true, "รท": true, "พาร์": true, "สมา": true, "ทะ": true,
-	"สอ": true, "สตี": true, "เกน": true, "สก": true, "กร": true, "ทรู": true, "ทาร์": true,
-	"รัช": true, "เชอ": true, "ทธิ": true, "ดิส": true, "สตอ": true, "โลว์": true, "ดาล": true,
-	"ดิง": true, "ฮาร์ด": true, "คาส": true, "มมาก": true, "ดอม": true, "นว": true, "งะ": true,
-	"เบิร์น": true, "กห": true, "สนะ": true, "ภา": true, "หานะ": true, "นข": true, "โนวา": true,
+	"กล": true, "สตัน": true,
+	"กร": true, "ทาร์": true,
+	"ดิส": true, "สตอ": true, "โลว์": true, "ดาล": true,
+	"ดิง": true, "ฮาร์ด": true, "เบิร์น": true, "สนะ": true, "ภา": true, "หานะ": true, "นข": true, "โนวา": true,
 	"ครอส": true, "โว่": true, "อุระ": true, "คอร์น": true, "กิระ": true, "ทิช": true, "ราโท": true,
 	"โดร": true, "วกะ": true, "เซ็ก": true, "มสิ": true, "เคา": true, "ฮอด": true, "วาม": true,
 	"กวา": true, "วหา": true, "กุล": true, "ทึก": true, "สห": true, "หยุ": true, "ทท": true,
@@ -168,18 +157,7 @@ var noSceneWords = map[string]bool{
 	"ดุลย์": true, "เผ": true, "เซียร์": true, "นยะ": true, "กอซ": true, "นาว": true, "ชีว": true,
 	"ส่า": true, "คล": true, "อันเดอร์": true, "แคปปิตอล": true, "รวิ": true, "นาด": true,
 	// 人名。
-	"แอน": true, "แซม": true, "ชัค": true, "ไมเคิล": true, "เบล": true, "เบน": true, "นิค": true,
-	"ดีน": true, "เรย์": true, "ชาร์ลี": true, "ยามา": true, "จูมง": true, "พอล": true, "แมค": true,
-	"หยาง": true, "ริว": true, "มาร์ค": true, "จิม": true, "มาริ": true, "ฮั่น": true, "จอร์จ": true,
-	"แม็กซ์": true, "ฟอร์ด": true, "เกรย์": true, "จิมมี่": true, "แอนดี้": true, "แม็ก": true,
-	"ซูซาน": true, "แฮร์รี่": true, "ลิลลี่": true, "โรเบิร์ต": true, "ยามะ": true, "ฟูจิ": true,
-	"มาร์ติน": true, "สตีฟ": true, "ทรอย": true, "สก็อต": true, "ริชาร์ด": true, "ไบรอัน": true,
-	"วิคเตอร์": true, "โจนส์": true, "ลีโอ": true, "รีด": true, "ราเชล": true, "โทมัส": true,
-	"ลุค": true, "แพท": true, "หลุยส์": true, "โซเฟีย": true, "คิริ": true, "พีท": true,
-	"เอ็ดเวิร์ด": true, "วินเซนต์": true, "วิคตอเรีย": true, "พอตเตอร์": true, "สก๊อต": true,
-	"บอร์น": true, "เชสเตอร์": true, "แอรอน": true, "โรเจอร์": true, "คอนราด": true, "หลิน": true,
-	"เฮเลน": true, "ฌอน": true, "ฟิลลิป": true, "ชาร์ลส์": true, "ลินคอล์น": true, "แซค": true,
-	"แอนดรูว์": true, "บรู๊ค": true, "มอนโร": true, "วิลเลียม": true, "จัสติน": true, "นิโคลัส": true,
+	"รีด": true, "จัสติน": true, "นิโคลัส": true,
 	"โธมัส": true, "ออสการ์": true, "เบนจามิน": true, "ดิ๊ก": true, "ซุส": true, "บอนด์": true,
 	"อาลี": true, "สตีเว่น": true, "ลูเซีย": true, "อลิซาเบธ": true, "สตีเฟ่น": true, "ไอแซค": true,
 	"วัตสัน": true, "คาเมรอน": true, "ซีอุส": true, "มัวร์": true, "จู๊ด": true, "ฟรานซิส": true,
@@ -193,9 +171,7 @@ var noSceneWords = map[string]bool{
 	"เจฟเฟอร์สัน": true, "เพรสตัน": true, "โคลัมบัส": true, "คานธี": true, "ซันนี่": true,
 	"เอลวิส": true,
 	// 外国の都市・州・地名。
-	"โซล": true, "นิวยอร์ค": true, "โตเกียว": true, "นิวยอร์ก": true, "ลอนดอน": true, "ปารีส": true,
-	"โรม": true, "วอชิงตัน": true, "แอลเอ": true, "บอสตัน": true, "ฮาวาย": true, "แมนฮัตตัน": true,
-	"เท็กซัส": true, "นารา": true, "ลิสบอน": true, "ชิคาโก": true, "เชจู": true, "เบอร์ลิน": true,
+	"ชิคาโก": true, "เชจู": true, "เบอร์ลิน": true,
 	"เซี่ยงไฮ้": true, "ลาสเวกัส": true, "บรอดเวย์": true, "สปาร์ตา": true, "ปักกิ่ง": true,
 	"เกียวโต": true, "ซานฟรานซิสโก": true, "อินชอน": true, "ฮุสตัน": true, "แคนซัส": true,
 	"ซิดนีย์": true, "ฮอกไกโด": true, "วอลสตรีท": true, "เยรูซาเล็ม": true, "ฟรานซิสโก": true,
@@ -231,5 +207,5 @@ func IsPoolOnlyTargetWord(word string) bool {
 
 // IsExcludedTargetWord は key_word にしてはいけない語かを返す。
 func IsExcludedTargetWord(word string) bool {
-	return excludedTargetWords[word] || noSceneWords[word]
+	return excludedTargetWords[word]
 }

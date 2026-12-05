@@ -17,14 +17,40 @@ func (f *fakeAsker) Ask(_ context.Context, input string, q map[string]string) (m
 
 // 入力は測ったときと同じキー順。場面名の出どころの印は外し、BL はドラマの場面名を使う。
 func TestFitInput(t *testing.T) {
-	got := fitInput("แว่น", sentence.ScenePick{Topic: sentence.Topics[5], ShotID: "shop_389"})
+	got := fitInput("แว่น", "", sentence.ScenePick{Topic: sentence.Topics[5], ShotID: "shop_389"})
 	if !strings.HasPrefix(got, `{"key_word":"แว่น","scene":"スマホ用品を探す","situation":"平日の夕方`) {
 		t.Errorf("theme: %s", got)
 	}
-	got = fitInput("บุก", sentence.ScenePick{Topic: sentence.Topics[15], ShotID: "ob_39"})
+	got = fitInput("บุก", "", sentence.ScenePick{Topic: sentence.Topics[15], ShotID: "ob_39"})
 	if !strings.Contains(got, `"scene":"市場からの帰りが遅いと叱る","situation":"市場からの帰りが遅いと叱る","example":"รีบเอาผักไปล้างเลย`) {
 		t.Errorf("BL: %s", got)
 	}
+}
+
+// 働きのある語は入力の末尾に key_word_nuance を足し、働きを見る問いで聞く。
+func TestSceneFitNuance(t *testing.T) {
+	a := &qAsker{}
+	f := &FitScorer{Asker: a}
+	if _, err := f.SceneFit(context.Background(), "ใจเย็น", []sentence.ScenePick{{Topic: sentence.Topics[5], ShotID: "shop_389"}}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(a.input, `"key_word_nuance":"ใจเย็น は`) || a.q != sceneFitNuanceQuestion {
+		t.Errorf("input=%s q=%s", a.input, a.q)
+	}
+	f.NoNuance = true
+	if _, err := f.SceneFit(context.Background(), "ใจเย็น", []sentence.ScenePick{{Topic: sentence.Topics[5], ShotID: "shop_389"}}); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(a.input, "key_word_nuance") || a.q != sceneFitQuestion {
+		t.Errorf("NoNuance: input=%s q=%s", a.input, a.q)
+	}
+}
+
+type qAsker struct{ input, q string }
+
+func (f *qAsker) Ask(_ context.Context, input string, q map[string]string) (map[string]float64, error) {
+	f.input, f.q = input, q["fit"]
+	return map[string]float64{"fit": 0.5}, nil
 }
 
 func TestSceneFit(t *testing.T) {
