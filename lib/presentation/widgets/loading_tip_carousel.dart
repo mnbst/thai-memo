@@ -172,6 +172,17 @@ class _LoadingTipCarouselState extends State<LoadingTipCarousel> {
   }
 }
 
+/// 1件の Tips を、カルーセルと同じ見た目で出す（モックで全件を並べるため）。
+@visibleForTesting
+class LoadingTipPreview extends StatelessWidget {
+  const LoadingTipPreview({super.key, required this.tip});
+
+  final LoadingTip tip;
+
+  @override
+  Widget build(BuildContext context) => _TipBody(tip: tip);
+}
+
 /// 見出し → タイ語 → 要点を 0.15秒ずつずらして、下からふわっと出す。
 class _TipBody extends StatefulWidget {
   const _TipBody({super.key, required this.tip});
@@ -227,24 +238,40 @@ class _TipBodyState extends State<_TipBody>
         children: [
           _rise(
             0,
-            Text(tip.emoji.isEmpty ? tip.head : '${tip.emoji} ${tip.head}',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.bold)),
+            _HeadText(
+              tip.head,
+              emoji: tip.emoji,
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
           ),
           const SizedBox(height: 12),
+          // タイ語の行も補足と同じく左揃え。意味は収まらないときだけ、意味ごと次の行へ。
           _rise(
             1,
-            _styledLine(
-              tip.thai,
-              theme.textTheme.titleLarge?.copyWith(height: 1.4),
-              cs,
+            SizedBox(
+              width: double.infinity,
+              child: _ThaiLines(
+                tip.thai,
+                style: theme.textTheme.titleLarge?.copyWith(height: 1.4),
+                japanese:
+                    Localizations.localeOf(context).languageCode == 'ja',
+              ),
             ),
           ),
           const SizedBox(height: 10),
+          // 補足は文章なので左揃えにし、文ごとの改行もしない（折り返しに任せる）。
           _rise(
             2,
-            _styledLine(tip.point, theme.textTheme.bodyMedium, cs),
+            SizedBox(
+              width: double.infinity,
+              child: _styledLine(
+                joinSentences(tip.point),
+                theme.textTheme.bodyMedium,
+                cs,
+                align: TextAlign.start,
+              ),
+            ),
           ),
         ],
       ),
@@ -263,7 +290,12 @@ final _scriptRun = RegExp(r"([฀-๿◌]+)"
 ///
 /// 英語の訳もラテン文字なので、英語表示では訳も読みと同じ見た目になる
 /// （紺のタイ語との区別は保たれる）。
-Widget _styledLine(String text, TextStyle? base, ColorScheme cs) {
+Widget _styledLine(
+  String text,
+  TextStyle? base,
+  ColorScheme cs, {
+  TextAlign align = TextAlign.center,
+}) {
   final thai = base?.copyWith(color: cs.primary);
   final roman = base?.copyWith(
     color: cs.onSurfaceVariant.withValues(alpha: 0.9),
@@ -283,6 +315,166 @@ Widget _styledLine(String text, TextStyle? base, ColorScheme cs) {
   return Text.rich(
     TextSpan(
         style: base?.copyWith(color: cs.onSurfaceVariant), children: spans),
-    textAlign: TextAlign.center,
+    textAlign: align,
   );
+}
+
+
+/// タイ語の行。日本語表示では「タイ語 読み」と「意味」を塊にして並べ、
+/// 1行に収まらないときは意味の途中で切らずに、意味ごと次の行へ送る。
+class _ThaiLines extends StatelessWidget {
+  const _ThaiLines(this.text, {this.style, required this.japanese});
+
+  final String text;
+  final TextStyle? style;
+  final bool japanese;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final line in text.split('\n'))
+          if (!japanese || line.trim().isEmpty)
+            _styledLine(line, style, cs, align: TextAlign.start)
+          else
+            Wrap(
+              spacing: 6,
+              children: [
+                for (final part in splitMeaning(line))
+                  _styledLine(part, style, cs, align: TextAlign.start),
+              ],
+            ),
+      ],
+    );
+  }
+}
+
+/// 「ทำอาหารเป็น tham aahǎan pen 料理ができる」を、最後の読みの後で
+/// 「タイ語 読み」と「意味」に分ける。意味が無い・意味にタイ語がある行は分けない。
+@visibleForTesting
+List<String> splitMeaning(String line) {
+  final runs = _scriptRun.allMatches(line).toList();
+  if (runs.isEmpty || runs.last[2] == null) return [line];
+  final cut = runs.last.end;
+  final head = line.substring(0, cut).trimRight();
+  final rest = line.substring(cut).trim();
+  if (rest.isEmpty || head.isEmpty) return [line];
+  return [head, rest];
+}
+
+/// 見出し。2行に折り返すとき、語や「」の途中で切らない。
+///
+/// 日本語は字の間ならどこでも折り返されるので、句読点・空白の後と、
+/// 「」・タイ語（読み・括弧書きまで）の前だけで切れるよう、塊に分けて並べる。
+/// 1つの塊が1行に収まらないときは、字を小さくして（最小 0.8 倍）1行に収める。
+/// それでも収まらないときだけ、塊の中で折り返す。
+/// 絵文字は最初の塊に付け、絵文字だけが1行目に残らないようにする。
+class _HeadText extends StatelessWidget {
+  const _HeadText(this.text, {this.emoji = '', this.style});
+
+  final String text;
+  final String emoji;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final chunks = headChunks(text);
+    if (emoji.isNotEmpty) chunks[0] = '$emoji ${chunks[0]}';
+    return LayoutBuilder(builder: (context, constraints) {
+      final scaler = MediaQuery.textScalerOf(context);
+      var widest = 0.0;
+      for (final c in chunks) {
+        final tp = TextPainter(
+          text: TextSpan(text: c, style: style),
+          textDirection: TextDirection.ltr,
+          textScaler: scaler,
+        )..layout();
+        if (tp.width > widest) widest = tp.width;
+      }
+      final fit = widest > constraints.maxWidth
+          ? (constraints.maxWidth / widest).clamp(0.8, 1.0)
+          : 1.0;
+      final fitted = fit < 1.0
+          ? style?.copyWith(fontSize: (style?.fontSize ?? 16) * fit - 0.1)
+          : style;
+      return Wrap(
+        alignment: WrapAlignment.center,
+        children: [
+          for (final c in chunks)
+            Text(c, style: fitted, textAlign: TextAlign.center),
+        ],
+      );
+    });
+  }
+}
+
+final _headUnit = RegExp(
+  r'[฀-๿◌]+(?: [A-Za-zÀ-ʯ][A-Za-zÀ-ʯ̀-ͯ-]*)*(?: ?[（(][^）)]*[）)])?',
+);
+final _headQuote = RegExp(r'「[^」]*」');
+final _afterParticle = RegExp(r'[一-龯々ァ-ヶー「฀-๿]');
+final _particle = RegExp(r'^[ぁ-ん]{1,3}$');
+
+/// 見出しを、間で折り返してよい塊に分ける。
+@visibleForTesting
+List<String> headChunks(String text) {
+  final quotes = _headQuote.allMatches(text).toList();
+  final units = _headUnit.allMatches(text).toList();
+  // 「」の中と、タイ語・読み・括弧書きの間では切らない。
+  bool inside(int i) =>
+      [...quotes, ...units].any((m) => m.start < i && i < m.end);
+
+  final breaks = <int>{};
+  for (final m in [...units, ...quotes]) {
+    if (m.start > 0 && !inside(m.start)) breaks.add(m.start);
+  }
+  for (var i = 0; i < text.length - 1; i++) {
+    if ('、。！？ '.contains(text[i]) && !inside(i + 1)) {
+      breaks.add(i + 1);
+    }
+    // 助詞の後でも切れる（次が漢字・カタカナ・「・タイ文字のときだけ。
+    // 「ほぼ」「ある」のような、ひらがなの続きでは切らない）。
+    if ('はがをにでもやとへ'.contains(text[i]) &&
+        _afterParticle.hasMatch(text[i + 1]) &&
+        !inside(i + 1)) {
+      breaks.add(i + 1);
+    }
+  }
+  final sorted = breaks.toList()..sort();
+  final chunks = <String>[];
+  var last = 0;
+  for (final b in [...sorted, text.length]) {
+    if (b <= last) continue;
+    final piece = text.substring(last, b);
+    // 助詞だけの塊（「は」「で」等）は行頭に来ないよう、前の塊に付ける。
+    if (chunks.isNotEmpty && _particle.hasMatch(piece.trim())) {
+      chunks[chunks.length - 1] += piece;
+    } else {
+      chunks.add(piece);
+    }
+    last = b;
+  }
+  return chunks;
+}
+
+/// 補足の文ごとの改行を外す。文で終わっていない行（語の一覧など）は残す。
+@visibleForTesting
+String joinSentences(String text) {
+  final lines = text.split('\n');
+  final out = StringBuffer(lines.first);
+  for (var i = 1; i < lines.length; i++) {
+    final prev = lines[i - 1].trimRight();
+    if (prev.isEmpty || lines[i].trim().isEmpty) {
+      out.write('\n${lines[i]}');
+    } else if (RegExp(r'[。！？]$').hasMatch(prev)) {
+      out.write(lines[i]);
+    } else if (RegExp(r'[.!?]$').hasMatch(prev)) {
+      out.write(' ${lines[i]}');
+    } else {
+      out.write('\n${lines[i]}');
+    }
+  }
+  return out.toString();
 }

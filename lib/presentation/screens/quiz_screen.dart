@@ -94,6 +94,15 @@ const Duration _correctAnswerAutoAdvanceDelay = Duration(milliseconds: 1200);
 /// 出題中の位置。1問だけのクイズには進み具合が無いので持たせない。
 typedef QuizProgress = ({int index, int total});
 
+/// まとめクイズの前で、読み込み中の Tips を出しているか（生成中・読み込み直後の
+/// 右矢印待ち・学習レコードの読み込み待ち）。進み具合はその間出さない。
+bool summaryQuizTipsShowing(TipsHold? hold, QuizState state) =>
+    state is QuizGenerating ||
+    (state is QuizAnswering &&
+        state.index == 0 &&
+        state.answers.isEmpty &&
+        (hold == null || hold.summaryQuiz));
+
 QuizProgress? quizProgressOf(QuizState state) {
   if (state is QuizAnswering && state.questions.length > 1) {
     return (index: state.index, total: state.questions.length);
@@ -107,11 +116,20 @@ QuizProgress? quizProgressOf(QuizState state) {
 /// AppBar に出す「2 / 5」。クイズの AppBar は画面ごとに別の場所が持つので、
 /// 数え方だけをここに置いて共有する。
 class QuizProgressCounter extends ConsumerWidget {
-  const QuizProgressCounter({super.key});
+  const QuizProgressCounter({super.key, this.holdAfterLoading = false});
+
+  /// まとめクイズの読み込み後に Tips を残す画面か（[QuizScreen.holdAfterLoading]）。
+  /// 残している間は数えない。
+  final bool holdAfterLoading;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final progress = quizProgressOf(ref.watch(quizControllerProvider));
+    final quizState = ref.watch(quizControllerProvider);
+    if (holdAfterLoading &&
+        summaryQuizTipsShowing(ref.watch(tipsHoldProvider), quizState)) {
+      return const SizedBox.shrink();
+    }
+    final progress = quizProgressOf(quizState);
     if (progress == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(right: AppConfig.screenPadding),
@@ -468,12 +486,11 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
   @override
   Widget build(BuildContext context) {
     final quizState = ref.watch(quizControllerProvider);
-    if (widget.holdAfterLoading) {
-      // 生成の始まりを見逃さないよう、最初から見ておく。
-      ref.watch(tipsHoldProvider);
-    }
-
-    final progress = quizProgressOf(quizState);
+    final hold = widget.holdAfterLoading ? ref.watch(tipsHoldProvider) : null;
+    final progress = widget.holdAfterLoading &&
+            summaryQuizTipsShowing(hold, quizState)
+        ? null
+        : quizProgressOf(quizState);
     // 進み具合は画面の上端に細い帯で置く。本文に混ぜると、読むべき例文より
     // 先に目に入る。
     final body = Column(

@@ -3847,7 +3847,7 @@ abstract class L10n {
   /// No description provided for @loadTip_aiTwoLetters_point.
   ///
   /// In ja, this message translates to:
-  /// **'音はまったく同じ。ใ を使う単語は20語だけなので、そっちを覚えれば残りは全部 ไ です。'**
+  /// **'音はまったく同じ（昔は ใ を別の音で読んでいた名残）。ใ を使う単語は20語だけなので、そっちを覚えれば残りは全部 ไ です。'**
   String get loadTip_aiTwoLetters_point;
 
   /// No description provided for @loadTip_thaiDigits_head.
@@ -3865,7 +3865,7 @@ abstract class L10n {
   /// No description provided for @loadTip_thaiDigits_point.
   ///
   /// In ja, this message translates to:
-  /// **'ふだんは算用数字が多いけど、お寺や公文書、値札で見かけます。\n๒๕ は25。'**
+  /// **'ふだんは算用数字が多いけど、お寺や公文書、紙幣で見かけます。\n๒๕ は25。'**
   String get loadTip_thaiDigits_point;
 
   /// No description provided for @loadTip_kinKhaaw_head.
@@ -4447,19 +4447,19 @@ abstract class L10n {
   /// No description provided for @loadTip_jaa_head.
   ///
   /// In ja, this message translates to:
-  /// **'จ้า jâa は柔らかい「はーい」'**
+  /// **'「はい」をくだけて言うと จ้า jâa'**
   String get loadTip_jaa_head;
 
   /// No description provided for @loadTip_jaa_thai.
   ///
   /// In ja, this message translates to:
-  /// **'จ้า jâa はーい\nขอบคุณจ้า khɔ̀ɔp khun jâa ありがとね'**
+  /// **'ครับ khráp／ค่ะ khâ はい（丁寧）\nจ้า jâa はーい（くだけた）'**
   String get loadTip_jaa_thai;
 
   /// No description provided for @loadTip_jaa_point.
   ///
   /// In ja, this message translates to:
-  /// **'友だちや家族とのくだけた会話や、親しげな返事・語尾として使われます。チャットでもよく見かけます。'**
+  /// **'呼ばれたときの返事のほか、ขอบคุณจ้า khɔ̀ɔp khun jâa（ありがとね）のように語尾にも付けます。友だち・家族・チャットで使います。'**
   String get loadTip_jaa_point;
 
   /// No description provided for @loadTip_phiNong_head.
@@ -4621,7 +4621,7 @@ abstract class L10n {
   /// No description provided for @loadTip_suea_point.
   ///
   /// In ja, this message translates to:
-  /// **'違いは記号 ้ ひとつ。服屋では上から下ろすように言って。'**
+  /// **'違いは記号 ้ ひとつ。服屋では上から下ろすように言いましょう。'**
   String get loadTip_suea_point;
 
   /// No description provided for @loadTip_maiMai_head.

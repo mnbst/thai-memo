@@ -287,7 +287,7 @@ class LearningScreenState extends ConsumerState<LearningScreen> {
           appBar: AppBar(
             title: Text(l10n.learnSummaryQuizTitle),
             automaticallyImplyLeading: false,
-            actions: const [QuizProgressCounter()],
+            actions: const [QuizProgressCounter(holdAfterLoading: true)],
           ),
           body: QuizScreen(
             showAppBar: false,
