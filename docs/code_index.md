@@ -1124,7 +1124,10 @@ functions/go/internal/themeshots/match.go
 premium の場面合致（SceneMatch）。BLを含む全テーマの場面を、場面 z とショット単体 z の両方で足切りし、テーマ→場面→ショットの順に一様に選ぶ。採点用に別々の場面の候補を複数引く PickScenes も。
 
 functions/go/internal/themeshots/fit.go
-場面の候補ごとに、学習語がその場面で自然に使えるかを Gemini Decisions で採点する（FitScorer、並列）。
+場面の候補ごとに、学習語がその場面で自然に使えるかを Gemini Decisions で採点する（FitScorer、並列）。語の働き（wordnuance）の SceneFit の語は入力に足して採点する。
+
+functions/go/internal/wordnuance/wordnuance.go
+誤用しやすい語の働きと判定の問いの表。生成プロンプト（BuildKeyWordNuance）と判定（quality.wordUsages）は全語、場面採点（FitScorer）は SceneFit の語だけが引く。
 
 functions/go/internal/themeshots/table.go
 場面合致の表（語ごとの場面 z・ショット z を事前計算した scene_match_table.json）の作成・読み込み。版が合わなければその場の計算に戻す。
@@ -1311,6 +1314,9 @@ cmd/gencorpus の出力に internal/corpustrans で日英の訳を付け直し�
 
 functions/go/cmd/usageeval/main.go
 cmd/sample の出力を本番の judge にかけて文ごとの不合格の観点を出す。-questions で語ごとの問いだけを聞き、確率を出す（wordUsages に足す語の閾値選び）。
+
+functions/go/cmd/nuancefit/main.go
+働き（wordnuance）のある語ごとに、足切りを通った全場面を働きの有無で採点し、紐づくショットの違いを出す（例文は生成しない）。
 
 functions/go/cmd/usagefill/main.go
 最終コーパスの各文に「使い方」4項目（style / emotion / usage_scenarios / cultural_notes、日英）を付けてサイドカーJSONLに書く。-max-rank で頻度の高い語から流せる。

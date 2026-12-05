@@ -7,6 +7,7 @@ import (
 
 	"github.com/mnbst/thai-memo/functions/go/internal/lang"
 	"github.com/mnbst/thai-memo/functions/go/internal/wordclass"
+	"github.com/mnbst/thai-memo/functions/go/internal/wordnuance"
 )
 
 // functions/python/prompts.py の移植（ロジック部分）。
@@ -220,20 +221,11 @@ func BuildRelationConstraint(relation string) string {
 	).Replace(relationBlock)
 }
 
-// keyWordNuances は、辞書の訳語のまま当てはめると誤用になる語の働き（ネイティブ確認で指摘された語）。
-var keyWordNuances = map[string]string{
-	"แฮะ":     "แฮะ は、その場でふと気づいたこと・予想外のことへの軽い驚き（「〜だなあ」）を表す文末詞。話し手が今気づいた内容の独り言にする。事情の説明・報告・提案・予定、ครับ／ค่ะ の丁寧な文には付けない",
-	"จนตาย":   "จนตาย は「死ぬまで（一生ずっと）」の意味。一生続ける行為・気持ちの文にする（〜ไปจนตาย）。「死ぬほど〜」の程度の誇張には使わない（誇張は จะตาย で言う）",
-	"ประหลาด": "ประหลาด は、説明のつかない不思議な出来事・現象・感覚を表す。物・課題・服・味・人の行動が単に変だ・おかしいなら แปลก で言うので、その意味には使わない",
-	// プール確認（12-03・12-04）で3件、注記なし25文で約半数が誤用（ได้เป็นงาน・เป็นงานดี・物や道に使う）。
-	"เป็นงาน": "เป็นงาน は、人が仕事・家事・作業に慣れていて手際がよいことを表す口語（人が主語の述語。程度は มาก で言う）。物・道具・道・天気には使わない。「〜できる」の ได้ の後ろ（〜ได้เป็นงาน）や、ดี を続けた形（เป็นงานดี）にはしない。動詞句のすぐ後ろに副詞のように置かない（何が上手かは別の節で言い、เป็นงาน は人の述語にする）",
-}
-
-// BuildKeyWordNuance はターゲット語に keyWordNuances があれば、その働きを末尾ブロックにする。
+// BuildKeyWordNuance はターゲット語に働き（wordnuance.Nuance）があれば、その働きを末尾ブロックにする。
 func BuildKeyWordNuance(targetWords []string) string {
 	var lines []string
 	for _, w := range targetWords {
-		if n, ok := keyWordNuances[w]; ok {
+		if n := wordnuance.Nuance(w); n != "" {
 			lines = append(lines, n)
 		}
 	}
