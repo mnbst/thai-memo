@@ -59,6 +59,18 @@ class TipsHoldController extends Notifier<TipsHold?> {
         );
       } else if (next is QuizShowResult && (state?.summaryQuiz ?? false)) {
         releaseSummaryQuiz();
+      } else if (next is QuizAnswering && prev is! QuizGenerating) {
+        // 保存から開き直した回。ほかの書き手（セットの切り替え・クイズの
+        // 消去）がレコード上で下ろしていることがあるので、レコードに合わせる。
+        _syncSummaryQuiz();
+      } else if (next is QuizInitial ||
+          next is QuizSummary ||
+          next is QuizError ||
+          next is QuizNoSentences) {
+        // クイズが消えた・終わった。レコード側はクイズと一緒に下りている。
+        if (state?.summaryQuiz ?? false) {
+          state = TipsHold(sentenceId: state?.sentenceId);
+        }
       }
     });
     _load();
@@ -77,6 +89,18 @@ class TipsHoldController extends Notifier<TipsHold?> {
           _wroteSentence ? current.sentenceId : record.tipsHeldSentenceId,
       summaryQuiz:
           _wroteSummaryQuiz ? current.summaryQuiz : record.summaryQuizTipsHeld,
+    );
+  }
+
+  Future<void> _syncSummaryQuiz() async {
+    final record = await _store.load();
+    final current = state;
+    if (current == null || current.summaryQuiz == record.summaryQuizTipsHeld) {
+      return;
+    }
+    state = TipsHold(
+      sentenceId: current.sentenceId,
+      summaryQuiz: record.summaryQuizTipsHeld,
     );
   }
 
