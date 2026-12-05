@@ -2219,7 +2219,7 @@ class L10nJa extends L10n {
   String get loadTip_eating_thai => 'ช้อน chɔ́ɔn スプーン\nส้อม sɔ̂ɔm フォーク';
 
   @override
-  String get loadTip_eating_point => 'フォークは口に入れない';
+  String get loadTip_eating_point => 'スプーンで食べ、フォークは寄せるだけ';
 
   @override
   String get loadTip_temple_head => 'お寺のマナー';
@@ -2336,7 +2336,8 @@ class L10nJa extends L10n {
   String get loadTip_paiNaiMaa_thai => 'ไปไหนมา pai-nǎi-maa';
 
   @override
-  String get loadTip_paiNaiMaa_point => '答えは ไปธุระมา pai-thú-rá-maa でOK';
+  String get loadTip_paiNaiMaa_point =>
+      '答えは ไปธุระมา pai-thú-rá-maa（ちょっと用事で）でOK';
 
   @override
   String get loadTip_diao_head => '「ちょっと待って」も「すぐ」も';
@@ -2355,7 +2356,7 @@ class L10nJa extends L10n {
   String get loadTip_nickname_thai => 'ชื่อเล่น chʉ̂ʉ-lên ＝ ニックネーム';
 
   @override
-  String get loadTip_nickname_point => 'กุ้ง kûng（エビ）など短い名前';
+  String get loadTip_nickname_point => '本名が長いので、エビなど短いあだ名で呼ぶ';
 
   @override
   String get loadTip_buddhistYear_head => 'タイの年は西暦＋543';
@@ -2373,7 +2374,7 @@ class L10nJa extends L10n {
   String get loadTip_thaiTime_thai => 'สองทุ่ม sɔ̌ɔng-thûm ＝ 夜8時';
 
   @override
-  String get loadTip_thaiTime_point => '夜は7時から数え直す';
+  String get loadTip_thaiTime_point => '夜7時を1として数える（ทุ่ม thûm）';
 
   @override
   String get loadTip_rue_head => 'タイ文字の子音44字に入らない字';
@@ -2491,7 +2492,7 @@ class L10nJa extends L10n {
   String get loadTip_order_thai => 'พิเศษ phí-sèet ＝ 特別';
 
   @override
-  String get loadTip_order_point => '具や麺が増えて追加料金に';
+  String get loadTip_order_point => '料理名の後に付けると大盛り（追加料金）';
 
   @override
   String get loadTip_dayColors_head => '曜日ごとに色がある';
@@ -2500,7 +2501,7 @@ class L10nJa extends L10n {
   String get loadTip_dayColors_thai => 'สีเหลือง sǐi-lʉ̌ʉang ＝ 黄色（月曜）';
 
   @override
-  String get loadTip_dayColors_point => '生まれた曜日の色を大事にする';
+  String get loadTip_dayColors_point => '国王が月曜生まれで、黄色は王室の色に';
 
   @override
   String get loadTip_tuktuk_head => '乗る前に値段を確認';
@@ -2703,7 +2704,7 @@ class L10nJa extends L10n {
   String get loadTip_farang_thai => 'ฝรั่ง fà-ràng';
 
   @override
-  String get loadTip_farang_point => '屋台の ฝรั่ง fà-ràng はたぶん果物';
+  String get loadTip_farang_point => '外国から来た果物なので同じ名前に';
 
   @override
   String get loadTip_fin_head => '推し活で使える言葉';
@@ -2757,7 +2758,7 @@ class L10nJa extends L10n {
   String get loadTip_headFeet_thai => 'หัว hǔua 頭\nเท้า tháw 足';
 
   @override
-  String get loadTip_headFeet_point => '頭はなでない、足で指さない';
+  String get loadTip_headFeet_point => '頭は神聖、足は低いもの。頭をなでず足で指さない';
 
   @override
   String get loadTip_seasons_head => '季節は多くの地域で3つ';
@@ -2832,7 +2833,7 @@ class L10nJa extends L10n {
       'น่าเกลียดน่าชัง\nnâa-klìiat-nâa-chang';
 
   @override
-  String get loadTip_babyNaaKliat_point => '直訳は「醜くて憎らしい」';
+  String get loadTip_babyNaaKliat_point => '褒めると悪霊に連れて行かれるという言い伝えから';
 
   @override
   String get loadTip_elderBlessing_head => '目上の誕生日に贈る言葉';
@@ -2853,7 +2854,7 @@ class L10nJa extends L10n {
       'อยู่เย็นเป็นสุข yùu-yen-pen-sùk\n＝ 穏やかに幸せに';
 
   @override
-  String get loadTip_newHouse_point => 'เย็น yen は「涼しい」で「穏やか」';
+  String get loadTip_newHouse_point => '暑い国なので「涼しい」が「穏やか・平和」の意味に';
 
   @override
   String get loadTip_anumodana_head => '「アーメン」のようなタイの一言';

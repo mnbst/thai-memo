@@ -2339,7 +2339,8 @@ class L10nEn extends L10n {
   String get loadTip_eating_thai => 'ช้อน chɔ́ɔn spoon\nส้อม sɔ̂ɔm fork';
 
   @override
-  String get loadTip_eating_point => 'The fork never goes in your mouth';
+  String get loadTip_eating_point =>
+      'Eat with the spoon; the fork just pushes food';
 
   @override
   String get loadTip_temple_head => 'Temple manners';
@@ -2461,7 +2462,7 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_paiNaiMaa_point =>
-      'Reply ไปธุระมา pai-thú-rá-maa (\"just errands\")';
+      'Just say ไปธุระมา pai-thú-rá-maa (\"on an errand\")';
 
   @override
   String get loadTip_diao_head => '\"Wait\" and \"right back\" in one word';
@@ -2481,7 +2482,8 @@ class L10nEn extends L10n {
   String get loadTip_nickname_thai => 'ชื่อเล่น chʉ̂ʉ-lên ＝ nickname';
 
   @override
-  String get loadTip_nickname_point => 'Short ones like กุ้ง kûng (\"shrimp\")';
+  String get loadTip_nickname_point =>
+      'Real names are long, so short ones like \"Shrimp\"';
 
   @override
   String get loadTip_buddhistYear_head => 'Thai years are AD + 543';
@@ -2499,7 +2501,8 @@ class L10nEn extends L10n {
   String get loadTip_thaiTime_thai => 'สองทุ่ม sɔ̌ɔng-thûm ＝ 8 p.m.';
 
   @override
-  String get loadTip_thaiTime_point => 'Night hours restart from 7 p.m.';
+  String get loadTip_thaiTime_point =>
+      'Evening counts from 7 p.m. as 1 (ทุ่ม thûm)';
 
   @override
   String get loadTip_rue_head => 'A letter outside the 44 consonants';
@@ -2620,7 +2623,8 @@ class L10nEn extends L10n {
   String get loadTip_order_thai => 'พิเศษ phí-sèet ＝ special';
 
   @override
-  String get loadTip_order_point => 'More toppings or noodles, at extra cost';
+  String get loadTip_order_point =>
+      'Add it after a dish name for a large (extra cost)';
 
   @override
   String get loadTip_dayColors_head => 'Each day has a color';
@@ -2630,7 +2634,7 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_dayColors_point =>
-      'People cherish the color of their birth day';
+      'The King was born on a Monday: yellow is royal';
 
   @override
   String get loadTip_tuktuk_head => 'Agree on the fare first';
@@ -2842,7 +2846,8 @@ class L10nEn extends L10n {
   String get loadTip_farang_thai => 'ฝรั่ง fà-ràng';
 
   @override
-  String get loadTip_farang_point => 'At a fruit stall, it\'s probably guava';
+  String get loadTip_farang_point =>
+      'The fruit came from abroad, so it got the same name';
 
   @override
   String get loadTip_fin_head => 'A word for fan life';
@@ -2897,7 +2902,8 @@ class L10nEn extends L10n {
   String get loadTip_headFeet_thai => 'หัว hǔua head\nเท้า tháw foot';
 
   @override
-  String get loadTip_headFeet_point => 'Don\'t touch heads or point with feet';
+  String get loadTip_headFeet_point =>
+      'Heads are sacred, feet are low: don\'t pat or point';
 
   @override
   String get loadTip_seasons_head => 'Most regions have 3 seasons';
@@ -2974,7 +2980,8 @@ class L10nEn extends L10n {
       'น่าเกลียดน่าชัง\nnâa-klìiat-nâa-chang';
 
   @override
-  String get loadTip_babyNaaKliat_point => 'Literally \"ugly and hateful\"';
+  String get loadTip_babyNaaKliat_point =>
+      'Praise was said to lure evil spirits to the baby';
 
   @override
   String get loadTip_elderBlessing_head => 'Birthday wishes for elders';
@@ -2995,7 +3002,8 @@ class L10nEn extends L10n {
       'อยู่เย็นเป็นสุข yùu-yen-pen-sùk\n＝ live in peace and joy';
 
   @override
-  String get loadTip_newHouse_point => 'เย็น yen: \"cool\" and \"calm\"';
+  String get loadTip_newHouse_point =>
+      'In a hot country, \"cool\" means \"calm, peaceful\"';
 
   @override
   String get loadTip_anumodana_head => 'A Thai word like \"amen\"';

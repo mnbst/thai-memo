@@ -1,7 +1,7 @@
 - 出力する情報は常に必要最小限ででわかりやすいものにしてください
 - デプロイ（firebase deploy / terraform apply / deploy スクリプト）の前に、出し先の環境（tester/prod）をユーザーに確認する
 - `flutter run` やシミュレータでのビルド確認はしない（ユーザーが自分で確かめる）。コード変更後は `flutter analyze` だけ
-- X の tips（`tools/x_post/study_posts.json`）の説明を直したら、同じ内容のアプリ側の文言（`lib/l10n/app_*.arb` の ja/en/ko、`docs/tips_quiz_questions.md`）と TikTok の台本（`tools/tiktok/scripts.json`）も揃える
+- アプリの読み込み中 tips（`lib/l10n/app_*.arb` の `loadTip_*`）と、X（`tools/x_post/study_posts.json`）・TikTok / YouTube ショート（`tools/tiktok/scripts.json`）は揃えなくてよい。アプリは枠が狭く表示時間も短いので、それぞれ別に直す
 - サーバー側の動作を変える（削除・上限変更など）ときは、旧クライアントのためにユーザーdocのフラグ等で分岐し、旧ユーザーには従来の動作を残す
 
 # CLAUDE.md

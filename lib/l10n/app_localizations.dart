@@ -3961,7 +3961,7 @@ abstract class L10n {
   /// No description provided for @loadTip_eating_point.
   ///
   /// In ja, this message translates to:
-  /// **'フォークは口に入れない'**
+  /// **'スプーンで食べ、フォークは寄せるだけ'**
   String get loadTip_eating_point;
 
   /// No description provided for @loadTip_temple_head.
@@ -4195,7 +4195,7 @@ abstract class L10n {
   /// No description provided for @loadTip_paiNaiMaa_point.
   ///
   /// In ja, this message translates to:
-  /// **'答えは ไปธุระมา pai-thú-rá-maa でOK'**
+  /// **'答えは ไปธุระมา pai-thú-rá-maa（ちょっと用事で）でOK'**
   String get loadTip_paiNaiMaa_point;
 
   /// No description provided for @loadTip_diao_head.
@@ -4231,7 +4231,7 @@ abstract class L10n {
   /// No description provided for @loadTip_nickname_point.
   ///
   /// In ja, this message translates to:
-  /// **'กุ้ง kûng（エビ）など短い名前'**
+  /// **'本名が長いので、エビなど短いあだ名で呼ぶ'**
   String get loadTip_nickname_point;
 
   /// No description provided for @loadTip_buddhistYear_head.
@@ -4267,7 +4267,7 @@ abstract class L10n {
   /// No description provided for @loadTip_thaiTime_point.
   ///
   /// In ja, this message translates to:
-  /// **'夜は7時から数え直す'**
+  /// **'夜7時を1として数える（ทุ่ม thûm）'**
   String get loadTip_thaiTime_point;
 
   /// No description provided for @loadTip_rue_head.
@@ -4501,7 +4501,7 @@ abstract class L10n {
   /// No description provided for @loadTip_order_point.
   ///
   /// In ja, this message translates to:
-  /// **'具や麺が増えて追加料金に'**
+  /// **'料理名の後に付けると大盛り（追加料金）'**
   String get loadTip_order_point;
 
   /// No description provided for @loadTip_dayColors_head.
@@ -4519,7 +4519,7 @@ abstract class L10n {
   /// No description provided for @loadTip_dayColors_point.
   ///
   /// In ja, this message translates to:
-  /// **'生まれた曜日の色を大事にする'**
+  /// **'国王が月曜生まれで、黄色は王室の色に'**
   String get loadTip_dayColors_point;
 
   /// No description provided for @loadTip_tuktuk_head.
@@ -4915,7 +4915,7 @@ abstract class L10n {
   /// No description provided for @loadTip_farang_point.
   ///
   /// In ja, this message translates to:
-  /// **'屋台の ฝรั่ง fà-ràng はたぶん果物'**
+  /// **'外国から来た果物なので同じ名前に'**
   String get loadTip_farang_point;
 
   /// No description provided for @loadTip_fin_head.
@@ -5023,7 +5023,7 @@ abstract class L10n {
   /// No description provided for @loadTip_headFeet_point.
   ///
   /// In ja, this message translates to:
-  /// **'頭はなでない、足で指さない'**
+  /// **'頭は神聖、足は低いもの。頭をなでず足で指さない'**
   String get loadTip_headFeet_point;
 
   /// No description provided for @loadTip_seasons_head.
@@ -5167,7 +5167,7 @@ abstract class L10n {
   /// No description provided for @loadTip_babyNaaKliat_point.
   ///
   /// In ja, this message translates to:
-  /// **'直訳は「醜くて憎らしい」'**
+  /// **'褒めると悪霊に連れて行かれるという言い伝えから'**
   String get loadTip_babyNaaKliat_point;
 
   /// No description provided for @loadTip_elderBlessing_head.
@@ -5203,7 +5203,7 @@ abstract class L10n {
   /// No description provided for @loadTip_newHouse_point.
   ///
   /// In ja, this message translates to:
-  /// **'เย็น yen は「涼しい」で「穏やか」'**
+  /// **'暑い国なので「涼しい」が「穏やか・平和」の意味に'**
   String get loadTip_newHouse_point;
 
   /// No description provided for @loadTip_anumodana_head.

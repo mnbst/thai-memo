@@ -2230,7 +2230,7 @@ class L10nKo extends L10n {
   String get loadTip_eating_thai => 'ช้อน chɔ́ɔn 숟가락\nส้อม sɔ̂ɔm 포크';
 
   @override
-  String get loadTip_eating_point => '포크는 입에 넣지 않는다';
+  String get loadTip_eating_point => '숟가락으로 먹고, 포크는 모으기만';
 
   @override
   String get loadTip_temple_head => '절에서의 매너';
@@ -2348,7 +2348,7 @@ class L10nKo extends L10n {
 
   @override
   String get loadTip_paiNaiMaa_point =>
-      '대답은 ไปธุระมา pai-thú-rá-maa(볼일 보고 왔어)로 충분';
+      '대답은 ไปธุระมา pai-thú-rá-maa (\'볼일 좀\')면 OK';
 
   @override
   String get loadTip_diao_head => '\'잠깐만\'도 \'금방\'도';
@@ -2367,7 +2367,7 @@ class L10nKo extends L10n {
   String get loadTip_nickname_thai => 'ชื่อเล่น chʉ̂ʉ-lên ＝ 별명';
 
   @override
-  String get loadTip_nickname_point => 'กุ้ง kûng(새우)처럼 짧은 이름';
+  String get loadTip_nickname_point => '본명이 길어서 \'새우\' 같은 짧은 별명으로 부른다';
 
   @override
   String get loadTip_buddhistYear_head => '태국의 연도는 서기＋543';
@@ -2385,7 +2385,7 @@ class L10nKo extends L10n {
   String get loadTip_thaiTime_thai => 'สองทุ่ม sɔ̌ɔng-thûm ＝ 밤 8시';
 
   @override
-  String get loadTip_thaiTime_point => '밤은 7시부터 다시 센다';
+  String get loadTip_thaiTime_point => '저녁 7시를 1로 센다 (ทุ่ม thûm)';
 
   @override
   String get loadTip_rue_head => '태국 자음 44자에 들지 않는 글자';
@@ -2503,7 +2503,7 @@ class L10nKo extends L10n {
   String get loadTip_order_thai => 'พิเศษ phí-sèet ＝ 특별';
 
   @override
-  String get loadTip_order_point => '재료나 면이 늘고 추가 요금';
+  String get loadTip_order_point => '요리 이름 뒤에 붙이면 곱빼기(추가 요금)';
 
   @override
   String get loadTip_dayColors_head => '요일마다 색이 있다';
@@ -2512,7 +2512,7 @@ class L10nKo extends L10n {
   String get loadTip_dayColors_thai => 'สีเหลือง sǐi-lʉ̌ʉang ＝ 노랑(월요일)';
 
   @override
-  String get loadTip_dayColors_point => '태어난 요일의 색을 소중히 여긴다';
+  String get loadTip_dayColors_point => '국왕이 월요일생이라 노란색은 왕실의 색';
 
   @override
   String get loadTip_tuktuk_head => '타기 전에 요금 확인';
@@ -2715,7 +2715,7 @@ class L10nKo extends L10n {
   String get loadTip_farang_thai => 'ฝรั่ง fà-ràng';
 
   @override
-  String get loadTip_farang_point => '노점의 ฝรั่ง fà-ràng 은 아마 과일';
+  String get loadTip_farang_point => '외국에서 온 과일이라 같은 이름이 됐다';
 
   @override
   String get loadTip_fin_head => '덕질할 때 쓰는 말';
@@ -2769,7 +2769,7 @@ class L10nKo extends L10n {
   String get loadTip_headFeet_thai => 'หัว hǔua 머리\nเท้า tháw 발';
 
   @override
-  String get loadTip_headFeet_point => '머리 쓰다듬지 않기, 발로 가리키지 않기';
+  String get loadTip_headFeet_point => '머리는 신성, 발은 낮은 것. 쓰다듬지도 가리키지도 않기';
 
   @override
   String get loadTip_seasons_head => '계절은 대부분 지역에서 3개';
@@ -2844,7 +2844,7 @@ class L10nKo extends L10n {
       'น่าเกลียดน่าชัง\nnâa-klìiat-nâa-chang';
 
   @override
-  String get loadTip_babyNaaKliat_point => '직역은 \'못생기고 밉다\'';
+  String get loadTip_babyNaaKliat_point => '칭찬하면 악령이 데려간다는 속설에서';
 
   @override
   String get loadTip_elderBlessing_head => '윗사람 생일에 드리는 말';
@@ -2865,7 +2865,7 @@ class L10nKo extends L10n {
       'อยู่เย็นเป็นสุข yùu-yen-pen-sùk\n＝ 평온하고 행복하게';
 
   @override
-  String get loadTip_newHouse_point => 'เย็น yen 은 \'시원하다\'이자 \'평온하다\'';
+  String get loadTip_newHouse_point => '더운 나라라서 \'시원하다\'가 \'평온・평화\'의 뜻으로';
 
   @override
   String get loadTip_anumodana_head => '\'아멘\' 같은 태국어 한마디';
