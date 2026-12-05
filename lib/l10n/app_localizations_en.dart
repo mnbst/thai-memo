@@ -2247,7 +2247,7 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_wai_head =>
-      'Thailand\'s palms-together greeting is called the wai. Hand height depends on the person.';
+      'Thailand\'s palms-together greeting is called the wai🙏 Hand height depends on the person.';
 
   @override
   String get loadTip_wai_thai =>

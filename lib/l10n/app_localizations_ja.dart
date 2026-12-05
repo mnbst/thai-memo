@@ -2124,7 +2124,7 @@ class L10nJa extends L10n {
       '最後に ครับ khráp／คะ khá を付ければ丁寧に。\n聞き取れなかったら電卓を差し出すのも定番です。';
 
   @override
-  String get loadTip_wai_head => 'タイの合掌あいさつ「ワイ」。手の高さで相手が変わります。';
+  String get loadTip_wai_head => 'タイの合掌あいさつ「ワイ」🙏 手の高さで相手が変わります。';
 
   @override
   String get loadTip_wai_thai => '同年代 → 胸の高さ\n目上 → 鼻の高さ';
