@@ -979,6 +979,16 @@ class QuizController extends StateNotifier<QuizState> {
     );
   }
 
+  /// クイズの保存・消去と同じ順番で学習レコードを書き換える。
+  ///
+  /// まとめクイズの前の矢印（summaryQuizTipsHeld）は、開始直前の reset() が
+  /// 積んだ消去より後に書かないと、消去に上書きされて再起動で戻らない。
+  Future<void> updateProgressInOrder(
+    LearningProgressRecord Function(LearningProgressRecord) change,
+  ) {
+    return _enqueueQuizStateWrite(() => _progress.update(change));
+  }
+
   Future<void> _enqueueQuizStateClear(_QuizSlot slot) {
     return _enqueueQuizStateWrite(() => _clearQuizState(slot));
   }
