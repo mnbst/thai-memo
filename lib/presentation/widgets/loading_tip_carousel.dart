@@ -227,24 +227,37 @@ class _TipBodyState extends State<_TipBody>
         children: [
           _rise(
             0,
-            Text(tip.emoji.isEmpty ? tip.head : '${tip.emoji} ${tip.head}',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.bold)),
+            _HeadText(
+              tip.emoji.isEmpty ? tip.head : '${tip.emoji} ${tip.head}',
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
           ),
           const SizedBox(height: 12),
           _rise(
             1,
             _styledLine(
-              tip.thai,
+              breakBeforeMeaning(
+                tip.thai,
+                japanese: Localizations.localeOf(context).languageCode == 'ja',
+              ),
               theme.textTheme.titleLarge?.copyWith(height: 1.4),
               cs,
             ),
           ),
           const SizedBox(height: 10),
+          // 補足は文章なので左揃えにし、文ごとの改行もしない（折り返しに任せる）。
           _rise(
             2,
-            _styledLine(tip.point, theme.textTheme.bodyMedium, cs),
+            SizedBox(
+              width: double.infinity,
+              child: _styledLine(
+                joinSentences(tip.point),
+                theme.textTheme.bodyMedium,
+                cs,
+                align: TextAlign.start,
+              ),
+            ),
           ),
         ],
       ),
@@ -263,7 +276,12 @@ final _scriptRun = RegExp(r"([฀-๿◌]+)"
 ///
 /// 英語の訳もラテン文字なので、英語表示では訳も読みと同じ見た目になる
 /// （紺のタイ語との区別は保たれる）。
-Widget _styledLine(String text, TextStyle? base, ColorScheme cs) {
+Widget _styledLine(
+  String text,
+  TextStyle? base,
+  ColorScheme cs, {
+  TextAlign align = TextAlign.center,
+}) {
   final thai = base?.copyWith(color: cs.primary);
   final roman = base?.copyWith(
     color: cs.onSurfaceVariant.withValues(alpha: 0.9),
@@ -283,6 +301,143 @@ Widget _styledLine(String text, TextStyle? base, ColorScheme cs) {
   return Text.rich(
     TextSpan(
         style: base?.copyWith(color: cs.onSurfaceVariant), children: spans),
-    textAlign: TextAlign.center,
+    textAlign: align,
   );
+}
+
+final _thaiChar = RegExp(r'[฀-๿]');
+final _latinStart = RegExp(r'[A-Za-zÀ-ʯ]');
+
+/// タイ語の行を「タイ語 読み」と「意味」の2行に分ける（表示だけ。文言は X と同じ）。
+///
+///   สวย sǔai（上がる）＝美しい → สวย sǔai（上がる）／＝美しい
+///   คน khon 人               → คน khon／人（日本語表示だけ。英語は訳も
+///                               ラテン文字で、読みとの境目が分からない）
+///
+/// 区切るのは、タイ文字より後ろで括弧の外にある最初の「＝」（英語は「=」）。
+/// 無ければ、日本語表示に限り、読みの直後の空白。
+@visibleForTesting
+String breakBeforeMeaning(String text, {required bool japanese}) {
+  return text.split('\n').map((line) => _breakLine(line, japanese)).join('\n');
+}
+
+String _breakLine(String line, bool japanese) {
+  final firstThai = line.indexOf(_thaiChar);
+  if (firstThai < 0) return line;
+  var depth = 0;
+  for (var i = firstThai; i < line.length; i++) {
+    final c = line[i];
+    if (c == '（' || c == '(') depth++;
+    if (c == '）' || c == ')') depth--;
+    if (depth == 0 &&
+        (c == '＝' || c == '=') &&
+        !line.substring(i).contains(_thaiChar)) {
+      return '${line.substring(0, i).trimRight()}\n${line.substring(i)}';
+    }
+  }
+  if (!japanese) return line;
+  for (final m in _scriptRun.allMatches(line, firstThai)) {
+    if (m[2] == null) continue;
+    final before = line.substring(0, m.start);
+    final open =
+        '（('.split('').fold<int>(0, (n, p) => n + p.allMatches(before).length);
+    final close =
+        '）)'.split('').fold<int>(0, (n, p) => n + p.allMatches(before).length);
+    if (open != close) return line;
+    final rest = line.substring(m.end);
+    if (!rest.startsWith(' ') || rest.length < 2) return line;
+    final next = rest[1];
+    // 意味の側にもタイ語がある行（「ดี dii 良い・ตา taa 目」）は分けない。
+    if ('（(→'.contains(next) ||
+        _latinStart.hasMatch(next) ||
+        rest.contains(_thaiChar)) {
+      return line;
+    }
+    return '${line.substring(0, m.end)}\n${rest.substring(1)}';
+  }
+  return line;
+}
+
+/// 見出し。2行に折り返すとき、語や「」の途中で切らない。
+///
+/// 日本語は字の間ならどこでも折り返されるので、句読点・空白の後と、
+/// 「」・タイ語（読み・括弧書きまで）の前だけで切れるよう、塊に分けて並べる。
+/// 1つの塊が1行に収まらないときだけ、塊の中で折り返す。
+class _HeadText extends StatelessWidget {
+  const _HeadText(this.text, {this.style});
+
+  final String text;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      alignment: WrapAlignment.center,
+      children: [
+        for (final chunk in headChunks(text))
+          Text(chunk, style: style, textAlign: TextAlign.center),
+      ],
+    );
+  }
+}
+
+final _headUnit = RegExp(
+  r'[฀-๿◌]+(?: [A-Za-zÀ-ʯ][A-Za-zÀ-ʯ̀-ͯ-]*)*(?: ?[（(][^）)]*[）)])?',
+);
+final _headQuote = RegExp(r'「[^」]*」');
+final _particle = RegExp(r'^[ぁ-ん]{1,3}$');
+
+/// 見出しを、間で折り返してよい塊に分ける。
+@visibleForTesting
+List<String> headChunks(String text) {
+  final quotes = _headQuote.allMatches(text).toList();
+  final units = _headUnit.allMatches(text).toList();
+  // 「」の中と、タイ語・読み・括弧書きの間では切らない。
+  bool inside(int i) =>
+      [...quotes, ...units].any((m) => m.start < i && i < m.end);
+
+  final breaks = <int>{};
+  for (final m in [...units, ...quotes]) {
+    if (m.start > 0 && !inside(m.start)) breaks.add(m.start);
+  }
+  for (var i = 0; i < text.length - 1; i++) {
+    if ('、。！？ '.contains(text[i]) && !inside(i + 1)) {
+      breaks.add(i + 1);
+    }
+  }
+  final sorted = breaks.toList()..sort();
+  final chunks = <String>[];
+  var last = 0;
+  for (final b in [...sorted, text.length]) {
+    if (b <= last) continue;
+    final piece = text.substring(last, b);
+    // 助詞だけの塊（「は」「で」等）は行頭に来ないよう、前の塊に付ける。
+    if (chunks.isNotEmpty && _particle.hasMatch(piece.trim())) {
+      chunks[chunks.length - 1] += piece;
+    } else {
+      chunks.add(piece);
+    }
+    last = b;
+  }
+  return chunks;
+}
+
+/// 補足の文ごとの改行を外す。文で終わっていない行（語の一覧など）は残す。
+@visibleForTesting
+String joinSentences(String text) {
+  final lines = text.split('\n');
+  final out = StringBuffer(lines.first);
+  for (var i = 1; i < lines.length; i++) {
+    final prev = lines[i - 1].trimRight();
+    if (prev.isEmpty || lines[i].trim().isEmpty) {
+      out.write('\n${lines[i]}');
+    } else if (RegExp(r'[。！？]$').hasMatch(prev)) {
+      out.write(lines[i]);
+    } else if (RegExp(r'[.!?]$').hasMatch(prev)) {
+      out.write(' ${lines[i]}');
+    } else {
+      out.write('\n${lines[i]}');
+    }
+  }
+  return out.toString();
 }

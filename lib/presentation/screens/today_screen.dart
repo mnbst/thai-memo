@@ -333,9 +333,15 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     // セットの進み具合は state の外に置く。success の中だけに置くと、free が
     // クォータ切れでエラー／サンプル表示へ落ちたとき、カーソルが5本セットの
     // 途中でも「あと4本でまとめクイズ」が消え、残りが飛んだように見える。
+    // 読み込み中の Tips を出している間は出さない。読み込み画面に
+    // 「あと何本でまとめクイズ」が載ると、Tips より先に目に入る。
+    final hold = ref.watch(tipsHoldProvider);
+    final showingTips = state is SentenceStateLoading ||
+        (state is SentenceStateSuccess &&
+            (hold == null || hold.holdsSentence(state.sentence.id)));
     return Column(
       children: [
-        const DailySetProgress(),
+        if (!showingTips) const DailySetProgress(),
         Expanded(child: _buildSentenceBody(context, state, quizOfferVariant)),
       ],
     );
