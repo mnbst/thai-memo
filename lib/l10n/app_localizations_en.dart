@@ -2301,7 +2301,7 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_aiTwoLetters_point =>
-      'They sound exactly the same. Only 20 words use ใ, so learn those and use ไ for the rest.';
+      'They sound exactly the same (ใ is a leftover from an older, different sound). Only 20 words use ใ, so learn those and use ไ for the rest.';
 
   @override
   String get loadTip_thaiDigits_head =>
@@ -2313,7 +2313,7 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_thaiDigits_point =>
-      'Arabic numerals are more common day to day, but you\'ll see Thai numerals at temples, in official documents, and on price signs.\n๒๕ is 25.';
+      'Arabic numerals are more common day to day, but you\'ll see Thai numerals at temples, in official documents, and on banknotes.\n๒๕ is 25.';
 
   @override
   String get loadTip_kinKhaaw_head =>
@@ -2688,15 +2688,15 @@ class L10nEn extends L10n {
       'They\'re usually sentence endings, but they also work as replies on their own.';
 
   @override
-  String get loadTip_jaa_head => 'จ้า jâa is a soft, friendly \"OK!\"';
+  String get loadTip_jaa_head => 'The casual way to say \"yes\": จ้า jâa';
 
   @override
   String get loadTip_jaa_thai =>
-      'จ้า jâa OK!\nขอบคุณจ้า khɔ̀ɔp khun jâa Thanks!';
+      'ครับ khráp／ค่ะ khâ yes (polite)\nจ้า jâa yeah! (casual)';
 
   @override
   String get loadTip_jaa_point =>
-      'It\'s used as a reply or ending in informal, friendly contexts, and you\'ll see it often in chats.';
+      'Use it to answer when someone calls you, or at the end of a phrase like ขอบคุณจ้า khɔ̀ɔp khun jâa (thanks!). For friends, family, and chats.';
 
   @override
   String get loadTip_phiNong_head =>

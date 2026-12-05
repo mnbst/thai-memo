@@ -2172,7 +2172,7 @@ class L10nKo extends L10n {
   String get loadTip_aiTwoLetters_thai => 'ไป pai 가다\nใจ jai 마음';
 
   @override
-  String get loadTip_aiTwoLetters_point => 'ใ 는 20단어뿐, 나머지는 모두 ไ';
+  String get loadTip_aiTwoLetters_point => 'ใ 는 옛 발음의 흔적. 20단어뿐, 나머지는 모두 ไ';
 
   @override
   String get loadTip_thaiDigits_head => '태국 고유의 숫자';
@@ -2181,7 +2181,7 @@ class L10nKo extends L10n {
   String get loadTip_thaiDigits_thai => '๑ ๒ ๓ ＝ 1 2 3';
 
   @override
-  String get loadTip_thaiDigits_point => '절・공문서・가격표에서 보인다';
+  String get loadTip_thaiDigits_point => '절・공문서・지폐에서 보인다';
 
   @override
   String get loadTip_kinKhaaw_head => '\'안녕하세요\' 대신 하는 말';
@@ -2476,13 +2476,13 @@ class L10nKo extends L10n {
   String get loadTip_khrapReply_point => '부를 때 대답이나 맞장구로';
 
   @override
-  String get loadTip_jaa_head => '부드러운 \'네~\'';
+  String get loadTip_jaa_head => '\'네\'를 편하게 말하면 จ้า jâa';
 
   @override
-  String get loadTip_jaa_thai => 'จ้า jâa';
+  String get loadTip_jaa_thai => 'ครับ khráp／ค่ะ khâ 네 (정중)\nจ้า jâa 네~ (편하게)';
 
   @override
-  String get loadTip_jaa_point => '친구・가족과의 편한 대답';
+  String get loadTip_jaa_point => 'ขอบคุณจ้า khɔ̀ɔp-khun-jâa ＝ 고마워~';
 
   @override
   String get loadTip_phiNong_head => '모르는 사람도 \'형・언니\'라 부른다';

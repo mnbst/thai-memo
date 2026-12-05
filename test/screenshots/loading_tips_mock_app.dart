@@ -13,6 +13,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:thai_memo/core/constants/loading_tips.dart';
 import 'package:thai_memo/core/theme/app_theme.dart';
 import 'package:thai_memo/l10n/app_localizations.dart';
 import 'package:thai_memo/presentation/providers/settings_provider.dart';
@@ -159,7 +160,44 @@ class _ScreenState extends State<_Screen> {
           onPressed: _start,
           child: const Text('読み込みを始める'),
         ),
+        const SizedBox(height: 12),
+        OutlinedButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const _AllTips()),
+          ),
+          child: Text('Tips を全件並べる（${LoadingTips.count}件）'),
+        ),
       ],
+    );
+  }
+}
+
+/// 全件を、読み込み画面のカードと同じ幅で縦に並べる。
+class _AllTips extends StatelessWidget {
+  const _AllTips();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text('全件（${LoadingTips.count}件）')),
+      body: ListView.builder(
+        // LoadingCard の余白（16）＋カルーセルの外枠に合わせる。
+        padding: const EdgeInsets.fromLTRB(32, 16, 32, 32),
+        itemCount: LoadingTips.count,
+        itemBuilder: (context, i) => Padding(
+          padding: const EdgeInsets.only(bottom: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('${i + 1}', style: theme.textTheme.labelSmall),
+              const SizedBox(height: 4),
+              LoadingTipPreview(tip: LoadingTips.at(l10n, i)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -2170,7 +2170,7 @@ class L10nJa extends L10n {
 
   @override
   String get loadTip_aiTwoLetters_point =>
-      '音はまったく同じ。ใ を使う単語は20語だけなので、そっちを覚えれば残りは全部 ไ です。';
+      '音はまったく同じ（昔は ใ を別の音で読んでいた名残）。ใ を使う単語は20語だけなので、そっちを覚えれば残りは全部 ไ です。';
 
   @override
   String get loadTip_thaiDigits_head => 'タイには独自の数字もある';
@@ -2181,7 +2181,7 @@ class L10nJa extends L10n {
 
   @override
   String get loadTip_thaiDigits_point =>
-      'ふだんは算用数字が多いけど、お寺や公文書、値札で見かけます。\n๒๕ は25。';
+      'ふだんは算用数字が多いけど、お寺や公文書、紙幣で見かけます。\n๒๕ は25。';
 
   @override
   String get loadTip_kinKhaaw_head => 'タイの「こんにちは」代わりのひとこと';
@@ -2509,14 +2509,14 @@ class L10nJa extends L10n {
   String get loadTip_khrapReply_point => '文末に付ける語尾だけど、単独でも返事として使えます。';
 
   @override
-  String get loadTip_jaa_head => 'จ้า jâa は柔らかい「はーい」';
+  String get loadTip_jaa_head => '「はい」をくだけて言うと จ้า jâa';
 
   @override
-  String get loadTip_jaa_thai => 'จ้า jâa はーい\nขอบคุณจ้า khɔ̀ɔp khun jâa ありがとね';
+  String get loadTip_jaa_thai => 'ครับ khráp／ค่ะ khâ はい（丁寧）\nจ้า jâa はーい（くだけた）';
 
   @override
   String get loadTip_jaa_point =>
-      '友だちや家族とのくだけた会話や、親しげな返事・語尾として使われます。チャットでもよく見かけます。';
+      '呼ばれたときの返事のほか、ขอบคุณจ้า khɔ̀ɔp khun jâa（ありがとね）のように語尾にも付けます。友だち・家族・チャットで使います。';
 
   @override
   String get loadTip_phiNong_head => 'タイでは他人も「兄・姉」「弟・妹」と呼ぶ';
@@ -2610,7 +2610,7 @@ class L10nJa extends L10n {
   String get loadTip_suea_thai => 'เสื้อ sʉ̂a（下がる）＝服\nเสือ sʉ̌a（上がる）＝虎';
 
   @override
-  String get loadTip_suea_point => '違いは記号 ้ ひとつ。服屋では上から下ろすように言って。';
+  String get loadTip_suea_point => '違いは記号 ้ ひとつ。服屋では上から下ろすように言いましょう。';
 
   @override
   String get loadTip_maiMai_head => 'タイ人も笑う早口言葉「マイ・マイ・マイ・マイ・マイ」';

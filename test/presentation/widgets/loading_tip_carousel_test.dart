@@ -3,25 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:thai_memo/presentation/widgets/loading_tip_carousel.dart';
 
 void main() {
-  group('breakBeforeMeaning', () {
-    test('「＝」の前で読みと意味を分ける', () {
-      expect(breakBeforeMeaning('สวย sǔai（上がる）＝美しい', japanese: true),
-          'สวย sǔai（上がる）\n＝美しい');
-    });
-    test('日本語は読みの直後の空白で分ける', () {
-      expect(breakBeforeMeaning('คน khon 人', japanese: true), 'คน khon\n人');
-      expect(breakBeforeMeaning('คน khon people', japanese: false),
-          'คน khon people');
-    });
-    test('意味の側にもタイ語がある行・タイ語の無い行はそのまま', () {
-      expect(breakBeforeMeaning('ดี dii 良い・ตา taa 目', japanese: true),
-          'ดี dii 良い・ตา taa 目');
-      expect(
-          breakBeforeMeaning('1＝หนึ่ง nʉ̀ng', japanese: true), '1＝หนึ่ง nʉ̀ng');
-      expect(breakBeforeMeaning('同年代 → 胸の高さ', japanese: true), '同年代 → 胸の高さ');
-    });
-  });
-
   group('headChunks', () {
     test('「」とタイ語・読みの途中では切らない', () {
       expect(headChunks('ขอโทษ khɔ̌ɔ thôot は「ごめんなさい」だけじゃない'),
@@ -29,6 +10,20 @@ void main() {
       expect(headChunks('タイ文字の子音は44字あるのに、語末の音は8つだけ'),
           ['タイ文字の子音は44字あるのに、', '語末の音は8つだけ']);
     });
+    test('助詞の後で切れる。ひらがなの続きでは切らない', () {
+      expect(headChunks('トゥクトゥクやバイタクは乗る前に値段を確認'),
+          ['トゥクトゥクや', 'バイタクは', '乗る前に', '値段を', '確認']);
+      expect(headChunks('タイ人はほぼ全員ニックネームがある'),
+          ['タイ人はほぼ全員ニックネームがある']);
+    });
+  });
+
+  test('splitMeaning は最後の読みの後で意味を分ける', () {
+    expect(splitMeaning('ทำอาหารเป็น tham aahǎan pen 料理ができる'),
+        ['ทำอาหารเป็น tham aahǎan pen', '料理ができる']);
+    expect(splitMeaning('ไป...เท่าไหร่ pai ... thâorài ～までいくら？'),
+        ['ไป...เท่าไหร่ pai ... thâorài', '～までいくら？']);
+    expect(splitMeaning('จ้า jâa はーい（くだけた）'), ['จ้า jâa', 'はーい（くだけた）']);
   });
 
   test('joinSentences は文の終わりの改行だけ外す', () {
