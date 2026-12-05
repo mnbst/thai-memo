@@ -233,6 +233,9 @@ class QuizController extends StateNotifier<QuizState> {
   /// UVM更新のタイミングやSP保存先キーの選択に影響する。
   bool _isLearningQuiz = false;
 
+  /// いま出しているのがまとめクイズか（確認クイズでないか）。
+  bool get isSummaryQuiz => !_isLearningQuiz;
+
   /// 例文画面でタップされたA/Bテスト導線。まとめクイズではnull。
   String? _quizOfferSource;
 

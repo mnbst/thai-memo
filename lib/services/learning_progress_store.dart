@@ -36,6 +36,8 @@ enum LearningStage { sentence, confirmationQuiz, summaryQuiz }
 ///   - セットの何本目を読んでいるか（[set] のカーソル）
 ///   - その1本の確認クイズを受けたか（[confirmationQuizSentenceId]）
 ///   - まとめクイズをどこまで答えたか（[summaryQuiz] の index / answers）
+///   - 読み込み中の Tips を、右矢印が押されるまで残しているか
+///     （[tipsHeldSentenceId]・[summaryQuizTipsHeld]）
 ///
 /// 段（[stage]）は保存しない。保存すると「段はまとめクイズなのに中身が無い」
 /// のような、進み具合と食い違う状態を作れてしまう。導出なら食い違いようがない。
@@ -49,6 +51,8 @@ class LearningProgressRecord {
     this.confirmationQuizSentenceId,
     this.confirmationQuiz,
     this.summaryQuiz,
+    this.tipsHeldSentenceId,
+    this.summaryQuizTipsHeld = false,
   });
 
   /// セットの並びとカーソル。Firestore と共有する唯一の部分。
@@ -67,6 +71,14 @@ class LearningProgressRecord {
   /// まとめクイズ（5問）を描き直す材料。持ち主は進行中のセット。
   final Map<String, dynamic>? summaryQuiz;
 
+  /// 生成した例文のうち、読み込み中の Tips を右矢印が押されるまで残している1本。
+  /// 読む1本が変われば ID が合わなくなるので、消し忘れても残らない。
+  final String? tipsHeldSentenceId;
+
+  /// 生成したまとめクイズの前で、読み込み中の Tips を右矢印が押されるまで
+  /// 残しているか。[summaryQuiz] と同じ寿命（消すときは一緒に下ろす）。
+  final bool summaryQuizTipsHeld;
+
   /// いま開くべき段。まとめクイズの進行が残っていればそこへ戻す。
   ///
   /// 確認クイズは段として復元しない。例文画面から開き直せば保存した1問が
@@ -79,8 +91,11 @@ class LearningProgressRecord {
     String? confirmationQuizSentenceId,
     Map<String, dynamic>? confirmationQuiz,
     Map<String, dynamic>? summaryQuiz,
+    String? tipsHeldSentenceId,
+    bool? summaryQuizTipsHeld,
     bool clearConfirmation = false,
     bool clearSummaryQuiz = false,
+    bool clearTipsHeldSentence = false,
   }) {
     return LearningProgressRecord(
       set: set ?? this.set,
@@ -91,6 +106,13 @@ class LearningProgressRecord {
       confirmationQuiz:
           clearConfirmation ? null : confirmationQuiz ?? this.confirmationQuiz,
       summaryQuiz: clearSummaryQuiz ? null : summaryQuiz ?? this.summaryQuiz,
+      tipsHeldSentenceId: clearTipsHeldSentence
+          ? null
+          : tipsHeldSentenceId ?? this.tipsHeldSentenceId,
+      // まとめクイズを消すときは、その前に残していた Tips も一緒に下ろす。
+      summaryQuizTipsHeld: clearSummaryQuiz
+          ? false
+          : summaryQuizTipsHeld ?? this.summaryQuizTipsHeld,
     );
   }
 
@@ -99,6 +121,8 @@ class LearningProgressRecord {
         'confirmation_quiz_sentence_id': confirmationQuizSentenceId,
         'confirmation_quiz': confirmationQuiz,
         'summary_quiz': summaryQuiz,
+        'tips_held_sentence_id': tipsHeldSentenceId,
+        'summary_quiz_tips_held': summaryQuizTipsHeld,
       };
 
   static LearningProgressRecord fromJson(Map<String, dynamic> data) {
@@ -112,6 +136,8 @@ class LearningProgressRecord {
           data['confirmation_quiz_sentence_id'] as String?,
       confirmationQuiz: _asMap(data['confirmation_quiz']),
       summaryQuiz: _asMap(data['summary_quiz']),
+      tipsHeldSentenceId: data['tips_held_sentence_id'] as String?,
+      summaryQuizTipsHeld: data['summary_quiz_tips_held'] == true,
     );
   }
 
@@ -242,7 +268,8 @@ class LearningProgressStore {
       set: setSnapshot,
       // 旧データに「確認クイズを受けた1本」は無い。カーソルの1本ぶんだけ
       // 引き継ぐ（保存が残っている＝その1本の確認クイズを開いていた）。
-      confirmationQuizSentenceId: confirmation == null ? null : activeSentenceId,
+      confirmationQuizSentenceId:
+          confirmation == null ? null : activeSentenceId,
       confirmationQuiz: confirmation,
       summaryQuiz: summary,
     );

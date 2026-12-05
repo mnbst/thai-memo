@@ -244,7 +244,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     });
     final sentenceState = ref.watch(sentenceControllerProvider);
     // 読み込みの始まりを見逃さないよう、最初から見ておく。
-    ref.watch(loadingHoldProvider(LoadingHoldKind.sentence));
+    ref.watch(tipsHoldProvider);
     final quizOfferVariant = ref.watch(quizOfferVariantProvider).valueOrNull;
 
     return Scaffold(
@@ -351,15 +351,14 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     } else if (state is SentenceStateSuccess) {
       // 読み込み中の Tips を出していたら、右矢印が押されるまで残す
       // （再起動しても矢印から。端末から読み終わるまでは待ちの面のまま）。
-      final hold = ref.watch(loadingHoldProvider(LoadingHoldKind.sentence));
+      final hold = ref.watch(tipsHoldProvider);
       if (hold == null) return _buildLoadingState();
-      if (hold) {
+      if (hold.holdsSentence(state.sentence.id)) {
         return LoadingCard(
           message: L10n.of(context).sentencePreparing,
           continueLabel: L10n.of(context).loadingReadSentence,
-          onContinue: () => ref
-              .read(loadingHoldProvider(LoadingHoldKind.sentence).notifier)
-              .release(),
+          onContinue: () =>
+              ref.read(tipsHoldProvider.notifier).releaseSentence(),
         );
       }
       return _buildSuccessState(
