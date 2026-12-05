@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/mnbst/thai-memo/functions/go/internal/lang"
+	"github.com/mnbst/thai-memo/functions/go/internal/wordnuance"
 )
 
 // コードで判定する訳の観点（Aspect.Check）。Jev に聞かず、正規表現と語の表で決める。
@@ -157,53 +158,20 @@ func wordMisuse(c Candidate) bool {
 // ยอด の誤検出は ยอดนักกีฬา／ถึงยอด／ยอดราชรถ、วิน は運転手とも人名とも読める
 // พี่วิน。ラベルは単独判定で、閾値も同じデータで選んでいる。
 type wordUsage struct {
-	ID   string
 	Word string
-	// Skip は Word を含むが別の語になる綴り（วินาที 等）。取り除いてから Word を探す。
-	Skip      []string
-	Question  string
-	Note      string
-	Threshold float64
+	wordnuance.Usage
 }
 
-var wordUsages = []wordUsage{
-	{ID: "usage_sabaidee", Word: "สบายดี", Threshold: 0.3,
-		Question: "`thai_text` の สบายดี が、人の体調・近況（元気かどうか）以外の意味（物・場所・料理・天気・移動が快適、心地よい 等）で使われているか",
-		Note:     "thai_text で、体調・近況を言う語を、物・場所・料理・天気・移動の心地よさに使っていた。その語は人が元気かどうかを言うときだけ使う"},
-	{ID: "usage_yod", Word: "ยอด", Threshold: 0.3,
-		Question: "`thai_text` の ยอด が、山・塔・木などの頂上、植物の若芽、金額や件数の合計、複合語（ยอดเยี่ยม、สุดยอด 等）以外の意味（物や体の上端・先端、順位の一番、ピーク 等）で使われているか",
-		Note:     "thai_text で、頂上・合計を表す語を、物や体の上端・先端、一番、ピークの意味に使っていた。その意味は別の語で言う"},
-	{ID: "usage_bangthi", Word: "บางที", Threshold: 0.6,
-		Question: "`thai_text` の บางที が「時々」または推量の「もしかすると」以外の使い方、特に依頼・誘い・提案の前置き（〜してもらえますか、〜しよう、〜しない？）として使われているか",
-		Note:     "thai_text で、「時々／もしかすると」を表す語を依頼・誘い・提案の前置きに使っていた。依頼や誘いには使わない"},
-	{ID: "usage_win", Word: "วิน", Threshold: 0.5,
-		// มาวิน は BLドラマ回（MuTeLuv）の登場人物の名前。
-		Skip:     []string{"วินาที", "วินัย", "วินาศ", "วินิจฉัย", "มาวิน"},
-		Question: "`thai_text` の วิน が、バイクタクシー（乗り場・運転手・サービス）の意味以外（人名、秒の略、乗り物そのもの 等）で使われているか",
-		Note:     "thai_text で、バイクタクシーの乗り場・運転手を表す語を、人名・秒の略・乗り物そのものに使っていた。バイクタクシーの意味で使う"},
-	// 以下3語はネイティブ確認で誤用を指摘された語（2026-11-29。อะนะ は 11-30 に出題語から外した）。生成側にも同じ働きを
-	// 渡している（sentence.keyWordNuances）。閾値は cmd/sample の各25文×注記の有無（Codex ラベル）で選んだ。
-	// 本番の聞き方では แฮะ の点数が低く出る（誤用 0.22・正しい文 0.03）ので閾値を下げてある。拾えるのは誤用の一部だけ。
-	{ID: "usage_hae", Word: "แฮะ", Threshold: 0.2,
-		Question: "`thai_text` の文末の แฮะ が、その場でふと気づいたこと・予想外のことへの軽い驚き（「〜だなあ」）以外、特に事情の説明・報告・言い訳・依頼に付けた使い方か",
-		Note:     "thai_text で、ふと気づいた驚きを表す文末詞を、説明・報告・提案・予定に付けていた。話し手が今気づいた内容の独り言にする"},
-	{ID: "usage_jontaai", Word: "จนตาย", Threshold: 0.4,
-		Question: "`thai_text` の จนตาย が「死ぬまで（一生ずっと）」の意味以外、特に「死ぬほど〜」という程度の誇張（เบื่อจนตาย・เหนื่อยจนตาย 等）として使われているか",
-		Note:     "thai_text で、「死ぬまで」を表す語を「死ぬほど」の誇張に使っていた。一生続ける行為・気持ちの文にする（「死ぬほど」の誇張は別の言い方をする）"},
-	{ID: "usage_prahlaat", Word: "ประหลาด", Threshold: 0.6,
-		// ประหลาดใจ（驚く）は別の語。
-		Skip:     []string{"ประหลาดใจ"},
-		Question: "`thai_text` の ประหลาด が、不思議な出来事・現象・感覚（説明のつかない体験、奇妙な気持ち）以外、特に物・課題・服・味・人の行動が単に「変だ・おかしい」の意味（本来 แปลก で言う）で使われているか",
-		Note:     "thai_text で、不思議な出来事・感覚を表す語を、物や行動が単に変だという意味に使っていた。その意味は「変だ」を表す別の語で言う"},
-	// プール確認（2026-12-03・04）で3件（ได้เป็นงาน・เป็นงานดี）。生成側にも同じ働きを渡している（sentence.keyWordNuances）。
-	// 閾値は cmd/sample 25文×注記の有無（Codex ラベル）の本番の判定の形で選んだ。0.3 で 注記なし 9/16・誤検出 1/9、
-	// 注記あり 6/10・0/15（0.5 だと注記ありの誤用 0/10）。拾えないのは動詞句の後ろに置いた形（ทำกับข้าวเป็นงานมาก）。
-	{ID: "usage_penngaan", Word: "เป็นงาน", Threshold: 0.3,
-		// เป็นงานเป็นการ（きちんと本格的に）・งานอดิเรก は別の語。
-		Skip:     []string{"เป็นงานเป็นการ", "เป็นงานอดิเรก"},
-		Question: "`thai_text` の เป็นงาน が、人が仕事・作業に慣れていて手際がよい（เขาเป็นงาน／ดูเป็นงานมาก）以外、特に「〜できる」の ได้ の後ろ（〜ได้เป็นงาน）、ดี を続けた形（เป็นงานดี）、物・道具・道・天気の性質として使われているか。「それは〜の仕事だ」（เป็นงานของ〜／เป็นงานที่〜）の字義どおりの意味は誤用ではない",
-		Note:     "thai_text で、人の手際のよさを表す口語を、「〜できる」の語の後ろ・「良い」の語を続けた形・物や道の性質に使っていた。人を主語にした述語（「とても手際がよく見える」の形）にする"},
-}
+// wordUsages は wordnuance.Entries のうち判定の観点を持つ語。
+var wordUsages = func() []wordUsage {
+	var out []wordUsage
+	for _, e := range wordnuance.Entries {
+		if e.Usage != nil {
+			out = append(out, wordUsage{Word: e.Word, Usage: *e.Usage})
+		}
+	}
+	return out
+}()
 
 // has は t に Word があるか（Skip の綴りは除く）。
 func (u wordUsage) has(t string) bool {
