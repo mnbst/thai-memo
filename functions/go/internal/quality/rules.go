@@ -185,8 +185,12 @@ func (u wordUsage) has(t string) bool {
 func wordUsageAspects() []Aspect {
 	out := make([]Aspect, len(wordUsages))
 	for i, u := range wordUsages {
+		th := u.Threshold
+		if th == 0 {
+			th = geminiThreshold
+		}
 		out[i] = Aspect{
-			ID: u.ID, Label: "語の用法", Question: u.Question, Note: u.Note, Threshold: u.Threshold,
+			ID: u.ID, Label: "語の用法", Question: u.Question, Note: u.Note, Threshold: th,
 			Trigger: func(c Candidate) bool { return u.has(c.ThaiText) },
 		}
 	}

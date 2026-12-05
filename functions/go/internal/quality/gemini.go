@@ -57,7 +57,16 @@ const (
 
 // geminiThresholds は geminiThreshold と別の閾値にする観点。
 // 呼称の音写は正しいあだ名表記（マウィンさん、prod の「先輩」）が 0.6 を超えていた（Luna で測った値を引き継ぐ）。
-var geminiThresholds = map[string]float64{"trans_vocative": vocativeThreshold}
+// 語ごとの用法の観点は wordnuance の Threshold を使う（0 なら共通の値）。
+var geminiThresholds = func() map[string]float64 {
+	m := map[string]float64{"trans_vocative": vocativeThreshold}
+	for _, u := range wordUsages {
+		if u.Threshold > 0 {
+			m[u.ID] = u.Threshold
+		}
+	}
+	return m
+}()
 
 // geminiKeywordSceneQuestion は usage_scenarios がある文の key_word の用法の問い。
 // 場面を渡して問いでも見させると、語を合わない物・相手に使う文を拾う
