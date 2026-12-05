@@ -12,6 +12,7 @@ import '../../data/models/thai_sentence.dart';
 import '../../data/models/word_breakdown.dart';
 import '../providers/daily_set_provider.dart';
 import '../providers/analytics_provider.dart';
+import '../providers/loading_hold_provider.dart';
 import '../providers/sentence_provider.dart';
 import '../providers/quiz_offer_experiment_provider.dart';
 import '../providers/quiz_provider.dart';
@@ -242,6 +243,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       }
     });
     final sentenceState = ref.watch(sentenceControllerProvider);
+    // 読み込みの始まりを見逃さないよう、最初から見ておく。
+    ref.watch(loadingHoldProvider(LoadingHoldKind.sentence));
     final quizOfferVariant = ref.watch(quizOfferVariantProvider).valueOrNull;
 
     return Scaffold(
@@ -346,6 +349,19 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     if (state is SentenceStateLoading) {
       return _buildLoadingState();
     } else if (state is SentenceStateSuccess) {
+      // 読み込み中の Tips を出していたら、右矢印が押されるまで残す
+      // （再起動しても矢印から。端末から読み終わるまでは待ちの面のまま）。
+      final hold = ref.watch(loadingHoldProvider(LoadingHoldKind.sentence));
+      if (hold == null) return _buildLoadingState();
+      if (hold) {
+        return LoadingCard(
+          message: L10n.of(context).sentencePreparing,
+          continueLabel: L10n.of(context).loadingReadSentence,
+          onContinue: () => ref
+              .read(loadingHoldProvider(LoadingHoldKind.sentence).notifier)
+              .release(),
+        );
+      }
       return _buildSuccessState(
         context,
         state.sentence,

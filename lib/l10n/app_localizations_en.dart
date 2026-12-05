@@ -2170,6 +2170,12 @@ class L10nEn extends L10n {
   String get loadingNextTip => 'Next tip';
 
   @override
+  String get loadingReadSentence => 'Read the sentence';
+
+  @override
+  String get loadingStartSummaryQuiz => 'Start the review quiz';
+
+  @override
   String get loadTip_toneSuay_head => 'Rising pitch means \"beautiful\"';
 
   @override

@@ -3640,10 +3640,22 @@ abstract class L10n {
   /// **'次の Tips'**
   String get loadingNextTip;
 
+  /// No description provided for @loadingReadSentence.
+  ///
+  /// In ja, this message translates to:
+  /// **'例文を読む'**
+  String get loadingReadSentence;
+
+  /// No description provided for @loadingStartSummaryQuiz.
+  ///
+  /// In ja, this message translates to:
+  /// **'まとめクイズを解く'**
+  String get loadingStartSummaryQuiz;
+
   /// No description provided for @loadTip_toneSuay_head.
   ///
   /// In ja, this message translates to:
-  /// **'音を上げると「美しい」'**
+  /// **'語尾を上げると「美しい」'**
   String get loadTip_toneSuay_head;
 
   /// No description provided for @loadTip_toneSuay_thai.
@@ -4561,7 +4573,7 @@ abstract class L10n {
   /// No description provided for @loadTip_klai_head.
   ///
   /// In ja, this message translates to:
-  /// **'「近い」は下げる、「遠い」は平ら'**
+  /// **'「近い」は語尾を下げる、「遠い」は平ら'**
   String get loadTip_klai_head;
 
   /// No description provided for @loadTip_klai_thai.
@@ -4573,7 +4585,7 @@ abstract class L10n {
   /// No description provided for @loadTip_klai_point.
   ///
   /// In ja, this message translates to:
-  /// **'音を下げるか平らにするかで意味が反対に'**
+  /// **'語尾を下げるか平らにするかで意味が反対に'**
   String get loadTip_klai_point;
 
   /// No description provided for @loadTip_khaaw_head.
@@ -4597,7 +4609,7 @@ abstract class L10n {
   /// No description provided for @loadTip_suea_head.
   ///
   /// In ja, this message translates to:
-  /// **'「服」は下げる、「虎」は上げる'**
+  /// **'「服」は語尾を下げる、「虎」は上げる'**
   String get loadTip_suea_head;
 
   /// No description provided for @loadTip_suea_thai.
@@ -4609,7 +4621,7 @@ abstract class L10n {
   /// No description provided for @loadTip_suea_point.
   ///
   /// In ja, this message translates to:
-  /// **'音を下げるか上げるかで意味が変わる'**
+  /// **'語尾を下げるか上げるかで意味が変わる'**
   String get loadTip_suea_point;
 
   /// No description provided for @loadTip_maiMai_head.

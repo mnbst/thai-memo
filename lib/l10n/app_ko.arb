@@ -1246,6 +1246,8 @@
   "toneMarkMaiTriDesc": "제3성조 부호예요. 중자음에 쓰며 저자음·고자음에서는 예외적으로 쓰여요.",
   "toneMarkMaiChattawaDesc": "제4성조 부호예요. 중자음에 쓰며 저자음·고자음에서는 예외적으로 쓰여요.",
   "loadingNextTip": "다음 팁",
+  "loadingReadSentence": "예문 읽기",
+  "loadingStartSummaryQuiz": "복습 퀴즈 풀기",
   "loadTip_toneSuay_head": "음을 올리면 '예쁘다'",
   "loadTip_toneSuay_thai": "สวย sǔuai (올라감) 예쁘다\nซวย suuai (평평) 재수 없다",
   "loadTip_toneSuay_point": "평평한 음이면 '재수 없다'",
