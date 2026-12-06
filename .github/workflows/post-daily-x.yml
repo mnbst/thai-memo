@@ -52,6 +52,9 @@ concurrency:
   # 言語が違えば記録も別なので並べてよい。
   group: post-daily-${{ inputs.lang || 'ja' }}-${{ inputs.slot || github.run_id }}
   cancel-in-progress: false
+  # 12:00 は X・YouTube・TikTok の3本が同じグループに入る。既定（single）は待ち1本までで、
+  # 3本目が来ると待っていた方が消えるので、全部待たせる。
+  queue: max
 
 permissions:
   contents: read
