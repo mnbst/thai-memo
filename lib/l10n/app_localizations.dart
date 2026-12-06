@@ -2730,7 +2730,7 @@ abstract class L10n {
   /// No description provided for @pronunciationSpeechNoAssetHow.
   ///
   /// In ja, this message translates to:
-  /// **'{store, select, android{端末の設定で、音声入力（端末上の音声認識）にタイ語を追加すると使えるようになります。} other{「設定」→「一般」→「キーボード」でタイ語のキーボードを追加し、音声入力をオンにすると使えるようになります。}}'**
+  /// **'{store, select, android{下のボタンからタイ語の音声認識をダウンロードすると使えるようになります。} other{「設定」→「一般」→「キーボード」でタイ語のキーボードを追加し、音声入力をオンにすると使えるようになります。}}'**
   String pronunciationSpeechNoAssetHow(String store);
 
   /// No description provided for @pronunciationSpeechAuthDenied.
@@ -2738,6 +2738,60 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'音声認識が許可されていないため、発音（子音・母音）は判定できません。声調だけを見ています'**
   String get pronunciationSpeechAuthDenied;
+
+  /// No description provided for @pronunciationSpeechAuthDeniedHow.
+  ///
+  /// In ja, this message translates to:
+  /// **'「設定」アプリの「まいにちタイ語」で「音声認識」をオンにすると使えるようになります。'**
+  String get pronunciationSpeechAuthDeniedHow;
+
+  /// No description provided for @pronunciationSpeechDownload.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ語の音声認識をダウンロード'**
+  String get pronunciationSpeechDownload;
+
+  /// No description provided for @pronunciationSpeechDownloadStarted.
+  ///
+  /// In ja, this message translates to:
+  /// **'ダウンロードを始めました。終わったら、もう一度録音してください'**
+  String get pronunciationSpeechDownloadStarted;
+
+  /// No description provided for @pronunciationSpeechDownloadFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'ダウンロードできませんでした。時間をおいて、もう一度お試しください'**
+  String get pronunciationSpeechDownloadFailed;
+
+  /// No description provided for @pronunciationSpeechThaiUnsupported.
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末ではタイ語の発音（子音・母音）を判定できません。声調だけを見ています'**
+  String get pronunciationSpeechThaiUnsupported;
+
+  /// No description provided for @pronunciationSpeechDownloadPending.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ語の音声認識をダウンロードしています。終わったら、もう一度録音してください'**
+  String get pronunciationSpeechDownloadPending;
+
+  /// No description provided for @pronunciationSpeechReady.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ語の音声認識が入りました。もう一度録音してください'**
+  String get pronunciationSpeechReady;
+
+  /// No description provided for @pronunciationSpeechDownloadDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'ダウンロードが終わりました。もう一度録音してください'**
+  String get pronunciationSpeechDownloadDone;
+
+  /// No description provided for @pronunciationSpeechDownloadScheduled.
+  ///
+  /// In ja, this message translates to:
+  /// **'ダウンロードを予約しました。終わったら、もう一度録音してください'**
+  String get pronunciationSpeechDownloadScheduled;
 
   /// No description provided for @pronunciationSpeechAndroid.
   ///

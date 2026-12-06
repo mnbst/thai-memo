@@ -1589,7 +1589,7 @@ class L10nEn extends L10n {
       store,
       {
         'android':
-            'Add Thai to on-device speech recognition in your device settings to enable it.',
+            'Download Thai speech recognition with the button below to enable it.',
         'other':
             'Add the Thai keyboard under Settings → General → Keyboard, then turn on Enable Dictation.',
       },
@@ -1600,6 +1600,41 @@ class L10nEn extends L10n {
   @override
   String get pronunciationSpeechAuthDenied =>
       'Speech recognition isn\'t allowed — showing tones only';
+
+  @override
+  String get pronunciationSpeechAuthDeniedHow =>
+      'Turn on Speech Recognition for this app in the Settings app to enable it.';
+
+  @override
+  String get pronunciationSpeechDownload => 'Download Thai speech recognition';
+
+  @override
+  String get pronunciationSpeechDownloadStarted =>
+      'Download started. Record again when it finishes.';
+
+  @override
+  String get pronunciationSpeechDownloadFailed =>
+      'Couldn\'t download. Please try again later.';
+
+  @override
+  String get pronunciationSpeechThaiUnsupported =>
+      'This device can\'t check Thai consonants or vowels — tones only';
+
+  @override
+  String get pronunciationSpeechDownloadPending =>
+      'Thai speech recognition is downloading. Record again when it finishes.';
+
+  @override
+  String get pronunciationSpeechReady =>
+      'Thai speech recognition is ready. Record again.';
+
+  @override
+  String get pronunciationSpeechDownloadDone =>
+      'Download finished. Record again.';
+
+  @override
+  String get pronunciationSpeechDownloadScheduled =>
+      'Download scheduled. Record again when it finishes.';
 
   @override
   String get pronunciationSpeechAndroid =>

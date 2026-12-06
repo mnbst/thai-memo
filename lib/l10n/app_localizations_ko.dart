@@ -1514,7 +1514,7 @@ class L10nKo extends L10n {
     String _temp0 = intl.Intl.selectLogic(
       store,
       {
-        'android': '기기 설정의 음성 입력(기기 내 음성 인식)에 태국어를 추가하면 사용할 수 있어요.',
+        'android': '아래 버튼으로 태국어 음성 인식을 다운로드하면 사용할 수 있어요.',
         'other': '‘설정’ → ‘일반’ → ‘키보드’에서 태국어 키보드를 추가하고 받아쓰기를 켜면 사용할 수 있어요.',
       },
     );
@@ -1524,6 +1524,39 @@ class L10nKo extends L10n {
   @override
   String get pronunciationSpeechAuthDenied =>
       '음성 인식이 허용되지 않아 발음(자음·모음)을 판정할 수 없어요. 성조만 확인하고 있어요';
+
+  @override
+  String get pronunciationSpeechAuthDeniedHow =>
+      '‘설정’ 앱에서 이 앱의 ‘음성 인식’을 켜면 사용할 수 있어요.';
+
+  @override
+  String get pronunciationSpeechDownload => '태국어 음성 인식 다운로드';
+
+  @override
+  String get pronunciationSpeechDownloadStarted =>
+      '다운로드를 시작했어요. 끝나면 다시 녹음해 주세요';
+
+  @override
+  String get pronunciationSpeechDownloadFailed =>
+      '다운로드하지 못했어요. 잠시 후 다시 시도해 주세요';
+
+  @override
+  String get pronunciationSpeechThaiUnsupported =>
+      '이 기기에서는 태국어 발음(자음·모음)을 판정할 수 없어요. 성조만 확인하고 있어요';
+
+  @override
+  String get pronunciationSpeechDownloadPending =>
+      '태국어 음성 인식을 다운로드하고 있어요. 끝나면 다시 녹음해 주세요';
+
+  @override
+  String get pronunciationSpeechReady => '태국어 음성 인식이 준비됐어요. 다시 녹음해 주세요';
+
+  @override
+  String get pronunciationSpeechDownloadDone => '다운로드가 끝났어요. 다시 녹음해 주세요';
+
+  @override
+  String get pronunciationSpeechDownloadScheduled =>
+      '다운로드를 예약했어요. 끝나면 다시 녹음해 주세요';
 
   @override
   String get pronunciationSpeechAndroid =>
