@@ -60,19 +60,29 @@ class SpeechCaptureService {
 
   /// マイク（と音声認識）の使用許可。未許可なら要求ダイアログが出る。
   /// 現在の許可状態を返すだけ。ダイアログは出さない。
+  ///
+  /// iOS では、マイクが許可済みでも音声認識をまだ聞いていなければ false
+  /// （[requestPermission] で聞かせるため）。
   Future<bool> hasPermission() async {
     final granted = await _channel.invokeMethod<bool>('hasPermission');
     return granted ?? false;
   }
 
-  /// 許可ダイアログを出す。許可されたら true。
+  /// 許可ダイアログを出す。マイクが許可されたら true。
   ///
-  /// 音声認識の許可は、その言語の端末内認識が使える端末でだけ聞く
-  /// （[localeId] を渡すのはその判定のため）。
-  Future<bool> requestPermission({String localeId = 'th-TH'}) async {
-    final granted = await _channel
-        .invokeMethod<bool>('requestPermission', {'localeId': localeId});
+  /// iOS では音声認識の許可も続けて聞く（拒否されてもピッチ判定はできるので
+  /// 戻り値には含めない）。
+  Future<bool> requestPermission() async {
+    final granted = await _channel.invokeMethod<bool>('requestPermission');
     return granted ?? false;
+  }
+
+  /// [localeId] の端末内認識の言語データを OS にダウンロードしてもらう。
+  /// Android 13 以上だけ。頼めたら true。
+  Future<bool> downloadRecognitionModel({String localeId = 'th-TH'}) async {
+    final ok = await _channel.invokeMethod<bool>(
+        'downloadRecognitionModel', {'localeId': localeId});
+    return ok ?? false;
   }
 
   /// 収録を開始する。

@@ -11,11 +11,13 @@
 // =============================================================================
 
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/platform/store_platform.dart';
 import '../../core/pronunciation/pass_tier.dart';
@@ -29,6 +31,7 @@ import '../../core/thai_tone_analyzer.dart';
 import '../../data/models/word_breakdown.dart';
 import '../../domain/sentence_tone_spans.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/speech_capture_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../providers/pronunciation_provider.dart';
 import '../providers/remaining_quota_provider.dart';
@@ -1639,12 +1642,42 @@ class _RecognitionNotice extends StatelessWidget {
           l10n.pronunciationSpeechNoAssetHow(StorePlatform.current.id),
         );
       case 'auth_denied':
-        return (l10n.pronunciationSpeechAuthDenied, null);
+        // 音声認識だけの許可があるのは iOS だけ。
+        return (
+          l10n.pronunciationSpeechAuthDenied,
+          l10n.pronunciationSpeechAuthDeniedHow,
+        );
       case 'android_unsupported':
         return (l10n.pronunciationSpeechAndroid, null);
       default:
         return (l10n.pronunciationSpeechUnavailable, null);
     }
+  }
+
+  /// 案内の下に出すボタン。設定の場所を文で探させず、押せば済むようにする。
+  (String, Future<void> Function(BuildContext))? get _action {
+    switch (recognitionStatus) {
+      case 'auth_denied':
+        return (l10n.pronunciationPermissionOpenSettings, _openSettings);
+      case 'no_on_device_asset' when Platform.isAndroid:
+        return (l10n.pronunciationSpeechDownload, _downloadModel);
+      default:
+        return null;
+    }
+  }
+
+  static Future<void> _openSettings(BuildContext context) async {
+    await launchUrl(Uri.parse('app-settings:'));
+  }
+
+  Future<void> _downloadModel(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await SpeechCaptureService().downloadRecognitionModel();
+    messenger.showSnackBar(SnackBar(
+      content: Text(ok
+          ? l10n.pronunciationSpeechDownloadStarted
+          : l10n.pronunciationSpeechDownloadFailed),
+    ));
   }
 
   @override
@@ -1654,6 +1687,7 @@ class _RecognitionNotice extends StatelessWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
     final (message, how) = _notice;
+    final action = _action;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1666,6 +1700,15 @@ class _RecognitionNotice extends StatelessWidget {
             style: style?.copyWith(color: theme.colorScheme.outline),
           ),
         ],
+        if (action != null)
+          TextButton(
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              visualDensity: VisualDensity.compact,
+            ),
+            onPressed: () => action.$2(context),
+            child: Text(action.$1),
+          ),
       ],
     );
   }

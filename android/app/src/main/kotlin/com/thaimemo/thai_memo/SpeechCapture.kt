@@ -302,6 +302,35 @@ class SpeechCapture(private val context: Context) {
     }
   }
 
+  // MARK: 端末内認識の言語データ
+
+  /** ダウンロードを頼んだ認識器。すぐ破棄すると頼みが届かないので、次に頼むまで持つ。 */
+  private var downloadRecognizer: SpeechRecognizer? = null
+
+  /**
+   * [localeId] の端末内認識の言語データを、OS にダウンロードしてもらう。頼めたら true。
+   *
+   * 設定画面の場所は機種ごとに違い、文で案内しきれないのでアプリから頼む。
+   * Android 13 未満と、端末内認識そのものが無い端末では false。
+   */
+  fun downloadRecognitionModel(localeId: String): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+    if (!SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) return false
+    return try {
+      downloadRecognizer?.destroy()
+      val sr = SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
+      downloadRecognizer = sr
+      sr.triggerModelDownload(
+        Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+          putExtra(RecognizerIntent.EXTRA_LANGUAGE, localeId)
+        }
+      )
+      true
+    } catch (e: Exception) {
+      false
+    }
+  }
+
   private fun destroyRecognizer() {
     recognizer?.destroy()
     recognizer = null
@@ -369,6 +398,10 @@ class SpeechCaptureChannel(context: Context) : MethodChannel.MethodCallHandler {
           )
         )
       }
+
+      "downloadRecognitionModel" -> result.success(
+        capture.downloadRecognitionModel(call.argument<String>("localeId") ?: "th-TH")
+      )
 
       "cancel" -> {
         capture.cancel()

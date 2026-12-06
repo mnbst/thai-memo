@@ -1507,7 +1507,7 @@ class L10nJa extends L10n {
     String _temp0 = intl.Intl.selectLogic(
       store,
       {
-        'android': '端末の設定で、音声入力（端末上の音声認識）にタイ語を追加すると使えるようになります。',
+        'android': '下のボタンからタイ語の音声認識をダウンロードすると使えるようになります。',
         'other': '「設定」→「一般」→「キーボード」でタイ語のキーボードを追加し、音声入力をオンにすると使えるようになります。',
       },
     );
@@ -1517,6 +1517,21 @@ class L10nJa extends L10n {
   @override
   String get pronunciationSpeechAuthDenied =>
       '音声認識が許可されていないため、発音（子音・母音）は判定できません。声調だけを見ています';
+
+  @override
+  String get pronunciationSpeechAuthDeniedHow =>
+      '「設定」アプリの「まいにちタイ語」で「音声認識」をオンにすると使えるようになります。';
+
+  @override
+  String get pronunciationSpeechDownload => 'タイ語の音声認識をダウンロード';
+
+  @override
+  String get pronunciationSpeechDownloadStarted =>
+      'ダウンロードを始めました。終わったら、もう一度録音してください';
+
+  @override
+  String get pronunciationSpeechDownloadFailed =>
+      'この端末ではダウンロードできませんでした。端末の設定で、音声認識にタイ語を追加してください';
 
   @override
   String get pronunciationSpeechAndroid =>

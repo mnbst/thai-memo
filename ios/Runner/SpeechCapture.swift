@@ -42,32 +42,18 @@ final class SpeechCapture {
 
   /// マイクと、使える端末でだけ音声認識の許可を要求する。
   ///
-  /// マイクが取れれば true。音声認識が拒否されてもピッチ判定はできるので、
-  /// ここでは false にしない。
+  /// マイクと音声認識の許可を求める。マイクが取れれば true。
+  /// 音声認識が拒否されてもピッチ判定はできるので、ここでは false にしない。
   ///
-  /// 音声認識は端末内実行でしか使わない（[startRecognition]）。その端末に
-  /// タイ語の端末内アセットが無ければ、許可を取っても認識は動かないので
-  /// 聞かない。許可ダイアログを2つ続けて出す価値がない。
-  func requestPermission(localeId: String, completion: @escaping (Bool) -> Void) {
+  /// 音声認識は、端末にタイ語の音声入力が入っていなくても聞く。入っていない
+  /// 時点で聞かずにおくと、あとで入れても二度と聞かれず、iOS の設定にも
+  /// 「音声認識」の項目が出ない。
+  func requestPermission(completion: @escaping (Bool) -> Void) {
     requestMicrophonePermission { micGranted in
-      guard Self.canRecognizeOnDevice(localeId: localeId) else {
-        DispatchQueue.main.async { completion(micGranted) }
-        return
-      }
       SFSpeechRecognizer.requestAuthorization { _ in
         DispatchQueue.main.async { completion(micGranted) }
       }
     }
-  }
-
-  /// その言語の端末内認識が使えるか。
-  ///
-  /// 未許可（notDetermined）でも参照できる値なので、聞く前の判定に使える。
-  /// シミュレータと、アセットが入っていない実機では false。
-  private static func canRecognizeOnDevice(localeId: String) -> Bool {
-    guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: localeId))
-    else { return false }
-    return recognizer.supportsOnDeviceRecognition
   }
 
   private func requestMicrophonePermission(completion: @escaping (Bool) -> Void) {
@@ -86,8 +72,14 @@ final class SpeechCapture {
     }
   }
 
+  /// 許可を求めなくてよい状態か。
+  ///
+  /// マイクが許可済みでも、音声認識をまだ聞いていなければ false にして
+  /// [requestPermission] へ進ませる。音声認識を聞かずにマイクだけ許可された
+  /// 旧版の利用者に、次に押したとき聞くため。
   func hasPermission() -> Bool {
     return hasMicrophonePermission
+      && SFSpeechRecognizer.authorizationStatus() != .notDetermined
   }
 
   // MARK: - 収録
@@ -290,9 +282,7 @@ final class SpeechCaptureChannel {
       result(capture.hasPermission())
 
     case "requestPermission":
-      let permissionArgs = call.arguments as? [String: Any]
-      let permissionLocale = permissionArgs?["localeId"] as? String ?? "th-TH"
-      capture.requestPermission(localeId: permissionLocale) { result($0) }
+      capture.requestPermission { result($0) }
 
     case "start":
       let args = call.arguments as? [String: Any]
