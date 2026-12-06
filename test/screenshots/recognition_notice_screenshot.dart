@@ -14,12 +14,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:thai_memo/core/theme/app_theme.dart';
 import 'package:thai_memo/l10n/app_localizations.dart';
 import 'package:thai_memo/presentation/providers/settings_provider.dart';
 import 'package:thai_memo/presentation/widgets/pronunciation_practice.dart';
+import 'package:thai_memo/services/speech_capture_service.dart';
 
 const _fallbacks = ['NotoSans_regular', 'NotoSansJP'];
 const _outDir = String.fromEnvironment('OUT_DIR', defaultValue: 'build/notice');
@@ -29,6 +31,7 @@ const _cases = [
   ('ios_auth_denied', TargetPlatform.iOS, 'auth_denied'),
   ('ios_no_asset', TargetPlatform.iOS, 'no_on_device_asset'),
   ('android_no_asset', TargetPlatform.android, 'no_on_device_asset'),
+  ('android_unsupported', TargetPlatform.android, 'language_unsupported'),
 ];
 
 void main() {
@@ -42,35 +45,40 @@ void main() {
     for (final (name, platform, status) in _cases) {
       debugDefaultTargetPlatformOverride = platform;
       final t = buildAppLightTheme(ThaiFont.sarabun);
-      await tester.pumpWidget(MaterialApp(
-        key: ValueKey(name),
-        debugShowCheckedModeBanner: false,
-        locale: const Locale(_lang),
-        localizationsDelegates: L10n.localizationsDelegates,
-        supportedLocales: L10n.supportedLocales,
-        theme: t.copyWith(
-          textTheme: t.textTheme.apply(fontFamilyFallback: _fallbacks),
-          textButtonTheme: TextButtonThemeData(
-              style: ButtonStyle(
-                  textStyle: const WidgetStatePropertyAll(
-                      TextStyle(fontFamilyFallback: _fallbacks)))),
-        ),
-        home: Scaffold(
-          body: RepaintBoundary(
-            key: const ValueKey('shot'),
-            child: Container(
-              color: t.colorScheme.surface,
-              padding: const EdgeInsets.all(16),
-              child: Builder(
-                builder: (context) => RecognitionNotice(
-                  l10n: L10n.of(context),
-                  recognitionStatus: status,
+      await tester.pumpWidget(ProviderScope(
+          key: ValueKey(name),
+          overrides: [
+            speechCaptureServiceProvider.overrideWithValue(_FakeCapture()),
+          ],
+          child: MaterialApp(
+            key: ValueKey(name),
+            debugShowCheckedModeBanner: false,
+            locale: const Locale(_lang),
+            localizationsDelegates: L10n.localizationsDelegates,
+            supportedLocales: L10n.supportedLocales,
+            theme: t.copyWith(
+              textTheme: t.textTheme.apply(fontFamilyFallback: _fallbacks),
+              textButtonTheme: TextButtonThemeData(
+                  style: ButtonStyle(
+                      textStyle: const WidgetStatePropertyAll(
+                          TextStyle(fontFamilyFallback: _fallbacks)))),
+            ),
+            home: Scaffold(
+              body: RepaintBoundary(
+                key: const ValueKey('shot'),
+                child: Container(
+                  color: t.colorScheme.surface,
+                  padding: const EdgeInsets.all(16),
+                  child: Builder(
+                    builder: (context) => RecognitionNotice(
+                      l10n: L10n.of(context),
+                      recognitionStatus: status,
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
-      ));
+          )));
       await tester.pump(const Duration(seconds: 1));
 
       final boundary = tester.renderObject<RenderRepaintBoundary>(
@@ -89,6 +97,12 @@ void main() {
     }
     debugDefaultTargetPlatformOverride = null;
   });
+}
+
+class _FakeCapture extends SpeechCaptureService {
+  @override
+  Future<String> recognitionSupport({String localeId = 'th-TH'}) async =>
+      'downloadable';
 }
 
 Future<void> _loadFonts() async {

@@ -1538,7 +1538,25 @@ class L10nKo extends L10n {
 
   @override
   String get pronunciationSpeechDownloadFailed =>
-      '이 기기에서는 다운로드할 수 없었어요. 기기 설정에서 음성 인식에 태국어를 추가해 주세요';
+      '다운로드하지 못했어요. 잠시 후 다시 시도해 주세요';
+
+  @override
+  String get pronunciationSpeechThaiUnsupported =>
+      '이 기기에서는 태국어 발음(자음·모음)을 판정할 수 없어요. 성조만 확인하고 있어요';
+
+  @override
+  String get pronunciationSpeechDownloadPending =>
+      '태국어 음성 인식을 다운로드하고 있어요. 끝나면 다시 녹음해 주세요';
+
+  @override
+  String get pronunciationSpeechReady => '태국어 음성 인식이 준비됐어요. 다시 녹음해 주세요';
+
+  @override
+  String get pronunciationSpeechDownloadDone => '다운로드가 끝났어요. 다시 녹음해 주세요';
+
+  @override
+  String get pronunciationSpeechDownloadScheduled =>
+      '다운로드를 예약했어요. 끝나면 다시 녹음해 주세요';
 
   @override
   String get pronunciationSpeechAndroid =>

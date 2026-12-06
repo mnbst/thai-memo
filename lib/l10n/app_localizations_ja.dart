@@ -1531,7 +1531,25 @@ class L10nJa extends L10n {
 
   @override
   String get pronunciationSpeechDownloadFailed =>
-      'この端末ではダウンロードできませんでした。端末の設定で、音声認識にタイ語を追加してください';
+      'ダウンロードできませんでした。時間をおいて、もう一度お試しください';
+
+  @override
+  String get pronunciationSpeechThaiUnsupported =>
+      'この端末ではタイ語の発音（子音・母音）を判定できません。声調だけを見ています';
+
+  @override
+  String get pronunciationSpeechDownloadPending =>
+      'タイ語の音声認識をダウンロードしています。終わったら、もう一度録音してください';
+
+  @override
+  String get pronunciationSpeechReady => 'タイ語の音声認識が入りました。もう一度録音してください';
+
+  @override
+  String get pronunciationSpeechDownloadDone => 'ダウンロードが終わりました。もう一度録音してください';
+
+  @override
+  String get pronunciationSpeechDownloadScheduled =>
+      'ダウンロードを予約しました。終わったら、もう一度録音してください';
 
   @override
   String get pronunciationSpeechAndroid =>

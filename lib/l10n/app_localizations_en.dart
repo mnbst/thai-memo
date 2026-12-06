@@ -1614,7 +1614,27 @@ class L10nEn extends L10n {
 
   @override
   String get pronunciationSpeechDownloadFailed =>
-      'Couldn\'t download on this device. Add Thai to speech recognition in your device settings.';
+      'Couldn\'t download. Please try again later.';
+
+  @override
+  String get pronunciationSpeechThaiUnsupported =>
+      'This device can\'t check Thai consonants or vowels — tones only';
+
+  @override
+  String get pronunciationSpeechDownloadPending =>
+      'Thai speech recognition is downloading. Record again when it finishes.';
+
+  @override
+  String get pronunciationSpeechReady =>
+      'Thai speech recognition is ready. Record again.';
+
+  @override
+  String get pronunciationSpeechDownloadDone =>
+      'Download finished. Record again.';
+
+  @override
+  String get pronunciationSpeechDownloadScheduled =>
+      'Download scheduled. Record again when it finishes.';
 
   @override
   String get pronunciationSpeechAndroid =>

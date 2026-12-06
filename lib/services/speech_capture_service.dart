@@ -13,6 +13,7 @@
 
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 収録1回ぶんの生の結果。
 class SpeechCaptureResult {
@@ -31,7 +32,8 @@ class SpeechCaptureResult {
   /// 認識が使えなかった理由。実機での切り分け用。
   ///
   /// ok / auth_denied / no_recognizer_for_locale / recognizer_unavailable /
-  /// no_on_device_asset / android_unsupported / not_started。
+  /// no_on_device_asset / language_unsupported（Android：端末内認識がタイ語を
+  /// 扱えない）/ android_unsupported / not_started。
   ///
   /// **シミュレータでは必ず no_on_device_asset になる**（端末内認識のアセットが
   /// 無いため）。実機でも、その端末にタイ語の認識アセットが入っていなければ同じ。
@@ -77,12 +79,24 @@ class SpeechCaptureService {
     return granted ?? false;
   }
 
+  /// [localeId] の端末内認識がこの端末でどうなっているか（Android 13 以上）。
+  ///
+  /// installed／pending（ダウンロード中）／downloadable（入れれば使える）／
+  /// unsupported（この端末では使えない）／unknown（調べられなかった）。
+  Future<String> recognitionSupport({String localeId = 'th-TH'}) async {
+    final status = await _channel
+        .invokeMethod<String>('recognitionSupport', {'localeId': localeId});
+    return status ?? 'unknown';
+  }
+
   /// [localeId] の端末内認識の言語データを OS にダウンロードしてもらう。
-  /// Android 13 以上だけ。頼めたら true。
-  Future<bool> downloadRecognitionModel({String localeId = 'th-TH'}) async {
-    final ok = await _channel.invokeMethod<bool>(
+  ///
+  /// started／success／scheduled（あとで落とす）／requested（頼んだが結果は
+  /// 分からない。Android 13）／failed。
+  Future<String> downloadRecognitionModel({String localeId = 'th-TH'}) async {
+    final status = await _channel.invokeMethod<String>(
         'downloadRecognitionModel', {'localeId': localeId});
-    return ok ?? false;
+    return status ?? 'failed';
   }
 
   /// 収録を開始する。
@@ -112,3 +126,7 @@ class SpeechCaptureService {
   /// 収録を破棄する。
   Future<void> cancel() => _channel.invokeMethod<void>('cancel');
 }
+
+/// 案内のボタンから使う。モックで差し替えられるようにプロバイダにする。
+final speechCaptureServiceProvider =
+    Provider<SpeechCaptureService>((ref) => SpeechCaptureService());

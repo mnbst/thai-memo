@@ -13,7 +13,10 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
+import android.speech.ModelDownloadListener
 import android.speech.RecognitionListener
+import android.speech.RecognitionSupport
+import android.speech.RecognitionSupportCallback
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import androidx.core.app.ActivityCompat
@@ -215,7 +218,8 @@ class SpeechCapture(private val context: Context) {
       return
     }
     if (!SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) {
-      recognitionStatus = "no_on_device_asset"
+      // 端末内認識そのものが無い。ダウンロードでは直らない。
+      recognitionStatus = "language_unsupported"
       return
     }
 
@@ -244,8 +248,12 @@ class SpeechCapture(private val context: Context) {
         when (error) {
           // 何も聞き取れなかった。判定はできており「通じなかった」が正しい。
           SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> Unit
-          // その端末の端末内認識にタイ語が無い。
-          SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED,
+          // その端末の端末内認識がタイ語を扱えない。ダウンロードでは直らない。
+          SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED -> {
+            transcriptAvailable = false
+            recognitionStatus = "language_unsupported"
+          }
+          // 扱えるが、まだ入っていない。
           SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> {
             transcriptAvailable = false
             recognitionStatus = "no_on_device_asset"
@@ -304,30 +312,107 @@ class SpeechCapture(private val context: Context) {
 
   // MARK: 端末内認識の言語データ
 
-  /** ダウンロードを頼んだ認識器。すぐ破棄すると頼みが届かないので、次に頼むまで持つ。 */
-  private var downloadRecognizer: SpeechRecognizer? = null
+  /** 言語の状態の問い合わせ・ダウンロード依頼に使う認識器。すぐ破棄すると届かないので次まで持つ。 */
+  private var supportRecognizer: SpeechRecognizer? = null
+
+  private fun newSupportRecognizer(): SpeechRecognizer {
+    supportRecognizer?.destroy()
+    return SpeechRecognizer.createOnDeviceSpeechRecognizer(context).also { supportRecognizer = it }
+  }
+
+  private fun languageIntent(localeId: String) =
+    Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+      putExtra(RecognizerIntent.EXTRA_LANGUAGE, localeId)
+    }
 
   /**
-   * [localeId] の端末内認識の言語データを、OS にダウンロードしてもらう。頼めたら true。
+   * [localeId] の端末内認識がこの端末でどうなっているか。
    *
-   * 設定画面の場所は機種ごとに違い、文で案内しきれないのでアプリから頼む。
-   * Android 13 未満と、端末内認識そのものが無い端末では false。
+   * installed（入っている）／pending（ダウンロード中）／downloadable（対応しているが
+   * 入っていない）／unsupported（対応していない）／unknown（調べられなかった）。
+   * 機種ごとに認識サービスが違い、タイ語を持たないものもあるので、ボタンを出す前に聞く。
    */
-  fun downloadRecognitionModel(localeId: String): Boolean {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
-    if (!SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) return false
-    return try {
-      downloadRecognizer?.destroy()
-      val sr = SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
-      downloadRecognizer = sr
-      sr.triggerModelDownload(
-        Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-          putExtra(RecognizerIntent.EXTRA_LANGUAGE, localeId)
+  fun recognitionSupport(localeId: String, completion: (String) -> Unit) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+      !SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
+    ) {
+      completion("unsupported")
+      return
+    }
+    val language = localeId.substringBefore('-').lowercase()
+    fun has(tags: List<String>) =
+      tags.any { it.substringBefore('-').substringBefore('_').lowercase() == language }
+
+    val done = AtomicBoolean(false)
+    fun reply(value: String) {
+      if (done.compareAndSet(false, true)) completion(value)
+    }
+    try {
+      newSupportRecognizer().checkRecognitionSupport(
+        languageIntent(localeId),
+        ContextCompat.getMainExecutor(context),
+        object : RecognitionSupportCallback {
+          override fun onSupportResult(support: RecognitionSupport) {
+            reply(
+              when {
+                has(support.installedOnDeviceLanguages) -> "installed"
+                has(support.pendingOnDeviceLanguages) -> "pending"
+                has(support.supportedOnDeviceLanguages) -> "downloadable"
+                else -> "unsupported"
+              }
+            )
+          }
+
+          override fun onError(error: Int) = reply("unknown")
         }
       )
-      true
     } catch (e: Exception) {
-      false
+      reply("unknown")
+      return
+    }
+    // 返事をしないサービスがあっても画面を待たせない。
+    main.postDelayed({ reply("unknown") }, 5000)
+  }
+
+  /**
+   * [localeId] の端末内認識の言語データを、OS にダウンロードしてもらう。
+   *
+   * Android 14 以上は最初の知らせで答える：started（進み始めた）／success（済んだ）／
+   * scheduled（あとで落とす）／failed。Android 13 は結果を受け取れないので requested。
+   * 頼めなかったら failed。
+   */
+  fun downloadRecognitionModel(localeId: String, completion: (String) -> Unit) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+      !SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
+    ) {
+      completion("failed")
+      return
+    }
+    val done = AtomicBoolean(false)
+    fun reply(value: String) {
+      if (done.compareAndSet(false, true)) completion(value)
+    }
+    try {
+      val sr = newSupportRecognizer()
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        sr.triggerModelDownload(
+          languageIntent(localeId),
+          ContextCompat.getMainExecutor(context),
+          object : ModelDownloadListener {
+            override fun onProgress(completedPercent: Int) = reply("started")
+            override fun onSuccess() = reply("success")
+            override fun onScheduled() = reply("scheduled")
+            override fun onError(error: Int) = reply("failed")
+          }
+        )
+        // 知らせが来ないサービスでも、頼んだことは伝える。
+        main.postDelayed({ reply("requested") }, 10000)
+      } else {
+        sr.triggerModelDownload(languageIntent(localeId))
+        reply("requested")
+      }
+    } catch (e: Exception) {
+      reply("failed")
     }
   }
 
@@ -399,9 +484,15 @@ class SpeechCaptureChannel(context: Context) : MethodChannel.MethodCallHandler {
         )
       }
 
-      "downloadRecognitionModel" -> result.success(
-        capture.downloadRecognitionModel(call.argument<String>("localeId") ?: "th-TH")
-      )
+      "recognitionSupport" ->
+        capture.recognitionSupport(call.argument<String>("localeId") ?: "th-TH") {
+          result.success(it)
+        }
+
+      "downloadRecognitionModel" ->
+        capture.downloadRecognitionModel(call.argument<String>("localeId") ?: "th-TH") {
+          result.success(it)
+        }
 
       "cancel" -> {
         capture.cancel()

@@ -7,8 +7,8 @@
 //   flutter run -t test/screenshots/recognition_notice_mock_app.dart
 //
 // 上のボタンで端末（iPhone／Android）・状態・言語を切り替える。
-// 「設定を開く」「ダウンロード」は本物の処理を呼ぶ（シミュレーターでは
-// ダウンロードは失敗側の案内になる）。
+// Android の端末内認識への問い合わせとダウンロードの結果はモックが返す
+// （「押すと〜」で選ぶ）。「設定を開く」は本物の処理を呼ぶ。
 // =============================================================================
 
 import 'package:flutter/foundation.dart';
@@ -28,6 +28,7 @@ import 'package:thai_memo/presentation/providers/settings_provider.dart';
 import 'package:thai_memo/presentation/providers/tts_provider.dart';
 import 'package:thai_memo/presentation/widgets/pronunciation_practice.dart';
 import 'package:thai_memo/services/analytics_service.dart';
+import 'package:thai_memo/services/speech_capture_service.dart';
 import 'package:thai_memo/services/tts_service.dart';
 
 import '../helpers/f0_synthesizer.dart';
@@ -37,14 +38,24 @@ void main() => runApp(const _MockApp());
 enum _Case {
   iosAuthDenied('iPhone 許可なし', TargetPlatform.iOS, 'auth_denied'),
   iosNoAsset('iPhone 音声入力なし', TargetPlatform.iOS, 'no_on_device_asset'),
-  androidNoAsset(
-      'Android 音声入力なし', TargetPlatform.android, 'no_on_device_asset');
+  androidDownloadable('Android 入れられる', TargetPlatform.android,
+      'no_on_device_asset', 'downloadable'),
+  androidPending('Android ダウンロード中', TargetPlatform.android,
+      'no_on_device_asset', 'pending'),
+  androidUnsupported(
+      'Android タイ語非対応', TargetPlatform.android, 'language_unsupported');
 
-  const _Case(this.label, this.platform, this.status);
+  const _Case(this.label, this.platform, this.status, [this.support = '']);
   final String label;
   final TargetPlatform platform;
   final String status;
+
+  /// Android で端末内認識に聞いたときの答え（モックが返す）。
+  final String support;
 }
+
+/// ダウンロードを押したときにモックが返す結果。
+enum _Download { started, success, scheduled, requested, failed }
 
 /// 「ขอบคุณ ครับ」。音節は本体と同じく文字列から声調を解析して作る。
 final _words = [
@@ -73,6 +84,7 @@ class _MockApp extends StatefulWidget {
 class _MockAppState extends State<_MockApp> {
   _Case _case = _Case.iosAuthDenied;
   Locale _locale = const Locale('ja');
+  _Download _download = _Download.started;
 
   @override
   Widget build(BuildContext context) {
@@ -81,9 +93,11 @@ class _MockAppState extends State<_MockApp> {
     final theme = buildAppLightTheme(ThaiFont.sarabun);
     return ProviderScope(
       // 切り替えのたびに作り直す（コントローラの状態を入れ直すため）。
-      key: ValueKey('$_case$_locale'),
+      key: ValueKey('$_case$_locale$_download'),
       overrides: [
         ttsServiceProvider.overrideWithValue(_SilentTts()),
+        speechCaptureServiceProvider
+            .overrideWithValue(_FakeCapture(_case.support, _download.name)),
         effectivePremiumProvider.overrideWithValue(true),
         pronunciationTodayCountProvider.overrideWith((ref) async => 0),
         pronunciationControllerProvider.overrideWith(
@@ -111,12 +125,18 @@ class _MockAppState extends State<_MockApp> {
                       selected: _case == c,
                       onSelected: (_) => setState(() => _case = c),
                     ),
+                  if (_case.platform == TargetPlatform.android)
+                    for (final d in _Download.values)
+                      ChoiceChip(
+                        label: Text('押すと ${d.name}'),
+                        selected: _download == d,
+                        onSelected: (_) => setState(() => _download = d),
+                      ),
                   for (final l in const ['ja', 'en', 'ko'])
                     ChoiceChip(
                       label: Text(l),
                       selected: _locale.languageCode == l,
-                      onSelected: (_) =>
-                          setState(() => _locale = Locale(l)),
+                      onSelected: (_) => setState(() => _locale = Locale(l)),
                     ),
                 ],
               ),
@@ -173,6 +193,21 @@ class _ResultController extends PronunciationController {
       recognitionStatus: status,
     );
   }
+}
+
+class _FakeCapture extends SpeechCaptureService {
+  _FakeCapture(this.support, this.download);
+
+  final String support;
+  final String download;
+
+  @override
+  Future<String> recognitionSupport({String localeId = 'th-TH'}) async =>
+      support;
+
+  @override
+  Future<String> downloadRecognitionModel({String localeId = 'th-TH'}) async =>
+      download;
 }
 
 class _SilentTts extends _Fake implements TtsService {

@@ -2760,8 +2760,38 @@ abstract class L10n {
   /// No description provided for @pronunciationSpeechDownloadFailed.
   ///
   /// In ja, this message translates to:
-  /// **'この端末ではダウンロードできませんでした。端末の設定で、音声認識にタイ語を追加してください'**
+  /// **'ダウンロードできませんでした。時間をおいて、もう一度お試しください'**
   String get pronunciationSpeechDownloadFailed;
+
+  /// No description provided for @pronunciationSpeechThaiUnsupported.
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末ではタイ語の発音（子音・母音）を判定できません。声調だけを見ています'**
+  String get pronunciationSpeechThaiUnsupported;
+
+  /// No description provided for @pronunciationSpeechDownloadPending.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ語の音声認識をダウンロードしています。終わったら、もう一度録音してください'**
+  String get pronunciationSpeechDownloadPending;
+
+  /// No description provided for @pronunciationSpeechReady.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ語の音声認識が入りました。もう一度録音してください'**
+  String get pronunciationSpeechReady;
+
+  /// No description provided for @pronunciationSpeechDownloadDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'ダウンロードが終わりました。もう一度録音してください'**
+  String get pronunciationSpeechDownloadDone;
+
+  /// No description provided for @pronunciationSpeechDownloadScheduled.
+  ///
+  /// In ja, this message translates to:
+  /// **'ダウンロードを予約しました。終わったら、もう一度録音してください'**
+  String get pronunciationSpeechDownloadScheduled;
 
   /// No description provided for @pronunciationSpeechAndroid.
   ///

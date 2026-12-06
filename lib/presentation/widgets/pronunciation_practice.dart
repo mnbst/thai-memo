@@ -1625,8 +1625,9 @@ class _WordChips extends StatelessWidget {
 /// 大半で、これは端末の設定で直る。「非対応です」で終わらせると、直せる人まで
 /// 諦める。
 @visibleForTesting
-class RecognitionNotice extends StatelessWidget {
+class RecognitionNotice extends ConsumerStatefulWidget {
   const RecognitionNotice({
+    super.key,
     required this.l10n,
     required this.recognitionStatus,
   });
@@ -1634,13 +1635,61 @@ class RecognitionNotice extends StatelessWidget {
   final L10n l10n;
   final String recognitionStatus;
 
+  @override
+  ConsumerState<RecognitionNotice> createState() => _RecognitionNoticeState();
+}
+
+class _RecognitionNoticeState extends ConsumerState<RecognitionNotice> {
+  /// Android でタイ語の端末内認識がどうなっているか。調べ終わるまで null。
+  ///
+  /// 機種ごとに認識サービスが違い、タイ語を持たないものもある。ダウンロードで
+  /// 直らない端末にボタンを出さないため、案内の前に聞く。
+  String? _support;
+
+  L10n get l10n => widget.l10n;
+
+  bool get _androidNoAsset =>
+      widget.recognitionStatus == 'no_on_device_asset' &&
+      StorePlatform.current == StorePlatform.googlePlay;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_androidNoAsset) {
+      ref
+          .read(speechCaptureServiceProvider)
+          .recognitionSupport()
+          .then((v) => mounted ? setState(() => _support = v) : null);
+    }
+  }
+
+  /// 文言と、手順（無ければ null）。
   (String, String?) get _notice {
-    switch (recognitionStatus) {
+    switch (widget.recognitionStatus) {
+      case 'no_on_device_asset' when _androidNoAsset:
+        return switch (_support) {
+          'unsupported' => (l10n.pronunciationSpeechThaiUnsupported, null),
+          'pending' => (
+              l10n.pronunciationSpeechNoAsset,
+              l10n.pronunciationSpeechDownloadPending
+            ),
+          'installed' => (
+              l10n.pronunciationSpeechNoAsset,
+              l10n.pronunciationSpeechReady
+            ),
+          // downloadable／unknown／調べ中。unknown でも試せるようにボタンは出す。
+          _ => (
+              l10n.pronunciationSpeechNoAsset,
+              l10n.pronunciationSpeechNoAssetHow(StorePlatform.current.id),
+            ),
+        };
       case 'no_on_device_asset':
         return (
           l10n.pronunciationSpeechNoAsset,
           l10n.pronunciationSpeechNoAssetHow(StorePlatform.current.id),
         );
+      case 'language_unsupported':
+        return (l10n.pronunciationSpeechThaiUnsupported, null);
       case 'auth_denied':
         // 音声認識だけの許可があるのは iOS だけ。
         return (
@@ -1655,30 +1704,35 @@ class RecognitionNotice extends StatelessWidget {
   }
 
   /// 案内の下に出すボタン。設定の場所を文で探させず、押せば済むようにする。
-  (String, Future<void> Function(BuildContext))? get _action {
-    switch (recognitionStatus) {
-      case 'auth_denied':
-        return (l10n.pronunciationPermissionOpenSettings, _openSettings);
-      case 'no_on_device_asset'
-          when StorePlatform.current == StorePlatform.googlePlay:
-        return (l10n.pronunciationSpeechDownload, _downloadModel);
-      default:
-        return null;
+  (String, Future<void> Function())? get _action {
+    if (widget.recognitionStatus == 'auth_denied') {
+      return (l10n.pronunciationPermissionOpenSettings, _openSettings);
     }
+    if (_androidNoAsset &&
+        (_support == 'downloadable' || _support == 'unknown')) {
+      return (l10n.pronunciationSpeechDownload, _downloadModel);
+    }
+    return null;
   }
 
-  static Future<void> _openSettings(BuildContext context) async {
+  Future<void> _openSettings() async {
     await launchUrl(Uri.parse('app-settings:'));
   }
 
-  Future<void> _downloadModel(BuildContext context) async {
+  Future<void> _downloadModel() async {
     final messenger = ScaffoldMessenger.of(context);
-    final ok = await SpeechCaptureService().downloadRecognitionModel();
-    messenger.showSnackBar(SnackBar(
-      content: Text(ok
-          ? l10n.pronunciationSpeechDownloadStarted
-          : l10n.pronunciationSpeechDownloadFailed),
-    ));
+    final status =
+        await ref.read(speechCaptureServiceProvider).downloadRecognitionModel();
+    final message = switch (status) {
+      'success' => l10n.pronunciationSpeechDownloadDone,
+      'scheduled' => l10n.pronunciationSpeechDownloadScheduled,
+      'started' || 'requested' => l10n.pronunciationSpeechDownloadStarted,
+      _ => l10n.pronunciationSpeechDownloadFailed,
+    };
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+    if (!mounted || status == 'failed') return;
+    // 頼めたらボタンを引っ込め、ダウンロード中の案内に替える。
+    setState(() => _support = status == 'success' ? 'installed' : 'pending');
   }
 
   @override
@@ -1696,10 +1750,7 @@ class RecognitionNotice extends StatelessWidget {
         Text(message, style: style),
         if (how != null) ...[
           const SizedBox(height: 2),
-          Text(
-            how,
-            style: style,
-          ),
+          Text(how, style: style),
         ],
         if (action != null)
           TextButton(
@@ -1707,7 +1758,7 @@ class RecognitionNotice extends StatelessWidget {
               padding: EdgeInsets.zero,
               visualDensity: VisualDensity.compact,
             ),
-            onPressed: () => action.$2(context),
+            onPressed: action.$2,
             child: Text(action.$1),
           ),
       ],
