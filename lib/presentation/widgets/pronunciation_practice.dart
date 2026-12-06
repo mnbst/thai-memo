@@ -1652,15 +1652,34 @@ class _RecognitionNoticeState extends ConsumerState<RecognitionNotice> {
       widget.recognitionStatus == 'no_on_device_asset' &&
       StorePlatform.current == StorePlatform.googlePlay;
 
+  /// ダウンロードを頼んでいる最中。二度押しで依頼を重ねないため。
+  bool _downloading = false;
+
   @override
   void initState() {
     super.initState();
-    if (_androidNoAsset) {
-      ref
-          .read(speechCaptureServiceProvider)
-          .recognitionSupport()
-          .then((v) => mounted ? setState(() => _support = v) : null);
+    _checkSupport();
+  }
+
+  @override
+  void didUpdateWidget(RecognitionNotice oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.recognitionStatus != widget.recognitionStatus) {
+      _support = null;
+      _checkSupport();
     }
+  }
+
+  Future<void> _checkSupport() async {
+    if (!_androidNoAsset) return;
+    String support;
+    try {
+      support =
+          await ref.read(speechCaptureServiceProvider).recognitionSupport();
+    } catch (_) {
+      support = 'unknown';
+    }
+    if (mounted) setState(() => _support = support);
   }
 
   /// 文言と、手順（無ければ null）。
@@ -1668,16 +1687,15 @@ class _RecognitionNoticeState extends ConsumerState<RecognitionNotice> {
     switch (widget.recognitionStatus) {
       case 'no_on_device_asset' when _androidNoAsset:
         return switch (_support) {
+          // 調べ終わるまでは、ボタンを指す手順を出さない。
+          null => (l10n.pronunciationSpeechNoAsset, null),
           'unsupported' => (l10n.pronunciationSpeechThaiUnsupported, null),
           'pending' => (
               l10n.pronunciationSpeechNoAsset,
               l10n.pronunciationSpeechDownloadPending
             ),
-          'installed' => (
-              l10n.pronunciationSpeechNoAsset,
-              l10n.pronunciationSpeechReady
-            ),
-          // downloadable／unknown／調べ中。unknown でも試せるようにボタンは出す。
+          'installed' => (l10n.pronunciationSpeechReady, null),
+          // downloadable／unknown。unknown でも試せるようにボタンは出す。
           _ => (
               l10n.pronunciationSpeechNoAsset,
               l10n.pronunciationSpeechNoAssetHow(StorePlatform.current.id),
@@ -1716,13 +1734,25 @@ class _RecognitionNoticeState extends ConsumerState<RecognitionNotice> {
   }
 
   Future<void> _openSettings() async {
-    await launchUrl(Uri.parse('app-settings:'));
+    try {
+      await launchUrl(Uri.parse('app-settings:'));
+    } catch (_) {
+      // 開けなくても手順は文で出している。
+    }
   }
 
   Future<void> _downloadModel() async {
     final messenger = ScaffoldMessenger.of(context);
-    final status =
-        await ref.read(speechCaptureServiceProvider).downloadRecognitionModel();
+    setState(() => _downloading = true);
+    String status;
+    try {
+      status = await ref
+          .read(speechCaptureServiceProvider)
+          .downloadRecognitionModel();
+    } catch (_) {
+      status = 'failed';
+    }
+    if (mounted) setState(() => _downloading = false);
     final message = switch (status) {
       'success' => l10n.pronunciationSpeechDownloadDone,
       'scheduled' => l10n.pronunciationSpeechDownloadScheduled,
@@ -1758,7 +1788,7 @@ class _RecognitionNoticeState extends ConsumerState<RecognitionNotice> {
               padding: EdgeInsets.zero,
               visualDensity: VisualDensity.compact,
             ),
-            onPressed: action.$2,
+            onPressed: _downloading ? null : action.$2,
             child: Text(action.$1),
           ),
       ],

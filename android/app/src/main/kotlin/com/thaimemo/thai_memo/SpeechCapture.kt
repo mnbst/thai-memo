@@ -218,7 +218,7 @@ class SpeechCapture(private val context: Context) {
       return
     }
     if (!SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) {
-      // 端末内認識そのものが無い。ダウンロードでは直らない。
+      // 端末内認識そのものが無い（端末の構成で決まる）。ダウンロードでは直らない。
       recognitionStatus = "language_unsupported"
       return
     }
@@ -248,12 +248,9 @@ class SpeechCapture(private val context: Context) {
         when (error) {
           // 何も聞き取れなかった。判定はできており「通じなかった」が正しい。
           SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> Unit
-          // その端末の端末内認識がタイ語を扱えない。ダウンロードでは直らない。
-          SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED -> {
-            transcriptAvailable = false
-            recognitionStatus = "language_unsupported"
-          }
-          // 扱えるが、まだ入っていない。
+          // タイ語が入っていない。12 を「入れれば使える」状態で返す認識器もあるので
+          // ここでは分けず、使えるかどうかは画面側が recognitionSupport で調べる。
+          SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED,
           SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> {
             transcriptAvailable = false
             recognitionStatus = "no_on_device_asset"
@@ -320,6 +317,13 @@ class SpeechCapture(private val context: Context) {
     return SpeechRecognizer.createOnDeviceSpeechRecognizer(context).also { supportRecognizer = it }
   }
 
+  /** [sr] がまだ今の認識器なら破棄する。後から作られた別の認識器は壊さない。 */
+  private fun releaseSupportRecognizer(sr: SpeechRecognizer?) {
+    if (sr == null || supportRecognizer !== sr) return
+    sr.destroy()
+    supportRecognizer = null
+  }
+
   private fun languageIntent(localeId: String) =
     Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
       putExtra(RecognizerIntent.EXTRA_LANGUAGE, localeId)
@@ -344,11 +348,16 @@ class SpeechCapture(private val context: Context) {
       tags.any { it.substringBefore('-').substringBefore('_').lowercase() == language }
 
     val done = AtomicBoolean(false)
+    var sr: SpeechRecognizer? = null
     fun reply(value: String) {
-      if (done.compareAndSet(false, true)) completion(value)
+      if (!done.compareAndSet(false, true)) return
+      releaseSupportRecognizer(sr)
+      completion(value)
     }
     try {
-      newSupportRecognizer().checkRecognitionSupport(
+      val created = newSupportRecognizer()
+      sr = created
+      created.checkRecognitionSupport(
         languageIntent(localeId),
         ContextCompat.getMainExecutor(context),
         object : RecognitionSupportCallback {
@@ -399,10 +408,22 @@ class SpeechCapture(private val context: Context) {
           languageIntent(localeId),
           ContextCompat.getMainExecutor(context),
           object : ModelDownloadListener {
+            // 最初の知らせで答えるが、ダウンロードが済むまで認識器は持っておく。
             override fun onProgress(completedPercent: Int) = reply("started")
-            override fun onSuccess() = reply("success")
-            override fun onScheduled() = reply("scheduled")
-            override fun onError(error: Int) = reply("failed")
+            override fun onSuccess() {
+              reply("success")
+              releaseSupportRecognizer(sr)
+            }
+
+            override fun onScheduled() {
+              reply("scheduled")
+              releaseSupportRecognizer(sr)
+            }
+
+            override fun onError(error: Int) {
+              reply("failed")
+              releaseSupportRecognizer(sr)
+            }
           }
         )
         // 知らせが来ないサービスでも、頼んだことは伝える。

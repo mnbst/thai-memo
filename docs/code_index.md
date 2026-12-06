@@ -219,6 +219,12 @@ test/screenshots/pass_effect_mock_app.dart
 test/screenshots/first_set_steps_mock_app.dart
 学習の手順カードと詳細の案内カードを、本物の学習タブ・詳細画面に載せて Firebase なしでシミュレーターに出すモック（flutter run -t、下のボタンで場面切替）。
 
+test/screenshots/recognition_notice_mock_app.dart
+発音練習で子音・母音を判定できなかったときの案内（RecognitionNotice）を、本物の判定結果画面に載せてシミュレーターに出すモック（flutter run -t、端末・状態・ダウンロード結果・言語を切替）。
+
+test/screenshots/recognition_notice_screenshot.dart
+判定できないときの案内を iOS／Android の各状態で PNG に書き出す。
+
 test/screenshots/quiz_range_mock_app.dart
 セット最後の確認クイズの結果（「先に復習する」と「まとめクイズへ」）と、そこから復習タブへ切り替えた一覧を Firebase なしでシミュレーターに出すモック（flutter run -t）。
 
