@@ -11,7 +11,6 @@
 // =============================================================================
 
 import 'dart:async';
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -690,7 +689,7 @@ class _ResultView extends StatelessWidget {
         // ここに文章を足すと同じことを二度言うだけになる。
         if (!_hasRecognition) ...[
           const SizedBox(height: 8),
-          _RecognitionNotice(l10n: l10n, recognitionStatus: recognitionStatus),
+          RecognitionNotice(l10n: l10n, recognitionStatus: recognitionStatus),
         ],
         if (selected != null)
           Column(
@@ -1625,8 +1624,9 @@ class _WordChips extends StatelessWidget {
 /// **直せるものは直し方まで出す。** タイ語の音声入力が入っていない端末が
 /// 大半で、これは端末の設定で直る。「非対応です」で終わらせると、直せる人まで
 /// 諦める。
-class _RecognitionNotice extends StatelessWidget {
-  const _RecognitionNotice({
+@visibleForTesting
+class RecognitionNotice extends StatelessWidget {
+  const RecognitionNotice({
     required this.l10n,
     required this.recognitionStatus,
   });
@@ -1659,7 +1659,8 @@ class _RecognitionNotice extends StatelessWidget {
     switch (recognitionStatus) {
       case 'auth_denied':
         return (l10n.pronunciationPermissionOpenSettings, _openSettings);
-      case 'no_on_device_asset' when Platform.isAndroid:
+      case 'no_on_device_asset'
+          when StorePlatform.current == StorePlatform.googlePlay:
         return (l10n.pronunciationSpeechDownload, _downloadModel);
       default:
         return null;
@@ -1697,7 +1698,7 @@ class _RecognitionNotice extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             how,
-            style: style?.copyWith(color: theme.colorScheme.outline),
+            style: style,
           ),
         ],
         if (action != null)
