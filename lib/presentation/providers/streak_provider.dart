@@ -137,10 +137,11 @@ final streakProvider =
     onExtended: () => ref.read(streakCelebrationProvider.notifier).state++,
   );
   // 1問答えたら（確認クイズ・まとめクイズとも）今日を記録する。
+  // 確認クイズは1問なので、回答すると結果を経ずに直接サマリーへ移る。
   ref.listen<QuizState>(quizControllerProvider, (prev, next) {
-    if (next is QuizShowResult && prev is! QuizShowResult) {
-      controller.markToday();
-    }
+    final answered = (next is QuizShowResult && prev is! QuizShowResult) ||
+        (next is QuizSummary && prev is QuizAnswering);
+    if (answered) controller.markToday();
   });
   return controller;
 });
