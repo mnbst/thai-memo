@@ -14,7 +14,9 @@ final class SpeechCapture {
   /// ピッチ解析に渡すPCMの形式。Dart側の kRecordSampleRate と一致させること。
   private static let targetSampleRate: Double = 16000
 
-  private let audioEngine = AVAudioEngine()
+  /// 収録のたびに作り直す。使い回すと入力ノードが前回の経路（Bluetooth の
+  /// 16kHz など）の形式を覚えたままになり、installTap が形式違いで落ちる。
+  private var audioEngine = AVAudioEngine()
   private var recognizer: SFSpeechRecognizer?
   private var request: SFSpeechAudioBufferRecognitionRequest?
   private var task: SFSpeechRecognitionTask?
@@ -84,8 +86,21 @@ final class SpeechCapture {
 
   // MARK: - 収録
 
-  func start(localeId: String) throws {
-    if capturing { return }
+  /// 待ちの最中に cancel／stop されたら、待ちを捨てるための番号。
+  private var startToken = 0
+  /// 形式が合うのを待っている最中か。
+  private var waitingForFormat = false
+
+  /// 入力の形式が音声設定と合うまで読み直す回数と間隔。
+  ///
+  /// Bluetooth ヘッドセットは setActive の後も A2DP→HFP の切り替えが裏で続き、
+  /// その間に installTap すると形式違いで落ちる。合うまで少し待つ。
+  private static let formatRetryCount = 5
+  private static let formatRetryInterval = DispatchTimeInterval.milliseconds(100)
+
+  /// 収録を開始する。始められたら nil、だめならエラーを返す。
+  func start(localeId: String, completion: @escaping (Error?) -> Void) {
+    if capturing { completion(nil); return }
 
     pcmData = Data()
     transcript = ""
@@ -94,13 +109,71 @@ final class SpeechCapture {
     inputPeak = 0
 
     let session = AVAudioSession.sharedInstance()
-    try session.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetooth])
-    try session.setActive(true, options: .notifyOthersOnDeactivation)
+    do {
+      try session.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetooth])
+      try session.setActive(true, options: .notifyOthersOnDeactivation)
+    } catch {
+      releaseSession()
+      completion(error)
+      return
+    }
 
-    startRecognition(localeId: localeId)
+    startToken += 1
+    waitingForFormat = true
+    waitForInputFormat(localeId: localeId, token: startToken, attempt: 0, completion: completion)
+  }
 
-    let input = audioEngine.inputNode
-    let inputFormat = input.outputFormat(forBus: 0)
+  /// エンジンを作り直して入力の形式を読み、音声設定と合えば収録を始める。
+  ///
+  /// 合わなければ少し待って読み直す。読み直しても合わないのは切り替え中では
+  /// なく、その経路ではずれたままの値ということなので、作り直したエンジンが
+  /// 返す形式（＝いまのハードの形式）を信じて始める。ここで失敗にすると、
+  /// その経路の利用者は一度も録音できなくなる。
+  private func waitForInputFormat(
+    localeId: String, token: Int, attempt: Int, completion: @escaping (Error?) -> Void
+  ) {
+    // 別の start に替わった。
+    guard token == startToken else { completion(nil); return }
+    // 待っている間に cancel／stop された。録音は始めずセッションを返す。
+    guard waitingForFormat else {
+      releaseSession()
+      completion(nil)
+      return
+    }
+
+    audioEngine = AVAudioEngine()
+    let inputFormat = audioEngine.inputNode.inputFormat(forBus: 0)
+    let valid = inputFormat.sampleRate > 0 && inputFormat.channelCount > 0
+    let matches = inputFormat.sampleRate == AVAudioSession.sharedInstance().sampleRate
+
+    if valid && matches || attempt >= SpeechCapture.formatRetryCount && valid {
+      waitingForFormat = false
+      do {
+        try begin(localeId: localeId, inputFormat: inputFormat)
+        completion(nil)
+      } catch {
+        cleanUpFailedStart()
+        completion(error)
+      }
+      return
+    }
+
+    if attempt >= SpeechCapture.formatRetryCount {
+      waitingForFormat = false
+      releaseSession()
+      completion(NSError(domain: "SpeechCapture", code: 2, userInfo: [
+        NSLocalizedDescriptionKey: "no usable input format: \(inputFormat)",
+      ]))
+      return
+    }
+
+    DispatchQueue.main.asyncAfter(deadline: .now() + SpeechCapture.formatRetryInterval) { [weak self] in
+      self?.waitForInputFormat(
+        localeId: localeId, token: token, attempt: attempt + 1, completion: completion)
+    }
+  }
+
+  private func begin(localeId: String, inputFormat: AVAudioFormat) throws {
     guard let targetFormat = AVAudioFormat(
       commonFormat: .pcmFormatInt16,
       sampleRate: SpeechCapture.targetSampleRate,
@@ -109,9 +182,11 @@ final class SpeechCapture {
     ) else {
       throw NSError(domain: "SpeechCapture", code: 1)
     }
+
+    startRecognition(localeId: localeId)
     converter = AVAudioConverter(from: inputFormat, to: targetFormat)
 
-    input.installTap(onBus: 0, bufferSize: 2048, format: inputFormat) { [weak self] buffer, _ in
+    audioEngine.inputNode.installTap(onBus: 0, bufferSize: 2048, format: inputFormat) { [weak self] buffer, _ in
       guard let self = self else { return }
       // 認識器には元のバッファをそのまま渡す（内部で必要な変換を行う）。
       self.request?.append(buffer)
@@ -124,11 +199,25 @@ final class SpeechCapture {
     capturing = true
   }
 
+  /// 始める途中で失敗したときの後始末。認識タスクとセッションを残さない。
+  private func cleanUpFailedStart() {
+    audioEngine.inputNode.removeTap(onBus: 0)
+    audioEngine.stop()
+    task?.cancel()
+    task = nil
+    request = nil
+    recognizer = nil
+    converter = nil
+    transcriptAvailable = false
+    releaseSession()
+  }
+
   /// 収録を止め、PCMと認識結果を返す。
   ///
   /// 認識は音声の投入を止めてから最終結果が届くまでに間があるため、
   /// 少しだけ待ってから返す。届かなければその時点の途中経過を使う。
   func stop(completion: @escaping (Data, String, Bool, String, Float) -> Void) {
+    waitingForFormat = false
     guard capturing else {
       completion(pcmData, transcript, transcriptAvailable, recognitionStatus, inputPeak)
       return
@@ -153,6 +242,8 @@ final class SpeechCapture {
   }
 
   func cancel() {
+    // 形式の待ち中なら、待ちの側が録音を始めずにセッションを返す。
+    waitingForFormat = false
     guard capturing else { return }
     capturing = false
     audioEngine.inputNode.removeTap(onBus: 0)
@@ -287,11 +378,12 @@ final class SpeechCaptureChannel {
     case "start":
       let args = call.arguments as? [String: Any]
       let localeId = args?["localeId"] as? String ?? "th-TH"
-      do {
-        try capture.start(localeId: localeId)
-        result(nil)
-      } catch {
-        result(FlutterError(code: "start_failed", message: error.localizedDescription, details: nil))
+      capture.start(localeId: localeId) { error in
+        if let error = error {
+          result(FlutterError(code: "start_failed", message: error.localizedDescription, details: nil))
+        } else {
+          result(nil)
+        }
       }
 
     case "stop":

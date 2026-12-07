@@ -249,6 +249,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// 最中に裏のセットを動かすと、解き終えたあとの「次へ」が別の1本を指す。
   /// 例文の差し替えは initState のリスナーが拾う。
   Future<void> _adoptProgressFromOtherDevices() async {
+    if (!mounted) return;
     final adopt = _learningKey.currentState?.isOnSentenceStage ?? true;
     await ref.read(dailySetProvider.notifier).syncFromCloud(adopt: adopt);
     if (!mounted || !adopt) return;
@@ -324,7 +325,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// 開放を先に呼ぶ。
   Future<void> _maybeShowPremiumTrialStarted() async {
     final prefs = await SharedPreferences.getInstance();
-    if (prefs.getBool(AppConfig.prefKeyPremiumTrialStartedNotified) ?? false) {
+    if (!mounted ||
+        (prefs.getBool(AppConfig.prefKeyPremiumTrialStartedNotified) ??
+            false)) {
       return;
     }
     await ref.read(userDocSnapshotProvider.future);
@@ -362,7 +365,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// 何も失っていないうちに「終了しました」と言うと嘘になる。
   Future<void> _maybeShowPremiumTrialEnded() async {
     final prefs = await SharedPreferences.getInstance();
-    if (prefs.getBool(AppConfig.prefKeyPremiumTrialEndedNotified) ?? false) {
+    if (!mounted ||
+        (prefs.getBool(AppConfig.prefKeyPremiumTrialEndedNotified) ?? false)) {
       return;
     }
     // users doc が届く前に読むと常に「判定不能」で素通りしてしまう。
@@ -388,6 +392,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       ),
     );
     await prefs.setBool(AppConfig.prefKeyPremiumTrialEndedNotified, true);
+    if (!mounted) return;
     // 体験中に選んだテーマは free では効かない。表示と実際の生成を揃える。
     await ref
         .read(settingsControllerProvider.notifier)
@@ -404,7 +409,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// 設定のプラン欄から入り直せる）。
   Future<void> _maybeShowLifetimeMigration() async {
     final prefs = await SharedPreferences.getInstance();
-    if (prefs.getBool(AppConfig.prefKeyLifetimeMigrationNotified) ?? false) {
+    if (!mounted ||
+        (prefs.getBool(AppConfig.prefKeyLifetimeMigrationNotified) ?? false)) {
       return;
     }
     // users doc が届く前に読むと、常に「対象外」で素通りしてしまう。

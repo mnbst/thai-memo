@@ -111,12 +111,12 @@ bool isFirstSentence(WidgetRef ref, String? sentenceId) {
 void markFirstStep(WidgetRef ref, String? sentenceId, FirstSetStep step) {
   final first = ref.read(firstSentenceIdProvider);
   if (sentenceId == null || first != sentenceId) return;
+  // mark の完了時には画面が閉じていることがある。ref はその前に読んでおく。
+  final analytics = ref.read(analyticsServiceProvider);
   unawaited(
     ref.read(firstStepsDoneProvider.notifier).mark(step).then((isNew) {
       if (isNew) {
-        unawaited(ref
-            .read(analyticsServiceProvider)
-            .logCoachMark(id: 'first_steps', action: step.name));
+        unawaited(analytics.logCoachMark(id: 'first_steps', action: step.name));
       }
     }),
   );
