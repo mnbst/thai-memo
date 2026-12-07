@@ -210,6 +210,7 @@ class _PracticeBody extends ConsumerWidget {
             syllableLabels: spans.syllableLabels,
             expectedWords: spans.words.map((w) => w.wordText).toList(),
           );
+          if (!context.mounted) return;
           ref.invalidate(pronunciationTodayCountProvider);
         },
         l10n: l10n,
