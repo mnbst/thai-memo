@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -715,12 +714,15 @@ class L10nJa extends L10n {
 
   @override
   String lifetimeMigrationCancelNote(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android':
-          '移行後、月額の自動更新はお客様ご自身で停止してください（Google Playの定期購入の設定）。停止しないと月額の請求が続きます。',
-      'other':
-          '移行後、月額の自動更新はお客様ご自身で停止してください（App Storeのアカウント設定）。停止しないと月額の請求が続きます。',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android':
+            '移行後、月額の自動更新はお客様ご自身で停止してください（Google Playの定期購入の設定）。停止しないと月額の請求が続きます。',
+        'other':
+            '移行後、月額の自動更新はお客様ご自身で停止してください（App Storeのアカウント設定）。停止しないと月額の請求が続きます。',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1036,21 +1038,29 @@ class L10nJa extends L10n {
 
   @override
   String paywallMonthlyToLifetimeNote(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android':
-          '買い切りの購入後も、現在のサブスクリプションは自動では解約されません。Google Playの定期購入の設定から解約してください。',
-      'other':
-          '買い切りの購入後も、現在のサブスクリプションは自動では解約されません。App Storeのアカウント設定から解約してください。',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android':
+            '買い切りの購入後も、現在のサブスクリプションは自動では解約されません。Google Playの定期購入の設定から解約してください。',
+        'other':
+            '買い切りの購入後も、現在のサブスクリプションは自動では解約されません。App Storeのアカウント設定から解約してください。',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String paywallLegal(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android': 'サブスクリプションは自動更新です。次の更新日の前までにキャンセルしない限り、同じ料金で自動的に更新されます。管理・キャンセルはGoogle Playの定期購入の設定から行えます。',
-      'other': 'サブスクリプションは自動更新です。期間終了24時間前までにキャンセルできます。更新料金は終了24時間以内に請求され、管理・キャンセルはApp Storeのアカウント設定から行えます。',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android':
+            'サブスクリプションは自動更新です。次の更新日の前までにキャンセルしない限り、同じ料金で自動的に更新されます。管理・キャンセルはGoogle Playの定期購入の設定から行えます。',
+        'other':
+            'サブスクリプションは自動更新です。期間終了24時間前までにキャンセルできます。更新料金は終了24時間以内に請求され、管理・キャンセルはApp Storeのアカウント設定から行えます。',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1096,19 +1106,25 @@ class L10nJa extends L10n {
 
   @override
   String paywallChangeToYearlyNote(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android': 'すぐに年額プランへ切り替わり、年額の料金が請求されます。月額の残り期間ぶんは、年額プランの期間に上乗せされます。',
-      'other': 'すぐに年額プランへ切り替わります。月額の残り期間の料金は、Appleが日割りで返金します。',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android': 'すぐに年額プランへ切り替わり、年額の料金が請求されます。月額の残り期間ぶんは、年額プランの期間に上乗せされます。',
+        'other': 'すぐに年額プランへ切り替わります。月額の残り期間の料金は、Appleが日割りで返金します。',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String paywallChangeToMonthlyNote(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android': 'すぐに月額プランへ切り替わります。お支払い済みの年額の期間が終わるまでは請求されず、そのあと月額で更新されます。',
-      'other': '今の年額プランの期限が来たら、月額プランへ切り替わります。それまでは年額プランのままご利用いただけます。',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android': 'すぐに月額プランへ切り替わります。お支払い済みの年額の期間が終わるまでは請求されず、そのあと月額で更新されます。',
+        'other': '今の年額プランの期限が来たら、月額プランへ切り替わります。それまでは年額プランのままご利用いただけます。',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1488,10 +1504,14 @@ class L10nJa extends L10n {
 
   @override
   String pronunciationSpeechNoAssetHow(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android': '下のボタンからタイ語の音声認識をダウンロードすると使えるようになります。',
-      'other': '「設定」→「一般」→「キーボード」でタイ語のキーボードを追加し、同じ画面の一番下にある「音声入力」をオンにすると使えるようになります。オンにしたら Wi‑Fi につないで数分待ってから、もう一度録音してください。',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android': '下のボタンからタイ語の音声認識をダウンロードすると使えるようになります。',
+        'other':
+            '「設定」→「一般」→「キーボード」でタイ語のキーボードを追加し、同じ画面の一番下にある「音声入力」をオンにすると使えるようになります。オンにしたら Wi‑Fi につないで数分待ってから、もう一度録音してください。',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1579,10 +1599,7 @@ class L10nJa extends L10n {
 
   @override
   String pronunciationSegmentUnaspirated(
-    String word,
-    String label,
-    String aspirated,
-  ) {
+      String word, String label, String aspirated) {
     return '「$word」の $label は息を出さずに出す。息が漏れると $aspirated に聞こえる';
   }
 
@@ -1741,10 +1758,13 @@ class L10nJa extends L10n {
 
   @override
   String errStoreUnavailable(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android': 'Google Playに接続できませんでした',
-      'other': 'App Storeに接続できませんでした',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android': 'Google Playに接続できませんでした',
+        'other': 'App Storeに接続できませんでした',
+      },
+    );
     return '$_temp0';
   }
 

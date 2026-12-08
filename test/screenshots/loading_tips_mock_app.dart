@@ -167,6 +167,13 @@ class _ScreenState extends State<_Screen> {
           ),
           child: Text('Tips を全件並べる（${LoadingTips.count}件）'),
         ),
+        const SizedBox(height: 12),
+        OutlinedButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const _ChangedTips()),
+          ),
+          child: const Text('X のリプライから足した・直した Tips（6件）'),
+        ),
       ],
     );
   }
@@ -197,6 +204,50 @@ class _AllTips extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// X のリプライから足した4件と、追記した2件だけを並べる（見出しで探す）。
+class _ChangedTips extends StatelessWidget {
+  const _ChangedTips();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final theme = Theme.of(context);
+    final picked = <(String, String)>[
+      ('追加', l10n.loadTip_diaoSuay_head),
+      ('追加', l10n.loadTip_mot_head),
+      ('追加', l10n.loadTip_maiAo_head),
+      ('追加', l10n.loadTip_khaoTone_head),
+      ('追記', l10n.loadTip_farang_head),
+      ('追記', l10n.loadTip_thaiDigits_head),
+    ];
+    final all = [
+      for (var i = 0; i < LoadingTips.count; i++) LoadingTips.at(l10n, i),
+    ];
+    return Scaffold(
+      appBar: AppBar(title: const Text('足した・直した Tips')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(32, 16, 32, 32),
+        children: [
+          for (final (label, head) in picked)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: theme.textTheme.labelSmall),
+                  const SizedBox(height: 4),
+                  LoadingTipPreview(
+                    tip: all.firstWhere((t) => t.head == head),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }
