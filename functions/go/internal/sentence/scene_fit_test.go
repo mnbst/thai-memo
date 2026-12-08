@@ -5,6 +5,10 @@ import (
 	"errors"
 	"math/rand"
 	"testing"
+
+	"cloud.google.com/go/firestore"
+
+	"github.com/mnbst/thai-memo/functions/go/internal/uvm"
 )
 
 // fakeCandidates は語ごとに固定の候補を返す SceneMatcher / SceneCandidates。
@@ -86,6 +90,7 @@ func TestAssignScenesFit(t *testing.T) {
 		"shop_389": 0.06, "shop_260": 0.91, "shop_391": 0.40, "ob_39": 0.07,
 	}}}
 	got := s.assignScenes(context.Background(), []string{"แว่น", "บุก", "ไม่มี"}, TopicChoice{Topic: Topics[5]}, Media[0].Name)
+	s.ScoreScenes(context.Background(), got)
 	if got[0].ShotID != "shop_260" {
 		t.Errorf("แว่น: 点の高い shop_260 のはず: %+v", got[0])
 	}
@@ -98,6 +103,7 @@ func TestAssignScenesFit(t *testing.T) {
 
 	s.Fit = fakeFitter{err: errors.New("down")}
 	got = s.assignScenes(context.Background(), []string{"แว่น"}, TopicChoice{Topic: Topics[5]}, Media[0].Name)
+	s.ScoreScenes(context.Background(), got)
 	if got[0].ShotID != "shop_389" {
 		t.Errorf("採点に失敗したら1つ目の候補: %+v", got[0])
 	}
@@ -127,10 +133,12 @@ func TestAssignScenesFitSkipsWrittenMedium(t *testing.T) {
 	}}}
 	written := Media[1].Name
 	got := s.assignScenes(context.Background(), []string{"แว่น"}, TopicChoice{Topic: Topics[5]}, written)
+	s.ScoreScenes(context.Background(), got)
 	if calls != 0 || got[0].ShotID != "" || got[0].Medium != written {
 		t.Errorf("媒体の例文の回は採点しない: calls=%d %+v", calls, got[0])
 	}
 	got = s.assignScenes(context.Background(), []string{"บุก"}, TopicChoice{Topic: Topics[15]}, written)
+	s.ScoreScenes(context.Background(), got)
 	if calls != 1 || got[0].ShotID != "ob_39" {
 		t.Errorf("BL は採点する: calls=%d %+v", calls, got[0])
 	}
@@ -145,3 +153,43 @@ type zeroSource struct{}
 
 func (zeroSource) Int63() int64 { return 0 }
 func (zeroSource) Seed(int64)   {}
+
+// scoringSelector は batchSelector の語に採点前の候補を付け、ScoreScenes に来た語を記録する。
+type scoringSelector struct {
+	batchSelector
+	scored []string
+}
+
+func (s *scoringSelector) SelectTargetWords(
+	ctx context.Context, db *firestore.Client, fr uvm.FreqRank,
+	uid string, params map[string]any, maxVocab *int, count int, premium bool, vocab *int, tested int,
+) ([]TargetWord, error) {
+	out, err := s.batchSelector.SelectTargetWords(ctx, db, fr, uid, params, maxVocab, count, premium, vocab, tested)
+	for i := range out {
+		out[i].Matched = true
+		out[i].sceneCands = []ScenePick{{Topic: out[i].Topic, ShotID: "shot_" + out[i].Word}}
+	}
+	return out, err
+}
+
+func (s *scoringSelector) ScoreScenes(_ context.Context, tws []TargetWord) {
+	for i := range tws {
+		s.scored = append(s.scored, tws[i].Word)
+		tws[i].ShotID = tws[i].sceneCands[0].ShotID
+	}
+}
+
+// 在庫から出した語は場面を採点しない。LLM で作る語だけ採点し、決めたショットで作る。
+func TestProduceScoresScenesOnlyForLLM(t *testing.T) {
+	sel := &scoringSelector{}
+	svc := &batchService{}
+	p := &Producer{Selector: sel, Service: svc, Corpus: &batchBank{hits: map[string]bool{"w1": true, "w2": true}}}
+
+	got, err := p.ProduceBatch(context.Background(), nil, nil, batchRequest(false, true, 1), 3)
+	if err != nil || len(got) != 3 {
+		t.Fatalf("got %d err %v", len(got), err)
+	}
+	if len(sel.scored) != 1 || sel.scored[0] != "w3" {
+		t.Errorf("採点した語 %v, want [w3]", sel.scored)
+	}
+}
