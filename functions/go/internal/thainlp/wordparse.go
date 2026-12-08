@@ -220,6 +220,17 @@ var sylPhoneRewrite = map[string]map[string]string{
 	"ฆาต": {"khaat2'ka1": "khaat2'ta1"}, // khâat-tà（ฆาตกร 殺人者）
 }
 
+// reShortESyl は声調記号で ็ が省かれた เ-C + 鼻音の末子音（ง・น・ม）の音節。
+// 綴りの決まりで ็ と声調記号は並べないため、เก่ง・เส้น・เจ๋ง・เน้น は短母音でも
+// 長母音の เ- と同じ形になる。tltk の統計は語によって長母音の候補を選んでしまう
+// （เส้น→sêen・เด่น→dèen・เจ๋ง→jěeng）。syllables_th.txt のこの形 50 語余りで、
+// 長母音に読むのが正しいものは無かった（2026-12-08）。ก・ด・ท 等で終わる音節は
+// เค้ก（khéek）のような長母音の外来語があるので対象にしない。
+var reShortESyl = regexp.MustCompile(`^เ[ก-ฮ][รลว]?[่้๊๋][งนม]$`)
+
+// reLongENasal は reShortESyl の音節に選ばれた長母音の音素列（ceeN4 等）。
+var reLongENasal = regexp.MustCompile(`^([^e']+)ee([Nnm][0-4])$`)
+
 var reQuote = regexp.MustCompile(`'`)
 
 // selectPhones は SelectPhones:558。音節ごとに最尤の音素列を選ぶ。
@@ -260,6 +271,9 @@ func selectPhones(s *phoneStats, pronun map[string][]string, slst []string) stri
 	for i, syl := range slst {
 		if fix, ok := sylPhoneRewrite[syl][out[i]]; ok {
 			out[i] = fix
+		}
+		if reShortESyl.MatchString(syl) {
+			out[i] = reLongENasal.ReplaceAllString(out[i], "${1}e${2}")
 		}
 	}
 	for i := 0; i < len(slst)-1; i++ {
@@ -499,6 +513,7 @@ func wordParse(sylLst []string, pronun map[string][]string) (string, error) {
 	for _, wx := range words {
 		outp = append(outp, selectPhones(ps, pronun, strings.Split(wx, sylSep)))
 	}
+	words, outp = mergeStrayFinals(words, outp)
 	words, outp = splitYamokCompounds(words, outp)
 
 	outx := strings.Join(words, wordSep)
@@ -557,4 +572,87 @@ func isNounAdjCompound(syls []string) bool {
 	}
 	lp, err := POSJapanese(last)
 	return err == nil && lp == "形容詞"
+}
+
+// reStrayFinal は子音字1つ（後ろに ์ で黙字にした子音が続いてもよい）だけの音節。
+// 辞書に無い外来語（ทิป・ลีค・แคช・สคริปต์）を区切ると、語末の子音が独立した
+// 音節になり、子音字の名前と同じ「子音＋ɔɔ」で読まれる（ทิป→thí-pɔɔ）。
+// อ は母音字にもなる（ฮอล์・มอร์）ので含めない。
+var reStrayFinal = regexp.MustCompile(`^([ก-ฬฮ])(?:[ก-ฬฮ]+์)?$`)
+
+// reOpenPhone は末子音の無い1音節の音素列（声調番号の直前が母音）。
+var reOpenPhone = regexp.MustCompile(`^([^'~|]*[aeiouUxO@])([0-4])$`)
+
+// strayFinalCode は末子音として読んだときの音素（tltk の表記）。
+var strayFinalCode = func() map[rune]string {
+	m := map[rune]string{}
+	for code, cs := range map[string]string{
+		"k": "กขฃคฅฆ", "N": "ง", "t": "จฉชซฌฎฏฐฑฒดตถทธศษส",
+		"n": "ญณนรลฬ", "p": "บปผฝพฟภ", "m": "ม", "j": "ย", "w": "ว",
+	} {
+		for _, r := range cs {
+			m[r] = code
+		}
+	}
+	return m
+}()
+
+// mergeStrayFinals は reStrayFinal の音節を前の開音節の末子音にまとめる
+// （ทิ+ป→thíp・ลี+ค→líik・ทรอ+ย→thrɔɔi）。前の音節が語をまたいでいてもまとめる
+// （分かち書きが ชิ|ค と切ることがある）。p・t・k で終わる音節は、外来語の実際の
+// 発音に合わせて高声にする（ลีค líik・โฮป hóop）。前の音節に ่ ้ があればその声調を残す。
+// 鼻音・半母音で終わる音節は前の音節の声調のまま。
+func mergeStrayFinals(words, phones []string) ([]string, []string) {
+	type syl struct {
+		th, ph string
+		word   int
+	}
+	var all []syl
+	for i := range words {
+		ts, ps := strings.Split(words[i], sylSep), strings.Split(phones[i], sylSep)
+		if len(ts) != len(ps) {
+			return words, phones
+		}
+		for j := range ts {
+			all = append(all, syl{ts[j], ps[j], i})
+		}
+	}
+	merged := false
+	for k := 1; k < len(all); k++ {
+		m := reStrayFinal.FindStringSubmatch(all[k].th)
+		// 語の途中の子音1字（บริษัท の บ = bɔɔ）は本当に音節なので、語の最後に限る
+		last := k == len(all)-1 || all[k+1].word != all[k].word
+		if m == nil || !last || !strings.HasSuffix(all[k].ph, "OO0") {
+			continue
+		}
+		prev := &all[k-1]
+		pm := reOpenPhone.FindStringSubmatch(prev.ph)
+		// เ-ย は母音（เลย ləəi）なので、เ の音節に ย をつけない
+		if pm == nil || strings.ContainsAny(prev.th, "ะำ") || m[1] == "ย" && strings.HasPrefix(prev.th, "เ") {
+			continue
+		}
+		code := strayFinalCode[[]rune(m[1])[0]]
+		tone := pm[2]
+		if strings.ContainsAny(code, "ptk") && !strings.ContainsAny(prev.th, "่้") {
+			tone = "3"
+		}
+		prev.th += all[k].th
+		prev.ph = pm[1] + code + tone
+		all = append(all[:k], all[k+1:]...)
+		k--
+		merged = true
+	}
+	if !merged {
+		return words, phones
+	}
+	var ws, ps []string
+	for k, x := range all {
+		if k == 0 || x.word != all[k-1].word {
+			ws, ps = append(ws, x.th), append(ps, x.ph)
+			continue
+		}
+		ws[len(ws)-1] += sylSep + x.th
+		ps[len(ps)-1] += sylSep + x.ph
+	}
+	return ws, ps
 }
