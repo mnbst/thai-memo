@@ -2955,6 +2955,132 @@ class L10nKo extends L10n {
   String get loadTip_khaoTone_point => 'SNS에서는 소리대로 เค้า라고 쓰기도';
 
   @override
+  String get loadTip_leiSo_head => '\'비가 와서 안 가\'는 \'나 그래서 안 가\'';
+
+  @override
+  String get loadTip_leiSo_thai =>
+      'ฝนตก ผมเลยไม่ไป fǒn tòk phǒm ləəi mâi pai\n＝ 비가 와서 나는 안 가';
+
+  @override
+  String get loadTip_leiSo_point => '\'그래서\'의 เลย는 주어 뒤, 동사 앞';
+
+  @override
+  String get loadTip_daiLeei_head => '부탁받았을 때 \'물론이지!\'';
+
+  @override
+  String get loadTip_daiLeei_thai => 'ได้เลย dâai ləəi ＝ 물론! 얼마든지!';
+
+  @override
+  String get loadTip_daiLeei_point => 'ได้ 만으로는 \'그래\'. เลย를 붙이면 흔쾌히';
+
+  @override
+  String get loadTip_leiInvite_head => '\'어서 ~해\'는 동사＋เลย';
+
+  @override
+  String get loadTip_leiInvite_thai =>
+      'กินเลย kin ləəi ＝ 어서 먹어\nนั่งเลย nâng ləəi ＝ 어서 앉아';
+
+  @override
+  String get loadTip_leiInvite_point => '\'사양하지 마\'라는 느낌';
+
+  @override
+  String get loadTip_leiPass_head => '택시에서 \'지나쳤어요!\'';
+
+  @override
+  String get loadTip_leiPass_thai => 'เลยแล้ว ləəi lɛ́ɛw ＝ 벌써 지났어요';
+
+  @override
+  String get loadTip_leiPass_point => '동사 เลย는 \'지나치다\'';
+
+  @override
+  String get loadTip_leiTaamLeei_head => '\'뭐, 어때\'라는 태국어';
+
+  @override
+  String get loadTip_leiTaamLeei_thai => 'เลยตามเลย ləəi taam ləəi ＝ 흘러가는 대로';
+
+  @override
+  String get loadTip_leiTaamLeei_point => '계획이 어긋나도 그대로 가자는 말';
+
+  @override
+  String get loadTip_meToo_head => '\'나도 갈래\'는 두 가지';
+
+  @override
+  String get loadTip_meToo_thai =>
+      'ผมก็ไป phǒm kɔ̂ɔ pai\nผมไปด้วย phǒm pai dûai';
+
+  @override
+  String get loadTip_meToo_point => 'ก็는 주어 뒤, ด้วย는 문장 끝';
+
+  @override
+  String get loadTip_korDai_head => 'ก็가 붙으면 \'좋아\'가 \'뭐, 그러든가\'';
+
+  @override
+  String get loadTip_korDai_thai =>
+      'ได้เลย dâai ləəi ＝ 물론!\nก็ได้ kɔ̂ɔ dâai ＝ 뭐, 그래';
+
+  @override
+  String get loadTip_korDai_point => 'ก็ได้는 마지못해 하는 대답';
+
+  @override
+  String get loadTip_duayWith_head => 'ด้วย는 \'함께\'도 \'~로\'도';
+
+  @override
+  String get loadTip_duayWith_thai =>
+      'ไปด้วยกัน pai dûai kan ＝ 같이 가자\nกินด้วยมือ kin dûai mʉʉ ＝ 손으로 먹다';
+
+  @override
+  String get loadTip_duayWith_point => '명사 앞에 오면 도구・수단';
+
+  @override
+  String get loadTip_duayPlease_head => '\'도와주세요!\'는 ช่วยด้วย';
+
+  @override
+  String get loadTip_duayPlease_thai => 'ช่วยด้วย chûai dûai ＝ 도와주세요!';
+
+  @override
+  String get loadTip_duayPlease_point => '문장 끝 ด้วย는 \'부탁해요\'의 느낌';
+
+  @override
+  String get loadTip_thaaKor_head => '\'만약 ~하면\'은 ถ้า … ก็ …';
+
+  @override
+  String get loadTip_thaaKor_thai =>
+      'ถ้าฝนตก ก็ไม่ไป thâa fǒn tòk kɔ̂ɔ mâi pai\n＝ 비가 오면 안 가';
+
+  @override
+  String get loadTip_thaaKor_point => 'ก็는 생략해도 통한다';
+
+  @override
+  String get loadTip_korExcuse_head => '변명할 때 \'그치만~\'은 문장 앞 ก็';
+
+  @override
+  String get loadTip_korExcuse_thai =>
+      'ก็ไม่รู้นี่ kɔ̂ɔ mâi rúu nîi ＝ 그치만 몰랐는걸';
+
+  @override
+  String get loadTip_korExcuse_point => '회화에서 자주 쓰는 가벼운 말대꾸';
+
+  @override
+  String get loadTip_hai_head => 'ให้는 \'주다\'도 \'~하게 하다\'도';
+
+  @override
+  String get loadTip_hai_thai =>
+      'ให้ของขวัญ hâi khɔ̌ɔng-khwǎn ＝ 선물을 주다\nซื้อให้แม่ sʉ́ʉ hâi mɛ̂ɛ ＝ 엄마에게 사 주다';
+
+  @override
+  String get loadTip_hai_point => '동사 뒤에 오면 \'~해 주다\'';
+
+  @override
+  String get loadTip_laewKan_head => '\'그럼 ~로 하자\'는 문장 끝 แล้วกัน';
+
+  @override
+  String get loadTip_laewKan_thai =>
+      'เอาอันนี้แล้วกัน ao an-níi lɛ́ɛw kan ＝ 그럼 이걸로 할게';
+
+  @override
+  String get loadTip_laewKan_point => '망설이다가 정할 때 쓰는 말';
+
+  @override
   String tipWordExample(String thai, String reading, String meaning) {
     return '$thai($reading=$meaning)';
   }

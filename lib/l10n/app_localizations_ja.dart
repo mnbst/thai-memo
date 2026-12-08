@@ -2312,8 +2312,7 @@ class L10nJa extends L10n {
   String get loadTip_cluster_thai => 'ปลา plaa 魚\nกรุง krung 都\nขวา khwǎa 右';
 
   @override
-  String get loadTip_cluster_point =>
-      '「プ・ラー」と分けず「プラー」と一息で。\n会話ではよく後ろが落ちて「パー」に聞こえます。';
+  String get loadTip_cluster_point => '「プ・ラー」と分けず「プラー」と一息で。';
 
   @override
   String get loadTip_ueaVowel_head => '日本人が一番苦手なタイ語の母音、เอือ ʉa';
@@ -3043,6 +3042,142 @@ class L10nJa extends L10n {
   @override
   String get loadTip_khaoTone_point =>
       '会話ではたいてい高い声で言い、SNS では音のとおり เค้า と書くこともあります。';
+
+  @override
+  String get loadTip_leiSo_head => '「雨なので行かない」は、タイ語だと「私 だから 行かない」';
+
+  @override
+  String get loadTip_leiSo_thai =>
+      'ฝนตก ผมเลยไม่ไป\nfǒn tòk phǒm ləəi mâi pai\n雨 降る 私 だから 行かない\n＝雨なので、私は行かない';
+
+  @override
+  String get loadTip_leiSo_point =>
+      '「だから」の เลย ləəi は主語の後ろ、動詞の前。\n主語を省くなら ก็เลย kɔ̂ɔ ləəi（だから）：ฝนตก ก็เลยไม่ไป fǒn tòk kɔ̂ɔ ləəi mâi pai\n結果を先に言うなら เพราะ phrɔ́（なぜなら）：ไม่ไปเพราะฝนตก mâi pai phrɔ́ fǒn tòk';
+
+  @override
+  String get loadTip_daiLeei_head => '頼まれたときの「いいよ！」は ได้เลย dâai ləəi';
+
+  @override
+  String get loadTip_daiLeei_thai =>
+      'ได้ไหม dâai mǎi＝いい？\nได้เลย dâai ləəi＝もちろん！どうぞ！';
+
+  @override
+  String get loadTip_daiLeei_point =>
+      'ได้ dâai だけでも「いいよ」。เลย ləəi を付けると「遠慮しないで」と気持ちよく引き受ける感じになります。';
+
+  @override
+  String get loadTip_leiInvite_head => '「どうぞどうぞ」は動詞＋เลย ləəi';
+
+  @override
+  String get loadTip_leiInvite_thai =>
+      'กินเลย kin ləəi＝どうぞ食べて\nนั่งเลย nâng ləəi＝どうぞ座って\nเอาเลย ao ləəi＝それでいこう！';
+
+  @override
+  String get loadTip_leiInvite_point => '「待たなくていいよ、遠慮しないで」の気持ちが乗ります。';
+
+  @override
+  String get loadTip_leiPass_head => 'タクシーで「行き過ぎた！」は เลย ləəi';
+
+  @override
+  String get loadTip_leiPass_thai =>
+      'เลยแล้ว ləəi lɛ́ɛw＝もう過ぎちゃった\nเลยไปอีกนิด ləəi pai ìik nít＝もうちょっと先まで';
+
+  @override
+  String get loadTip_leiPass_point =>
+      '動詞の เลย ləəi は「通り過ぎる」。「だから」の เลย と同じ語です。';
+
+  @override
+  String get loadTip_leiTaamLeei_head => 'タイ人がよく言う「まあ、いっか」';
+
+  @override
+  String get loadTip_leiTaamLeei_thai =>
+      'เลยตามเลย\nləəi taam ləəi\n過ぎる に従う 過ぎる\n＝成り行きに任せよう';
+
+  @override
+  String get loadTip_leiTaamLeei_point =>
+      '予定がずれても「もうこのままでいいや」と流す言葉。ไม่เป็นไร mâi pen rai に近い感覚です。';
+
+  @override
+  String get loadTip_meToo_head => '「私も行く」は、ก็ を前に置くか ด้วย を後ろに置くか';
+
+  @override
+  String get loadTip_meToo_thai =>
+      'ผมก็ไป phǒm kɔ̂ɔ pai＝私も行く\nผมไปด้วย phǒm pai dûai＝私も（一緒に）行く';
+
+  @override
+  String get loadTip_meToo_point =>
+      'ก็ kɔ̂ɔ は主語の後ろで「私も同じく」、ด้วย dûai は文の最後で「私も一緒に」の感じです。';
+
+  @override
+  String get loadTip_korDai_head => 'ก็ が付くと「いいよ」が「まあいいけど」になる';
+
+  @override
+  String get loadTip_korDai_thai =>
+      'ได้เลย dâai ləəi＝もちろん！\nก็ได้ kɔ̂ɔ dâai＝まあ、いいよ';
+
+  @override
+  String get loadTip_korDai_point =>
+      'ก็ได้ kɔ̂ɔ dâai は気が進まないときの「いいよ」。笑顔で引き受けるなら ได้เลย dâai ləəi。';
+
+  @override
+  String get loadTip_duayWith_head => 'ด้วย dûai は「一緒に」にも「〜を使って」にもなる';
+
+  @override
+  String get loadTip_duayWith_thai =>
+      'ไปด้วยกัน pai dûai kan＝一緒に行こう\nกินด้วยมือ kin dûai mʉʉ＝手で食べる';
+
+  @override
+  String get loadTip_duayWith_point => 'กัน kan と組むと「一緒に」、名詞の前に置くと道具や手段を表します。';
+
+  @override
+  String get loadTip_duayPlease_head => '「助けて！」は ช่วยด้วย chûai dûai';
+
+  @override
+  String get loadTip_duayPlease_thai =>
+      'ช่วยด้วย chûai dûai＝助けて！\nเก็บเงินด้วย kèp ngən dûai＝お会計お願いします';
+
+  @override
+  String get loadTip_duayPlease_point => '文末の ด้วย dûai は「お願い」の気持ちを足します。';
+
+  @override
+  String get loadTip_thaaKor_head => '「もし〜なら」は、ถ้า と ก็ で挟む';
+
+  @override
+  String get loadTip_thaaKor_thai =>
+      'ถ้าฝนตก ก็ไม่ไป\nthâa fǒn tòk kɔ̂ɔ mâi pai\nもし 雨 降る なら 行かない\n＝もし雨なら行かない';
+
+  @override
+  String get loadTip_thaaKor_point => 'ก็ kɔ̂ɔ は省いても通じます。';
+
+  @override
+  String get loadTip_korExcuse_head => '言い訳の「だって〜」は文頭の ก็';
+
+  @override
+  String get loadTip_korExcuse_thai =>
+      'ก็ไม่รู้นี่\nkɔ̂ɔ mâi rúu nîi\n＝だって知らなかったんだもん';
+
+  @override
+  String get loadTip_korExcuse_point => '会話でよく出る、軽い言い返しです。';
+
+  @override
+  String get loadTip_hai_head => 'ให้ hâi は「あげる」「〜させる」「〜してあげる」';
+
+  @override
+  String get loadTip_hai_thai =>
+      'ให้ของขวัญ hâi khɔ̌ɔng-khwǎn＝プレゼントをあげる\nให้เขาไป hâi khǎw pai＝彼を行かせる\nซื้อให้แม่ sʉ́ʉ hâi mɛ̂ɛ＝母に買ってあげる';
+
+  @override
+  String get loadTip_hai_point => '物の前なら「あげる」、人＋動詞の前なら「〜させる」、動詞の後ろなら「〜してあげる」。';
+
+  @override
+  String get loadTip_laewKan_head => '「じゃあ〜にしよう」は文末に แล้วกัน lɛ́ɛw kan';
+
+  @override
+  String get loadTip_laewKan_thai =>
+      'เอาอันนี้แล้วกัน ao an-níi lɛ́ɛw kan＝じゃあ、これにしよう\nไปแล้วกัน pai lɛ́ɛw kan＝（迷ったけど）行くことにするよ';
+
+  @override
+  String get loadTip_laewKan_point => '迷ったり話し合ったりした末に、決めるときの一言です。';
 
   @override
   String tipWordExample(String thai, String reading, String meaning) {

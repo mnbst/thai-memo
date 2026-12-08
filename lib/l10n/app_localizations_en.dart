@@ -2465,7 +2465,7 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_cluster_point =>
-      'Say \"plaa\" in one smooth syllable, not \"puh-laa.\" In casual speech, the second consonant often disappears, so it may sound like \"paa.\"';
+      'Say \"plaa\" in one smooth syllable, not \"puh-laa.\"';
 
   @override
   String get loadTip_ueaVowel_head =>
@@ -3271,6 +3271,157 @@ class L10nEn extends L10n {
   @override
   String get loadTip_khaoTone_point =>
       'In conversation it\'s usually said with a high tone, and on social media people sometimes spell it เค้า to match.';
+
+  @override
+  String get loadTip_leiSo_head =>
+      '\"It\'s raining, so I\'m not going\" in Thai is \"I so not go\"';
+
+  @override
+  String get loadTip_leiSo_thai =>
+      'ฝนตก ผมเลยไม่ไป\nfǒn tòk phǒm ləəi mâi pai\nrain fall I so not go\n＝It\'s raining, so I\'m not going';
+
+  @override
+  String get loadTip_leiSo_point =>
+      'เลย ləəi meaning \"so\" goes after the subject, before the verb.\nWithout a subject, use ก็เลย kɔ̂ɔ ləəi (so): ฝนตก ก็เลยไม่ไป fǒn tòk kɔ̂ɔ ləəi mâi pai\nTo give the result first, use เพราะ phrɔ́ (because): ไม่ไปเพราะฝนตก mâi pai phrɔ́ fǒn tòk';
+
+  @override
+  String get loadTip_daiLeei_head =>
+      '\"Sure!\" when someone asks a favor: ได้เลย dâai ləəi';
+
+  @override
+  String get loadTip_daiLeei_thai =>
+      'ได้ไหม dâai mǎi＝Is it OK?\nได้เลย dâai ləəi＝Sure! Go ahead!';
+
+  @override
+  String get loadTip_daiLeei_point =>
+      'ได้ dâai alone means \"OK.\" Adding เลย ləəi makes it a warm \"of course, no problem.\"';
+
+  @override
+  String get loadTip_leiInvite_head => '\"Go ahead\" is verb＋เลย ləəi';
+
+  @override
+  String get loadTip_leiInvite_thai =>
+      'กินเลย kin ləəi＝Go ahead and eat\nนั่งเลย nâng ləəi＝Please, have a seat\nเอาเลย ao ləəi＝Let\'s go with that!';
+
+  @override
+  String get loadTip_leiInvite_point =>
+      'It adds \"don\'t wait, don\'t hold back.\"';
+
+  @override
+  String get loadTip_leiPass_head => '\"We passed it!\" in a taxi is เลย ləəi';
+
+  @override
+  String get loadTip_leiPass_thai =>
+      'เลยแล้ว ləəi lɛ́ɛw＝We already passed it\nเลยไปอีกนิด ləəi pai ìik nít＝A little further, please';
+
+  @override
+  String get loadTip_leiPass_point =>
+      'As a verb, เลย ləəi means \"to go past.\" It\'s the same word as เลย meaning \"so.\"';
+
+  @override
+  String get loadTip_leiTaamLeei_head =>
+      'A Thai way to say \"Oh well, let\'s go with it\"';
+
+  @override
+  String get loadTip_leiTaamLeei_thai =>
+      'เลยตามเลย\nləəi taam ləəi\npast follow past\n＝Let it be, go with the flow';
+
+  @override
+  String get loadTip_leiTaamLeei_point =>
+      'Said when plans slip and you decide to roll with it. It\'s close in spirit to ไม่เป็นไร mâi pen rai.';
+
+  @override
+  String get loadTip_meToo_head =>
+      '\"I\'m going too\": ก็ after the subject, or ด้วย at the end';
+
+  @override
+  String get loadTip_meToo_thai =>
+      'ผมก็ไป phǒm kɔ̂ɔ pai＝I\'m going too\nผมไปด้วย phǒm pai dûai＝I\'m going (with you) too';
+
+  @override
+  String get loadTip_meToo_point =>
+      'ก็ kɔ̂ɔ goes after the subject and means \"me as well\"; ด้วย dûai goes at the end and means \"me along with you.\"';
+
+  @override
+  String get loadTip_korDai_head =>
+      'Add ก็ and \"OK\" turns into \"I guess so\"';
+
+  @override
+  String get loadTip_korDai_thai =>
+      'ได้เลย dâai ləəi＝Of course!\nก็ได้ kɔ̂ɔ dâai＝Well, OK';
+
+  @override
+  String get loadTip_korDai_point =>
+      'ก็ได้ kɔ̂ɔ dâai is a reluctant \"fine.\" To agree happily, say ได้เลย dâai ləəi.';
+
+  @override
+  String get loadTip_duayWith_head =>
+      'ด้วย dûai means \"together\" and \"with (a tool)\"';
+
+  @override
+  String get loadTip_duayWith_thai =>
+      'ไปด้วยกัน pai dûai kan＝Let\'s go together\nกินด้วยมือ kin dûai mʉʉ＝eat with your hands';
+
+  @override
+  String get loadTip_duayWith_point =>
+      'With กัน kan it means \"together\"; before a noun it shows the tool or means.';
+
+  @override
+  String get loadTip_duayPlease_head => '\"Help!\" is ช่วยด้วย chûai dûai';
+
+  @override
+  String get loadTip_duayPlease_thai =>
+      'ช่วยด้วย chûai dûai＝Help!\nเก็บเงินด้วย kèp ngən dûai＝Check, please';
+
+  @override
+  String get loadTip_duayPlease_point =>
+      'ด้วย dûai at the end of a request adds a sense of \"please.\"';
+
+  @override
+  String get loadTip_thaaKor_head => '\"If ..., then ...\" is ถ้า ... ก็ ...';
+
+  @override
+  String get loadTip_thaaKor_thai =>
+      'ถ้าฝนตก ก็ไม่ไป\nthâa fǒn tòk kɔ̂ɔ mâi pai\nif rain fall then not go\n＝If it rains, I won\'t go';
+
+  @override
+  String get loadTip_thaaKor_point =>
+      'You can drop ก็ kɔ̂ɔ and still be understood.';
+
+  @override
+  String get loadTip_korExcuse_head => '\"But I...!\" excuses start with ก็';
+
+  @override
+  String get loadTip_korExcuse_thai =>
+      'ก็ไม่รู้นี่\nkɔ̂ɔ mâi rúu nîi\n＝Well, I didn\'t know!';
+
+  @override
+  String get loadTip_korExcuse_point =>
+      'A light comeback you\'ll hear often in conversation.';
+
+  @override
+  String get loadTip_hai_head =>
+      'ให้ hâi means \"give,\" \"let,\" and \"for someone\"';
+
+  @override
+  String get loadTip_hai_thai =>
+      'ให้ของขวัญ hâi khɔ̌ɔng-khwǎn＝give a present\nให้เขาไป hâi khǎw pai＝let him go\nซื้อให้แม่ sʉ́ʉ hâi mɛ̂ɛ＝buy it for Mom';
+
+  @override
+  String get loadTip_hai_point =>
+      'Before a thing, it means \"give\"; before a person＋verb, \"let\" or \"have someone do\"; after a verb, \"do it for someone.\"';
+
+  @override
+  String get loadTip_laewKan_head =>
+      '\"OK, let\'s go with...\" is แล้วกัน lɛ́ɛw kan at the end';
+
+  @override
+  String get loadTip_laewKan_thai =>
+      'เอาอันนี้แล้วกัน ao an-níi lɛ́ɛw kan＝OK, I\'ll take this one\nไปแล้วกัน pai lɛ́ɛw kan＝(after thinking it over) I\'ll go';
+
+  @override
+  String get loadTip_laewKan_point =>
+      'Use it when you settle on something after hesitating or talking it over.';
 
   @override
   String tipWordExample(String thai, String reading, String meaning) {
