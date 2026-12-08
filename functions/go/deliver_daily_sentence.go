@@ -18,6 +18,7 @@ import (
 	"github.com/mnbst/thai-memo/functions/go/internal/dailysentence"
 	"github.com/mnbst/thai-memo/functions/go/internal/fbapp"
 	"github.com/mnbst/thai-memo/functions/go/internal/lang"
+	"github.com/mnbst/thai-memo/functions/go/internal/llm"
 	"github.com/mnbst/thai-memo/functions/go/internal/premium"
 	"github.com/mnbst/thai-memo/functions/go/internal/sentence"
 	"github.com/mnbst/thai-memo/functions/go/internal/uvm"
@@ -581,6 +582,9 @@ func rollbackUpdate(
 func (d *deliverer) deliverOne(
 	ctx context.Context, uid string, userData map[string]any, now time.Time,
 ) string {
+	// 場面の採点・品質判定（Gemini Decisions）の費用は、このユーザーの分をまとめて1行で出す。
+	ctx, decisions := llm.WithDecisionsTally(ctx)
+	defer decisions.Log()
 	userRef := d.DB.Collection("users").Doc(uid)
 
 	// 候補列挙後に購入検証が完了することがあるため、元のtierに関係なく生成直前に

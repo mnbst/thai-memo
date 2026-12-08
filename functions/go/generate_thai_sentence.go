@@ -78,6 +78,9 @@ func generateThaiSentence(ctx context.Context, req *callable.Request) (any, erro
 	logData["userId"] = uid
 	log.Printf("Request started: %s", logJSON(logData))
 
+	// 場面の採点・品質判定（Gemini Decisions）の費用は、この応答の分をまとめて1行で出す。
+	ctx, decisions := llm.WithDecisionsTally(ctx)
+	defer decisions.Log()
 	result, err := runGenerateThaiSentence(ctx, req.Auth, params, l, logData, start)
 	if err != nil {
 		logData["success"] = false

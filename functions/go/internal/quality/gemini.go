@@ -267,7 +267,7 @@ func (g *Gemini) post(ctx context.Context, req map[string]any, ids []string) (ma
 		if resp.StatusCode != http.StatusOK {
 			return nil, fmt.Errorf("gemini: status %d: %s", resp.StatusCode, strings.TrimSpace(string(raw)))
 		}
-		g.logUsage(raw)
+		g.logUsage(ctx, raw)
 		scores, err := parseGemini(raw, ids)
 		if errors.Is(err, errGeminiMissing) && attempt == 0 {
 			continue
@@ -278,9 +278,10 @@ func (g *Gemini) post(ctx context.Context, req map[string]any, ids []string) (ma
 
 var errGeminiMissing = errors.New("gemini: answer missing")
 
-// logUsage はレスポンスの usage から例文生成と同じ形のコストログを出す。
+// logUsage はレスポンスの usage を ctx の集計先（llm.WithDecisionsTally）へ足す。
+// 集計先が無ければ（cmd/ のツール等）例文生成と同じ形のコストログをそのつど出す。
 // 出力トークンは課金されない（GeminiPricing の gemini-decision-1）。
-func (g *Gemini) logUsage(raw []byte) {
+func (g *Gemini) logUsage(ctx context.Context, raw []byte) {
 	var resp struct {
 		Usage *struct {
 			TotalTokens      int `json:"total_tokens"`
@@ -288,6 +289,9 @@ func (g *Gemini) logUsage(raw []byte) {
 		} `json:"usage"`
 	}
 	if json.Unmarshal(raw, &resp) != nil || resp.Usage == nil {
+		return
+	}
+	if llm.AddDecisions(ctx, g.model(), resp.Usage.TotalInputTokens, resp.Usage.TotalTokens) {
 		return
 	}
 	label := g.Label
