@@ -21,5 +21,5 @@ func newSceneFitter(ctx context.Context) sentence.SceneFitter {
 		log.Printf("sceneFit: disabled (key unavailable): %v", err)
 		return nil
 	}
-	return &themeshots.FitScorer{Asker: &quality.Gemini{APIKey: key}}
+	return &themeshots.FitScorer{Asker: &quality.Gemini{APIKey: key, Label: "decisions-scene"}}
 }

@@ -7,10 +7,13 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"maps"
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/mnbst/thai-memo/functions/go/internal/llm"
 )
 
 // Gemini は Gemini Decisions API（gemini-decision-1）で観点を判定する。
@@ -43,6 +46,9 @@ type Gemini struct {
 	APIKey string
 	// Model が空なら gemini-decision-1。
 	Model string
+	// Label はコストログ（llm.GeminiUsageLog）の tier 欄。空なら "decisions"。
+	// 例文生成の費用の集計（gemini-cost-inspect）に、生成のログと同じ形で入る。
+	Label string
 	// Endpoint と HTTP はテストで差し替える。空なら既定値。
 	Endpoint string
 	HTTP     *http.Client
@@ -261,6 +267,7 @@ func (g *Gemini) post(ctx context.Context, req map[string]any, ids []string) (ma
 		if resp.StatusCode != http.StatusOK {
 			return nil, fmt.Errorf("gemini: status %d: %s", resp.StatusCode, strings.TrimSpace(string(raw)))
 		}
+		g.logUsage(raw)
 		scores, err := parseGemini(raw, ids)
 		if errors.Is(err, errGeminiMissing) && attempt == 0 {
 			continue
@@ -270,6 +277,28 @@ func (g *Gemini) post(ctx context.Context, req map[string]any, ids []string) (ma
 }
 
 var errGeminiMissing = errors.New("gemini: answer missing")
+
+// logUsage はレスポンスの usage から例文生成と同じ形のコストログを出す。
+// 出力トークンは課金されない（GeminiPricing の gemini-decision-1）。
+func (g *Gemini) logUsage(raw []byte) {
+	var resp struct {
+		Usage *struct {
+			TotalTokens      int `json:"total_tokens"`
+			TotalInputTokens int `json:"total_input_tokens"`
+		} `json:"usage"`
+	}
+	if json.Unmarshal(raw, &resp) != nil || resp.Usage == nil {
+		return
+	}
+	label := g.Label
+	if label == "" {
+		label = "decisions"
+	}
+	log.Print(llm.GeminiUsageLog(llm.GeminiUsage{
+		PromptTokenCount: resp.Usage.TotalInputTokens,
+		TotalTokenCount:  resp.Usage.TotalTokens,
+	}, label, g.model()))
+}
 
 func parseGemini(raw []byte, ids []string) (map[string]float64, error) {
 	var resp struct {

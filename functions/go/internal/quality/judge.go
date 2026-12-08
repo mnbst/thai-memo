@@ -354,7 +354,7 @@ func NewJudge(ctx context.Context) (*Judge, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Judge{Gemini: &Gemini{APIKey: key}}, nil
+	return &Judge{Gemini: &Gemini{APIKey: key, Label: "decisions-check"}}, nil
 }
 
 // Judge は例文を判定する。Gemini が nil なら Jev だけで全観点を判定する（テスト・旧来の形）。

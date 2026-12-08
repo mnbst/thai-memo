@@ -17,6 +17,8 @@ var GeminiPricing = map[string]Pricing{
 	"gemini-3.5-flash-lite": {Input: 0.30, Output: 2.50},
 	"gemini-3-flash":        {Input: 0.50, Output: 3.00},
 	"gemini-3.5-flash":      {Input: 1.50, Output: 9.00},
+	// Decisions API（quality.Gemini）。出力は課金しない。
+	"gemini-decision-1": {Input: 0.10, Output: 0},
 }
 
 var defaultGeminiPricing = GeminiPricing["gemini-3.1-flash-lite"]
