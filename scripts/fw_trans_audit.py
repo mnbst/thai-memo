@@ -52,6 +52,8 @@ TANG = r"ตั้ง\s?(\d|หนึ่ง|สอง|สาม|สี่|ห้
 KHONG = r"(?<!มั่น)(?<!ทน)คง(?!ที่|ทน|อยู่|เดิม|ไว้|สภาพ|ความ)"
 KHOEI = r"(?<!ไม่)เคย(?!ชิน|ตัว)"
 KOEN = r"เกิน(ไป)?(?!กว่า|เวลา|ราคา)"
+# 節の終わりの ให้ได้（何とか・必ず〜する）。ให้ได้เงิน 等の「〜を得られるように」は除く
+HAIDAI = r"ให้ได้(?=\s|$|นะ|เลย|ครับ|ค่ะ|คะ|เถอะ|สิ|ก่อน|ภายใน|สัก)"
 KHOI = r"(เดี๋ยว|แล้ว|ก่อน|ค่อย)ค่อย(?!ๆ)|ค่อยว่า|ค่อยไป|ค่อยมา|ค่อยทำ|ค่อยกิน|ค่อยคุย"
 
 RULES = {
@@ -82,6 +84,8 @@ RULES = {
          no(r"無理|できな|もたな|限界|きつ|耐え|やっと|られな|ず|ダメ|だめ|参|しんど|厳し|きれな|けな|めな|べな")),
         ("เดี๋ยวค่อย（あとで）", KHOI, r"ไม่ค่อย",
          no(r"あとで|後で|それから|てから|そのあと|その後|改めて|次|今度|後から|あと|してから|でから|たら|それで|うちに|まず")),
+        ("ให้ได้（何とか・必ず）", HAIDAI, None,
+         no(r"何とか|なんとか|必ず|絶対|どうしても|ぜひ|何が何でも|きっと|てみせ|やり遂げ|成し遂げ|果た|きっちり|ちゃんと|なければ|なきゃ|ないと|ように|よう頑張|抜")),
     ],
     "en": [
         ("ทัน（in time）", THAN, None,
@@ -112,6 +116,8 @@ RULES = {
          no(r"can.t|cannot|can not|unable|too |exhausted|anymore|any more|no longer|not up to|bear|stand|handle|enough|limit|give up|worn out|hardly|barely|couldn.t")),
         ("เดี๋ยวค่อย（later）", KHOI, r"ไม่ค่อย",
          no(r"later|then|after|first|afterwards|next|once|until|before|when|wait|in a (bit|while|moment)|another time|for now|eventually|tomorrow|tonight")),
+        ("ให้ได้（manage to・make sure）", HAIDAI, None,
+         no(r"manage|make sure|no matter|somehow|definitely|must|have to|at all costs|for sure|get it done|succeed|whatever it takes")),
     ],
 }
 
