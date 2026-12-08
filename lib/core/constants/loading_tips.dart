@@ -568,5 +568,29 @@ class LoadingTips {
           thai: l10n.loadTip_anumodana_thai,
           point: l10n.loadTip_anumodana_point,
         ),
+        LoadingTip(
+          emoji: '😏',
+          head: l10n.loadTip_diaoSuay_head,
+          thai: l10n.loadTip_diaoSuay_thai,
+          point: l10n.loadTip_diaoSuay_point,
+        ),
+        LoadingTip(
+          emoji: '💔',
+          head: l10n.loadTip_mot_head,
+          thai: l10n.loadTip_mot_thai,
+          point: l10n.loadTip_mot_point,
+        ),
+        LoadingTip(
+          emoji: '🌿',
+          head: l10n.loadTip_maiAo_head,
+          thai: l10n.loadTip_maiAo_thai,
+          point: l10n.loadTip_maiAo_point,
+        ),
+        LoadingTip(
+          emoji: '💬',
+          head: l10n.loadTip_khaoTone_head,
+          thai: l10n.loadTip_khaoTone_thai,
+          point: l10n.loadTip_khaoTone_point,
+        ),
       ];
 }

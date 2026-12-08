@@ -2215,7 +2215,8 @@ class L10nKo extends L10n {
   String get loadTip_thaiDigits_thai => '๑ ๒ ๓ ＝ 1 2 3';
 
   @override
-  String get loadTip_thaiDigits_point => '절・공문서・지폐에서 보인다';
+  String get loadTip_thaiDigits_point =>
+      '절・공문서・지폐에서 보인다\n관광지 입장료의 태국인 요금은 태국 숫자로만 쓰기도';
 
   @override
   String get loadTip_kinKhaaw_head => '\'안녕하세요\' 대신 하는 말';
@@ -2755,7 +2756,8 @@ class L10nKo extends L10n {
   String get loadTip_farang_thai => 'ฝรั่ง fà-ràng';
 
   @override
-  String get loadTip_farang_point => '외국에서 온 과일이라 같은 이름이 됐다';
+  String get loadTip_farang_point =>
+      '외국에서 온 과일이라 같은 이름이 됐다\n감자는 มันฝรั่ง(서양 덩이뿌리)';
 
   @override
   String get loadTip_fin_head => '덕질할 때 쓰는 말';
@@ -2915,6 +2917,42 @@ class L10nKo extends L10n {
 
   @override
   String get loadTip_anumodana_point => '독경이나 축복 끝에 합장하며';
+
+  @override
+  String get loadTip_diaoSuay_head => '\'곧 예뻐질 거야\'는 협박';
+
+  @override
+  String get loadTip_diaoSuay_thai => 'เดี๋ยวก็สวยหรอก dǐao kɔ̂ɔ sǔai rɔ̀ɔk';
+
+  @override
+  String get loadTip_diaoSuay_point => '구어의 สวย는 \'혼나다\'라는 뜻도 있어 \'두고 봐\'가 된다';
+
+  @override
+  String get loadTip_mot_head => 'หมด은 \'전부\'도 \'다하다\'도';
+
+  @override
+  String get loadTip_mot_thai => 'รักหมดใจ 온 마음으로 사랑해\nหมดใจ 정이 다 떨어지다';
+
+  @override
+  String get loadTip_mot_point => 'รัก이 앞에 붙으면 \'온 마음\', 혼자면 \'마음이 바닥남\'';
+
+  @override
+  String get loadTip_maiAo_head => '\'고수 빼 주세요\'는 \'고수 안 원해\'';
+
+  @override
+  String get loadTip_maiAo_thai => 'ไม่เอาผักชี mâi ao phàk-chii 고수 빼 주세요';
+
+  @override
+  String get loadTip_maiAo_point => 'ไม่เอา는 \'됐어\'・\'하지 마\'에도 쓴다';
+
+  @override
+  String get loadTip_khaoTone_head => 'เขา(그/그녀)는 회화에서 성조가 바뀐다';
+
+  @override
+  String get loadTip_khaoTone_thai => '사전: khǎw(상승)／회화: kháw(고)';
+
+  @override
+  String get loadTip_khaoTone_point => 'SNS에서는 소리대로 เค้า라고 쓰기도';
 
   @override
   String tipWordExample(String thai, String reading, String meaning) {

@@ -441,8 +441,8 @@
   {
     "id": "tip_thai_digits",
     "kind": "tip",
-    "text": "タイには独自の数字もある🔢\n\n๐ ๑ ๒ ๓ ๔ ๕ ๖ ๗ ๘ ๙\n0 1 2 3 4 5 6 7 8 9\n\nふだんは算用数字が多いけど、お寺や公文書、値札で見かけます。\n๒๕ は25。",
-    "text_en": "Thailand has its own set of numerals too🔢\n\n๐ ๑ ๒ ๓ ๔ ๕ ๖ ๗ ๘ ๙\n0 1 2 3 4 5 6 7 8 9\n\nArabic numerals are more common day to day, but you'll see Thai numerals at temples, in official documents, and on price signs.\n๒๕ is 25."
+    "text": "タイには独自の数字もある🔢\n\n๐ ๑ ๒ ๓ ๔ ๕ ๖ ๗ ๘ ๙\n0 1 2 3 4 5 6 7 8 9\n\nふだんは算用数字が多いけど、お寺や公文書、紙幣で見かけます。\n観光地の入場料では、タイ人料金だけタイ数字で書かれていることもあります。\n๒๕ は25。",
+    "text_en": "Thailand has its own set of numerals too🔢\n\n๐ ๑ ๒ ๓ ๔ ๕ ๖ ๗ ๘ ๙\n0 1 2 3 4 5 6 7 8 9\n\nArabic numerals are more common day to day, but you'll see Thai numerals at temples, in official documents, and on banknotes.\nAt tourist sites, the price for Thai visitors is sometimes written in Thai numerals only.\n๒๕ is 25."
   },
   {
     "id": "tip_kin_khaaw",
@@ -1156,8 +1156,8 @@
   {
     "id": "tip_farang",
     "kind": "tip",
-    "text": "ฝรั่ง fà-ràng は「西洋人」にも「グァバ」にもなる🍐\n\nฝรั่ง fà-ràng\n\n欧米の人を指すことも、果物のグァバを指すこともあります。屋台の ฝรั่ง fà-ràng はたぶん果物です。",
-    "text_en": "ฝรั่ง can mean \"Westerner\" or \"guava\"🍐\n\nฝรั่ง fà-ràng\n\nIt refers to people from Western countries, and also to the guava fruit. At a fruit stall, it's probably the guava."
+    "text": "ฝรั่ง fà-ràng は「西洋人」にも「グァバ」にもなる🍐\n\nฝรั่ง fà-ràng\n\n欧米の人を指すことも、果物のグァバを指すこともあります。屋台の ฝรั่ง fà-ràng はたぶん果物です。\nジャガイモは มันฝรั่ง man fà-ràng（西洋の芋）です。",
+    "text_en": "ฝรั่ง can mean \"Westerner\" or \"guava\"🍐\n\nฝรั่ง fà-ràng\n\nIt refers to people from Western countries, and also to the guava fruit. At a fruit stall, it's probably the guava.\nPotato is มันฝรั่ง man fà-ràng, literally \"Western tuber.\""
   },
   {
     "id": "tip_fin",
@@ -1472,5 +1472,29 @@
     "kind": "tip",
     "text": "人の徳積みを一緒に喜ぶ言葉🙏\n\nอนุโมทนา／สาธุ\nà-nú-moo-thá-naa／sǎa-thú\n\n友人の出家やタンブン（寄進）を聞いたら、อนุโมทนาด้วยนะ à-nú-moo-thá-naa dûai ná（あなたの功徳を一緒に喜びます）。\nお経や祝福の終わりには、手を合わせて สาธุ sǎa-thú（善きかな）と唱えます。",
     "text_en": "Sharing in someone's good deeds🙏\n\nอนุโมทนา／สาธุ\nà-nú-moo-thá-naa／sǎa-thú\n\nWhen a friend ordains or makes merit, say อนุโมทนาด้วยนะ à-nú-moo-thá-naa dûai ná (\"I rejoice in your merit\").\nAt the end of a chant or blessing, press your palms together and say สาธุ sǎa-thú (\"so be it\")."
+  },
+  {
+    "id": "tip_diao_suay",
+    "kind": "tip",
+    "text": "「すぐキレイになるよ」は、タイ語だと脅し文句😏\n\nเดี๋ยวก็สวยหรอก\ndǐao kɔ̂ɔ sǔai rɔ̀ɔk\n\n話し言葉の สวย sǔai には「ひどい目にあう」の意味もあり、「今に痛い目を見るよ」になります。注意しても聞かない相手に言う言葉です。",
+    "text_en": "\"You'll be pretty soon\" is a threat in Thai😏\n\nเดี๋ยวก็สวยหรอก\ndǐao kɔ̂ɔ sǔai rɔ̀ɔk\n\nIn casual speech, สวย sǔai can also mean \"get into trouble,\" so this means \"You're going to regret this.\" It's said to someone who keeps ignoring a warning."
+  },
+  {
+    "id": "tip_mot",
+    "kind": "tip",
+    "text": "หมด mòt は「全部」にも「尽きる」にもなる💔\n\nรักหมดใจ rák mòt jai 心から愛する\nหมดใจ mòt jai 愛想が尽きる\n\n前に รัก rák が付けば「心のすべてで」、หมดใจ mòt jai だけなら「気持ちが尽きた」。小さな不満が積もった末に言う言葉です。",
+    "text_en": "หมด mòt can mean \"all\" or \"run out\"💔\n\nรักหมดใจ rák mòt jai love with all my heart\nหมดใจ mòt jai to be completely done with someone\n\nWith รัก rák in front, it means \"with my whole heart\"; on its own, หมดใจ mòt jai means your feelings have run out. People say it after small frustrations have piled up."
+  },
+  {
+    "id": "tip_mai_ao",
+    "kind": "tip",
+    "text": "「パクチー抜き」は「パクチー要らない」と言う🌿\n\nไม่เอาผักชี mâi ao phàk-chii パクチー要らない\nไม่ใส่ผักชี mâi sài phàk-chii パクチー入れないで\n\nไม่เอา mâi ao は「要らない」のほか「もういい」「やめて」にも使える一言。ไม่ต้องการ mâi tɔ̂ng-kaan は書き言葉っぽく、屋台では硬すぎます。",
+    "text_en": "\"No cilantro\" in Thai is \"I don't want cilantro\"🌿\n\nไม่เอาผักชี mâi ao phàk-chii no cilantro, please\nไม่ใส่ผักชี mâi sài phàk-chii don't put cilantro in\n\nไม่เอา mâi ao means \"I don't want it,\" and also works for \"that's enough\" or \"stop it.\" ไม่ต้องการ mâi tɔ̂ng-kaan sounds like written language and is too stiff for a street stall."
+  },
+  {
+    "id": "tip_khao_tone",
+    "kind": "tip",
+    "text": "เขา（彼・彼女）は、会話では辞書と違う声調で言う💬\n\n辞書：เขา khǎw（上がる）\n会話：kháw（高い）\n\n会話ではたいてい高い声で言い、SNS では音のとおり เค้า と書くこともあります。",
+    "text_en": "เขา (he/she) is said with a different tone from the dictionary💬\n\nDictionary: เขา khǎw (rising)\nSpeech: kháw (high)\n\nIn conversation it's usually said with a high tone, and on social media people sometimes spell it เค้า to match."
   }
 ]

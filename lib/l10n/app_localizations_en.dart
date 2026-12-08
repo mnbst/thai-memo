@@ -2348,7 +2348,7 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_thaiDigits_point =>
-      'Arabic numerals are more common day to day, but you\'ll see Thai numerals at temples, in official documents, and on banknotes.\n๒๕ is 25.';
+      'Arabic numerals are more common day to day, but you\'ll see Thai numerals at temples, in official documents, and on banknotes.\nAt tourist sites, the price for Thai visitors is sometimes written in Thai numerals only.\n๒๕ is 25.';
 
   @override
   String get loadTip_kinKhaaw_head =>
@@ -3029,7 +3029,7 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_farang_point =>
-      'It refers to people from Western countries, and also to the guava fruit. At a fruit stall, it\'s probably the guava.';
+      'It refers to people from Western countries, and also to the guava fruit. At a fruit stall, it\'s probably the guava.\nPotato is มันฝรั่ง man fà-ràng, literally \"Western tuber.\"';
 
   @override
   String get loadTip_fin_head => 'A Thai word for fans: ฟิน fin';
@@ -3225,6 +3225,52 @@ class L10nEn extends L10n {
   @override
   String get loadTip_anumodana_point =>
       'When a friend ordains or makes merit, say อนุโมทนาด้วยนะ à-nú-moo-thá-naa dûai ná (\"I rejoice in your merit\").\nAt the end of a chant or blessing, press your palms together and say สาธุ sǎa-thú (\"so be it\").';
+
+  @override
+  String get loadTip_diaoSuay_head =>
+      '\"You\'ll be pretty soon\" is a threat in Thai';
+
+  @override
+  String get loadTip_diaoSuay_thai => 'เดี๋ยวก็สวยหรอก\ndǐao kɔ̂ɔ sǔai rɔ̀ɔk';
+
+  @override
+  String get loadTip_diaoSuay_point =>
+      'In casual speech, สวย sǔai can also mean \"get into trouble,\" so this means \"You\'re going to regret this.\" It\'s said to someone who keeps ignoring a warning.';
+
+  @override
+  String get loadTip_mot_head => 'หมด mòt can mean \"all\" or \"run out\"';
+
+  @override
+  String get loadTip_mot_thai =>
+      'รักหมดใจ rák mòt jai love with all my heart\nหมดใจ mòt jai to be completely done with someone';
+
+  @override
+  String get loadTip_mot_point =>
+      'With รัก rák in front, it means \"with my whole heart\"; on its own, หมดใจ mòt jai means your feelings have run out. People say it after small frustrations have piled up.';
+
+  @override
+  String get loadTip_maiAo_head =>
+      '\"No cilantro\" in Thai is \"I don\'t want cilantro\"';
+
+  @override
+  String get loadTip_maiAo_thai =>
+      'ไม่เอาผักชี mâi ao phàk-chii no cilantro, please\nไม่ใส่ผักชี mâi sài phàk-chii don\'t put cilantro in';
+
+  @override
+  String get loadTip_maiAo_point =>
+      'ไม่เอา mâi ao means \"I don\'t want it,\" and also works for \"that\'s enough\" or \"stop it.\" ไม่ต้องการ mâi tɔ̂ng-kaan sounds like written language and is too stiff for a street stall.';
+
+  @override
+  String get loadTip_khaoTone_head =>
+      'เขา (he/she) is said with a different tone from the dictionary';
+
+  @override
+  String get loadTip_khaoTone_thai =>
+      'Dictionary: เขา khǎw (rising)\nSpeech: kháw (high)';
+
+  @override
+  String get loadTip_khaoTone_point =>
+      'In conversation it\'s usually said with a high tone, and on social media people sometimes spell it เค้า to match.';
 
   @override
   String tipWordExample(String thai, String reading, String meaning) {
