@@ -2215,7 +2215,7 @@ class L10nJa extends L10n {
 
   @override
   String get loadTip_thaiDigits_point =>
-      'ふだんは算用数字が多いけど、お寺や公文書、紙幣で見かけます。\n๒๕ は25。';
+      'ふだんは算用数字が多いけど、お寺や公文書、紙幣で見かけます。\n観光地の入場料では、タイ人料金だけタイ数字で書かれていることもあります。\n๒๕ は25。';
 
   @override
   String get loadTip_kinKhaaw_head => 'タイの「こんにちは」代わりのひとこと';
@@ -2822,7 +2822,7 @@ class L10nJa extends L10n {
 
   @override
   String get loadTip_farang_point =>
-      '欧米の人を指すことも、果物のグァバを指すこともあります。屋台の ฝรั่ง fà-ràng はたぶん果物です。';
+      '欧米の人を指すことも、果物のグァバを指すこともあります。屋台の ฝรั่ง fà-ràng はたぶん果物です。\nジャガイモは มันฝรั่ง man fà-ràng（西洋の芋）です。';
 
   @override
   String get loadTip_fin_head => '推し活で使えるタイ語、ฟิน fin';
@@ -3001,6 +3001,48 @@ class L10nJa extends L10n {
   @override
   String get loadTip_anumodana_point =>
       '友人の出家やタンブン（寄進）を聞いたら、อนุโมทนาด้วยนะ à-nú-moo-thá-naa dûai ná（あなたの功徳を一緒に喜びます）。\nお経や祝福の終わりには、手を合わせて สาธุ sǎa-thú（善きかな）と唱えます。';
+
+  @override
+  String get loadTip_diaoSuay_head => '「すぐキレイになるよ」は、タイ語だと脅し文句';
+
+  @override
+  String get loadTip_diaoSuay_thai => 'เดี๋ยวก็สวยหรอก\ndǐao kɔ̂ɔ sǔai rɔ̀ɔk';
+
+  @override
+  String get loadTip_diaoSuay_point =>
+      '話し言葉の สวย sǔai には「ひどい目にあう」の意味もあり、「今に痛い目を見るよ」になります。注意しても聞かない相手に言う言葉です。';
+
+  @override
+  String get loadTip_mot_head => 'หมด mòt は「全部」にも「尽きる」にもなる';
+
+  @override
+  String get loadTip_mot_thai =>
+      'รักหมดใจ rák mòt jai 心から愛する\nหมดใจ mòt jai 愛想が尽きる';
+
+  @override
+  String get loadTip_mot_point =>
+      '前に รัก rák が付けば「心のすべてで」、หมดใจ mòt jai だけなら「気持ちが尽きた」。小さな不満が積もった末に言う言葉です。';
+
+  @override
+  String get loadTip_maiAo_head => '「パクチー抜き」は「パクチー要らない」と言う';
+
+  @override
+  String get loadTip_maiAo_thai =>
+      'ไม่เอาผักชี mâi ao phàk-chii パクチー要らない\nไม่ใส่ผักชี mâi sài phàk-chii パクチー入れないで';
+
+  @override
+  String get loadTip_maiAo_point =>
+      'ไม่เอา mâi ao は「要らない」のほか「もういい」「やめて」にも使える一言。ไม่ต้องการ mâi tɔ̂ng-kaan は書き言葉っぽく、屋台では硬すぎます。';
+
+  @override
+  String get loadTip_khaoTone_head => 'เขา（彼・彼女）は、会話では辞書と違う声調で言う';
+
+  @override
+  String get loadTip_khaoTone_thai => '辞書：เขา khǎw（上がる）\n会話：kháw（高い）';
+
+  @override
+  String get loadTip_khaoTone_point =>
+      '会話ではたいてい高い声で言い、SNS では音のとおり เค้า と書くこともあります。';
 
   @override
   String tipWordExample(String thai, String reading, String meaning) {

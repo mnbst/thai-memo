@@ -3919,7 +3919,7 @@ abstract class L10n {
   /// No description provided for @loadTip_thaiDigits_point.
   ///
   /// In ja, this message translates to:
-  /// **'ふだんは算用数字が多いけど、お寺や公文書、紙幣で見かけます。\n๒๕ は25。'**
+  /// **'ふだんは算用数字が多いけど、お寺や公文書、紙幣で見かけます。\n観光地の入場料では、タイ人料金だけタイ数字で書かれていることもあります。\n๒๕ は25。'**
   String get loadTip_thaiDigits_point;
 
   /// No description provided for @loadTip_kinKhaaw_head.
@@ -4981,7 +4981,7 @@ abstract class L10n {
   /// No description provided for @loadTip_farang_point.
   ///
   /// In ja, this message translates to:
-  /// **'欧米の人を指すことも、果物のグァバを指すこともあります。屋台の ฝรั่ง fà-ràng はたぶん果物です。'**
+  /// **'欧米の人を指すことも、果物のグァバを指すこともあります。屋台の ฝรั่ง fà-ràng はたぶん果物です。\nジャガイモは มันฝรั่ง man fà-ràng（西洋の芋）です。'**
   String get loadTip_farang_point;
 
   /// No description provided for @loadTip_fin_head.
@@ -5289,6 +5289,78 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'友人の出家やタンブン（寄進）を聞いたら、อนุโมทนาด้วยนะ à-nú-moo-thá-naa dûai ná（あなたの功徳を一緒に喜びます）。\nお経や祝福の終わりには、手を合わせて สาธุ sǎa-thú（善きかな）と唱えます。'**
   String get loadTip_anumodana_point;
+
+  /// No description provided for @loadTip_diaoSuay_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「すぐキレイになるよ」は、タイ語だと脅し文句'**
+  String get loadTip_diaoSuay_head;
+
+  /// No description provided for @loadTip_diaoSuay_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'เดี๋ยวก็สวยหรอก\ndǐao kɔ̂ɔ sǔai rɔ̀ɔk'**
+  String get loadTip_diaoSuay_thai;
+
+  /// No description provided for @loadTip_diaoSuay_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'話し言葉の สวย sǔai には「ひどい目にあう」の意味もあり、「今に痛い目を見るよ」になります。注意しても聞かない相手に言う言葉です。'**
+  String get loadTip_diaoSuay_point;
+
+  /// No description provided for @loadTip_mot_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'หมด mòt は「全部」にも「尽きる」にもなる'**
+  String get loadTip_mot_head;
+
+  /// No description provided for @loadTip_mot_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'รักหมดใจ rák mòt jai 心から愛する\nหมดใจ mòt jai 愛想が尽きる'**
+  String get loadTip_mot_thai;
+
+  /// No description provided for @loadTip_mot_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'前に รัก rák が付けば「心のすべてで」、หมดใจ mòt jai だけなら「気持ちが尽きた」。小さな不満が積もった末に言う言葉です。'**
+  String get loadTip_mot_point;
+
+  /// No description provided for @loadTip_maiAo_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「パクチー抜き」は「パクチー要らない」と言う'**
+  String get loadTip_maiAo_head;
+
+  /// No description provided for @loadTip_maiAo_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ไม่เอาผักชี mâi ao phàk-chii パクチー要らない\nไม่ใส่ผักชี mâi sài phàk-chii パクチー入れないで'**
+  String get loadTip_maiAo_thai;
+
+  /// No description provided for @loadTip_maiAo_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ไม่เอา mâi ao は「要らない」のほか「もういい」「やめて」にも使える一言。ไม่ต้องการ mâi tɔ̂ng-kaan は書き言葉っぽく、屋台では硬すぎます。'**
+  String get loadTip_maiAo_point;
+
+  /// No description provided for @loadTip_khaoTone_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'เขา（彼・彼女）は、会話では辞書と違う声調で言う'**
+  String get loadTip_khaoTone_head;
+
+  /// No description provided for @loadTip_khaoTone_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'辞書：เขา khǎw（上がる）\n会話：kháw（高い）'**
+  String get loadTip_khaoTone_thai;
+
+  /// No description provided for @loadTip_khaoTone_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'会話ではたいてい高い声で言い、SNS では音のとおり เค้า と書くこともあります。'**
+  String get loadTip_khaoTone_point;
 
   /// No description provided for @tipWordExample.
   ///
