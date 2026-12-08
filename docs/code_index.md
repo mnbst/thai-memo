@@ -56,7 +56,7 @@ lib/core/constants/generation_constants.dart
 日次生成上限（free/premium別クォータ値）。
 
 lib/core/constants/loading_tips.dart
-読み込み中に出す Tips 88件。ja・en は X の Tips（study_posts.json の kind=tip）と同じ文言を見出し・タイ語・要点の段落に分けたもので、文言は arb の loadTip_*（ko は別）。
+読み込み中に出す Tips 105件。ja・en は X の Tips（study_posts.json の kind=tip）と同じ文言を見出し・タイ語・要点の段落に分けたもので、文言は arb の loadTip_*（ko は別）。
 
 lib/core/constants/word_order_rules.dart
 語順ガイドの項目データ（WordOrderRule・WordOrderExample）。

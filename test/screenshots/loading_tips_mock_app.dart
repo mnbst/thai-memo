@@ -4,6 +4,7 @@
 // 本体と同じウィジェット（LoadingCard）を使う。
 //
 //   flutter run -t test/screenshots/loading_tips_mock_app.dart
+//   （足した・直した分だけ見るなら --dart-define=CHANGED_ONLY=true）
 //
 // 言語・待っているもの（例文／まとめクイズ）・読み込み時間を選んで始める。
 // Tips はタップで次へ。読み込みが終わると、くるくるの位置に右矢印のボタンが出て、
@@ -38,10 +39,13 @@ class _MockAppState extends State<_MockApp> {
         localizationsDelegates: L10n.localizationsDelegates,
         supportedLocales: L10n.supportedLocales,
         theme: buildAppLightTheme(ThaiFont.sarabun),
-        home: _Screen(
-          locale: _locale,
-          onLocale: (l) => setState(() => _locale = l),
-        ),
+        // --dart-define=CHANGED_ONLY=true で、足した・直した Tips の一覧から始める。
+        home: const bool.fromEnvironment('CHANGED_ONLY')
+            ? const _ChangedTips()
+            : _Screen(
+                locale: _locale,
+                onLocale: (l) => setState(() => _locale = l),
+              ),
       );
 }
 
@@ -172,7 +176,7 @@ class _ScreenState extends State<_Screen> {
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const _ChangedTips()),
           ),
-          child: const Text('X のリプライから足した・直した Tips（6件）'),
+          child: const Text('เลย・ก็・ด้วย・ให้・แล้วกัน の追加と修正（14件）'),
         ),
       ],
     );
@@ -209,7 +213,7 @@ class _AllTips extends StatelessWidget {
   }
 }
 
-/// X のリプライから足した4件と、追記した2件だけを並べる（見出しで探す）。
+/// เลย・ก็・ด้วย・ให้・แล้วกัน で足した13件と、直した cluster だけを並べる（見出しで探す）。
 class _ChangedTips extends StatelessWidget {
   const _ChangedTips();
 
@@ -218,12 +222,20 @@ class _ChangedTips extends StatelessWidget {
     final l10n = L10n.of(context);
     final theme = Theme.of(context);
     final picked = <(String, String)>[
-      ('追加', l10n.loadTip_diaoSuay_head),
-      ('追加', l10n.loadTip_mot_head),
-      ('追加', l10n.loadTip_maiAo_head),
-      ('追加', l10n.loadTip_khaoTone_head),
-      ('追記', l10n.loadTip_farang_head),
-      ('追記', l10n.loadTip_thaiDigits_head),
+      ('追加', l10n.loadTip_leiSo_head),
+      ('追加', l10n.loadTip_daiLeei_head),
+      ('追加', l10n.loadTip_leiInvite_head),
+      ('追加', l10n.loadTip_leiPass_head),
+      ('追加', l10n.loadTip_leiTaamLeei_head),
+      ('追加', l10n.loadTip_meToo_head),
+      ('追加', l10n.loadTip_korDai_head),
+      ('追加', l10n.loadTip_duayWith_head),
+      ('追加', l10n.loadTip_duayPlease_head),
+      ('追加', l10n.loadTip_thaaKor_head),
+      ('追加', l10n.loadTip_korExcuse_head),
+      ('追加', l10n.loadTip_hai_head),
+      ('追加', l10n.loadTip_laewKan_head),
+      ('修正', l10n.loadTip_cluster_head),
     ];
     final all = [
       for (var i = 0; i < LoadingTips.count; i++) LoadingTips.at(l10n, i),

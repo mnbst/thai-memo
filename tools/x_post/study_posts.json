@@ -60,16 +60,6 @@
     "text_en": "One syllable, three meanings—depending on the tone🐕🐴\n\nมา maa (mid)＝come\nหมา mǎa (rising)＝dog\nม้า máa (high)＝horse\n\nThai has five tones: mid, low, falling, high, and rising. The tone decides whether a dog or a horse came."
   },
   {
-    "id": "guide_tone_marks",
-    "kind": "guide",
-    "text": "同じ記号 ่ なのに声調が違う😵\n\nไก่ kài 鶏 → 低声\nไม่ mâi 〜ない → 下降声\n\nก は中子音、ม は低子音。記号が同じでも子音の種類で声調が変わります。",
-    "image": {
-      "screen": "tone",
-      "from": "声調記号"
-    },
-    "text_en": "The same mark ่, but a different tone😵\n\nไก่ kài chicken → low tone\nไม่ mâi not → falling tone\n\nก (k) is a mid-class consonant; ม (m) is low-class. The consonant class changes the tone even when the mark is the same."
-  },
-  {
     "id": "guide_tone_classes",
     "kind": "guide",
     "text": "タイ文字の子音は「高・中・低」の3グループ🔤\n\n中子音：ก จ ด ต บ ป อ など9字\n高子音：ข ฉ ถ ผ ฝ ส ห など11字\n低子音：ค ง ช ท น ม ร ล など残り全部\n\nどのグループかで声調の決まり方が変わります。中子音は数が少ないので、ここから覚えるのが近道。",
@@ -435,8 +425,8 @@
   {
     "id": "tip_ai_two_letters",
     "kind": "tip",
-    "text": "タイ語の「アイ」には字が2つある✍️\n\nไ（ไป pai 行く）\nใ（ใจ jai 心）\n\n音はまったく同じ。ใ を使う単語は20語だけなので、そっちを覚えれば残りは全部 ไ です。",
-    "text_en": "Thai has two letters for the \"ai\" sound✍️\n\nไ (ไป pai go)\nใ (ใจ jai heart)\n\nThey sound exactly the same. Only 20 words use ใ, so learn those and use ไ for the rest."
+    "text": "タイ語の「アイ」には字が2つある✍️\n\nไ（ไป pai 行く）\nใ（ใจ jai 心）\n\n音はまったく同じ（昔は ใ を別の音で読んでいた名残）。ใ を使う単語は20語だけなので、そっちを覚えれば残りは全部 ไ です。",
+    "text_en": "Thai has two letters for the \"ai\" sound✍️\n\nไ (ไป pai go)\nใ (ใจ jai heart)\n\nThey sound exactly the same (ใ is a leftover from an older, different sound). Only 20 words use ใ, so learn those and use ไ for the rest."
   },
   {
     "id": "tip_thai_digits",
@@ -501,8 +491,8 @@
   {
     "id": "tip_cluster",
     "kind": "tip",
-    "text": "タイ語には子音2つを続けて読む音がある🐟\n\nปลา plaa 魚\nกรุง krung 都\nขวา khwǎa 右\n\n「プ・ラー」と分けず「プラー」と一息で。\n会話ではよく後ろが落ちて「パー」に聞こえます。",
-    "text_en": "Some Thai words pronounce two consonants together🐟\n\nปลา plaa fish\nกรุง krung city／capital\nขวา khwǎa right\n\nSay \"plaa\" in one smooth syllable, not \"puh-laa.\" In casual speech, the second consonant often disappears, so it may sound like \"paa.\""
+    "text": "タイ語には子音2つを続けて読む音がある🐟\n\nปลา plaa 魚\nกรุง krung 都\nขวา khwǎa 右\n\n「プ・ラー」と分けず「プラー」と一息で。",
+    "text_en": "Some Thai words pronounce two consonants together🐟\n\nปลา plaa fish\nกรุง krung city／capital\nขวา khwǎa right\n\nSay \"plaa\" in one smooth syllable, not \"puh-laa.\""
   },
   {
     "id": "tip_uea_vowel",
@@ -1496,5 +1486,83 @@
     "kind": "tip",
     "text": "เขา（彼・彼女）は、会話では辞書と違う声調で言う💬\n\n辞書：เขา khǎw（上がる）\n会話：kháw（高い）\n\n会話ではたいてい高い声で言い、SNS では音のとおり เค้า と書くこともあります。",
     "text_en": "เขา (he/she) is said with a different tone from the dictionary💬\n\nDictionary: เขา khǎw (rising)\nSpeech: kháw (high)\n\nIn conversation it's usually said with a high tone, and on social media people sometimes spell it เค้า to match."
+  },
+  {
+    "id": "tip_lei_so",
+    "kind": "tip",
+    "text": "「雨なので行かない」は、タイ語だと「私 だから 行かない」☔\n\nฝนตก ผมเลยไม่ไป\nfǒn tòk phǒm ləəi mâi pai\n雨 降る 私 だから 行かない\n＝雨なので、私は行かない\n\n「だから」の เลย ləəi は主語の後ろ、動詞の前。\n主語を省くなら ก็เลย kɔ̂ɔ ləəi（だから）：ฝนตก ก็เลยไม่ไป fǒn tòk kɔ̂ɔ ləəi mâi pai\n結果を先に言うなら เพราะ phrɔ́（なぜなら）：ไม่ไปเพราะฝนตก mâi pai phrɔ́ fǒn tòk",
+    "text_en": "\"It's raining, so I'm not going\" in Thai is \"I so not go\"☔\n\nฝนตก ผมเลยไม่ไป\nfǒn tòk phǒm ləəi mâi pai\nrain fall I so not go\n＝It's raining, so I'm not going\n\nเลย ləəi meaning \"so\" goes after the subject, before the verb.\nWithout a subject, use ก็เลย kɔ̂ɔ ləəi (so): ฝนตก ก็เลยไม่ไป fǒn tòk kɔ̂ɔ ləəi mâi pai\nTo give the result first, use เพราะ phrɔ́ (because): ไม่ไปเพราะฝนตก mâi pai phrɔ́ fǒn tòk"
+  },
+  {
+    "id": "tip_dai_leei",
+    "kind": "tip",
+    "text": "頼まれたときの「いいよ！」は ได้เลย dâai ləəi👌\n\nได้ไหม dâai mǎi＝いい？\nได้เลย dâai ləəi＝もちろん！どうぞ！\n\nได้ dâai だけでも「いいよ」。เลย ləəi を付けると「遠慮しないで」と気持ちよく引き受ける感じになります。",
+    "text_en": "\"Sure!\" when someone asks a favor: ได้เลย dâai ləəi👌\n\nได้ไหม dâai mǎi＝Is it OK?\nได้เลย dâai ləəi＝Sure! Go ahead!\n\nได้ dâai alone means \"OK.\" Adding เลย ləəi makes it a warm \"of course, no problem.\""
+  },
+  {
+    "id": "tip_lei_invite",
+    "kind": "tip",
+    "text": "「どうぞどうぞ」は動詞＋เลย ləəi🍽️\n\nกินเลย kin ləəi＝どうぞ食べて\nนั่งเลย nâng ləəi＝どうぞ座って\nเอาเลย ao ləəi＝それでいこう！\n\n「待たなくていいよ、遠慮しないで」の気持ちが乗ります。",
+    "text_en": "\"Go ahead\" is verb＋เลย ləəi🍽️\n\nกินเลย kin ləəi＝Go ahead and eat\nนั่งเลย nâng ləəi＝Please, have a seat\nเอาเลย ao ləəi＝Let's go with that!\n\nIt adds \"don't wait, don't hold back.\""
+  },
+  {
+    "id": "tip_lei_pass",
+    "kind": "tip",
+    "text": "タクシーで「行き過ぎた！」は เลย ləəi🚕\n\nเลยแล้ว ləəi lɛ́ɛw＝もう過ぎちゃった\nเลยไปอีกนิด ləəi pai ìik nít＝もうちょっと先まで\n\n動詞の เลย ləəi は「通り過ぎる」。「だから」の เลย と同じ語です。",
+    "text_en": "\"We passed it!\" in a taxi is เลย ləəi🚕\n\nเลยแล้ว ləəi lɛ́ɛw＝We already passed it\nเลยไปอีกนิด ləəi pai ìik nít＝A little further, please\n\nAs a verb, เลย ləəi means \"to go past.\" It's the same word as เลย meaning \"so.\""
+  },
+  {
+    "id": "tip_lei_taam_leei",
+    "kind": "tip",
+    "text": "タイ人がよく言う「まあ、いっか」🤷\n\nเลยตามเลย\nləəi taam ləəi\n過ぎる に従う 過ぎる\n＝成り行きに任せよう\n\n予定がずれても「もうこのままでいいや」と流す言葉。ไม่เป็นไร mâi pen rai に近い感覚です。",
+    "text_en": "A Thai way to say \"Oh well, let's go with it\"🤷\n\nเลยตามเลย\nləəi taam ləəi\npast follow past\n＝Let it be, go with the flow\n\nSaid when plans slip and you decide to roll with it. It's close in spirit to ไม่เป็นไร mâi pen rai."
+  },
+  {
+    "id": "tip_me_too",
+    "kind": "tip",
+    "text": "「私も行く」は、ก็ を前に置くか ด้วย を後ろに置くか🙋\n\nผมก็ไป phǒm kɔ̂ɔ pai＝私も行く\nผมไปด้วย phǒm pai dûai＝私も（一緒に）行く\n\nก็ kɔ̂ɔ は主語の後ろで「私も同じく」、ด้วย dûai は文の最後で「私も一緒に」の感じです。",
+    "text_en": "\"I'm going too\": ก็ after the subject, or ด้วย at the end🙋\n\nผมก็ไป phǒm kɔ̂ɔ pai＝I'm going too\nผมไปด้วย phǒm pai dûai＝I'm going (with you) too\n\nก็ kɔ̂ɔ goes after the subject and means \"me as well\"; ด้วย dûai goes at the end and means \"me along with you.\""
+  },
+  {
+    "id": "tip_kor_dai",
+    "kind": "tip",
+    "text": "ก็ が付くと「いいよ」が「まあいいけど」になる😐\n\nได้เลย dâai ləəi＝もちろん！\nก็ได้ kɔ̂ɔ dâai＝まあ、いいよ\n\nก็ได้ kɔ̂ɔ dâai は気が進まないときの「いいよ」。笑顔で引き受けるなら ได้เลย dâai ləəi。",
+    "text_en": "Add ก็ and \"OK\" turns into \"I guess so\"😐\n\nได้เลย dâai ləəi＝Of course!\nก็ได้ kɔ̂ɔ dâai＝Well, OK\n\nก็ได้ kɔ̂ɔ dâai is a reluctant \"fine.\" To agree happily, say ได้เลย dâai ləəi."
+  },
+  {
+    "id": "tip_duay_with",
+    "kind": "tip",
+    "text": "ด้วย dûai は「一緒に」にも「〜を使って」にもなる🤝\n\nไปด้วยกัน pai dûai kan＝一緒に行こう\nกินด้วยมือ kin dûai mʉʉ＝手で食べる\n\nกัน kan と組むと「一緒に」、名詞の前に置くと道具や手段を表します。",
+    "text_en": "ด้วย dûai means \"together\" and \"with (a tool)\"🤝\n\nไปด้วยกัน pai dûai kan＝Let's go together\nกินด้วยมือ kin dûai mʉʉ＝eat with your hands\n\nWith กัน kan it means \"together\"; before a noun it shows the tool or means."
+  },
+  {
+    "id": "tip_duay_please",
+    "kind": "tip",
+    "text": "「助けて！」は ช่วยด้วย chûai dûai🆘\n\nช่วยด้วย chûai dûai＝助けて！\nเก็บเงินด้วย kèp ngən dûai＝お会計お願いします\n\n文末の ด้วย dûai は「お願い」の気持ちを足します。",
+    "text_en": "\"Help!\" is ช่วยด้วย chûai dûai🆘\n\nช่วยด้วย chûai dûai＝Help!\nเก็บเงินด้วย kèp ngən dûai＝Check, please\n\nด้วย dûai at the end of a request adds a sense of \"please.\""
+  },
+  {
+    "id": "tip_thaa_kor",
+    "kind": "tip",
+    "text": "「もし〜なら」は、ถ้า と ก็ で挟む🔀\n\nถ้าฝนตก ก็ไม่ไป\nthâa fǒn tòk kɔ̂ɔ mâi pai\nもし 雨 降る なら 行かない\n＝もし雨なら行かない\n\nก็ kɔ̂ɔ は省いても通じます。",
+    "text_en": "\"If ..., then ...\" is ถ้า ... ก็ ...🔀\n\nถ้าฝนตก ก็ไม่ไป\nthâa fǒn tòk kɔ̂ɔ mâi pai\nif rain fall then not go\n＝If it rains, I won't go\n\nYou can drop ก็ kɔ̂ɔ and still be understood."
+  },
+  {
+    "id": "tip_kor_excuse",
+    "kind": "tip",
+    "text": "言い訳の「だって〜」は文頭の ก็😤\n\nก็ไม่รู้นี่\nkɔ̂ɔ mâi rúu nîi\n＝だって知らなかったんだもん\n\n会話でよく出る、軽い言い返しです。",
+    "text_en": "\"But I...!\" excuses start with ก็😤\n\nก็ไม่รู้นี่\nkɔ̂ɔ mâi rúu nîi\n＝Well, I didn't know!\n\nA light comeback you'll hear often in conversation."
+  },
+  {
+    "id": "tip_hai",
+    "kind": "tip",
+    "text": "ให้ hâi は「あげる」「〜させる」「〜してあげる」🎁\n\nให้ของขวัญ hâi khɔ̌ɔng-khwǎn＝プレゼントをあげる\nให้เขาไป hâi khǎw pai＝彼を行かせる\nซื้อให้แม่ sʉ́ʉ hâi mɛ̂ɛ＝母に買ってあげる\n\n物の前なら「あげる」、人＋動詞の前なら「〜させる」、動詞の後ろなら「〜してあげる」。",
+    "text_en": "ให้ hâi means \"give,\" \"let,\" and \"for someone\"🎁\n\nให้ของขวัญ hâi khɔ̌ɔng-khwǎn＝give a present\nให้เขาไป hâi khǎw pai＝let him go\nซื้อให้แม่ sʉ́ʉ hâi mɛ̂ɛ＝buy it for Mom\n\nBefore a thing, it means \"give\"; before a person＋verb, \"let\" or \"have someone do\"; after a verb, \"do it for someone.\""
+  },
+  {
+    "id": "tip_laew_kan",
+    "kind": "tip",
+    "text": "「じゃあ〜にしよう」は文末に แล้วกัน lɛ́ɛw kan👍\n\nเอาอันนี้แล้วกัน ao an-níi lɛ́ɛw kan＝じゃあ、これにしよう\nไปแล้วกัน pai lɛ́ɛw kan＝（迷ったけど）行くことにするよ\n\n迷ったり話し合ったりした末に、決めるときの一言です。",
+    "text_en": "\"OK, let's go with...\" is แล้วกัน lɛ́ɛw kan at the end👍\n\nเอาอันนี้แล้วกัน ao an-níi lɛ́ɛw kan＝OK, I'll take this one\nไปแล้วกัน pai lɛ́ɛw kan＝(after thinking it over) I'll go\n\nUse it when you settle on something after hesitating or talking it over."
   }
 ]

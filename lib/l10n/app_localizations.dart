@@ -4099,7 +4099,7 @@ abstract class L10n {
   /// No description provided for @loadTip_cluster_point.
   ///
   /// In ja, this message translates to:
-  /// **'「プ・ラー」と分けず「プラー」と一息で。\n会話ではよく後ろが落ちて「パー」に聞こえます。'**
+  /// **'「プ・ラー」と分けず「プラー」と一息で。'**
   String get loadTip_cluster_point;
 
   /// No description provided for @loadTip_ueaVowel_head.
@@ -5361,6 +5361,240 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'会話ではたいてい高い声で言い、SNS では音のとおり เค้า と書くこともあります。'**
   String get loadTip_khaoTone_point;
+
+  /// No description provided for @loadTip_leiSo_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「雨なので行かない」は、タイ語だと「私 だから 行かない」'**
+  String get loadTip_leiSo_head;
+
+  /// No description provided for @loadTip_leiSo_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ฝนตก ผมเลยไม่ไป\nfǒn tòk phǒm ləəi mâi pai\n雨 降る 私 だから 行かない\n＝雨なので、私は行かない'**
+  String get loadTip_leiSo_thai;
+
+  /// No description provided for @loadTip_leiSo_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'「だから」の เลย ləəi は主語の後ろ、動詞の前。\n主語を省くなら ก็เลย kɔ̂ɔ ləəi（だから）：ฝนตก ก็เลยไม่ไป fǒn tòk kɔ̂ɔ ləəi mâi pai\n結果を先に言うなら เพราะ phrɔ́（なぜなら）：ไม่ไปเพราะฝนตก mâi pai phrɔ́ fǒn tòk'**
+  String get loadTip_leiSo_point;
+
+  /// No description provided for @loadTip_daiLeei_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'頼まれたときの「いいよ！」は ได้เลย dâai ləəi'**
+  String get loadTip_daiLeei_head;
+
+  /// No description provided for @loadTip_daiLeei_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ได้ไหม dâai mǎi＝いい？\nได้เลย dâai ləəi＝もちろん！どうぞ！'**
+  String get loadTip_daiLeei_thai;
+
+  /// No description provided for @loadTip_daiLeei_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ได้ dâai だけでも「いいよ」。เลย ləəi を付けると「遠慮しないで」と気持ちよく引き受ける感じになります。'**
+  String get loadTip_daiLeei_point;
+
+  /// No description provided for @loadTip_leiInvite_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「どうぞどうぞ」は動詞＋เลย ləəi'**
+  String get loadTip_leiInvite_head;
+
+  /// No description provided for @loadTip_leiInvite_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'กินเลย kin ləəi＝どうぞ食べて\nนั่งเลย nâng ləəi＝どうぞ座って\nเอาเลย ao ləəi＝それでいこう！'**
+  String get loadTip_leiInvite_thai;
+
+  /// No description provided for @loadTip_leiInvite_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'「待たなくていいよ、遠慮しないで」の気持ちが乗ります。'**
+  String get loadTip_leiInvite_point;
+
+  /// No description provided for @loadTip_leiPass_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タクシーで「行き過ぎた！」は เลย ləəi'**
+  String get loadTip_leiPass_head;
+
+  /// No description provided for @loadTip_leiPass_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'เลยแล้ว ləəi lɛ́ɛw＝もう過ぎちゃった\nเลยไปอีกนิด ləəi pai ìik nít＝もうちょっと先まで'**
+  String get loadTip_leiPass_thai;
+
+  /// No description provided for @loadTip_leiPass_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'動詞の เลย ləəi は「通り過ぎる」。「だから」の เลย と同じ語です。'**
+  String get loadTip_leiPass_point;
+
+  /// No description provided for @loadTip_leiTaamLeei_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ人がよく言う「まあ、いっか」'**
+  String get loadTip_leiTaamLeei_head;
+
+  /// No description provided for @loadTip_leiTaamLeei_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'เลยตามเลย\nləəi taam ləəi\n過ぎる に従う 過ぎる\n＝成り行きに任せよう'**
+  String get loadTip_leiTaamLeei_thai;
+
+  /// No description provided for @loadTip_leiTaamLeei_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定がずれても「もうこのままでいいや」と流す言葉。ไม่เป็นไร mâi pen rai に近い感覚です。'**
+  String get loadTip_leiTaamLeei_point;
+
+  /// No description provided for @loadTip_meToo_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「私も行く」は、ก็ を前に置くか ด้วย を後ろに置くか'**
+  String get loadTip_meToo_head;
+
+  /// No description provided for @loadTip_meToo_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ผมก็ไป phǒm kɔ̂ɔ pai＝私も行く\nผมไปด้วย phǒm pai dûai＝私も（一緒に）行く'**
+  String get loadTip_meToo_thai;
+
+  /// No description provided for @loadTip_meToo_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ก็ kɔ̂ɔ は主語の後ろで「私も同じく」、ด้วย dûai は文の最後で「私も一緒に」の感じです。'**
+  String get loadTip_meToo_point;
+
+  /// No description provided for @loadTip_korDai_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'ก็ が付くと「いいよ」が「まあいいけど」になる'**
+  String get loadTip_korDai_head;
+
+  /// No description provided for @loadTip_korDai_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ได้เลย dâai ləəi＝もちろん！\nก็ได้ kɔ̂ɔ dâai＝まあ、いいよ'**
+  String get loadTip_korDai_thai;
+
+  /// No description provided for @loadTip_korDai_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ก็ได้ kɔ̂ɔ dâai は気が進まないときの「いいよ」。笑顔で引き受けるなら ได้เลย dâai ləəi。'**
+  String get loadTip_korDai_point;
+
+  /// No description provided for @loadTip_duayWith_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'ด้วย dûai は「一緒に」にも「〜を使って」にもなる'**
+  String get loadTip_duayWith_head;
+
+  /// No description provided for @loadTip_duayWith_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ไปด้วยกัน pai dûai kan＝一緒に行こう\nกินด้วยมือ kin dûai mʉʉ＝手で食べる'**
+  String get loadTip_duayWith_thai;
+
+  /// No description provided for @loadTip_duayWith_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'กัน kan と組むと「一緒に」、名詞の前に置くと道具や手段を表します。'**
+  String get loadTip_duayWith_point;
+
+  /// No description provided for @loadTip_duayPlease_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「助けて！」は ช่วยด้วย chûai dûai'**
+  String get loadTip_duayPlease_head;
+
+  /// No description provided for @loadTip_duayPlease_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ช่วยด้วย chûai dûai＝助けて！\nเก็บเงินด้วย kèp ngən dûai＝お会計お願いします'**
+  String get loadTip_duayPlease_thai;
+
+  /// No description provided for @loadTip_duayPlease_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'文末の ด้วย dûai は「お願い」の気持ちを足します。'**
+  String get loadTip_duayPlease_point;
+
+  /// No description provided for @loadTip_thaaKor_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「もし〜なら」は、ถ้า と ก็ で挟む'**
+  String get loadTip_thaaKor_head;
+
+  /// No description provided for @loadTip_thaaKor_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ถ้าฝนตก ก็ไม่ไป\nthâa fǒn tòk kɔ̂ɔ mâi pai\nもし 雨 降る なら 行かない\n＝もし雨なら行かない'**
+  String get loadTip_thaaKor_thai;
+
+  /// No description provided for @loadTip_thaaKor_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ก็ kɔ̂ɔ は省いても通じます。'**
+  String get loadTip_thaaKor_point;
+
+  /// No description provided for @loadTip_korExcuse_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'言い訳の「だって〜」は文頭の ก็'**
+  String get loadTip_korExcuse_head;
+
+  /// No description provided for @loadTip_korExcuse_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ก็ไม่รู้นี่\nkɔ̂ɔ mâi rúu nîi\n＝だって知らなかったんだもん'**
+  String get loadTip_korExcuse_thai;
+
+  /// No description provided for @loadTip_korExcuse_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'会話でよく出る、軽い言い返しです。'**
+  String get loadTip_korExcuse_point;
+
+  /// No description provided for @loadTip_hai_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'ให้ hâi は「あげる」「〜させる」「〜してあげる」'**
+  String get loadTip_hai_head;
+
+  /// No description provided for @loadTip_hai_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ให้ของขวัญ hâi khɔ̌ɔng-khwǎn＝プレゼントをあげる\nให้เขาไป hâi khǎw pai＝彼を行かせる\nซื้อให้แม่ sʉ́ʉ hâi mɛ̂ɛ＝母に買ってあげる'**
+  String get loadTip_hai_thai;
+
+  /// No description provided for @loadTip_hai_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'物の前なら「あげる」、人＋動詞の前なら「〜させる」、動詞の後ろなら「〜してあげる」。'**
+  String get loadTip_hai_point;
+
+  /// No description provided for @loadTip_laewKan_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「じゃあ〜にしよう」は文末に แล้วกัน lɛ́ɛw kan'**
+  String get loadTip_laewKan_head;
+
+  /// No description provided for @loadTip_laewKan_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'เอาอันนี้แล้วกัน ao an-níi lɛ́ɛw kan＝じゃあ、これにしよう\nไปแล้วกัน pai lɛ́ɛw kan＝（迷ったけど）行くことにするよ'**
+  String get loadTip_laewKan_thai;
+
+  /// No description provided for @loadTip_laewKan_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'迷ったり話し合ったりした末に、決めるときの一言です。'**
+  String get loadTip_laewKan_point;
 
   /// No description provided for @tipWordExample.
   ///
