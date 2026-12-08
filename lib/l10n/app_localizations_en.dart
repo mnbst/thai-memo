@@ -1591,7 +1591,7 @@ class L10nEn extends L10n {
         'android':
             'Download Thai speech recognition with the button below to enable it.',
         'other':
-            'Add the Thai keyboard under Settings → General → Keyboard, then turn on Enable Dictation.',
+            'Add the Thai keyboard under Settings → General → Keyboard, then turn on Dictation at the bottom of the same screen. After that, stay on Wi‑Fi for a few minutes and record again.',
       },
     );
     return '$_temp0';

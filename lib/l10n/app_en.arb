@@ -722,7 +722,7 @@
   "pronunciationSpeechMissing": "Consonants and vowels: not recognized",
   "pronunciationSpeechUnavailable": "Can't check consonants or vowels now — tones only",
   "pronunciationSpeechNoAsset": "Thai dictation isn't installed — showing tones only",
-  "pronunciationSpeechNoAssetHow": "{store, select, android{Download Thai speech recognition with the button below to enable it.} other{Add the Thai keyboard under Settings → General → Keyboard, then turn on Enable Dictation.}}",
+  "pronunciationSpeechNoAssetHow": "{store, select, android{Download Thai speech recognition with the button below to enable it.} other{Add the Thai keyboard under Settings → General → Keyboard, then turn on Dictation at the bottom of the same screen. After that, stay on Wi‑Fi for a few minutes and record again.}}",
   "pronunciationSpeechAuthDenied": "Speech recognition isn't allowed — showing tones only",
   "pronunciationSpeechAuthDeniedHow": "Turn on Speech Recognition for this app in the Settings app to enable it.",
   "pronunciationSpeechDownload": "Download Thai speech recognition",

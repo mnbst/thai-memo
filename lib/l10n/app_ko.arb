@@ -827,7 +827,7 @@
   "pronunciationSpeechMissing": "발음(자음·모음): 알아듣기 어려워요",
   "pronunciationSpeechUnavailable": "현재 발음(자음·모음)을 판정할 수 없어 성조만 확인하고 있어요",
   "pronunciationSpeechNoAsset": "이 기기에 태국어 음성 입력이 없어 발음(자음·모음)을 판정할 수 없어요. 성조만 확인하고 있어요",
-  "pronunciationSpeechNoAssetHow": "{store, select, android{아래 버튼으로 태국어 음성 인식을 다운로드하면 사용할 수 있어요.} other{‘설정’ → ‘일반’ → ‘키보드’에서 태국어 키보드를 추가하고 받아쓰기를 켜면 사용할 수 있어요.}}",
+  "pronunciationSpeechNoAssetHow": "{store, select, android{아래 버튼으로 태국어 음성 인식을 다운로드하면 사용할 수 있어요.} other{‘설정’ → ‘일반’ → ‘키보드’에서 태국어 키보드를 추가하고, 같은 화면 맨 아래의 ‘받아쓰기’를 켜면 사용할 수 있어요. 켠 뒤 Wi‑Fi에 연결해 몇 분 기다렸다가 다시 녹음해 주세요.}}",
   "@pronunciationSpeechNoAssetHow": {
     "placeholders": {
       "store": {
