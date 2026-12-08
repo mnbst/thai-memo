@@ -368,6 +368,9 @@ type TargetWord struct {
 
 	// sceneLinked は場面合致でショット（または媒体の例文）が付いた語。keepThemeWords が見る。
 	sceneLinked bool
+	// sceneCands はまだ採点していない場面の候補。在庫から出す語は採点しないよう、
+	// LLM で作ると決まってから ScoreScenes で採点して ShotID を決める。
+	sceneCands []ScenePick
 }
 
 // ThemeSpareWords はテーマ指定の回に、差し替え用に多めに引く語の数。
@@ -572,6 +575,10 @@ func pinnedTopics(topic string) []string {
 // Fit があれば語ごとに候補を SceneFitCandidates 個引き、点のいちばん高い場面にする
 // （chooseScenes）。抽選は語の順に先に済ませ、採点だけを全語まとめて並列に聞く。
 // 媒体もここで決め（medium が空なら抽選）、場面を使わない媒体の回は採点しない。
+//
+// 採点はここでは、結果で語の扱いが変わる語（needsFitNow）だけにする。残りは候補を
+// sceneCands に持たせ、在庫に無く LLM で作ると決まってから ScoreScenes で採点する
+// （在庫から出す語の採点は使われず、費用だけかかっていた。2026-12-09）。
 func (s *TargetWordSelector) assignScenes(
 	ctx context.Context, words []string, choice TopicChoice, medium string,
 ) []TargetWord {
@@ -608,14 +615,61 @@ func (s *TargetWordSelector) assignScenes(
 		out[i] = tw
 	}
 	if fit {
-		for i, pick := range s.chooseScenes(ctx, all, words) {
-			if pick.ShotID != "" {
-				out[i].Topic, out[i].ShotID = pick.Topic, pick.ShotID
-				out[i].sceneLinked = true
+		now := make([][]ScenePick, len(words))
+		for i, cs := range all {
+			if needsFitNow(words[i], i, choice) {
+				now[i] = cs
+			} else {
+				out[i].sceneCands = cs
 			}
 		}
+		s.applyScenes(ctx, out, now)
 	}
 	return out
+}
+
+// needsFitNow は採点の結果が在庫を引く前に要る語か。keepThemeWords は場面の付かない語を
+// テーマ（themefit）で見て外す・テーマを外すので、テーマに合わない語は先に採点する。
+// 枠の無いおまかせの語は採点した場面でテーマが決まり、在庫もそのテーマで引くので先に採点する。
+func needsFitNow(word string, i int, choice TopicChoice) bool {
+	switch {
+	case choice.Topic != "":
+		return !themefit.Fits(word, pinnedTopics(choice.Topic))
+	case i < len(choice.Slots):
+		return !themefit.Fits(word, []string{choice.Slots[i]})
+	default:
+		return true
+	}
+}
+
+// ScoreScenes は採点を後回しにした語（sceneCands）の場面を採点して決める。
+// LLM で作る語だけに呼ぶ。在庫から出す語は採点しない。
+func (s *TargetWordSelector) ScoreScenes(ctx context.Context, tws []TargetWord) {
+	if s.Fit == nil {
+		return
+	}
+	cands := make([][]ScenePick, len(tws))
+	for i := range tws {
+		cands[i], tws[i].sceneCands = tws[i].sceneCands, nil
+	}
+	s.applyScenes(ctx, tws, cands)
+}
+
+// applyScenes は cands[i]（tws[i] の候補）を採点し、選んだ場面を tws[i] に付ける。
+func (s *TargetWordSelector) applyScenes(ctx context.Context, tws []TargetWord, cands [][]ScenePick) {
+	if !slices.ContainsFunc(cands, func(cs []ScenePick) bool { return len(cs) > 0 }) {
+		return
+	}
+	words := make([]string, len(tws))
+	for i := range tws {
+		words[i] = tws[i].Word
+	}
+	for i, pick := range s.chooseScenes(ctx, cands, words) {
+		if pick.ShotID != "" {
+			tws[i].Topic, tws[i].ShotID = pick.Topic, pick.ShotID
+			tws[i].sceneLinked = true
+		}
+	}
 }
 
 // sceneMedium は語 word の候補の回の媒体を決め（medium が空なら1つ目の候補のテーマで

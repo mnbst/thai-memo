@@ -23,6 +23,11 @@ func GenerationTier(usePremiumSpec bool) string {
 	return "free"
 }
 
+// sceneScorer は選定で後回しにした場面の採点を、LLM で作る語にだけ行える選定（TargetWordSelector）。
+type sceneScorer interface {
+	ScoreScenes(ctx context.Context, tws []TargetWord)
+}
+
 // WordSelector はターゲット語を選ぶ。実装は TargetWordSelector。
 type WordSelector interface {
 	SelectTargetWords(
@@ -600,6 +605,10 @@ func (p *Producer) generate(
 ) ([]*Produced, error) {
 	if len(picks) == 0 {
 		return nil, nil
+	}
+	// 場面の採点は LLM で作る語だけ（在庫から出した語は採点しない）。
+	if sc, ok := p.Selector.(sceneScorer); ok {
+		sc.ScoreScenes(ctx, picks)
 	}
 	produced := make([]*Produced, len(picks))
 	errs := make([]error, len(picks))

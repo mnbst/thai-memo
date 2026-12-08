@@ -48,6 +48,19 @@ else
   echo "deploy from origin/main $(git -C "$src" log --oneline -1)"
 fi
 
+# 場面合致の表（GCS）の版が、出すコードのショットと合うか確かめる。合わない表は本番で
+# 使われず、選定がその場の計算で遅くなる（2026-12-07〜08 の prod で選定に 16 秒）。
+# 落ちたら cmd/scenetable で作り直して scripts/upload_corpus.sh で上げる。
+if [ "${SKIP_SCENE_TABLE_CHECK:-}" != 1 ]; then
+  if ! (cd "$src/functions/go" && LIVE_SCENE_TABLE_TEST=1 SCENE_TABLE_PROJECTS="$project" \
+      go test -count=1 -run '^TestSceneTableVersionLive$' ./internal/themeshots >/dev/null 2>&1); then
+    (cd "$src/functions/go" && LIVE_SCENE_TABLE_TEST=1 SCENE_TABLE_PROJECTS="$project" \
+      go test -count=1 -run '^TestSceneTableVersionLive$' -v ./internal/themeshots) >&2 || true
+    echo "場面合致の表の版がショットと合わない。作り直して上げるか、SKIP_SCENE_TABLE_CHECK=1 で飛ばす" >&2
+    exit 1
+  fi
+fi
+
 for fn in "$@"; do
   # 既存の関数だけを更新する（新規作成は設定を手で決める）。
   if ! gcloud functions describe "$fn" --project "$project" \
