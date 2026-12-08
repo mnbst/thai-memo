@@ -1078,6 +1078,9 @@ OpenAI Responses API のリクエスト組み立て・出力抽出・トーク�
 functions/go/internal/llm/gemini.go
 Gemini generateContent のリクエスト組み立て・出力抽出・トークン単価計算。
 
+functions/go/internal/llm/decisions_tally.go
+CF リクエスト1回分の Gemini Decisions 使用量を足し合わせ、終わりに1行のコストログで出す。
+
 functions/go/internal/llm/errors.go
 LLM API エラー型。再送してよいステータスの判定。
 
