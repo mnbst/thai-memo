@@ -64,7 +64,7 @@ import 'app_localizations_ko.dart';
 /// property.
 abstract class L10n {
   L10n(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -86,17 +86,17 @@ abstract class L10n {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
     Locale('ja'),
-    Locale('ko'),
+    Locale('ko')
   ];
 
   /// アプリ名。タスクスイッチャーとタイトルバーに出る
@@ -2870,10 +2870,7 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'「{word}」の {label} は息を出さずに出す。息が漏れると {aspirated} に聞こえる'**
   String pronunciationSegmentUnaspirated(
-    String word,
-    String label,
-    String aspirated,
-  );
+      String word, String label, String aspirated);
 
   /// No description provided for @pronunciationSegmentFinalP.
   ///
@@ -8160,9 +8157,8 @@ L10n lookupL10n(Locale locale) {
   }
 
   throw FlutterError(
-    'L10n.delegate failed to load unsupported locale "$locale". This is likely '
-    'an issue with the localizations generation tool. Please file an issue '
-    'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
-  );
+      'L10n.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }
