@@ -2730,7 +2730,7 @@ abstract class L10n {
   /// No description provided for @pronunciationSpeechNoAssetHow.
   ///
   /// In ja, this message translates to:
-  /// **'{store, select, android{下のボタンからタイ語の音声認識をダウンロードすると使えるようになります。} other{「設定」→「一般」→「キーボード」でタイ語のキーボードを追加し、音声入力をオンにすると使えるようになります。}}'**
+  /// **'{store, select, android{下のボタンからタイ語の音声認識をダウンロードすると使えるようになります。} other{「設定」→「一般」→「キーボード」でタイ語のキーボードを追加し、同じ画面の一番下にある「音声入力」をオンにすると使えるようになります。オンにしたら Wi‑Fi につないで数分待ってから、もう一度録音してください。}}'**
   String pronunciationSpeechNoAssetHow(String store);
 
   /// No description provided for @pronunciationSpeechAuthDenied.

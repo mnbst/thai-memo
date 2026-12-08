@@ -879,7 +879,7 @@
   "pronunciationSpeechMissing": "発音（子音・母音）：通じませんでした",
   "pronunciationSpeechUnavailable": "いまは発音（子音・母音）を判定できません。声調だけを見ています",
   "pronunciationSpeechNoAsset": "この端末にタイ語の音声入力が入っていないため、発音（子音・母音）は判定できません。声調だけを見ています",
-  "pronunciationSpeechNoAssetHow": "{store, select, android{下のボタンからタイ語の音声認識をダウンロードすると使えるようになります。} other{「設定」→「一般」→「キーボード」でタイ語のキーボードを追加し、音声入力をオンにすると使えるようになります。}}",
+  "pronunciationSpeechNoAssetHow": "{store, select, android{下のボタンからタイ語の音声認識をダウンロードすると使えるようになります。} other{「設定」→「一般」→「キーボード」でタイ語のキーボードを追加し、同じ画面の一番下にある「音声入力」をオンにすると使えるようになります。オンにしたら Wi‑Fi につないで数分待ってから、もう一度録音してください。}}",
   "@pronunciationSpeechNoAssetHow": { "placeholders": { "store": { "type": "String" } } },
   "pronunciationSpeechAuthDenied": "音声認識が許可されていないため、発音（子音・母音）は判定できません。声調だけを見ています",
   "pronunciationSpeechAuthDeniedHow": "「設定」アプリの「まいにちタイ語」で「音声認識」をオンにすると使えるようになります。",
