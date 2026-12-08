@@ -32,7 +32,7 @@ class LoadingTips {
   LoadingTips._();
 
   /// 件数。表示順を決めるだけなら文言を解決する必要はない。
-  static const int count = 88;
+  static const int count = 92;
 
   /// 添字で1件だけ解決する。
   static LoadingTip at(L10n l10n, int index) => all(l10n)[index];
