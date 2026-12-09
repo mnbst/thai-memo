@@ -247,9 +247,13 @@ func BuildPrompt(
 		sections = append(sections, strings.TrimSpace(drama.Context)+dramaNamesLine(drama.Names, l))
 	}
 	// 「- 長さ」は難易度制御の実体。外すと帯の差が消える。消さないこと。
+	length := diff.Length
+	if strings.HasPrefix(length, "〜") {
+		length += lengthOverrunNote
+	}
 	sections = append(sections, fmt.Sprintf(
 		"【難易度】\n- 語彙レベル: %s（%s）\n- 長さ: %s",
-		diff.Label, diff.VocabHint, diff.Length))
+		diff.Label, diff.VocabHint, length))
 	if drama.Required != "" {
 		sections = append(sections, strings.TrimSpace(drama.Required))
 	}

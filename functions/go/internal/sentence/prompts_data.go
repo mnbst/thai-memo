@@ -56,6 +56,11 @@ var introLengthHints = []introLengthHint{
 // minLengthHintWords は長さヒントの上限が下回らない語数。
 const minLengthHintWords = 5
 
+// lengthOverrunNote は語数指定（〜N単語）に付ける例外。上限に合わせて語を削り、
+// 文が途中で切れた形（×พวกเราเล่นเกมนะ → พวกเรามาเล่นเกมกันนะ）を防ぐ。
+// 超えてよい幅を決めておかないと難易度の帯の差が消える。
+const lengthOverrunNote = "（この語数では文が成立しない場合に限り、+2単語まで超えてよい）"
+
 // alwaysRules は premium の【最後に確認】に常時載せるルール。
 var alwaysRules = []string{
 	"応答・あいさつ表現に対応する状況が同じ文内にない場合は、その表現を使わない",
