@@ -30,8 +30,7 @@
 //
 // 09 以降はストアには出さず、X の機能紹介（tools/x_post/feature_captions.json）で使う。
 //
-// - 00_notif:         ロック画面に届いた例文の通知（A/B テスト用の1枚目で 01_today に重ねる切り抜き。
-//                     tools/store_screenshots/captions_ab_notify.json）
+// - 00_notif:         ロック画面に届いた例文の通知（1枚目の 01_today に重ねる切り抜き）
 //
 // 例文・クイズの中身は store_mock_data.dart。出力は
 // build/store_shots/raw/<device>/<lang>/<id>.png で、その後
@@ -1099,7 +1098,7 @@ List<String> _materialIconsCandidates() {
 /// 文言はサーバーの通知（functions/go/internal/dailysentence/notification.go の
 /// BuildNotificationText）と同じ形：タイトルは「🇹🇭 語（意味） ほかN本」、本文は
 /// タイ文／（発音）／→ 訳。国旗の絵文字は試験の環境に絵文字の字形が無いので図形で描く。
-/// 切り抜く範囲（captions_ab_notify.json の zoom）が端末で変わらないよう、
+/// 切り抜く範囲（captions.json の 01_today の zoom）が端末で変わらないよう、
 /// 通知は上から [top] の位置に高さ [height] の固定の大きさで置く。
 class _NotifLockScreen extends StatelessWidget {
   const _NotifLockScreen({required this.lang});
