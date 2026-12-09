@@ -1662,9 +1662,6 @@ tools/store_screenshots/captions.json
 tools/store_screenshots/captions_travel.json / captions_work.json
 カスタムプロダクトページ（旅行・仕事、ja/en）用の見出し。素材は store_mock_screens.dart を SET=travel / SET=work で描く。
 
-tools/store_screenshots/captions_ab_notify.json
-プロダクトページの A/B テスト用1枚目（今日の例文に通知 00_notif を重ねる）の見出し。CAPTIONS・OUT を指定して store_screenshots.dart で書き出す。
-
 tools/store_screenshots/capture.sh
 シミュレータ（iPhone 6.9／iPad 13）をステータスバー固定で起動し、captions.json の順に素材を build/store_shots/raw へ撮る。
 
