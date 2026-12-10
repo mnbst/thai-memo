@@ -388,6 +388,10 @@ def main() -> int:
                 # tweepy の例外文は本文を落とすことがあるので、原因を追えるよう出す。
                 print(f"X の応答 {error.response.status_code}: "
                       f"{error.response.text[:1000]}", file=sys.stderr)
+                # x-transaction-id は X への問い合わせに、x-rate-limit-* は上限切れの見分けに使う。
+                headers = {k: v for k, v in error.response.headers.items()
+                           if k.lower().startswith(("x-", "retry-after", "content-type"))}
+                print(f"X の応答ヘッダー: {headers}", file=sys.stderr)
                 raise
             print(f"添付{len(media_ids)}件で投稿できず、減らして試す: {error}",
                   file=sys.stderr)
