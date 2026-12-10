@@ -1616,6 +1616,9 @@ YouTube 投稿用の OAuth の鍵を作り、secret youtube-upload に入れる�
 tools/x_post/platforms.py
 投稿先（X / Threads / TikTok〈Drive に置いた分〉/ YouTube）と言語（ja / en）ごとの投稿済み記録の置き場所と、履歴の投稿IDの取り出し。
 
+tools/x_post/install_ffmpeg.sh
+ランナーに ffmpeg を入れる。Ubuntu の apt ソースが抜けたランナーでは公式アーカイブを足して入れ直す。
+
 tools/x_post/fetch_fonts.sh
 スクリーンショット描画に使う日本語フォントを取得する（リポジトリには置かない）。
 
