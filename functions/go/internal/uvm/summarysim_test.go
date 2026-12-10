@@ -13,7 +13,7 @@ import (
 //
 //   - SRS 枠: 問題数の半分まで（最大2）。1/3/7/14/30 日前をランダム順に見て、
 //     その日に出た key_word のうち P が最も低い語を1つずつ。
-//   - 補充枠: P の低い順に 50 語取り、「2回以上出題して P<0.3」を先頭に、
+//   - 補充枠: P の低い順に 50 語取り、「出題済みで P<0.3」を先頭に、
 //     残りは P の低い順。直近 90 日に出た語だけ。
 //   - 受験者は測定値より下の語を外し、空ならやり直す（quizKeyWordFilter）。
 func (u *simUser) prodSummaryPick(n int) []int {
@@ -43,7 +43,7 @@ func (u *simUser) prodSummaryPick(n int) []int {
 			}
 		}
 
-		weak := func(r int) bool { w := u.words[r]; return w.attempts >= 2 && w.p < 0.3 }
+		weak := func(r int) bool { w := u.words[r]; return w.attempts >= 1 && w.p < 0.3 }
 		order := func(rs []int) {
 			sort.Slice(rs, func(i, j int) bool {
 				wi, wj := weak(rs[i]), weak(rs[j])

@@ -370,8 +370,15 @@ func fetchSrsCandidatesForInterval(
 	}
 }
 
-// weakPThreshold はこれを下回り、かつ複数回間違えている語を優先する境目。
+// weakPThreshold はこれを下回り、かつ出題済みの語を優先する境目。
 const weakPThreshold = 0.3
+
+// weakMinAttempts は苦手枠に入れる最小の出題回数。1回の不正解で P は
+// 0.4 → 約 0.21 と weakPThreshold を割るので、1回間違えたままの語も入る。
+// 2回以上間違えた語は P が PFloor 付近にあり、P の昇順で先に来る。
+// 2回以上に絞っていた頃は候補が少なく、苦手枠がほとんど埋まらなかった
+// （2026-12 prod: 直近30日にクイズを答えた人の 10%。1回以上で 13%）。
+const weakMinAttempts = 1
 
 // maxWeakFillerSentences は補充のうち苦手枠（範囲外の苦手な語）の上限。
 // 残りはスコア枠に回す。
@@ -424,7 +431,7 @@ func selectFillerSentencesByUvm(
 		}
 	}
 
-	// 苦手枠: 「2回以上出題して、それでも P が低い」語のうち範囲外のもの。
+	// 苦手枠: 「出題して、それでも P が低い」語のうち範囲外のもの。
 	// 範囲外はほぼ estimated_vocab より下の基本語で、間違えたままの語を
 	// 出し直す。範囲内の苦手な語は P が最も低いのでスコア枠の先頭に来る。
 	// スコア枠: 範囲内の P の低い順（同点はランダム）。正解がスコアに効く。
@@ -435,7 +442,7 @@ func selectFillerSentencesByUvm(
 	}
 	p := func(doc *firestore.DocumentSnapshot) float64 { return floatField(doc.Data()["p"]) }
 	isWeak := func(doc *firestore.DocumentSnapshot) bool {
-		return floatField(doc.Data()["quiz_attempts"]) >= 2 && p(doc) < weakPThreshold
+		return floatField(doc.Data()["quiz_attempts"]) >= weakMinAttempts && p(doc) < weakPThreshold
 	}
 	var weak, rest []string
 	// Firestore は同点を doc ID（文字コード）順で返す。苦手な語は PFloor に
