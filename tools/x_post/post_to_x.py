@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -95,6 +96,30 @@ def upload_media(api: tweepy.API, out: Path) -> tuple[str | None, list[str]]:
         except Exception as error:  # noqa: BLE001
             print(f"画像のアップロードに失敗: {path.name}: {error}", file=sys.stderr)
     return video_id, image_ids
+
+
+def _is_cloudflare_challenge(error: tweepy.HTTPException) -> bool:
+    """X の前段（Cloudflare）が API 呼び出しを人間確認ページで弾いた 403 か。
+
+    認証やクレジットの 403 は JSON で返る。こちらは HTML で、時間を置けば通る。
+    """
+    res = error.response
+    return (res is not None and res.status_code == 403
+            and "text/html" in res.headers.get("Content-Type", ""))
+
+
+def create_tweet(client: tweepy.Client, text: str, media_ids: list[str],
+                 attempts: int = 4, wait: int = 60):
+    """Cloudflare に弾かれたときだけ間を空けて出し直す。"""
+    for attempt in range(1, attempts + 1):
+        try:
+            return client.create_tweet(text=text, media_ids=media_ids or None)
+        except tweepy.HTTPException as error:
+            if attempt == attempts or not _is_cloudflare_challenge(error):
+                raise
+            print(f"Cloudflare の確認ページで弾かれた。{wait * attempt}秒待って再試行"
+                  f"（{attempt}/{attempts - 1}）", file=sys.stderr)
+            time.sleep(wait * attempt)
 
 
 def media_candidates(video_id: str | None, image_ids: list[str]) -> list[list[str]]:
@@ -379,7 +404,7 @@ def main() -> int:
     response = None
     for media_ids in media_candidates(video_id, image_ids):
         try:
-            response = client.create_tweet(text=text, media_ids=media_ids or None)
+            response = create_tweet(client, text, media_ids)
             break
         except tweepy.HTTPException as error:
             # 添付の組み合わせが原因なら次の組で通る。それ以外（クレジット
