@@ -8,11 +8,12 @@
 // 版を知り、告知できる版の人にだけ配る。
 //
 // tier などサーバー管理のフィールドは firestore.rules で拒否リストに入っている
-// 一方、ここで書く app_version / app_build_number は対象外なのでクライアントから
+// 一方、ここで書く app_version / app_build_number / platform は対象外なのでクライアントから
 // 書ける。ルール変更は不要。
 // =============================================================================
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -40,6 +41,8 @@ class AppVersionReporter {
         {
           'app_version': info.version,
           'app_build_number': info.buildNumber,
+          // ios / android。集計で OS 別に分けるため。
+          'platform': defaultTargetPlatform.name,
           'last_opened_at': FieldValue.serverTimestamp(),
         },
         SetOptions(merge: true),
