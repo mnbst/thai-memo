@@ -12,7 +12,7 @@ import (
 
 // recallPick は本番のまとめクイズの選び方（generate_quiz_srs.go）の写し。
 // SRS 2問（作った日が 1/3/7/14/30 日前ちょうど、日ごとに P 最低）→
-// 苦手枠1（範囲外・2回以上・P<0.3）→ スコア枠（P 昇順・同点ランダム）→ 低P枠。
+// 苦手枠1（範囲外・出題済み・P<0.3）→ スコア枠（P 昇順・同点ランダム）→ 低P枠。
 func (u *simUser) recallPick(n int) []int {
 	used := map[int]bool{}
 	var out []int
@@ -50,7 +50,7 @@ func (u *simUser) recallPick(n int) []int {
 		switch {
 		case r >= low && r <= high:
 			band = append(band, r)
-		case w.attempts >= 2 && w.p < 0.3:
+		case w.attempts >= 1 && w.p < 0.3:
 			weak = append(weak, r)
 		default:
 			rest = append(rest, r)
