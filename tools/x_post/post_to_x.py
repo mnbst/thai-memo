@@ -33,6 +33,8 @@ HISTORY_LIMIT = 1000
 # 選んだ理由の文章は、枠ごとに直近この件数だけ残す（pick_sentence.py の RECENT_POSTS）。
 # それより古い投稿は数字と特徴だけ残す。
 REASON_LIMIT = 10
+# この時間内に同じアカウントへ投稿済みなら、スケジューラの重複起動とみなして出さない。
+DUPLICATE_WINDOW = timedelta(minutes=15)
 # 添付できるメディアは4件まで。1件は読み上げ動画に使う。
 IMAGE_LIMIT = 3
 # 本文にリンクを入れると表示が落ちるという話があるので、リンクは自分へのリプライに置く。
@@ -169,6 +171,26 @@ def mark_posted(
         ),
         content_type="application/json",
     )
+
+
+def posted_recently(project: str, lang: str) -> str | None:
+    """直近 DUPLICATE_WINDOW 内に同じアカウントへ投稿していれば、その時刻を返す。
+
+    Cloud Scheduler はまれに同じジョブを2回起動する（2026-12-09 20:00 枠で発生）。
+    枠は数時間おきなので、直前の投稿があれば重複起動とみなして投稿しない。
+    """
+    blob = storage.Client(project=project).bucket(f"{project}-uvm-data").blob(
+        posted_object("x", lang)
+    )
+    if not blob.exists():
+        return None
+    history = json.loads(blob.download_as_bytes()).get("history", [])
+    if not history or not history[-1].get("posted_at"):
+        return None
+    last = datetime.fromisoformat(history[-1]["posted_at"])
+    if datetime.now(timezone.utc) - last < DUPLICATE_WINDOW:
+        return history[-1]["posted_at"]
+    return None
 
 
 def _read_json(path: Path, fallback):
@@ -330,6 +352,12 @@ def main() -> int:
         print(f"--- media: {', '.join(media) or 'なし'}")
         if args.link_reply:
             print(f"--- reply:\n{reply_text}")
+        return 0
+
+    recent = posted_recently(args.project, args.lang)
+    if recent and not os.environ.get("ALLOW_RECENT_POST"):
+        print(f"{recent} に投稿済み。重複起動とみなして投稿しない"
+              "（続けて出すなら ALLOW_RECENT_POST=1）")
         return 0
 
     creds = credentials()
