@@ -357,6 +357,9 @@ def main() -> int:
             # 添付の組み合わせが原因なら次の組で通る。それ以外（クレジット
             # 切れなど）はどの組でも同じなので、そこで諦める。
             if error.response is not None and error.response.status_code != 400:
+                # tweepy の例外文は本文を落とすことがあるので、原因を追えるよう出す。
+                print(f"X の応答 {error.response.status_code}: "
+                      f"{error.response.text[:1000]}", file=sys.stderr)
                 raise
             print(f"添付{len(media_ids)}件で投稿できず、減らして試す: {error}",
                   file=sys.stderr)
