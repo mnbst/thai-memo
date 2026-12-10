@@ -75,7 +75,7 @@ P値が同値の場合は `estimated_vocab` に rank が近い単語（習熟境
 記録するのは key_word（target_words と一致し、例文に実際に出た語）だけ。
 
 - 未登録なら `p=0.4`（`NewWordP`）で新規作成
-- 登録済みなら `last_seen` を更新し、`p` に `KeyWordExposureStep`（0.01）を足す。
+- 登録済みなら `last_seen` を更新し、`p` に `KeyWordExposureStep`（0.02）を足す。
   既出例文の出し直しが P の小さい順に語を選ぶので、出した語を後ろへ回すための加算
 
 例文にたまたま含まれた語は P も `last_seen` も動かさない。

@@ -38,7 +38,7 @@ func TestKeyWordExposureSteps(t *testing.T) {
 		p = KeyWordExposureP(p)
 		n++
 	}
-	if n < 10 {
-		t.Errorf("未回答の語が %d 回の露出で LearnedP を超える（10 回以上にする）", n)
+	if n < 5 {
+		t.Errorf("未回答の語が %d 回の露出で LearnedP を超える（5 回以上にする）", n)
 	}
 }
