@@ -79,6 +79,13 @@ jobs:
     if: (inputs.platform || 'x') != 'tiktok'
     runs-on: ubuntu-latest
     steps:
+      # WIF は main からの起動しか通さない（terraform/main.tf の x_post の attribute_condition）。
+      # ほかのブランチから起動すると認証で落ちるので、準備に時間を使う前に止める。
+      - name: Check branch
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "main 以外（$GITHUB_REF）からは起動できない。WIF の条件で GCP の認証が通らない"
+          exit 1
       - name: Check inputs
         if: env.LANG_CODE != 'ja' && (env.KIND != 'sentence' || env.PLATFORM != 'x')
         run: |
@@ -140,7 +147,7 @@ jobs:
           flutter pub get
           pip install -r tools/x_post/requirements.txt
           if [ "$KIND" = sentence ] || [ "$PLATFORM" = youtube ]; then
-            sudo apt-get update && sudo apt-get install -y ffmpeg
+            tools/x_post/install_ffmpeg.sh
           fi
 
       - name: Fetch Japanese font
@@ -317,6 +324,13 @@ jobs:
       TIKTOK_LANG: ja
       TIKTOK_TZ: Asia/Tokyo
     steps:
+      # WIF は main からの起動しか通さない（terraform/main.tf の x_post の attribute_condition）。
+      # ほかのブランチから起動すると認証で落ちるので、準備に時間を使う前に止める。
+      - name: Check branch
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "main 以外（$GITHUB_REF）からは起動できない。WIF の条件で GCP の認証が通らない"
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
@@ -346,7 +360,7 @@ jobs:
         run: |
           flutter pub get
           pip install -r tools/x_post/requirements.txt
-          sudo apt-get update && sudo apt-get install -y ffmpeg
+          tools/x_post/install_ffmpeg.sh
 
       - name: Fetch fonts
         run: tools/x_post/fetch_fonts.sh
