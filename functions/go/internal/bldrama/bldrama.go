@@ -36,6 +36,10 @@ type Builder struct {
 	Shots ShotFinder
 	// Ctx は embedding の取得に使う。nil なら context.Background()。
 	Ctx context.Context
+	// Fit・Ranker は雰囲気回（MoodSection）の作品を語で選ぶのに使う（mood_pick.go）。
+	// どちらかが nil なら作品は一様に選ぶ。
+	Fit    Asker
+	Ranker SceneRanker
 }
 
 // PickShot は参考にするセリフを1つ選び、そのショットIDを返す。
@@ -250,10 +254,12 @@ func Names() []string {
 const moodShots = 3
 
 // MoodSection は語に近いセリフが無い回（premium の場面合致で外れた回）の断片。
-// 作品を1つ一様に選び、その設定と同じ作品のセリフ moodShots 文を雰囲気として付ける。
+// 作品を1つ選び、その設定と同じ作品のセリフ moodShots 文を雰囲気として付ける。
+// 作品は学習語に合うものを Decisions で選ぶ（pickMoodDrama）。どの作品も合わなければ
+// 設定を付けない（ゼロ値）。採点できなければ従来どおり一様に選ぶ。
 // 1文だけだと語を混ぜて合成した非文が出るので、内容や語は使わせない。
 // セリフが moodShots 文に満たない作品は選ばない。
-func (b *Builder) MoodSection() sentence.DramaSection {
+func (b *Builder) MoodSection(targetWords []string) sentence.DramaSection {
 	byDrama := map[string][]string{}
 	var dramas []string
 	for _, sid := range shotIDs {
@@ -272,7 +278,18 @@ func (b *Builder) MoodSection() sentence.DramaSection {
 	if len(eligible) == 0 {
 		return sentence.DramaSection{}
 	}
-	ids := byDrama[eligible[b.intn(len(eligible))]]
+	word := ""
+	if len(targetWords) > 0 {
+		word = targetWords[0]
+	}
+	drama, decided := b.pickMoodDrama(word, eligible, byDrama)
+	switch {
+	case !decided:
+		drama = eligible[b.intn(len(eligible))]
+	case drama == "":
+		return sentence.DramaSection{}
+	}
+	ids := byDrama[drama]
 	pick := shotContext[ids[0]]
 
 	var ref strings.Builder

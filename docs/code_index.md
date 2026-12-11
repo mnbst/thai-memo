@@ -1123,6 +1123,9 @@ resolve_generation_params の確定部分をPython実装と突き合わせる。
 functions/go/internal/bldrama/bldrama.go
 BLドラマ回の専用プロンプト断片。参考セリフの選出（embedding／ランダム）と断片の組み立て。
 
+functions/go/internal/bldrama/mood_pick.go
+BLの雰囲気回（場面の合わない回）の作品選び。セリフの平均の近さで上位20作品に絞り、Gemini Decisions で設定に語が合う作品を選ぶ（0.75 未満なら設定を付けない）。
+
 functions/go/internal/bldrama/data.go
 BLドラマの設定・セリフ2723件（正本。直接編集。2026年作品はGMMTV公式クリップ題名から、3作品は公式本編の自動字幕からも採取）。
 
@@ -1137,6 +1140,9 @@ premium の場面合致（SceneMatch）。BLを含む全テーマの場面を、
 
 functions/go/internal/themeshots/fit.go
 場面の候補ごとに、学習語がその場面で自然に使えるかを Gemini Decisions で採点する（FitScorer、並列）。語の働き（wordnuance）の SceneFit の語は入力に足して採点する。
+
+functions/go/internal/themeshots/written_pick.go
+解説・紹介文の例文選び。テーマの例文（10文まで）を全部 Gemini Decisions で採点し、いちばん高い例文を使う（足切りなし）。
 
 functions/go/internal/wordnuance/wordnuance.go
 誤用しやすい語の働きと判定の問いの表。生成プロンプト（BuildKeyWordNuance）と判定（quality.wordUsages）は全語、場面採点（FitScorer）は SceneFit の語だけが引く。

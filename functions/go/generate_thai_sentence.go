@@ -806,7 +806,9 @@ func newProducer(ctx context.Context) (*sentence.Producer, error) {
 	store := embeddings.Default
 	// 参考例文はプロンプトの断片、まとめたテーマの解決（free）、premium の
 	// 場面合致（テーマ・場面・ショットを選定時に決める）に使う。
-	shots := &themeshots.Builder{Ctx: ctx, Scenes: store, Tables: store}
+	// 場面・BL の雰囲気回の作品・解説文の例文を、学習語に合うかで選ぶ（nil なら一様）。
+	asker := newDecisionsAsker(ctx)
+	shots := &themeshots.Builder{Ctx: ctx, Scenes: store, Tables: store, Fit: asker}
 	return &sentence.Producer{
 		// 判定器が作れなくても生成は止めない（判定なしで動く）。
 		Checker: newQualityChecker(ctx),
@@ -815,7 +817,7 @@ func newProducer(ctx context.Context) (*sentence.Producer, error) {
 			Groups:  shots,
 			Scenes:  shots,
 			// 場面合致の候補に、学習語がその場面で自然に使えるかの点を付けて選ぶ。
-			Fit: newSceneFitter(ctx),
+			Fit: newSceneFitter(asker),
 		},
 		// free・premium とも静的コーパス＋プールから出す。無い語だけ Service（LLM）へ落ちる。
 		// free 例文バンク（FreeBank）は 2026-11-17 に使うのをやめた。
@@ -825,7 +827,7 @@ func newProducer(ctx context.Context) (*sentence.Producer, error) {
 		Service: &sentence.Service{
 			Gen:      client,
 			Resolver: &sentence.Resolver{SubThemes: store},
-			Drama:    &bldrama.Builder{Ctx: ctx, Shots: store},
+			Drama:    &bldrama.Builder{Ctx: ctx, Shots: store, Fit: asker, Ranker: store},
 			Shots:    shots,
 		},
 	}, nil

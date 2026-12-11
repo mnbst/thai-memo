@@ -154,6 +154,35 @@ func (s *Store) FindNearScenes(
 	return near, nil
 }
 
+// SceneSimilarities は語と各場面（ショットの embedding を正規化して平均したもの）の
+// コサイン類似度を scenes の順に返す。SceneScores と違い標準化しない（候補を絞るだけに使う）。
+// embedding の無い場面は -Inf。語の embedding が無ければ nil。
+func (s *Store) SceneSimilarities(ctx context.Context, word string, scenes []Scene) ([]float64, error) {
+	s.mu.Lock()
+	if err := s.loadLocked(ctx); err != nil {
+		s.mu.Unlock()
+		return nil, err
+	}
+	if err := s.loadShotEmbeddings(ctx); err != nil {
+		s.mu.Unlock()
+		return nil, err
+	}
+	s.mu.Unlock()
+
+	wordEmb := s.Embedding(word)
+	if wordEmb == nil {
+		return nil, nil
+	}
+	out := make([]float64, len(scenes))
+	for i, sc := range scenes {
+		out[i] = math.Inf(-1)
+		if c := s.centroid(sc.Texts, len(wordEmb)); c != nil {
+			out[i] = CosineSimilarity(wordEmb, c)
+		}
+	}
+	return out, nil
+}
+
 // SceneScores は語と各場面の近さを、場面ごとに標準化した値（z）で scenes の順に返す。
 // z は「その場面が語彙全体に対して普段どれだけ近いか」からのずれで、
 // 汎用的な場面（授業・空模様など）がどの語にも近く出る癖を打ち消す。

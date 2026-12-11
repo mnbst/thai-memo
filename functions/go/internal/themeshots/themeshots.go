@@ -88,6 +88,8 @@ type Builder struct {
 	Ctx context.Context
 	// Tables は場面合致の表（MatchTableBlob）を読む。nil か読めなければその場で計算する。
 	Tables BlobSource
+	// Fit は会話以外の媒体の例文を語で選ぶのに使う（written_pick.go）。nil なら一様に選ぶ。
+	Fit Asker
 
 	tableOnce sync.Once
 	table     *matchIndex
@@ -313,7 +315,7 @@ func (b *Builder) writtenSection(topic, medium string, targetWords []string) (se
 	if len(texts) == 0 {
 		return sentence.DramaSection{}, false
 	}
-	text := texts[b.intn(len(texts))]
+	text := b.pickWritten(topic, medium, texts, targetWords)
 	return sentence.DramaSection{
 		Context:  "- 参考タイ語例（言い回しの参考。この1文のみ）: " + text + "\n",
 		Required: shotUseRule(text, targetWords),

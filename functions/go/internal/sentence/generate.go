@@ -373,10 +373,10 @@ type dramaSectioner interface {
 	SectionFor(shotID string) DramaSection
 }
 
-// dramaMooder は BL で語に近いセリフが無い回に、同じ作品の数文と設定のブロックを作る。
+// dramaMooder は BL で語に近いセリフが無い回に、語に合う作品の数文と設定のブロックを作る。
 // bldrama.Builder が実装する。実装しなければ従来どおりブロックを付けない。
 type dramaMooder interface {
-	MoodSection() DramaSection
+	MoodSection(targetWords []string) DramaSection
 }
 
 // Service は例文生成の入口。
@@ -432,7 +432,7 @@ func (s *Service) matchedSection(resolved *ResolvedParams, targetWords []string)
 		resolved.Medium = Media[0].Name
 		if resolved.ShotID == "" {
 			if m, ok := s.Drama.(dramaMooder); ok {
-				return m.MoodSection()
+				return m.MoodSection(targetWords)
 			}
 			return DramaSection{}
 		}
