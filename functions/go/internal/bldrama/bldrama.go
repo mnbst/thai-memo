@@ -36,6 +36,10 @@ type Builder struct {
 	Shots ShotFinder
 	// Ctx は embedding の取得に使う。nil なら context.Background()。
 	Ctx context.Context
+	// Fit・Ranker は雰囲気回（MoodSection）の作品を語で選ぶのに使う（mood_pick.go）。
+	// どちらかが nil なら作品は一様に選ぶ。
+	Fit    Asker
+	Ranker SceneRanker
 }
 
 // PickShot は参考にするセリフを1つ選び、そのショットIDを返す。
@@ -107,6 +111,11 @@ func SceneShots() []SceneShot {
 	return out
 }
 
+// ShotLine はショットの本文と、プロンプトに出す場面名を返す。知らない ID なら空。
+func ShotLine(id string) (text, scene string) {
+	return shots[id], sceneLabel(shotContext[id].Scene)
+}
+
 // sceneSplitRe は本編の字幕から採った場面の末尾の番号（「契約書の不明点を確認する（2）」）。
 var sceneSplitRe = regexp.MustCompile(`（\d+）$`)
 
@@ -130,6 +139,9 @@ func (b *Builder) section(shotID, scene string) sentence.DramaSection {
 		// どの作品の場面かは使い方の名前で示す。thai_text に名前を必須にすると
 		// 名前を押し込んだ不自然な文が増える（2026-10-11、判定の作り直し後も外れる 10/102 → 2/103）。
 		"usage_scenariosには、登場人物の名前を入れて、誰が誰に言う場面かわかる説明を書くこと",
+		// 名前を入れる BL 回では、名前を主語に人物の動作を語る地の文が出る（2026-12-01、25文で 2 → 0）。
+		// 「名前は呼びかけか話題の人として入れ」まで書くと本文の名前が倍になり、カタカナが混ざった。
+		"thai_textは登場人物が目の前の相手に言うセリフにする。人物の動作を三人称で語る地の文にしない",
 	}
 
 	// กู/มึง の指示は参考例にあるときだけ出す。常に名指しすると、
@@ -153,10 +165,11 @@ func (b *Builder) section(shotID, scene string) sentence.DramaSection {
 	}
 
 	return sentence.DramaSection{
-		Context:  bulletList(contextLines),
-		Required: bulletList(requiredLines),
-		NameKana: nameKana,
-		Names:    names(pick.Context),
+		Context:    bulletList(contextLines),
+		Required:   bulletList(requiredLines),
+		NameKana:   nameKana,
+		NameHangul: nameHangul,
+		Names:      names(pick.Context),
 	}
 }
 
@@ -208,7 +221,11 @@ func names(context string) []sentence.DramaName {
 			continue
 		}
 		seen[th] = true
-		out = append(out, sentence.DramaName{Thai: th, Ja: k, En: lat})
+		ko := nameHangul[th]
+		if ko == "" {
+			ko = nameHangul[lat]
+		}
+		out = append(out, sentence.DramaName{Thai: th, Ja: k, En: lat, Ko: ko})
 	}
 	return out
 }
@@ -237,10 +254,12 @@ func Names() []string {
 const moodShots = 3
 
 // MoodSection は語に近いセリフが無い回（premium の場面合致で外れた回）の断片。
-// 作品を1つ一様に選び、その設定と同じ作品のセリフ moodShots 文を雰囲気として付ける。
+// 作品を1つ選び、その設定と同じ作品のセリフ moodShots 文を雰囲気として付ける。
+// 作品は学習語に合うものを Decisions で選ぶ（pickMoodDrama）。どの作品も合わなければ
+// 設定を付けない（ゼロ値）。採点できなければ従来どおり一様に選ぶ。
 // 1文だけだと語を混ぜて合成した非文が出るので、内容や語は使わせない。
 // セリフが moodShots 文に満たない作品は選ばない。
-func (b *Builder) MoodSection() sentence.DramaSection {
+func (b *Builder) MoodSection(targetWords []string) sentence.DramaSection {
 	byDrama := map[string][]string{}
 	var dramas []string
 	for _, sid := range shotIDs {
@@ -259,7 +278,18 @@ func (b *Builder) MoodSection() sentence.DramaSection {
 	if len(eligible) == 0 {
 		return sentence.DramaSection{}
 	}
-	ids := byDrama[eligible[b.intn(len(eligible))]]
+	word := ""
+	if len(targetWords) > 0 {
+		word = targetWords[0]
+	}
+	drama, decided := b.pickMoodDrama(word, eligible, byDrama)
+	switch {
+	case !decided:
+		drama = eligible[b.intn(len(eligible))]
+	case drama == "":
+		return sentence.DramaSection{}
+	}
+	ids := byDrama[drama]
 	pick := shotContext[ids[0]]
 
 	var ref strings.Builder
@@ -270,6 +300,9 @@ func (b *Builder) MoodSection() sentence.DramaSection {
 		"BLドラマ（男性同士）。セリフをそのまま引用せず雰囲気を参考にすること",
 		"ドラマの設定: " + pick.Context,
 		"usage_scenariosには、登場人物の名前を入れて、誰が誰に言う場面かわかる説明を書くこと",
+		// 名前を入れる BL 回では、名前を主語に人物の動作を語る地の文が出る（2026-12-01、25文で 2 → 0）。
+		// 「名前は呼びかけか話題の人として入れ」まで書くと本文の名前が倍になり、カタカナが混ざった。
+		"thai_textは登場人物が目の前の相手に言うセリフにする。人物の動作を三人称で語る地の文にしない",
 	}
 	requiredLines := []string{
 		"場面は参考の3文に合わせず、ドラマの設定の中でターゲット単語が字義どおり自然に出てくる場面を作ること",
@@ -281,9 +314,10 @@ func (b *Builder) MoodSection() sentence.DramaSection {
 	return sentence.DramaSection{
 		Context: bulletList(contextLines) +
 			"- このドラマの話し言葉の参考（雰囲気・口語感だけ。内容や語は使わない）:\n" + ref.String(),
-		Required: bulletList(requiredLines),
-		NameKana: nameKana,
-		Names:    names(pick.Context),
+		Required:   bulletList(requiredLines),
+		NameKana:   nameKana,
+		NameHangul: nameHangul,
+		Names:      names(pick.Context),
 	}
 }
 

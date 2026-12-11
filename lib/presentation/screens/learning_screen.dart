@@ -5,14 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/app_localizations.dart';
 import '../../data/models/thai_sentence.dart';
 import '../providers/daily_set_provider.dart';
-import '../providers/analytics_provider.dart';
 import '../providers/sentence_provider.dart';
 import '../providers/quiz_provider.dart';
 import '../providers/settings_provider.dart';
 import '../../services/learning_progress_store.dart';
 import '../../services/onboarding_paywall.dart';
 import '../widgets/notification_coach_dialog.dart';
-import '../providers/review_prompt_provider.dart';
+import '../widgets/streak_widgets.dart';
 import 'quiz_screen.dart';
 import 'today_screen.dart';
 
@@ -224,27 +223,7 @@ class LearningScreenState extends ConsumerState<LearningScreen> {
           .read(quizControllerProvider.notifier)
           .prepareQuiz(sentenceState.sentence);
       ref.invalidate(allSentencesProvider);
-      unawaited(_requestReviewAfterSentenceGenerated());
     }
-  }
-
-  /// 例文が出た直後は満足度が高い。クイズまで進まない層への唯一の依頼機会
-  /// なので、生成の完了を待ってから静かに出す。
-  Future<void> _requestReviewAfterSentenceGenerated() async {
-    await Future<void>.delayed(const Duration(seconds: 2));
-    if (!mounted ||
-        ref.read(sentenceControllerProvider) is! SentenceStateSuccess) {
-      return;
-    }
-    final outcome = await ref
-        .read(reviewPromptServiceProvider)
-        .maybeRequestAfterSentenceGenerated();
-    unawaited(
-      ref.read(analyticsServiceProvider).logReviewPrompt(
-            source: 'sentence',
-            outcome: outcome.name,
-          ),
-    );
   }
 
   @override
@@ -255,7 +234,7 @@ class LearningScreenState extends ConsumerState<LearningScreen> {
     // 数えた本数が食い違うと節目がずれた。
     final offerSummaryQuiz = ref.watch(dailySetProvider).isLast;
 
-    return switch (_stage) {
+    final page = switch (_stage) {
       LearningStage.sentence => TodayScreen(
           onReload: widget.onReload,
           onStartQuiz: (sentence, offerSource) {
@@ -308,12 +287,13 @@ class LearningScreenState extends ConsumerState<LearningScreen> {
           appBar: AppBar(
             title: Text(l10n.learnSummaryQuizTitle),
             automaticallyImplyLeading: false,
-            actions: const [QuizProgressCounter()],
+            actions: const [QuizProgressCounter(holdAfterLoading: true)],
           ),
           body: QuizScreen(
             showAppBar: false,
             title: l10n.learnSummaryQuizTitle,
             showVocabScoreTransition: true,
+            holdAfterLoading: true,
             // ここを抜けるとセットを使い切っているので、次は新しい5本を作る。
             // 「次の例文へ」だと1本だけ足すように読めるので名前を分ける。
             nextButtonLabel: l10n.learnNextSet,
@@ -350,5 +330,6 @@ class LearningScreenState extends ConsumerState<LearningScreen> {
           ),
         ),
     };
+    return StreakCelebrator(child: page);
   }
 }

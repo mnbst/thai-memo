@@ -222,6 +222,7 @@ var subThemeLabelsEN = map[string]map[string]string{
 		"誘いを断る":      "declining an invitation",
 		"食事に招かれる":    "being invited to a meal",
 		"贈り物を渡す":     "handing over a gift",
+		"冠婚葬祭のあいさつ":  "words for weddings, funerals and other ceremonies",
 	},
 	"恋愛・男女関係（告白、デート、甘い言葉、遠距離、別れ、仲直り）": {
 		"告白":   "confessing feelings",
@@ -275,7 +276,7 @@ const OshiTopic = "推し活（ライブ、チケット、グッズ、握手会�
 
 // responseJSONSchemaJSON は constants.RESPONSE_JSON_SCHEMA。
 // 構造が深いので JSON のまま持ち、必要なときにデコードして組み立てる。
-const responseJSONSchemaJSON = `{"type": "object", "additionalProperties": false, "properties": {"thai_text": {"type": "string", "description": "タイ語の例文テキスト（例: สวัสดีครับ）"}, "japanese_translation": {"type": "string", "description": "例文の日本語訳"}, "word_breakdown": {"type": "array", "description": "例文を構成する各単語と日本語の意味。最大20件。", "items": {"type": "object", "additionalProperties": false, "properties": {"word": {"type": "string", "description": "タイ語の単語（例: สวัสดี）"}, "meaning": {"type": "string", "description": "単語の意味を必ず日本語で記述すること（英語不可）"}}, "required": ["word", "meaning"]}}, "target_notes": {"type": "array", "description": "ターゲット単語のみの補足。ターゲット単語が無ければ空配列。", "items": {"type": "object", "additionalProperties": false, "properties": {"word": {"type": "string", "description": "対象のタイ語単語（word_breakdown の word と一致させる）"}, "note": {"type": "string", "description": "用法・ニュアンス・類語との違い（日本語、50文字以内）"}}, "required": ["word", "note"]}}, "context": {"type": "object", "additionalProperties": false, "properties": {"usage_scenarios": {"type": "string", "description": "使用場面の説明。日本語で、50文字以内（タイ語・英語不可）。"}, "cultural_notes": {"type": "string", "description": "文化的な補足情報。日本語で、50文字以内（タイ語・英語不可）。"}}, "required": ["usage_scenarios", "cultural_notes"]}}, "required": ["thai_text", "japanese_translation", "word_breakdown", "target_notes", "context"]}`
+const responseJSONSchemaJSON = `{"type": "object", "additionalProperties": false, "properties": {"thai_text": {"type": "string", "description": "タイ語の例文テキスト（例: สวัสดีครับ）"}, "japanese_translation": {"type": "string", "description": "例文の日本語訳"}, "word_breakdown": {"type": "array", "description": "例文を構成する各単語と日本語の意味。最大20件。", "items": {"type": "object", "additionalProperties": false, "properties": {"word": {"type": "string", "description": "タイ語の単語（例: สวัสดี）"}, "meaning": {"type": "string", "description": "単語の意味を必ず日本語で記述すること（英語不可）"}}, "required": ["word", "meaning"]}}, "target_notes": {"type": "array", "description": "ターゲット単語のみの補足。ターゲット単語が無ければ空配列。", "items": {"type": "object", "additionalProperties": false, "properties": {"word": {"type": "string", "description": "対象のタイ語単語（word_breakdown の word と一致させる）"}, "note": {"type": "string", "description": "用法・ニュアンス・類語との違い（日本語、50文字以内）"}}, "required": ["word", "note"]}}, "context": {"type": "object", "additionalProperties": false, "properties": {"usage_scenarios": {"type": "string", "description": "使用場面の説明。日本語で、50文字以内（タイ語・英語不可）。"}, "speaker_self_words": {"type": "string", "description": "thai_text の中で話し手自身を指す語（名前・พี่ 等の呼称）。人称代名詞は含めない。無ければ空文字"}, "cultural_notes": {"type": "string", "description": "文化的な補足情報。日本語で、50文字以内（タイ語・英語不可）。"}}, "required": ["usage_scenarios", "speaker_self_words", "cultural_notes"]}}, "required": ["thai_text", "context", "japanese_translation", "word_breakdown", "target_notes"]}`
 
 // contextGeneratableFieldsJSON は constants._CONTEXT_GENERATABLE_FIELDS。
 const contextGeneratableFieldsJSON = `{"topic": {"type": "string", "description": "テーマ（例: あいさつ）"}, "style": {"type": "string", "description": "実際に書いた thai_text の文体を短く書く"}, "emotion": {"type": "string", "description": "感情・トーン"}, "relation": {"type": "string", "description": "選んだ相手の地位（選択肢から1つ）"}}`
@@ -289,6 +290,7 @@ var schemaDescriptions = map[lang.Lang]map[string]string{
 		"meaning":              "Meaning of the word. Always write it in English (no Japanese).",
 		"note":                 "Usage, nuance, and difference from similar words (in English, up to 50 words).",
 		"usage_scenarios":      "When to use it. In English, up to 25 words (no Thai or Japanese).",
+		"speaker_self_words":   "Words in thai_text that refer to the speaker (a name, or a term such as พี่). Not pronouns. Empty string if none.",
 		"cultural_notes":       "Cultural background. In English, up to 25 words (no Thai or Japanese).",
 	},
 	lang.KO: {
@@ -297,6 +299,7 @@ var schemaDescriptions = map[lang.Lang]map[string]string{
 		"meaning":              "단어의 뜻. 반드시 한국어(한글)로 쓴다(일본어·영어·한자 불가).",
 		"note":                 "용법·뉘앙스·유의어와의 차이(한국어, 50자 이내).",
 		"usage_scenarios":      "사용 장면 설명. 한국어로, 50자 이내(태국어·일본어·영어 불가).",
+		"speaker_self_words":   "thai_text 안에서 화자 자신을 가리키는 말(이름·พี่ 등의 호칭). 인칭대명사는 넣지 않는다. 없으면 빈 문자열.",
 		"cultural_notes":       "문화적 보충 정보. 한국어로, 50자 이내(태국어·일본어·영어 불가).",
 	},
 }

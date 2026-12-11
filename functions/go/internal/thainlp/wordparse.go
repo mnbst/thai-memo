@@ -220,6 +220,17 @@ var sylPhoneRewrite = map[string]map[string]string{
 	"ฆาต": {"khaat2'ka1": "khaat2'ta1"}, // khâat-tà（ฆาตกร 殺人者）
 }
 
+// reShortESyl は声調記号で ็ が省かれた เ-C + 鼻音の末子音（ง・น・ม）の音節。
+// 綴りの決まりで ็ と声調記号は並べないため、เก่ง・เส้น・เจ๋ง・เน้น は短母音でも
+// 長母音の เ- と同じ形になる。tltk の統計は語によって長母音の候補を選んでしまう
+// （เส้น→sêen・เด่น→dèen・เจ๋ง→jěeng）。syllables_th.txt のこの形 50 語余りで、
+// 長母音に読むのが正しいものは無かった（2026-12-08）。ก・ด・ท 等で終わる音節は
+// เค้ก（khéek）のような長母音の外来語があるので対象にしない。
+var reShortESyl = regexp.MustCompile(`^เ[ก-ฮ][รลว]?[่้๊๋][งนม]$`)
+
+// reLongENasal は reShortESyl の音節に選ばれた長母音の音素列（ceeN4 等）。
+var reLongENasal = regexp.MustCompile(`^([^e']+)ee([Nnm][0-4])$`)
+
 var reQuote = regexp.MustCompile(`'`)
 
 // selectPhones は SelectPhones:558。音節ごとに最尤の音素列を選ぶ。
@@ -261,9 +272,69 @@ func selectPhones(s *phoneStats, pronun map[string][]string, slst []string) stri
 		if fix, ok := sylPhoneRewrite[syl][out[i]]; ok {
 			out[i] = fix
 		}
+		if reShortESyl.MatchString(syl) {
+			out[i] = reLongENasal.ReplaceAllString(out[i], "${1}e${2}")
+		}
+	}
+	for i := 0; i < len(slst)-1; i++ {
+		if lk, ok := samasLink(slst[i], out[i], pronun[slst[i]], slst[i+1:]); ok {
+			out[i] = lk
+		}
 	}
 	return strings.Join(out, sylSep)
 }
+
+// samasLink は合成語（สมาส）の前要素の末尾に書かれた ิ/ุ を連結母音として読む
+// （ภูมิศาสตร์ phuum-sàat -> phuu-mí-sàat）。TLTK は ชาติ・วัติ など一部の音節に
+// だけ連結形の候補を持ち、統計で選ぶ。ภูมิ には候補が無く、学習コーパスでも
+// 全て phuum と数えてあるため、統計では直せない。
+//
+// 連結形の候補を持たない「子音＋長母音（า ู ี）＋子音＋ิ/ุ」の音節で、同じ語の
+// 続く2音節がサンスクリット系の綴り（ศ ษ ภ ธ ฤ รร）を含むときだけ連結形にする。
+// ั の音節（บัญญัติศัพท์ ban-yàt-sàp）と、遠くの印（ภูติผีปีศาจ）は外す。
+// ภูมิใจ・ภูมิคุ้มกัน・ภูมิปัญญา・ภูมิลำเนา・ภูมิฐาน のようなタイ語式の
+// 合成は印の文字が無いので phuum のまま残る。ภูมิพล・ภูมิบาล 等は印が無く
+// 取りこぼす（2026-11-29、辞書の ภูมิ〜 43語で確認）。
+//
+// 連結の音節は末子音の文字＋母音を1音節として読んだ音素。末子音が鳴音
+// （m n N w j）なら前の音節からは落とし（พู-มิ）、閉鎖音なら残す（ชาด-ติ）。
+func samasLink(syl, phone string, cands, rest []string) (string, bool) {
+	if len(rest) > 2 {
+		rest = rest[:2]
+	}
+	if !reSamasSyl.MatchString(syl) || !reSamasMark.MatchString(strings.Join(rest, "")) {
+		return "", false
+	}
+	for _, c := range cands {
+		if strings.Contains(c, "'") {
+			return "", false
+		}
+	}
+	m := reSamasPhone.FindStringSubmatch(phone)
+	if m == nil {
+		return "", false
+	}
+	r := []rune(syl)
+	link, err := sylParse(string(r[len(r)-2:]))
+	if err != nil || link.Failed || len(link.Syllables) != 1 {
+		return "", false
+	}
+	lp := link.Pronun[link.Syllables[0]]
+	if len(lp) == 0 {
+		return "", false
+	}
+	head := phone
+	if strings.ContainsAny(m[2], "mnNwj") {
+		head = m[1] + m[3]
+	}
+	return head + "'" + lp[0], true
+}
+
+var (
+	reSamasSyl   = regexp.MustCompile(`^[ก-ฮ]{1,2}[าูี][ก-ฮ][ิุ]$`)
+	reSamasMark  = regexp.MustCompile(`[ศษภธฤ]|รร`)
+	reSamasPhone = regexp.MustCompile(`^(.*[aeiouxOU@])([^aeiouxOU@0-9]+)([0-4])$`)
+)
 
 // ---------------------------------------------------------------------------
 // compute_colloc (th2ipa.py:883) — 相互情報量
@@ -438,17 +509,150 @@ func wordParse(sylLst []string, pronun map[string][]string) (string, error) {
 		return "<Fail>" + strings.Join(sylLst, sylSep) + "</Fail>", nil
 	}
 
-	outx := strings.Join(words, wordSep)
-	outx = strings.ReplaceAll(outx, "~ๆ", "|ๆ")
-	outx += "<tr/>"
-
 	outp := make([]string, 0, len(words))
 	for _, wx := range words {
 		outp = append(outp, selectPhones(ps, pronun, strings.Split(wx, sylSep)))
 	}
+	words, outp = mergeStrayFinals(words, outp)
+	words, outp = splitYamokCompounds(words, outp)
+
+	outx := strings.Join(words, wordSep)
+	outx = strings.ReplaceAll(outx, "~ๆ", "|ๆ")
+	outx += "<tr/>"
 	outx += strings.Join(outp, wordSep)
 
 	// ๆ の直前語を複製する
 	outx = reMaiyamokFind.ReplaceAllString(outx, "$1$2"+wordSep+"$2")
 	return outx, nil
+}
+
+// splitYamokCompounds は ๆ の直前の語が「名詞＋形容詞」の複合語（ใจเย็น・น้ำเย็น）なら、
+// 形容詞の音節を別の語に切り出す。ๆ は直前の語を丸ごと複製するので、切らないと
+// ใจเย็นๆ が jai-yen-jai-yen になる（正しくは jai-yen-yen）。
+//
+// 1語の名詞・形容詞（ธรรมดา・ปกติ・ธรรมชาติ・อะไร・เรียบร้อย）は丸ごと繰り返すのが正しく、
+// 後ろの音節が形容詞でない・前が名詞でないので切られない。
+// words と phones は同じ長さで、phones の各要素は音節を sylSep でつないだもの。
+func splitYamokCompounds(words, phones []string) ([]string, []string) {
+	if !strings.Contains(strings.Join(words, ""), "ๆ") {
+		return words, phones
+	}
+	var ow, op []string
+	for i, w := range words {
+		syls := strings.Split(w, sylSep)
+		ph := strings.Split(phones[i], sylSep)
+		base, bph := syls, ph
+		trail := ""
+		switch {
+		case len(syls) > 1 && syls[len(syls)-1] == "ๆ":
+			base, bph, trail = syls[:len(syls)-1], ph[:len(ph)-1], sylSep+"ๆ"
+		case i+1 < len(words) && strings.HasPrefix(words[i+1], "ๆ"):
+		default:
+			ow, op = append(ow, w), append(op, phones[i])
+			continue
+		}
+		if len(base) < 2 || len(ph) != len(syls) || !isNounAdjCompound(base) {
+			ow, op = append(ow, w), append(op, phones[i])
+			continue
+		}
+		n := len(base) - 1
+		ow = append(ow, strings.Join(base[:n], sylSep), base[n]+trail)
+		op = append(op, strings.Join(bph[:n], sylSep), bph[n]+strings.Replace(trail, "ๆ", ph[len(ph)-1], 1))
+	}
+	return ow, op
+}
+
+// isNounAdjCompound は音節列が「名詞（代名詞）＋形容詞1音節」に分かれるかを返す。
+func isNounAdjCompound(syls []string) bool {
+	head := strings.Join(syls[:len(syls)-1], "")
+	last := syls[len(syls)-1]
+	hp, err := POSJapanese(head)
+	if err != nil || (hp != "名詞" && hp != "代名詞") {
+		return false
+	}
+	lp, err := POSJapanese(last)
+	return err == nil && lp == "形容詞"
+}
+
+// reStrayFinal は子音字1つ（後ろに ์ で黙字にした子音が続いてもよい）だけの音節。
+// 辞書に無い外来語（ทิป・ลีค・แคช・สคริปต์）を区切ると、語末の子音が独立した
+// 音節になり、子音字の名前と同じ「子音＋ɔɔ」で読まれる（ทิป→thí-pɔɔ）。
+// อ は母音字にもなる（ฮอล์・มอร์）ので含めない。
+var reStrayFinal = regexp.MustCompile(`^([ก-ฬฮ])(?:[ก-ฬฮ]+์)?$`)
+
+// reOpenPhone は末子音の無い1音節の音素列（声調番号の直前が母音）。
+var reOpenPhone = regexp.MustCompile(`^([^'~|]*[aeiouUxO@])([0-4])$`)
+
+// strayFinalCode は末子音として読んだときの音素（tltk の表記）。
+var strayFinalCode = func() map[rune]string {
+	m := map[rune]string{}
+	for code, cs := range map[string]string{
+		"k": "กขฃคฅฆ", "N": "ง", "t": "จฉชซฌฎฏฐฑฒดตถทธศษส",
+		"n": "ญณนรลฬ", "p": "บปผฝพฟภ", "m": "ม", "j": "ย", "w": "ว",
+	} {
+		for _, r := range cs {
+			m[r] = code
+		}
+	}
+	return m
+}()
+
+// mergeStrayFinals は reStrayFinal の音節を前の開音節の末子音にまとめる
+// （ทิ+ป→thíp・ลี+ค→líik・ทรอ+ย→thrɔɔi）。前の音節が語をまたいでいてもまとめる
+// （分かち書きが ชิ|ค と切ることがある）。p・t・k で終わる音節は、外来語の実際の
+// 発音に合わせて高声にする（ลีค líik・โฮป hóop）。前の音節に ่ ้ があればその声調を残す。
+// 鼻音・半母音で終わる音節は前の音節の声調のまま。
+func mergeStrayFinals(words, phones []string) ([]string, []string) {
+	type syl struct {
+		th, ph string
+		word   int
+	}
+	var all []syl
+	for i := range words {
+		ts, ps := strings.Split(words[i], sylSep), strings.Split(phones[i], sylSep)
+		if len(ts) != len(ps) {
+			return words, phones
+		}
+		for j := range ts {
+			all = append(all, syl{ts[j], ps[j], i})
+		}
+	}
+	merged := false
+	for k := 1; k < len(all); k++ {
+		m := reStrayFinal.FindStringSubmatch(all[k].th)
+		// 語の途中の子音1字（บริษัท の บ = bɔɔ）は本当に音節なので、語の最後に限る
+		last := k == len(all)-1 || all[k+1].word != all[k].word
+		if m == nil || !last || !strings.HasSuffix(all[k].ph, "OO0") {
+			continue
+		}
+		prev := &all[k-1]
+		pm := reOpenPhone.FindStringSubmatch(prev.ph)
+		// เ-ย は母音（เลย ləəi）なので、เ の音節に ย をつけない
+		if pm == nil || strings.ContainsAny(prev.th, "ะำ") || m[1] == "ย" && strings.HasPrefix(prev.th, "เ") {
+			continue
+		}
+		code := strayFinalCode[[]rune(m[1])[0]]
+		tone := pm[2]
+		if strings.ContainsAny(code, "ptk") && !strings.ContainsAny(prev.th, "่้") {
+			tone = "3"
+		}
+		prev.th += all[k].th
+		prev.ph = pm[1] + code + tone
+		all = append(all[:k], all[k+1:]...)
+		k--
+		merged = true
+	}
+	if !merged {
+		return words, phones
+	}
+	var ws, ps []string
+	for k, x := range all {
+		if k == 0 || x.word != all[k-1].word {
+			ws, ps = append(ws, x.th), append(ps, x.ph)
+			continue
+		}
+		ws[len(ws)-1] += sylSep + x.th
+		ps[len(ps)-1] += sylSep + x.ph
+	}
+	return ws, ps
 }

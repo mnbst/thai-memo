@@ -7,8 +7,10 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/config/app_config.dart';
+import '../../core/constants/whats_new.dart';
 import '../../core/constants/generation_constants.dart';
 import '../../l10n/app_localizations.dart';
 import '../../data/models/thai_sentence.dart';
@@ -33,6 +35,7 @@ import '../providers/remaining_quota_provider.dart';
 import '../widgets/premium_lifetime_migration_dialog.dart';
 import '../widgets/premium_trial_ended_dialog.dart';
 import '../widgets/premium_trial_started_dialog.dart';
+import '../widgets/whats_new_dialog.dart';
 import 'vocab_history_screen.dart';
 import 'interview_screen.dart';
 import 'quick_guide_screen.dart';
@@ -55,6 +58,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     with WidgetsBindingObserver, RouteAware {
   int _currentIndex = 0;
   bool _initialLoadCompleted = false;
+
+  /// この起動が新規インストール後の初回起動だったか。アップデートのお知らせを
+  /// 出さない判定に使う（初めての人に「直しました」は意味がない）。
+  bool _launchedAsFirst = false;
   Future<void>? _initialLoadFuture;
   final _dailySentenceService = DailySentenceService();
   final _learningKey = GlobalKey<LearningScreenState>();
@@ -208,8 +215,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     if (!mounted || !accepted) {
       return (displayed: false, imported: queued);
     }
-    // 新しい配信を受け取った日も「例文を作った日」として数える。
-    unawaited(ref.read(streakProvider.notifier).markToday());
     final shown = ref.read(dailySetProvider).current ?? delivered.first;
     return (
       displayed: _showIfNotVisible(shown, force: force),
@@ -244,6 +249,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// 最中に裏のセットを動かすと、解き終えたあとの「次へ」が別の1本を指す。
   /// 例文の差し替えは initState のリスナーが拾う。
   Future<void> _adoptProgressFromOtherDevices() async {
+    if (!mounted) return;
     final adopt = _learningKey.currentState?.isOnSentenceStage ?? true;
     await ref.read(dailySetProvider.notifier).syncFromCloud(adopt: adopt);
     if (!mounted || !adopt) return;
@@ -288,6 +294,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     await _maybeShowPremiumTrialStarted();
     await _maybeShowPremiumTrialEnded();
     await _maybeShowLifetimeMigration();
+    await _maybeShowWhatsNew();
   }
 
   /// サンプル表示から本人がやり直す導線。起動時と同じ手順（配信の取り込み →
@@ -318,7 +325,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// 開放を先に呼ぶ。
   Future<void> _maybeShowPremiumTrialStarted() async {
     final prefs = await SharedPreferences.getInstance();
-    if (prefs.getBool(AppConfig.prefKeyPremiumTrialStartedNotified) ?? false) {
+    if (!mounted ||
+        (prefs.getBool(AppConfig.prefKeyPremiumTrialStartedNotified) ??
+            false)) {
       return;
     }
     await ref.read(userDocSnapshotProvider.future);
@@ -356,7 +365,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// 何も失っていないうちに「終了しました」と言うと嘘になる。
   Future<void> _maybeShowPremiumTrialEnded() async {
     final prefs = await SharedPreferences.getInstance();
-    if (prefs.getBool(AppConfig.prefKeyPremiumTrialEndedNotified) ?? false) {
+    if (!mounted ||
+        (prefs.getBool(AppConfig.prefKeyPremiumTrialEndedNotified) ?? false)) {
       return;
     }
     // users doc が届く前に読むと常に「判定不能」で素通りしてしまう。
@@ -382,6 +392,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       ),
     );
     await prefs.setBool(AppConfig.prefKeyPremiumTrialEndedNotified, true);
+    if (!mounted) return;
     // 体験中に選んだテーマは free では効かない。表示と実際の生成を揃える。
     await ref
         .read(settingsControllerProvider.notifier)
@@ -398,7 +409,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// 設定のプラン欄から入り直せる）。
   Future<void> _maybeShowLifetimeMigration() async {
     final prefs = await SharedPreferences.getInstance();
-    if (prefs.getBool(AppConfig.prefKeyLifetimeMigrationNotified) ?? false) {
+    if (!mounted ||
+        (prefs.getBool(AppConfig.prefKeyLifetimeMigrationNotified) ?? false)) {
       return;
     }
     // users doc が届く前に読むと、常に「対象外」で素通りしてしまう。
@@ -425,6 +437,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       migrate: () =>
           ref.read(subscriptionControllerProvider.notifier).migrateToLifetime(),
     );
+  }
+
+  /// アップデート内容を、そのバージョンの最初の起動で一度だけ知らせる。
+  ///
+  /// お知らせのバージョン（whats_new.dart）とアプリのバージョンが一致するとき
+  /// だけ出す。新規インストールの人には出さず、出したことにして閉じる。
+  Future<void> _maybeShowWhatsNew() async {
+    final whatsNew = currentWhatsNew(L10n.of(context));
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getString(AppConfig.prefKeyWhatsNewShownVersion) ==
+        whatsNew.version) {
+      return;
+    }
+    final info = await PackageInfo.fromPlatform();
+    if (info.version != whatsNew.version) return;
+    if (_launchedAsFirst) {
+      await prefs.setString(
+          AppConfig.prefKeyWhatsNewShownVersion, whatsNew.version);
+      return;
+    }
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+
+    await prefs.setString(
+        AppConfig.prefKeyWhatsNewShownVersion, whatsNew.version);
+    if (!mounted) return;
+    await showWhatsNewDialog(context, whatsNew);
   }
 
   Future<void> _handleInitialNotificationOpen() async {
@@ -518,6 +556,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     // 設定の読み込み完了を待ってから判定する
     await ref.read(settingsControllerProvider.notifier).initialized;
     final isFirstLaunch = ref.read(isFirstLaunchProvider);
+    _launchedAsFirst = isFirstLaunch;
     unawaited(ref.read(analyticsServiceProvider).logStartup(
           action: 'home',
           value: isFirstLaunch ? 'first_launch' : 'returning',

@@ -105,23 +105,53 @@ func TestShotSectionByID(t *testing.T) {
 	}
 }
 
-// BL は性的な語にセリフを結びつけない（ショット無しで作る）。
-func TestBLNoShotWords(t *testing.T) {
-	id := sentence.Topics[15]
-	var any string
-	for _, sc := range sceneCatalog()[id] {
-		any = "shot:" + sc.ids[0]
-		break
+// 使った場面は選ばない。記録の無い文があれば、その数より多く残るときだけ選ぶ。
+func TestPickSceneExcept(t *testing.T) {
+	food := sentence.Topics[1]
+	a := firstShot(t, food, "値段を聞く")
+	c := firstShot(t, food, "売り切れ")
+	b := &Builder{Rand: rand.New(rand.NewSource(1)), Scenes: zScenes{
+		"値段を聞く": 4, "売り切れ": 4, "shot:" + a: 4, "shot:" + c: 4,
+	}}
+	topics := []string{food}
+	for range 100 {
+		pick, ok := b.PickSceneExcept("x", topics, sentence.SceneZPinned, map[string]bool{"値段を聞く": true}, 0)
+		if !ok || pick.Scene != "売り切れ" {
+			t.Fatalf("使った場面を除いていない: %+v %v", pick, ok)
+		}
 	}
-	z := zScenes{any: 9}
-	for _, sc := range sceneCatalog()[id] {
-		z[sc.name] = 9
+	if _, ok := b.PickSceneExcept("x", topics, sentence.SceneZPinned,
+		map[string]bool{"値段を聞く": true, "売り切れ": true}, 0); ok {
+		t.Error("合致する場面を使い切っても選んだ")
 	}
-	b := &Builder{Scenes: z}
-	if b.HasScene("ร่วมเพศ", []string{id}, sentence.SceneZPinned) {
-		t.Error("性的な語に BL のセリフが付いた")
+	// 記録の無い文1つ: 合致2場面なら選ぶ、使った1場面を除いた残り1場面なら選ばない。
+	if _, ok := b.PickSceneExcept("x", topics, sentence.SceneZPinned, nil, 1); !ok {
+		t.Error("記録の無い1文で合致2場面なのに選ばない")
 	}
-	if !b.HasScene("กิน", []string{id}, sentence.SceneZPinned) {
-		t.Error("ふつうの語に BL のセリフが付かない")
+	if _, ok := b.PickSceneExcept("x", topics, sentence.SceneZPinned, map[string]bool{"値段を聞く": true}, 1); ok {
+		t.Error("記録の無い1文が残り1場面を使っているはずなのに選んだ")
+	}
+}
+
+// PickScenes は場面を戻さずに引く（同じ場面が2度出ない）。
+func TestPickScenesDistinct(t *testing.T) {
+	b := &Builder{Rand: rand.New(rand.NewSource(1))}
+	byTopic := [][]matched{
+		{{topic: "a", scene: "s1", ids: []string{"x1"}}, {topic: "a", scene: "s2", ids: []string{"x2"}}},
+		{{topic: "b", scene: "s3", ids: []string{"y1", "y2"}}},
+	}
+	got := b.drawScenes(byTopic, 5)
+	if len(got) != 3 {
+		t.Fatalf("場面は3つだけ: %+v", got)
+	}
+	seen := map[string]bool{}
+	for _, p := range got {
+		if seen[p.Scene] {
+			t.Errorf("同じ場面が2度: %+v", got)
+		}
+		seen[p.Scene] = true
+	}
+	if len(byTopic[0]) != 2 {
+		t.Error("元の候補を書き換えない")
 	}
 }

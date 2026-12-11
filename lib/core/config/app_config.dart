@@ -13,7 +13,7 @@ class AppConfig {
 
   /// Database configuration
   static const String databaseName = 'thai_memo.db';
-  static const int databaseVersion = 14;
+  static const int databaseVersion = 15;
 
   /// Background task configuration
   static const Duration backgroundTaskFrequency = Duration(hours: 24);
@@ -100,6 +100,10 @@ class AppConfig {
   /// プレミアム体験の開放を通知済みか（後から配った既存ユーザー向けの案内）
   static const String prefKeyPremiumTrialStartedNotified =
       'premium_trial_started_notified';
+
+  /// アップデートのお知らせ（WhatsNewDialog）を最後に出したバージョン。
+  /// 新規インストールの初回起動でも、そのバージョンを記録して出さない。
+  static const String prefKeyWhatsNewShownVersion = 'whats_new_shown_version';
 
   /// 買い切りへの無償移行の案内を、この端末で処理し終えたか。
   ///

@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/datasources/local/database_helper.dart';
-import 'sentence_provider.dart';
+import 'quiz_provider.dart';
 
-/// 連続日数。数えるのは「例文を作った（受け取った）日」だけで、クイズは数えない。
+/// 連続日数。数えるのは「クイズを1問でも解いた日」。
 ///
 /// 記録は端末の daily_activity に持つ。学習データのリセットで DB ごと消える。
 class StreakSummary {
@@ -113,7 +113,7 @@ class StreakController extends StateNotifier<StreakSummary> {
     }
   }
 
-  /// 今日を「例文を作った日」として記録する。
+  /// 今日を「学習した日」として記録する。
   Future<void> markToday() async {
     final key = streakDateKey(_clock());
     bool already;
@@ -136,17 +136,19 @@ final streakProvider =
     DatabaseHelper.instance,
     onExtended: () => ref.read(streakCelebrationProvider.notifier).state++,
   );
-  // 生成に成功したら（手動・起動時の自動とも）今日を記録する。
-  // 配信の受け取りは home_screen の取り込みで記録する。
-  ref.listen<SentenceState>(sentenceControllerProvider, (prev, next) {
-    if (next is SentenceStateSuccess &&
-        next.generated &&
-        !identical(prev, next)) {
-      controller.markToday();
-    }
+  // 1問答えたら（確認クイズ・まとめクイズとも）今日を記録する。
+  // 確認クイズは1問なので、回答すると結果を経ずに直接サマリーへ移る。
+  ref.listen<QuizState>(quizControllerProvider, (prev, next) {
+    final answered = (next is QuizShowResult && prev is! QuizShowResult) ||
+        (next is QuizSummary && prev is QuizAnswering);
+    if (answered) controller.markToday();
   });
   return controller;
 });
 
 /// 連続が伸びたときの演出を出す合図。値が変わるたびに学習画面のチップが祝う。
 final streakCelebrationProvider = StateProvider<int>((ref) => 0);
+
+/// チップが祝い終えた合図の値。クイズ中はチップが見えていないので、
+/// 学習画面へ戻ったときに未消化の合図を祝う。
+final streakCelebrationSeenProvider = StateProvider<int>((ref) => 0);

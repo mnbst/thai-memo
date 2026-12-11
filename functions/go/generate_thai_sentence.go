@@ -78,6 +78,9 @@ func generateThaiSentence(ctx context.Context, req *callable.Request) (any, erro
 	logData["userId"] = uid
 	log.Printf("Request started: %s", logJSON(logData))
 
+	// 場面の採点・品質判定（Gemini Decisions）の費用は、この応答の分をまとめて1行で出す。
+	ctx, decisions := llm.WithDecisionsTally(ctx)
+	defer decisions.Log()
 	result, err := runGenerateThaiSentence(ctx, req.Auth, params, l, logData, start)
 	if err != nil {
 		logData["success"] = false
@@ -148,6 +151,22 @@ var errPremiumDailyLimit = errors.New("QUOTA_EXCEEDED: " + premiumDailyLimitReas
 
 // premiumLLMSentencesTodayField は premium が今日 LLM で作った例文の本数。
 const premiumLLMSentencesTodayField = "premium_llm_sentences_today"
+
+// topicParam は生成パラメータで指定されたテーマ（空白は除く）。
+func topicParam(params map[string]any) string {
+	topic, _ := params["topic"].(string)
+	return strings.TrimSpace(topic)
+}
+
+// premiumLLMBudget は premium が今日あと LLM で作れる本数。free は nil（LLM の
+// 作り直しをしないので数えない）。
+func premiumLLMBudget(userData map[string]any, usePremiumSpec bool) *int {
+	if !usePremiumSpec {
+		return nil
+	}
+	left := max(quota.PremiumDailyLLMSentences-intValue(userData[premiumLLMSentencesTodayField]), 0)
+	return &left
+}
 
 var errGenerationInProgress = errors.New("GENERATION_IN_PROGRESS")
 
@@ -303,6 +322,9 @@ func runGenerateThaiSentence(
 		// LLM 生成分を1回判定し、不合格の文はセットから外す（待ち時間 +0.5 秒前後）。
 		QualityCheck: generationQualityCheck(),
 		UnseenOnly:   sentence.UsesUnseenOnly(userData),
+		LLMBudget:    premiumLLMBudget(userData, usePremiumSpec),
+		// テーマを指定した premium だけ、同じ文が続いたら別の場面で作り直す。
+		RegenerateRepeated: usePremiumSpec && topicParam(generationParams) != "",
 	}, count)
 	if err != nil {
 		return nil, err
@@ -321,15 +343,14 @@ func runGenerateThaiSentence(
 	logData["success"] = true
 	logData["processingTimeMs"] = int(time.Since(start).Milliseconds())
 
-	// UVM の更新はレスポンスを待たせない。ただし返す前に必ず合流する
-	// （Python 版のスレッドと同じ）。
+	// 語彙スコアの同期はレスポンスを待たせない。ただし返す前に必ず合流する
+	// （Python 版のスレッドと同じ）。露出の P 微増（KeyWordExposureStep）が
+	// この同期に入らず次の同期へずれることはあるが、答えた証拠（evidence）は
+	// 露出では動かないので、スコアへの影響はその幅に収まる。
 	var wg sync.WaitGroup
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		for _, p := range produced {
-			registerSentenceExposure(ctx, db, uid, p)
-		}
 		// 最新の実効権利を読み、真のfreeだけを従来どおり100語上限にする。
 		uvm.SyncEstimatedVocab(ctx, db, uid, freqRank)
 	}()
@@ -339,6 +360,11 @@ func runGenerateThaiSentence(
 		log.Printf("Failed to save sentence to Firestore: %v", err)
 		wg.Wait()
 		return nil, err
+	}
+	// 露出は保存できてから記録する。保存に失敗した語まで既出にすると、例文が
+	// 無いのに新しい例文の対象から外れる（出し直しにもまとめクイズにも出ない）。
+	for _, p := range produced {
+		registerSentenceExposure(ctx, db, uid, p)
 	}
 
 	sentences := make([]*sentence.Sentence, len(produced))
@@ -389,6 +415,8 @@ func commitSentences(
 			FromCache:      p.FromCache,
 			TrackViewed:    trackViewed,
 			Quality:        p.Quality,
+			// 出し直しは元の登場回数 +1、それ以外は 1。
+			AppearanceCount: p.AppearanceCount(),
 		})
 		if p.Reuse != nil && p.Reuse.Favorite {
 			docs[i]["favorite"] = true
@@ -778,7 +806,9 @@ func newProducer(ctx context.Context) (*sentence.Producer, error) {
 	store := embeddings.Default
 	// 参考例文はプロンプトの断片、まとめたテーマの解決（free）、premium の
 	// 場面合致（テーマ・場面・ショットを選定時に決める）に使う。
-	shots := &themeshots.Builder{Ctx: ctx, Scenes: store, Tables: store}
+	// 場面・BL の雰囲気回の作品・解説文の例文を、学習語に合うかで選ぶ（nil なら一様）。
+	asker := newDecisionsAsker(ctx)
+	shots := &themeshots.Builder{Ctx: ctx, Scenes: store, Tables: store, Fit: asker}
 	return &sentence.Producer{
 		// 判定器が作れなくても生成は止めない（判定なしで動く）。
 		Checker: newQualityChecker(ctx),
@@ -786,6 +816,8 @@ func newProducer(ctx context.Context) (*sentence.Producer, error) {
 			Session: &uvm.SessionSelector{Emb: store},
 			Groups:  shots,
 			Scenes:  shots,
+			// 場面合致の候補に、学習語がその場面で自然に使えるかの点を付けて選ぶ。
+			Fit: newSceneFitter(asker),
 		},
 		// free・premium とも静的コーパス＋プールから出す。無い語だけ Service（LLM）へ落ちる。
 		// free 例文バンク（FreeBank）は 2026-11-17 に使うのをやめた。
@@ -795,7 +827,7 @@ func newProducer(ctx context.Context) (*sentence.Producer, error) {
 		Service: &sentence.Service{
 			Gen:      client,
 			Resolver: &sentence.Resolver{SubThemes: store},
-			Drama:    &bldrama.Builder{Ctx: ctx, Shots: store},
+			Drama:    &bldrama.Builder{Ctx: ctx, Shots: store, Fit: asker, Ranker: store},
 			Shots:    shots,
 		},
 	}, nil

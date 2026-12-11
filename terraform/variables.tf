@@ -166,7 +166,7 @@ variable "x_post_en_slots" {
 }
 
 variable "tiktok_daily_schedule" {
-  description = "TikTok 用の英語の例文動画を作って Drive に置く時刻（米国西部 America/Los_Angeles の cron。1日1回）。空なら作らない。"
+  description = "TikTok 用の日本語の例文動画を作って Drive に置く時刻（日本時間 Asia/Tokyo の cron。1日1回）。空なら作らない。"
   type        = string
   default     = ""
 }
@@ -178,10 +178,11 @@ variable "threads_post_enabled" {
 }
 
 variable "youtube_post_slots" {
-  description = "YouTube Shorts（日本語の例文動画）の投稿枠。キーは枠（JST の HHMM、ジョブ名の接尾辞にもなる）、schedule は JST の cron、themes は x_post_themes と同じ書式。鍵（youtube-upload）を入れてから足す。"
+  description = "YouTube Shorts（日本語）の投稿枠。キーは枠（JST の HHMM、ジョブ名の接尾辞にもなる）、schedule は JST の cron、themes は x_post_themes と同じ書式。kind は sentence（例文の動画）か study（Tips かガイドのカード動画、日替わり）。鍵（youtube-upload）を入れてから足す。"
   type = map(object({
     schedule = string
     themes   = optional(string, "")
+    kind     = optional(string, "sentence")
   }))
   default = {}
 }

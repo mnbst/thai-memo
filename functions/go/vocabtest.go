@@ -78,6 +78,12 @@ var vocabTestItemStore = &uvm.TestItemStore{}
 
 type startVocabTestRequest struct {
 	Lang string `json:"lang"`
+
+	// Ladder はクライアントが扱える階段の版（uvm.TestLadderV2 なら 2）。
+	// 旧クライアントは送らないので V1（11 段・飛ばしなし）のまま出す。
+	// V2 は段が飛んだり戻ったりするので、旧クライアントの進捗表示
+	// （段の添字 × 6 で何問目かを出す）が崩れる。
+	Ladder any `json:"ladder"`
 }
 
 type vocabTestQuestionOut struct {
@@ -142,10 +148,21 @@ func startVocabTest(ctx context.Context, req *callable.Request) (any, error) {
 		return nil, callable.Errorf(callable.Internal, "語彙テストを準備できませんでした")
 	}
 
+	ladder := uvm.TestLadderV1
+	if v, ok := callable.Int(in.Ladder); ok && v == uvm.TestLadderV2.Version {
+		// 出題語が新しい段をまだ埋めていない（GCS の更新前）なら旧い階段で出す。
+		// 途中の段で「出題語が足りません」と止まるより、測れるほうがよい。
+		if uvm.LadderHasItems(items, uvm.TestLadderV2) {
+			ladder = uvm.TestLadderV2
+		} else {
+			log.Printf("startVocabTest: V2 の出題語が足りないので V1 で出す: uid=%s lang=%s", uid, l)
+		}
+	}
+
 	// 開始段は常に 1 段目。自己申告で下の段を飛ばさない（uvm/vocabtest.go の
-	// 冒頭コメント）。初心者はそこで落ちれば 4 問で終わる。
+	// 冒頭コメント）。初心者はそこで落ちれば 6 問で終わる。
 	const stage = 0
-	questions, err := buildVocabTestStage(items, stage)
+	questions, err := buildVocabTestStage(items, ladder, stage)
 	if err != nil {
 		return nil, err
 	}
@@ -192,7 +209,8 @@ func startVocabTest(ctx context.Context, req *callable.Request) (any, error) {
 			return err
 		}
 		return tx.Set(sessionRef, map[string]any{
-			"lang": string(l), "stage": stage, "history": []any{}, "seeds": []any{},
+			"lang": string(l), "ladder": ladder.Version,
+			"stage": stage, "history": []any{}, "seeds": []any{},
 			"questions": questionsToStore(questions), "started_at": firestore.ServerTimestamp,
 		})
 	}); err != nil {
@@ -204,7 +222,7 @@ func startVocabTest(ctx context.Context, req *callable.Request) (any, error) {
 		return nil, callable.Errorf(callable.Internal, "語彙テストを開始できませんでした")
 	}
 
-	return vocabTestStageResponse(stage, questions), nil
+	return vocabTestStageResponse(ladder, stage, 0, questions), nil
 }
 
 type submitVocabTestRequest struct {
@@ -217,6 +235,10 @@ type submitVocabTestRequest struct {
 	// Stage はこの回答がどの段のものか。サーバーの段と食い違えば採点しない。
 	// 古いクライアントは送らないので、欠けていたら照合を省く。
 	Stage any `json:"stage"`
+
+	// Quit は「ここで終える」。Answers は採点せず、それまでに通過した段だけで
+	// 測る（uvm.TestLadder.QuitScore）。
+	Quit bool `json:"quit"`
 }
 
 // submitVocabTest は 1 段ぶんの回答を採点し、次の段か最終結果を返す。
@@ -248,14 +270,14 @@ func submitVocabTest(ctx context.Context, req *callable.Request) (any, error) {
 	// そのまま返す（callable にリトライは無いが、タイムアウトした送信を
 	// 画面から再試行できるようにしてある）。
 	if done, _ := session["done"].(bool); done {
-		return map[string]any{
-			"done":        true,
-			"vocab":       intOf(session["vocab"]),
-			"asked":       intOf(session["asked"]),
-			"free_capped": intOf(session["vocab"]) > uvm.FreeTierMaxVocab,
-		}, nil
+		measured, ok := session["measured"].(bool)
+		if !ok {
+			measured = true // measured を書く前に締めた回
+		}
+		return vocabTestDoneResponse(intOf(session["vocab"]), intOf(session["asked"]), measured), nil
 	}
 
+	ladder := uvm.TestLadderFor(intOf(session["ladder"]))
 	stage := intOf(session["stage"])
 	stored := storedQuestions(session["questions"])
 	if len(stored) == 0 {
@@ -267,7 +289,24 @@ func submitVocabTest(ctx context.Context, req *callable.Request) (any, error) {
 	if n, ok := callable.Int(in.Stage); ok && n != stage {
 		log.Printf("submitVocabTest: 段が食い違うので再送: uid=%s client=%d server=%d",
 			uid, n, stage)
-		return storedStageResponse(stage, stored), nil
+		return storedStageResponse(ladder, stage, len(seedsOf(session["seeds"])), stored), nil
+	}
+
+	if in.Quit {
+		history := historyOf(session["history"])
+		seeds := seedsOf(session["seeds"])
+		vocab, measured, err := finishVocabTest(ctx, db, uid, stage, ladder.QuitScore(history), len(seeds), true)
+		if err != nil {
+			log.Printf("submitVocabTest: 中断の保存に失敗: uid=%s error=%v", uid, err)
+			var callableErr *callable.Error
+			if errors.As(err, &callableErr) {
+				return nil, callableErr
+			}
+			return nil, callable.Errorf(callable.Internal, "結果を保存できませんでした")
+		}
+		log.Printf("submitVocabTest quit: uid=%s ladder=%d vocab=%d measured=%t stages=%d",
+			uid, ladder.Version, vocab, measured, len(history))
+		return vocabTestDoneResponse(vocab, len(seeds), measured), nil
 	}
 
 	// 採点。回答が足りない分は誤答として数える（中断された段をそのまま締める）。
@@ -284,14 +323,14 @@ func submitVocabTest(ctx context.Context, req *callable.Request) (any, error) {
 
 	history := append(historyOf(session["history"]),
 		uvm.StageResult{Stage: stage, Correct: correct})
-	next, done := uvm.NextStage(history)
+	next, done := ladder.Next(history)
 
 	if !done {
 		items, err := vocabTestItems(ctx, lang.Resolve(session["lang"]))
 		if err != nil {
 			return nil, callable.Errorf(callable.Internal, "語彙テストを続けられませんでした")
 		}
-		questions, err := buildVocabTestStage(items, next)
+		questions, err := buildVocabTestStage(items, ladder, next)
 		if err != nil {
 			return nil, err
 		}
@@ -304,11 +343,11 @@ func submitVocabTest(ctx context.Context, req *callable.Request) (any, error) {
 			log.Printf("submitVocabTest: セッション更新に失敗: uid=%s error=%v", uid, err)
 			return nil, callable.Errorf(callable.Aborted, "回答が重複しました。再送してください")
 		}
-		return vocabTestStageResponse(next, questions), nil
+		return vocabTestStageResponse(ladder, next, len(seeds), questions), nil
 	}
 
-	vocab := uvm.ScoreVocab(history)
-	if err := finishVocabTest(ctx, db, uid, stage, vocab, len(seeds)); err != nil {
+	vocab, _, err := finishVocabTest(ctx, db, uid, stage, ladder.Score(history), len(seeds), false)
+	if err != nil {
 		log.Printf("submitVocabTest: 結果の保存に失敗: uid=%s error=%v", uid, err)
 		// 段の食い違い（二重送信）は Aborted で「再送してください」を返す。
 		// ここで潰すと理由が消え、クライアントの再試行導線にも乗らない。
@@ -318,54 +357,86 @@ func submitVocabTest(ctx context.Context, req *callable.Request) (any, error) {
 		}
 		return nil, callable.Errorf(callable.Internal, "結果を保存できませんでした")
 	}
-	log.Printf("submitVocabTest completed: uid=%s vocab=%d stages=%d", uid, vocab, len(history))
+	log.Printf("submitVocabTest completed: uid=%s ladder=%d vocab=%d stages=%d",
+		uid, ladder.Version, vocab, len(history))
+	return vocabTestDoneResponse(vocab, len(seeds), true), nil
+}
+
+// vocabTestDoneResponse は締めた回の返し。measured が偽なら測れていない
+// （1 段も通過せずに終えた）ので、クライアントは結果を出さずに閉じる。
+func vocabTestDoneResponse(vocab, asked int, measured bool) map[string]any {
 	return map[string]any{
 		"done":        true,
 		"vocab":       vocab,
-		"asked":       len(seeds),
-		"free_capped": vocab > uvm.FreeTierMaxVocab,
-	}, nil
+		"asked":       asked,
+		"measured":    measured,
+		"free_capped": measured && vocab > uvm.FreeTierMaxVocab,
+	}
 }
 
-// finishVocabTest は測定結果を反映する。
+// finishVocabTest は測定結果を反映し、書いた語彙数と、測れたかを返す。
 //
 // estimated_vocab は測定値そのもの（＝出発点）。下限は作らない。推定は
 // 上振れることがあるので、その後のクイズの正誤で下方修正できる余地を残す。
 // 自己申告レベルもここには入れない（SyncEstimatedVocab のコメント）。
 //
+// quit（途中で終えた）の測定値は「少なくともここまでは通った」という下限
+// でしかない。いまの estimated_vocab より低ければ下げない（測り直しを途中で
+// やめただけで語彙スコアが落ちると、受けた人が損をする）。1 段も通過して
+// いなければ（vocab=0）何も書かず、受けた印（done）だけ残す。
+//
 // 語ごとの P には触らない（uvm/vocabtest.go の冒頭コメント）。
 func finishVocabTest(
-	ctx context.Context, db *firestore.Client, uid string, expectedStage, vocab, asked int,
-) error {
+	ctx context.Context, db *firestore.Client, uid string, expectedStage, vocab, asked int, quit bool,
+) (int, bool, error) {
 	userRef := db.Collection("users").Doc(uid)
 	sessionRef := vocabTestSessionDoc(db, uid)
+	measured := !quit || vocab > 0
 	if err := db.RunTransaction(ctx, func(ctx context.Context, tx *firestore.Transaction) error {
 		snap, err := tx.Get(sessionRef)
 		if err != nil {
 			return err
 		}
 		if done, _ := snap.Data()["done"].(bool); done {
+			vocab = intOf(snap.Data()["vocab"])
+			if m, ok := snap.Data()["measured"].(bool); ok {
+				measured = m
+			}
 			return nil
 		}
 		if intOf(snap.Data()["stage"]) != expectedStage {
 			return callable.Errorf(callable.Aborted, "回答が重複しました。再送してください")
 		}
-		if err := tx.Set(userRef, map[string]any{
-			"estimated_vocab": vocab, "vocab_test_at": firestore.ServerTimestamp,
-			"vocab_test_vocab": vocab,
-		}, firestore.MergeAll); err != nil {
-			return err
+		if quit && measured {
+			userSnap, err := tx.Get(userRef)
+			if err != nil && !isNotFoundErr(err) {
+				return err
+			}
+			if err == nil && userSnap.Exists() {
+				vocab = max(vocab, intOf(userSnap.Data()["estimated_vocab"]))
+			}
+		}
+		if measured {
+			if err := tx.Set(userRef, map[string]any{
+				"estimated_vocab": vocab, "vocab_test_at": firestore.ServerTimestamp,
+				"vocab_test_vocab": vocab,
+			}, firestore.MergeAll); err != nil {
+				return err
+			}
 		}
 		// セッションは消さず完了印を残し、通信断後の再送を冪等にする。
 		return tx.Set(sessionRef, map[string]any{
-			"done": true, "vocab": vocab, "asked": asked, "questions": []any{},
+			"done": true, "vocab": vocab, "asked": asked, "measured": measured,
+			"quit": quit, "questions": []any{},
 		}, firestore.MergeAll)
 	}); err != nil {
-		return err
+		return 0, false, err
 	}
 
-	uvm.PublishLeaderboardVocab(ctx, db, uid, vocab)
-	return nil
+	if measured {
+		uvm.PublishLeaderboardVocab(ctx, db, uid, vocab)
+	}
+	return vocab, measured, nil
 }
 
 // vocabTestSeed は出題1語ぶんの結果。
@@ -416,12 +487,12 @@ func vocabTestItems(ctx context.Context, l lang.Lang) ([]uvm.TestItem, error) {
 
 // buildVocabTestStage は 1 段ぶんの設問を作る。
 // 出題語が足りない段はテストとして成立しないので落とす。
-func buildVocabTestStage(items []uvm.TestItem, stage int) ([]uvm.TestQuestion, error) {
-	if stage < 0 || stage >= len(uvm.TestStages) {
+func buildVocabTestStage(items []uvm.TestItem, ladder uvm.TestLadder, stage int) ([]uvm.TestQuestion, error) {
+	if stage < 0 || stage >= len(ladder.Stages) {
 		return nil, callable.Errorf(callable.Internal, "出題段が不正です")
 	}
 	questions := uvm.BuildStageQuestions(
-		items, uvm.TestStages[stage], uvm.TestItemsPerStage, rand.New(rand.NewSource(time.Now().UnixNano())))
+		items, ladder.Stages[stage], uvm.TestItemsPerStage, rand.New(rand.NewSource(time.Now().UnixNano())))
 	if len(questions) < uvm.TestItemsPerStage {
 		return nil, callable.Errorf(callable.Internal, "出題語が足りません")
 	}
@@ -429,7 +500,12 @@ func buildVocabTestStage(items []uvm.TestItem, stage int) ([]uvm.TestQuestion, e
 }
 
 // vocabTestStageResponse は 1 段ぶんの返し。正解は含めない。
-func vocabTestStageResponse(stage int, questions []uvm.TestQuestion) map[string]any {
+//
+// answered はこの段より前に答えた問題数。V2 は段が飛ぶので、段の添字から
+// 何問目かを出せない（新しいクライアントはこれを使う）。
+func vocabTestStageResponse(
+	ladder uvm.TestLadder, stage, answered int, questions []uvm.TestQuestion,
+) map[string]any {
 	out := make([]vocabTestQuestionOut, 0, len(questions))
 	for _, q := range questions {
 		out = append(out, vocabTestQuestionOut{Word: q.Word, Choices: q.Choices})
@@ -437,7 +513,8 @@ func vocabTestStageResponse(stage int, questions []uvm.TestQuestion) map[string]
 	return map[string]any{
 		"done":         false,
 		"stage":        stage,
-		"total_stages": len(uvm.TestStages),
+		"total_stages": len(ladder.Stages),
+		"answered":     answered,
 		"questions":    out,
 	}
 }
@@ -514,7 +591,9 @@ func storedQuestions(v any) []storedQuestion {
 }
 
 // storedStageResponse は保存済みの出題をそのまま返す（同じ段の再送）。
-func storedStageResponse(stage int, stored []storedQuestion) map[string]any {
+func storedStageResponse(
+	ladder uvm.TestLadder, stage, answered int, stored []storedQuestion,
+) map[string]any {
 	out := make([]vocabTestQuestionOut, 0, len(stored))
 	for _, q := range stored {
 		out = append(out, vocabTestQuestionOut{Word: q.word, Choices: q.choices})
@@ -522,7 +601,8 @@ func storedStageResponse(stage int, stored []storedQuestion) map[string]any {
 	return map[string]any{
 		"done":         false,
 		"stage":        stage,
-		"total_stages": len(uvm.TestStages),
+		"total_stages": len(ladder.Stages),
+		"answered":     answered,
 		"questions":    out,
 	}
 }

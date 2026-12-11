@@ -197,6 +197,62 @@
           0.185
         ]
       }
+    },
+    {
+      "id": "12_vocabtest",
+      "screen": "語彙テストの設問（4択）",
+      "ja": "単語を4択で答えて\n**今の語彙を測る**",
+      "en": "Answer 4-choice questions\n**Measure your vocabulary**",
+      "ko": "4지선다로 답하고\n**지금 어휘량을 측정**"
+    },
+    {
+      "id": "13_usage",
+      "screen": "例文の詳細を「使い方」まで送ったところ",
+      "ja": "誰が誰に言う文か\n**使い方までわかる**",
+      "en": "Who says it to whom\n**Learn how it's used**",
+      "ko": "누가 누구에게 하는 말인지\n**쓰임새까지 알아요**"
+    },
+    {
+      "id": "14_word_sentences",
+      "screen": "復習タブの語の詳細（その語が出てきた例文の一覧）",
+      "ja": "単語ごとに\n**出てきた例文を見返せる**",
+      "en": "Every word links\n**to its example sentences**",
+      "ko": "단어마다\n**나온 예문을 다시 봐요**"
+    },
+    {
+      "id": "15_word_order",
+      "screen": "並び替え問題（2語まで置いたところ）",
+      "ja": "単語を並べて\n**語順が身につく**",
+      "en": "Put the words in order\n**Master Thai word order**",
+      "ko": "단어를 배열하며\n**어순이 몸에 배요**"
+    },
+    {
+      "id": "16_flow",
+      "screen": "学習の流れ（初回の簡易ガイド）",
+      "ja": "読む・確認・まとめの\n**3ステップで学ぶ**",
+      "en": "Read, check, review\n**Learn in 3 steps**",
+      "ko": "읽기・확인・정리\n**3단계로 배워요**"
+    },
+    {
+      "id": "17_search",
+      "screen": "すべての例文を検索したところ",
+      "ja": "これまでの例文を\n**検索で見つかる**",
+      "en": "Search every sentence\n**you've learned**",
+      "ko": "지금까지의 예문을\n**검색으로 찾아요**"
+    },
+    {
+      "id": "18_learned",
+      "screen": "クイズで語が「覚えた」に入ったときのカード",
+      "ja": "覚えた単語が\n**その場でわかる**",
+      "en": "See the moment\n**a word sticks**",
+      "ko": "외운 단어를\n**바로 알 수 있어요**"
+    },
+    {
+      "id": "19_interview",
+      "screen": "初回のヒアリング（2問目・使いたい場面）",
+      "ja": "4つの質問で\n**学び方を案内**",
+      "en": "4 quick questions\n**to guide your learning**",
+      "ko": "4가지 질문으로\n**학습법을 안내**"
     }
   ]
 }

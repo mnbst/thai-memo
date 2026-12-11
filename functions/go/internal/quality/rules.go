@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/mnbst/thai-memo/functions/go/internal/lang"
+	"github.com/mnbst/thai-memo/functions/go/internal/wordnuance"
 )
 
 // コードで判定する訳の観点（Aspect.Check）。Jev に聞かず、正規表現と語の表で決める。
@@ -157,31 +158,20 @@ func wordMisuse(c Candidate) bool {
 // ยอด の誤検出は ยอดนักกีฬา／ถึงยอด／ยอดราชรถ、วิน は運転手とも人名とも読める
 // พี่วิน。ラベルは単独判定で、閾値も同じデータで選んでいる。
 type wordUsage struct {
-	ID   string
 	Word string
-	// Skip は Word を含むが別の語になる綴り（วินาที 等）。取り除いてから Word を探す。
-	Skip      []string
-	Question  string
-	Note      string
-	Threshold float64
+	wordnuance.Usage
 }
 
-var wordUsages = []wordUsage{
-	{ID: "usage_sabaidee", Word: "สบายดี", Threshold: 0.3,
-		Question: "`thai_text` の สบายดี が、人の体調・近況（元気かどうか）以外の意味（物・場所・料理・天気・移動が快適、心地よい 等）で使われているか",
-		Note:     "thai_text で、体調・近況を言う語を、物・場所・料理・天気・移動の心地よさに使っていた。その語は人が元気かどうかを言うときだけ使う"},
-	{ID: "usage_yod", Word: "ยอด", Threshold: 0.3,
-		Question: "`thai_text` の ยอด が、山・塔・木などの頂上、植物の若芽、金額や件数の合計、複合語（ยอดเยี่ยม、สุดยอด 等）以外の意味（物や体の上端・先端、順位の一番、ピーク 等）で使われているか",
-		Note:     "thai_text で、頂上・合計を表す語を、物や体の上端・先端、一番、ピークの意味に使っていた。その意味は別の語で言う"},
-	{ID: "usage_bangthi", Word: "บางที", Threshold: 0.6,
-		Question: "`thai_text` の บางที が「時々」または推量の「もしかすると」以外の使い方、特に依頼・誘い・提案の前置き（〜してもらえますか、〜しよう、〜しない？）として使われているか",
-		Note:     "thai_text で、「時々／もしかすると」を表す語を依頼・誘い・提案の前置きに使っていた。依頼や誘いには使わない"},
-	{ID: "usage_win", Word: "วิน", Threshold: 0.5,
-		// มาวิน は BLドラマ回（MuTeLuv）の登場人物の名前。
-		Skip:     []string{"วินาที", "วินัย", "วินาศ", "วินิจฉัย", "มาวิน"},
-		Question: "`thai_text` の วิน が、バイクタクシー（乗り場・運転手・サービス）の意味以外（人名、秒の略、乗り物そのもの 等）で使われているか",
-		Note:     "thai_text で、バイクタクシーの乗り場・運転手を表す語を、人名・秒の略・乗り物そのものに使っていた。バイクタクシーの意味で使う"},
-}
+// wordUsages は wordnuance.Entries のうち判定の観点を持つ語。
+var wordUsages = func() []wordUsage {
+	var out []wordUsage
+	for _, e := range wordnuance.Entries {
+		if e.Usage != nil {
+			out = append(out, wordUsage{Word: e.Word, Usage: *e.Usage})
+		}
+	}
+	return out
+}()
 
 // has は t に Word があるか（Skip の綴りは除く）。
 func (u wordUsage) has(t string) bool {
@@ -195,8 +185,12 @@ func (u wordUsage) has(t string) bool {
 func wordUsageAspects() []Aspect {
 	out := make([]Aspect, len(wordUsages))
 	for i, u := range wordUsages {
+		th := u.Threshold
+		if th == 0 {
+			th = geminiThreshold
+		}
 		out[i] = Aspect{
-			ID: u.ID, Label: "語の用法", Question: u.Question, Note: u.Note, Threshold: u.Threshold,
+			ID: u.ID, Label: "語の用法", Question: u.Question, Note: u.Note, Threshold: th,
 			Trigger: func(c Candidate) bool { return u.has(c.ThaiText) },
 		}
 	}

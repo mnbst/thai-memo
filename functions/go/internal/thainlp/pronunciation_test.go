@@ -23,6 +23,29 @@ func TestShortVowelIsNotLengthened(t *testing.T) {
 		{"ข้าพเจ้า", "khâa-phá-jâw"},
 		{"ต้นไม้", "tôn-mái"},
 		{"ได้ไหม", "dâi-mǎi"},
+		// ็ を省いた เ-่/้/๋ + ง・น・ม は短母音（2026-12-08）
+		{"เจ๋ง", "jěng"},
+		{"เส้น", "sên"},
+		{"เด่น", "dèn"},
+		{"ยกเว้น", "yók-wén"},
+		{"เค้ก", "khéek"},
+		{"เลานจ์", "law"},
+		// 語末の子音を前の音節にまとめる・外来語の読み（2026-12-08）
+		{"ทิป", "thíp"},
+		{"ลีค", "líik"},
+		{"วีน", "wiin"},
+		{"ปาย", "paai"},
+		{"ที่บริษัท", "thîi-bɔɔ-rí-sàt"},
+		{"แอลกอฮอล์", "ɛɛn-kɔɔ-hɔɔ"},
+		{"สคริปต์", "sà-khríp"},
+		{"ช่างภาพ", "châang-phâap"},
+		{"ก็อปปี้", "kɔ́p-pîi"},
+		{"ฟิล์ม", "fim"},
+		// 外来語の語末 s・l・f は t・n・p（2026-12-08）
+		{"เอส", "éet"},
+		{"บัส", "bát"},
+		{"เซลล์", "seen"},
+		{"อัฟกานิสถาน", "áp-kaa-ní-sà-thǎan"},
 		// 本来の長母音は縮めない
 		{"สาย", "sǎai"},
 		{"สุดท้าย", "sùt-tháai"},
@@ -96,6 +119,36 @@ func TestLinkingSyllableTakesFinalConsonant(t *testing.T) {
 	}
 }
 
+// TestSamasLinkingVowel は合成語の前要素 ภูมิ の ิ を連結母音として読むか
+// （wordparse.go:samasLink）。タイ語式の合成（ภูมิใจ 等）は phuum のまま。
+func TestSamasLinkingVowel(t *testing.T) {
+	cases := []struct{ in, want string }{
+		{"ภูมิศาสตร์", "phuu-mí-sàat"},
+		{"ภูมิภาค", "phuu-mí-phâak"},
+		{"ภูมิประเทศ", "phuu-mí-prà-thêet"},
+		{"ภูมิอากาศ", "phuu-mí-aa-kàat"},
+		{"ภูมิ", "phuum"},
+		{"ภูมิใจ", "phuum-jai"},
+		{"ภูมิคุ้มกัน", "phuum-khúm-kan"},
+		{"ภูมิปัญญา", "phuum-pan-yaa"},
+		{"ภูมิลำเนา", "phuum-lam-naw"},
+		{"ภูมิฐาน", "phuum-thǎan"},
+		{"บัญญัติศัพท์", "ban-yàt-sàp"},
+		{"ภูติผีปีศาจ", "phûut-phǐi-pii-sàat"},
+		{"ประวัติศาสตร์", "prà-wàt-tì-sàat"},
+	}
+	for _, c := range cases {
+		got, err := ThaiToPronunciation(c.in)
+		if err != nil {
+			t.Errorf("ThaiToPronunciation(%q): %v", c.in, err)
+			continue
+		}
+		if got != c.want {
+			t.Errorf("ThaiToPronunciation(%q) = %q, want %q", c.in, got, c.want)
+		}
+	}
+}
+
 // TestPronunciationOverrides は綴りどおりに読まない語（pronunciationOverrides）を見る。
 func TestPronunciationOverrides(t *testing.T) {
 	cases := []struct{ in, want string }{
@@ -118,6 +171,13 @@ func TestPronunciationOverrides(t *testing.T) {
 		{"ทีมเวิร์ก", "thiim-wə̂ək"},
 		{"ฟรีสไตล์", "frii-sà-tai"},      // 長母音＋ส は当てない
 		{"มีมโนธรรม", "mii-má-noo-tham"}, // strandedExempt
+		// เCอร์ は1音節（hasSplitSaraOe・addSaraOeKaran）。เก|อร์ と切らない
+		{"ล็อกเกอร์", "lɔ́k-kəə"},
+		{"ตู้ล็อกเกอร์", "tûu-lɔ́k-kəə"},
+		{"เบอร์เกอร์", "bəə-kəə"},
+		{"เกอร์คิน", "kəə-khin"},
+		{"แอนอเมอร์", "ɛɛn-à-məə"},
+		{"เดอร์", "dəə"}, // 規則表にある綴りは変えない
 		{"ลิขสิทธิ์", "lík-khà-sìt"},
 		// 語の一部（pronunciationParts）
 		{"ไลฟ์สตรีม", "lái-sà-triim"},
@@ -151,6 +211,25 @@ func TestPronunciationOverrides(t *testing.T) {
 		}
 		if got != c.want {
 			t.Errorf("ThaiToPronunciation(%q) = %q, want %q", c.in, got, c.want)
+		}
+	}
+}
+
+// ๆ は直前の語を繰り返すが、「名詞＋形容詞」の複合語では形容詞だけを繰り返す。
+func TestMaiYamokCompound(t *testing.T) {
+	cases := map[string]string{
+		"ใจเย็นๆ":       "jai-yen-yen",
+		"น้ำเย็นๆ":      "náam-yen-yen",
+		"ใจเย็น ๆ ครับ": "jai-yen-yen khráp",
+		"ธรรมดาๆ":       "tham-má-daa-tham-má-daa",
+		"อะไรๆ":         "à-rai-à-rai",
+		"สบายๆ":         "sà-baai-sà-baai",
+		"คนอื่นๆ":       "khon-ʉ̀ʉn-ʉ̀ʉn",
+	}
+	for in, want := range cases {
+		got, err := ThaiToPronunciation(in)
+		if err != nil || got != want {
+			t.Errorf("%s = %q (%v), want %q", in, got, err, want)
 		}
 	}
 }

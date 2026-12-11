@@ -23,6 +23,7 @@ import '../../services/analytics_service.dart';
 import '../../data/datasources/backend_api_service.dart';
 import '../widgets/learned_word_card.dart';
 import '../providers/analytics_provider.dart';
+import '../providers/loading_hold_provider.dart';
 import '../providers/quiz_provider.dart';
 import '../providers/remaining_quota_provider.dart';
 import '../providers/review_prompt_provider.dart';
@@ -55,29 +56,52 @@ Future<void> rememberVocabAtSetStart(WidgetRef ref, String setId) async {
   await prefs.setString(_summaryQuizVocabSetKey, setId);
 }
 
+/// まとめクイズの結果画面に出すスコア（セット開始時→今）。結果カード・
+/// ペイウォールの文言・レビュー依頼で同じ数え方にする。
+({int before, int after}) summaryQuizVocabScores({
+  required int savedBefore,
+  required int vocab,
+  required bool isPremium,
+}) {
+  final cap = isPremium ? (1 << 31) : freeVocabScoreLimit;
+  final after = vocab.clamp(0, cap);
+  final before = savedBefore.clamp(0, cap);
+  return (
+    before:
+        before == 0 && after > _maxSummaryQuizVocabIncrease ? after : before,
+    after: after,
+  );
+}
+
 /// まとめクイズの結果画面に出したスコアの伸び（セット開始時から）。
-/// 結果カード（_buildVocabTransitionCard）と同じ数え方。下がった・控えが
-/// 無いときは 0。
+/// 下がった・控えが無いときは 0。
 Future<int> summaryQuizVocabGain(WidgetRef ref) async {
   final prefs = await SharedPreferences.getInstance();
   final before = prefs.getInt(_summaryQuizVocabBeforeKey);
   if (before == null) return 0;
   final vocab = ref.read(vocabStatsProvider).valueOrNull?.estimatedVocab ??
       (await ref.read(vocabStatsProvider.future)).estimatedVocab;
-  final cap =
-      ref.read(effectivePremiumProvider) ? (1 << 31) : freeVocabScoreLimit;
-  final after = vocab.clamp(0, cap);
-  final savedBefore = before.clamp(0, cap);
-  final displayBefore = savedBefore == 0 && after > _maxSummaryQuizVocabIncrease
-      ? after
-      : savedBefore;
-  return math.max(0, after - displayBefore);
+  final scores = summaryQuizVocabScores(
+    savedBefore: before,
+    vocab: vocab,
+    isPremium: ref.read(effectivePremiumProvider),
+  );
+  return math.max(0, scores.after - scores.before);
 }
 
 const Duration _correctAnswerAutoAdvanceDelay = Duration(milliseconds: 1200);
 
 /// 出題中の位置。1問だけのクイズには進み具合が無いので持たせない。
 typedef QuizProgress = ({int index, int total});
+
+/// まとめクイズの前で、読み込み中の Tips を出しているか（生成中・読み込み直後の
+/// 右矢印待ち・学習レコードの読み込み待ち）。進み具合はその間出さない。
+bool summaryQuizTipsShowing(TipsHold? hold, QuizState state) =>
+    state is QuizGenerating ||
+    (state is QuizAnswering &&
+        state.index == 0 &&
+        state.answers.isEmpty &&
+        (hold == null || hold.summaryQuiz));
 
 QuizProgress? quizProgressOf(QuizState state) {
   if (state is QuizAnswering && state.questions.length > 1) {
@@ -92,11 +116,20 @@ QuizProgress? quizProgressOf(QuizState state) {
 /// AppBar に出す「2 / 5」。クイズの AppBar は画面ごとに別の場所が持つので、
 /// 数え方だけをここに置いて共有する。
 class QuizProgressCounter extends ConsumerWidget {
-  const QuizProgressCounter({super.key});
+  const QuizProgressCounter({super.key, this.holdAfterLoading = false});
+
+  /// まとめクイズの読み込み後に Tips を残す画面か（[QuizScreen.holdAfterLoading]）。
+  /// 残している間は数えない。
+  final bool holdAfterLoading;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final progress = quizProgressOf(ref.watch(quizControllerProvider));
+    final quizState = ref.watch(quizControllerProvider);
+    if (holdAfterLoading &&
+        summaryQuizTipsShowing(ref.watch(tipsHoldProvider), quizState)) {
+      return const SizedBox.shrink();
+    }
+    final progress = quizProgressOf(quizState);
     if (progress == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(right: AppConfig.screenPadding),
@@ -179,6 +212,9 @@ class QuizScreen extends ConsumerStatefulWidget {
   /// 確認クイズの結果から、まとめクイズの出題範囲を開く。null なら出さない。
   final VoidCallback? onReviewRange;
 
+  /// 生成中の Tips を、生成が終わっても右矢印が押されるまで残す（まとめクイズ）。
+  final bool holdAfterLoading;
+
   const QuizScreen({
     super.key,
     this.showAppBar = true,
@@ -189,6 +225,7 @@ class QuizScreen extends ConsumerStatefulWidget {
     this.nextButtonLabel,
     this.showVocabScoreTransition = false,
     this.onReviewRange,
+    this.holdAfterLoading = false,
   });
 
   @override
@@ -263,7 +300,9 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
           _celebrationController.forward(from: 0);
         }
         ref.invalidate(quizStatsProvider);
-        if (prev is QuizShowResult) {
+        // 評価の依頼はまとめクイズの結果だけ。確認クイズは1問なので、
+        // 満足度の目安にならない。
+        if (prev is QuizShowResult && widget.showVocabScoreTransition) {
           unawaited(_afterQuizCompleted(next));
         }
         if (widget.showVocabScoreTransition) {
@@ -414,12 +453,24 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
       return;
     }
 
+    final before = _vocabBeforeQuiz;
+    if (before == null) return;
+    final vocab = ref.read(vocabStatsProvider).valueOrNull?.estimatedVocab ??
+        (await ref.read(vocabStatsProvider.future)).estimatedVocab;
+    if (!mounted) return;
+    // 結果画面に出した伸びで判断する。正答率は復習中心のまとめクイズだと
+    // ほぼ毎回高く、学びの手応えを表さない。
+    final scores = summaryQuizVocabScores(
+      savedBefore: before,
+      vocab: vocab,
+      isPremium: ref.read(effectivePremiumProvider),
+    );
     final statsData = QuizStatsData.fromDatabase(summary.stats);
     final outcome = await ref
         .read(reviewPromptServiceProvider)
         .maybeRequestAfterQuizCompleted(
-          sessionCorrect: summary.totalCorrect,
-          sessionTotal: summary.questions.length,
+          vocabBefore: scores.before,
+          vocabAfter: scores.after,
           totalAnswered: statsData.totalAnswered,
         );
     // 出せたかどうかだけでなく、どの条件で降りたかまで送る。しきい値が
@@ -435,8 +486,11 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
   @override
   Widget build(BuildContext context) {
     final quizState = ref.watch(quizControllerProvider);
-
-    final progress = quizProgressOf(quizState);
+    final hold = widget.holdAfterLoading ? ref.watch(tipsHoldProvider) : null;
+    final progress = widget.holdAfterLoading &&
+            summaryQuizTipsShowing(hold, quizState)
+        ? null
+        : quizProgressOf(quizState);
     // 進み具合は画面の上端に細い帯で置く。本文に混ぜると、読むべき例文より
     // 先に目に入る。
     final body = Column(
@@ -483,6 +537,24 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
       return _buildErrorState(context, state.message);
     }
     if (state is QuizAnswering) {
+      // 矢印を出すのは1問目に答える前だけ。途中から再開した回に残った状態で
+      // 問題を塞がない。
+      if (widget.holdAfterLoading &&
+          state.index == 0 &&
+          state.answers.isEmpty) {
+        // 生成中の Tips を出していたら、右矢印が押されるまで残す
+        // （再起動しても矢印から。端末から読み終わるまでは待ちの面のまま）。
+        final hold = ref.watch(tipsHoldProvider);
+        if (hold == null) return _buildGeneratingState(context);
+        if (hold.summaryQuiz) {
+          return LoadingCard(
+            message: L10n.of(context).quizGenerating,
+            continueLabel: L10n.of(context).loadingStartSummaryQuiz,
+            onContinue: () =>
+                ref.read(tipsHoldProvider.notifier).releaseSummaryQuiz(),
+          );
+        }
+      }
       return _buildAnsweringState(context, state);
     }
     if (state is QuizShowResult) {
@@ -921,13 +993,13 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
     final isPremium = ref.watch(effectivePremiumProvider);
     return vocabAsync.when(
       data: (vocab) {
-        final cap = isPremium ? (1 << 31) : freeVocabScoreLimit;
-        final after = vocab.estimatedVocab.clamp(0, cap);
-        final savedBefore = before.clamp(0, cap);
-        final displayBefore =
-            savedBefore == 0 && after > _maxSummaryQuizVocabIncrease
-                ? after
-                : savedBefore;
+        final scores = summaryQuizVocabScores(
+          savedBefore: before,
+          vocab: vocab.estimatedVocab,
+          isPremium: isPremium,
+        );
+        final after = scores.after;
+        final displayBefore = scores.before;
         final diff = after - displayBefore;
         // free が上限に張り付いていれば、全画面のシートで先が premium だと見せる
         // （間隔は VocabCapSheet.reshowInterval）。下の小さな1行はそのまま残す。

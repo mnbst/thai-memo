@@ -13,9 +13,11 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -32,8 +34,32 @@ HISTORY_LIMIT = 1000
 # 選んだ理由の文章は、枠ごとに直近この件数だけ残す（pick_sentence.py の RECENT_POSTS）。
 # それより古い投稿は数字と特徴だけ残す。
 REASON_LIMIT = 10
+# この時間内に同じアカウントへ投稿済みなら、スケジューラの重複起動とみなして出さない。
+DUPLICATE_WINDOW = timedelta(minutes=15)
 # 添付できるメディアは4件まで。1件は読み上げ動画に使う。
 IMAGE_LIMIT = 3
+# 本文にリンクを入れると表示が落ちるという話があるので、リンクは自分へのリプライに置く。
+# 同じ文の繰り返しは機械的な重複と見なされうるので、文は投稿ごとに替える。
+# 流入は app.html の ?c=<名前>（iOS は App Analytics の Campaigns、Android は GA4）で数える。
+# 文の型ごとに名前を分け、どちらの型が人を呼べたかを比べる。
+LINK_REPLY_URL = "https://thai-memo-prod.web.app/app?c="
+# 例文の中の単語に触れる型。投稿を読んで「この単語どう読むの？」と思った人に答える。
+LINK_REPLY_WORD = (
+    "x_reply_word",
+    [
+        "「{word}（{meaning}）」の発音と、ほかの単語の意味はアプリで👇",
+        "「{word}」＝{meaning}。発音と単語ごとの意味は、アプリで確かめられます👇",
+    ],
+)
+# アプリでできることを書く型。単語が取れない例文もこちらにする。
+LINK_REPLY_FEATURE = (
+    "x_reply_feature",
+    [
+        "この例文の単語ごとの意味と発音は、アプリで確かめられます👇",
+        "単語の分解と発音つきの例文が、毎日アプリに届きます👇",
+        "単語ごとの意味と発音つきで、ほかの例文もアプリで読めます👇",
+    ],
+)
 
 
 def credentials() -> dict[str, str]:
@@ -70,6 +96,30 @@ def upload_media(api: tweepy.API, out: Path) -> tuple[str | None, list[str]]:
         except Exception as error:  # noqa: BLE001
             print(f"画像のアップロードに失敗: {path.name}: {error}", file=sys.stderr)
     return video_id, image_ids
+
+
+def _is_cloudflare_challenge(error: tweepy.HTTPException) -> bool:
+    """X の前段（Cloudflare）が API 呼び出しを人間確認ページで弾いた 403 か。
+
+    認証やクレジットの 403 は JSON で返る。こちらは HTML で、時間を置けば通る。
+    """
+    res = error.response
+    return (res is not None and res.status_code == 403
+            and "text/html" in res.headers.get("Content-Type", ""))
+
+
+def create_tweet(client: tweepy.Client, text: str, media_ids: list[str],
+                 attempts: int = 4, wait: int = 60):
+    """Cloudflare に弾かれたときだけ間を空けて出し直す。"""
+    for attempt in range(1, attempts + 1):
+        try:
+            return client.create_tweet(text=text, media_ids=media_ids or None)
+        except tweepy.HTTPException as error:
+            if attempt == attempts or not _is_cloudflare_challenge(error):
+                raise
+            print(f"Cloudflare の確認ページで弾かれた。{wait * attempt}秒待って再試行"
+                  f"（{attempt}/{attempts - 1}）", file=sys.stderr)
+            time.sleep(wait * attempt)
 
 
 def media_candidates(video_id: str | None, image_ids: list[str]) -> list[list[str]]:
@@ -148,8 +198,81 @@ def mark_posted(
     )
 
 
+def posted_recently(project: str, lang: str) -> str | None:
+    """直近 DUPLICATE_WINDOW 内に同じアカウントへ投稿していれば、その時刻を返す。
+
+    Cloud Scheduler はまれに同じジョブを2回起動する（2026-12-09 20:00 枠で発生）。
+    枠は数時間おきなので、直前の投稿があれば重複起動とみなして投稿しない。
+    """
+    blob = storage.Client(project=project).bucket(f"{project}-uvm-data").blob(
+        posted_object("x", lang)
+    )
+    if not blob.exists():
+        return None
+    history = json.loads(blob.download_as_bytes()).get("history", [])
+    if not history or not history[-1].get("posted_at"):
+        return None
+    last = datetime.fromisoformat(history[-1]["posted_at"])
+    if datetime.now(timezone.utc) - last < DUPLICATE_WINDOW:
+        return history[-1]["posted_at"]
+    return None
+
+
 def _read_json(path: Path, fallback):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else fallback
+
+
+def _key_word(sentence: dict) -> dict | None:
+    """リプライで触れる単語（key_word、無ければそれを含む分解の語）。意味の無い語は使わない。"""
+    key_word = sentence.get("key_word") or ""
+    words = [w for w in sentence.get("word_breakdown") or [] if w and w.get("meaning")]
+    for match in (
+        lambda w: w.get("word") == key_word,
+        lambda w: key_word and key_word in (w.get("word") or ""),
+    ):
+        for word in words:
+            if match(word):
+                return word
+    return None
+
+
+def link_reply(key: str, sentence: dict) -> tuple[str, str]:
+    """リンクのリプライの本文と計測名。例文のキーで決める（再実行しても同じになる）。
+
+    型は投稿ごとに交互にし、同じ型の中でも文を替える（同じ文の繰り返しは
+    機械的な重複と見なされうる）。
+    """
+    digest = int(hashlib.sha256(key.encode()).hexdigest(), 16)
+    word = _key_word(sentence)
+    campaign, texts = (
+        LINK_REPLY_WORD if word and digest % 2 == 0 else LINK_REPLY_FEATURE
+    )
+    text = texts[(digest // 2) % len(texts)]
+    if word:
+        # X に出すタイ語にはローマ字の読みを添える（読めない人が多い）。
+        pron = (word.get("pronunciation") or "").strip()
+        thai = f"{word['word']} {pron}" if pron else word["word"]
+        text = text.format(word=thai, meaning=word["meaning"])
+    return f"{text}\n{LINK_REPLY_URL}{campaign}", campaign
+
+
+def post_link_reply(
+    client: tweepy.Client, tweet_id: str, text: str
+) -> str | None:
+    """投稿にアプリへのリンクをリプライで付け、その ID を返す。
+
+    失敗しても本体の投稿は出ているので、ジョブは落とさない。
+    """
+    try:
+        response = client.create_tweet(
+            text=text, in_reply_to_tweet_id=tweet_id
+        )
+        reply_id = str(response.data["id"])
+        print(f"リンクのリプライ: https://x.com/i/status/{reply_id}")
+        return reply_id
+    except Exception as error:  # noqa: BLE001 リプライの失敗で投稿の記録を落とさない
+        print(f"リンクのリプライを付けられず: {error}", file=sys.stderr)
+        return None
 
 
 def record_post(
@@ -234,11 +357,17 @@ def main() -> int:
         action="store_true",
         help="投稿はせず、本文と添付するメディアだけ出す。",
     )
+    parser.add_argument(
+        "--link-reply",
+        action="store_true",
+        help="投稿のあと、アプリへのリンクを自分へのリプライで付ける。",
+    )
     args = parser.parse_args()
 
     out = Path(args.out)
     text = (out / "text.txt").read_text(encoding="utf-8")
     key = (out / "key.txt").read_text(encoding="utf-8").strip()
+    reply_text, reply_campaign = link_reply(key, _read_json(out / "sentence.json", {}))
 
     if args.dry_run:
         media = [p.name for p in sorted(out.glob("image_*.png"))[:IMAGE_LIMIT]]
@@ -246,6 +375,14 @@ def main() -> int:
             media = ["post.mp4", *media]
         print(text)
         print(f"--- media: {', '.join(media) or 'なし'}")
+        if args.link_reply:
+            print(f"--- reply:\n{reply_text}")
+        return 0
+
+    recent = posted_recently(args.project, args.lang)
+    if recent and not os.environ.get("ALLOW_RECENT_POST"):
+        print(f"{recent} に投稿済み。重複起動とみなして投稿しない"
+              "（続けて出すなら ALLOW_RECENT_POST=1）")
         return 0
 
     creds = credentials()
@@ -267,12 +404,19 @@ def main() -> int:
     response = None
     for media_ids in media_candidates(video_id, image_ids):
         try:
-            response = client.create_tweet(text=text, media_ids=media_ids or None)
+            response = create_tweet(client, text, media_ids)
             break
         except tweepy.HTTPException as error:
             # 添付の組み合わせが原因なら次の組で通る。それ以外（クレジット
             # 切れなど）はどの組でも同じなので、そこで諦める。
             if error.response is not None and error.response.status_code != 400:
+                # tweepy の例外文は本文を落とすことがあるので、原因を追えるよう出す。
+                print(f"X の応答 {error.response.status_code}: "
+                      f"{error.response.text[:1000]}", file=sys.stderr)
+                # x-transaction-id は X への問い合わせに、x-rate-limit-* は上限切れの見分けに使う。
+                headers = {k: v for k, v in error.response.headers.items()
+                           if k.lower().startswith(("x-", "retry-after", "content-type"))}
+                print(f"X の応答ヘッダー: {headers}", file=sys.stderr)
                 raise
             print(f"添付{len(media_ids)}件で投稿できず、減らして試す: {error}",
                   file=sys.stderr)
@@ -282,9 +426,14 @@ def main() -> int:
     tweet_id = response.data["id"]
     print(f"投稿した: https://x.com/i/status/{tweet_id}")
 
-    record_post(
-        args.project, out, key, text, {"tweet_id": str(tweet_id)}, lang=args.lang
-    )
+    ids = {"tweet_id": str(tweet_id)}
+    if args.link_reply:
+        reply_id = post_link_reply(client, str(tweet_id), reply_text)
+        if reply_id:
+            # 付けた投稿と付けていない投稿の表示回数を、後で比べられるように残す。
+            ids["link_reply_id"] = reply_id
+            ids["link_reply_campaign"] = reply_campaign
+    record_post(args.project, out, key, text, ids, lang=args.lang)
     record_followers(client, args.project, args.lang)
     return 0
 

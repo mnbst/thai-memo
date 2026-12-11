@@ -137,8 +137,78 @@ String _milestoneLabel(int streak, L10n l10n) {
   return l10n.streakBurstDays(streak);
 }
 
+/// 連続が伸びたら、画面中央に炎を出す。学習画面全体（例文・クイズの回答画面）を包む。
+/// クイズの回答画面で記録されるので、チップが見えていなくてもその場で祝う。
+class StreakCelebrator extends ConsumerStatefulWidget {
+  const StreakCelebrator({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<StreakCelebrator> createState() => _StreakCelebratorState();
+}
+
+class _StreakCelebratorState extends ConsumerState<StreakCelebrator> {
+  OverlayEntry? _burst;
+
+  @override
+  void dispose() {
+    _removeBurst();
+    super.dispose();
+  }
+
+  void _removeBurst() {
+    _burst?.remove();
+    _burst = null;
+  }
+
+  void _maybeCelebrate() {
+    if (!mounted || !TickerMode.valuesOf(context).enabled) return;
+    final signal = ref.read(streakCelebrationProvider);
+    if (signal == ref.read(streakCelebrationSeenProvider)) return;
+    ref.read(streakCelebrationSeenProvider.notifier).state = signal;
+    _celebrate(ref.read(streakProvider));
+  }
+
+  void _celebrate(StreakSummary summary) {
+    if (MediaQuery.of(context).disableAnimations) return;
+    final overlay = Overlay.maybeOf(context);
+    if (overlay == null) return;
+    _removeBurst();
+    final streak = summary.current;
+    final l10n = L10n.of(context);
+    // 初めて記録した日が今日でない1日目は、途切れた後の再開。
+    final restart =
+        summary.firstDate != null && summary.firstDate != summary.today;
+    final (done, praise, praiseMeaning) = _burstText(streak, restart, l10n);
+    final entry = OverlayEntry(
+      builder: (_) => _StreakBurst(
+        milestone: _milestoneLabel(streak, l10n),
+        done: done,
+        praise: praise,
+        praiseMeaning: praiseMeaning,
+        look: _lookFor(streak, Theme.of(context).colorScheme),
+        festive: isStreakMilestone(streak),
+        onDone: _removeBurst,
+      ),
+    );
+    _burst = entry;
+    overlay.insert(entry);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // 見えている（表示中のタブ）ときだけ祝う。隠れている間の合図は、
+    // 学習タブへ戻ったときに祝う。
+    ref.watch(streakCelebrationProvider);
+    TickerMode.valuesOf(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeCelebrate());
+    return widget.child;
+  }
+}
+
 /// 学習画面ヘッダー、語彙スコアの隣に置く連続日数。
-/// 連続が伸びたら、画面中央に炎を出してからチップを弾ませる。
+/// 日数が伸びたら弾む。中央の炎は [StreakCelebrator] が出す。
 class StreakChip extends ConsumerStatefulWidget {
   const StreakChip({super.key});
 
@@ -160,86 +230,23 @@ class _StreakChipState extends ConsumerState<StreakChip>
       weight: 65,
     ),
   ]).animate(_bounce);
-  OverlayEntry? _burst;
-  Timer? _reveal;
-
-  /// 演出中だけ、伸びる前の日数を出しておく。中央の炎が消えるころに
-  /// 新しい日数へ切り替え、目線をチップへ移す。
-  int? _held;
 
   @override
   void dispose() {
-    _reveal?.cancel();
-    _removeBurst();
     _bounce.dispose();
     super.dispose();
   }
 
-  void _removeBurst() {
-    _burst?.remove();
-    _burst = null;
-  }
-
-  /// 炎が消えたとき（タップで閉じたときも）。日数がまだ前のままなら、
-  /// その場で新しい日数へ切り替えて弾ませる。
-  void _finishBurst() {
-    _removeBurst();
-    if (!mounted || _held == null) return;
-    _reveal?.cancel();
-    setState(() => _held = null);
-    _bounce.forward(from: 0);
-  }
-
-  void _celebrate(StreakSummary summary) {
-    final streak = summary.current;
-    if (MediaQuery.of(context).disableAnimations) return;
-    final overlay = Overlay.maybeOf(context);
-    // 中央のカードは毎日出す。出せないときはチップが弾むだけ。
-    if (overlay == null) {
-      _reveal?.cancel();
-      _removeBurst();
-      if (_held != null) setState(() => _held = null);
-      _bounce.forward(from: 0);
-      return;
-    }
-    _removeBurst();
-    final l10n = L10n.of(context);
-    // 初めて記録した日が今日でない1日目は、途切れた後の再開。
-    final restart =
-        summary.firstDate != null && summary.firstDate != summary.today;
-    final (done, praise, praiseMeaning) = _burstText(streak, restart, l10n);
-    final festive = isStreakMilestone(streak);
-    final entry = OverlayEntry(
-      builder: (_) => _StreakBurst(
-        milestone: _milestoneLabel(streak, l10n),
-        done: done,
-        praise: praise,
-        praiseMeaning: praiseMeaning,
-        look: _lookFor(streak, Theme.of(context).colorScheme),
-        festive: festive,
-        onDone: _finishBurst,
-      ),
-    );
-    _burst = entry;
-    overlay.insert(entry);
-
-    setState(() => _held = streak - 1);
-    _reveal?.cancel();
-    _reveal = Timer(
-        _StreakBurst.durationFor(festive) - const Duration(milliseconds: 400),
-        () {
-      if (!mounted) return;
-      setState(() => _held = null);
-      _bounce.forward(from: 0);
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-    ref.listen<int>(streakCelebrationProvider, (_, __) {
-      _celebrate(ref.read(streakProvider));
+    ref.listen<StreakSummary>(streakProvider, (prev, next) {
+      if (prev != null &&
+          next.current > prev.current &&
+          !MediaQuery.of(context).disableAnimations) {
+        _bounce.forward(from: 0);
+      }
     });
-    final streak = _held ?? ref.watch(streakProvider).current;
+    final streak = ref.watch(streakProvider).current;
     final l10n = L10n.of(context);
     final theme = Theme.of(context);
     final cs = theme.colorScheme;

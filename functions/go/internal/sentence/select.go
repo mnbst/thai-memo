@@ -3,13 +3,18 @@ package sentence
 import (
 	"context"
 	"errors"
+	"fmt"
+	"log"
 	"math"
 	"math/rand"
 	"slices"
+	"sync"
+	"time"
 
 	"cloud.google.com/go/firestore"
 
 	"github.com/mnbst/thai-memo/functions/go/internal/appver"
+	"github.com/mnbst/thai-memo/functions/go/internal/themefit"
 	"github.com/mnbst/thai-memo/functions/go/internal/uvm"
 )
 
@@ -170,6 +175,11 @@ type TargetWordSelector struct {
 	// Scenes は premium の場面合致（SceneMatch）。nil なら premium も free と同じ
 	// 従来の選び方（FindBestTopic・ResolveGroup）になる。
 	Scenes SceneMatcher
+	// Fit は場面の候補に点を付ける。nil か Scenes が SceneCandidates でなければ
+	// 点を付けず、PickScene で一様に選ぶ。
+	Fit SceneFitter
+	// FitMin は場面を使う点の下限。0 なら SceneFitMin（cmd/sample で比べる用）。
+	FitMin float64
 }
 
 // 場面合致の閾値。z は、語と場面（またはショット）の類似度を、語彙全体との
@@ -248,6 +258,93 @@ type SceneMatcher interface {
 	HasScene(word string, topics []string, minSceneZ float64) bool
 }
 
+// SceneCandidates は場面合致を通った候補を複数返せる SceneMatcher（themeshots.Builder）。
+// 候補は PickScene と同じ選び方で、場面を戻さずに引いた順。
+type SceneCandidates interface {
+	PickScenes(word string, topics []string, minSceneZ float64, n int) []ScenePick
+	PickScenesExcept(
+		word string, topics []string, minSceneZ float64, used map[string]bool, unknown, n int,
+	) []ScenePick
+	// UsesScene は topic の回を medium で作るとき、場面のショットを使うか。
+	// 媒体の例文がある媒体では場面を使わない（ShotSection が先に媒体の例文を返す）。
+	UsesScene(topic, medium string) bool
+}
+
+// SceneFitter は場面の候補ごとに、語がその場面で自然に使えるかの点（0〜1）を返す。
+// 実装は themeshots.FitScorer（Gemini Decisions）。
+type SceneFitter interface {
+	SceneFit(ctx context.Context, word string, picks []ScenePick) ([]float64, error)
+}
+
+// 場面の候補の採点（Fit）の決まり。
+//
+// 埋め込みの足切りを通っても、学習語がその場面に合わない回がショット付きの 11% あり、
+// 生成はその 7割で場面に残ったまま語を押し込んだ（確認待ち731件、2026-11-28）。
+// 候補を数個引いて点を付け、いちばん高い場面を使う。閾値で切るだけだと合う組も
+// 巻き込む（0.2 未満で合う組の 16%）が、別の合う場面が選ばれるだけなので害が小さい。
+const (
+	// SceneFitCandidates は点を付ける候補の数（並列に聞く）。
+	// 3 → 6（2026-12-05）。prod の語×テーマ 300組で、グレーの帯（0.2〜0.4）で選ぶ回 21.7%→19.3%・
+	// 場面なし 21.3%→19.0%、場面の偏りは変わらず、待ち p95 475ms、1語 約$0.00014。
+	// 足切りを通る場面が3つ以下の語が 63% あり、効くのは残りの語だけ。
+	SceneFitCandidates = 6
+	// SceneFitMin はこれ未満の場面を使わない点。全候補が下回ればショットを付けない
+	// （雰囲気の数文で作る）。891組で、合わない組の 74%・合う組の 16% が下回る。
+	SceneFitMin = 0.2
+	// SceneFitTimeout は採点を待つ上限。1回 0.35〜0.52秒（並列6つで p95 0.48秒）。
+	// 超えたら従来どおり1つ目の候補（PickScene と同じ分布）を使う。
+	SceneFitTimeout = 1500 * time.Millisecond
+)
+
+// SceneExcluder は使った場面を除いて選べる SceneMatcher（themeshots.Builder）。
+type SceneExcluder interface {
+	// PickSceneExcept は used の場面を除いて PickScene と同じく選ぶ。unknown は
+	// 場面の記録が無い既存の文の数で、残る場面がそれより多いときだけ選ぶ。
+	PickSceneExcept(
+		word string, topics []string, minSceneZ float64, used map[string]bool, unknown int,
+	) (ScenePick, bool)
+}
+
+// freshSceneSelector は作り直し（RegenerateAppearances）の語と場面を決められる選定。
+type freshSceneSelector interface {
+	FreshSceneTarget(word, topic string, used map[string]bool, unknown int) (TargetWord, bool)
+}
+
+// FreshSceneTarget は指定テーマで、その語の例文がまだ使っていない場面の
+// TargetWord を返す。場面合致が無い・使っていない場面が無いなら false。
+func (s *TargetWordSelector) FreshSceneTarget(
+	word, topic string, used map[string]bool, unknown int,
+) (TargetWord, bool) {
+	ex, ok := s.Scenes.(SceneExcluder)
+	if !ok || topic == "" {
+		return TargetWord{}, false
+	}
+	var pick ScenePick
+	medium := ""
+	if c, ok := s.fitter(); ok {
+		cands := c.PickScenesExcept(word, pinnedTopics(topic), SceneZPinned, used, unknown, SceneFitCandidates)
+		var keep []ScenePick
+		keep, medium = s.sceneMedium(c, cands, word, "")
+		// 合う場面が残らなければ作り直さない（使っていない場面の無い語と同じ扱い）。
+		// 媒体の例文で作る回も、場面を変えて作り直す意味が無いので作り直さない。
+		pick = s.chooseScenes(context.Background(), [][]ScenePick{keep}, []string{word})[0]
+		if pick.ShotID == "" {
+			return TargetWord{}, false
+		}
+	} else {
+		var ok bool
+		pick, ok = ex.PickSceneExcept(word, pinnedTopics(topic), SceneZPinned, used, unknown)
+		if !ok {
+			return TargetWord{}, false
+		}
+	}
+	tw := TargetWord{Word: word, Topic: pick.Topic, Matched: true, ShotID: pick.ShotID, Medium: medium}
+	if len(TopicGroups[topic]) > 0 {
+		tw.Group = topic
+	}
+	return tw, true
+}
+
 // ErrNoTargetWords は UVM から 1 語も選べなかったとき
 // （sentence_service.py:require_target_words:346 の RuntimeError）。
 var ErrNoTargetWords = errors.New("No target words selected from UVM")
@@ -265,6 +362,74 @@ type TargetWord struct {
 	// Matched は場面合致で選んだ語（premium）。ShotID が空ならショットを付けない。
 	Matched bool
 	ShotID  string
+	// Medium は選定時に決めた媒体。空なら生成時に引く。場面の候補を採点する回は、
+	// 場面を使う媒体かを先に見るため選定時に決め、生成でも同じ媒体を使う。
+	Medium string
+
+	// sceneLinked は場面合致でショット（または媒体の例文）が付いた語。keepThemeWords が見る。
+	sceneLinked bool
+	// sceneCands はまだ採点していない場面の候補。在庫から出す語は採点しないよう、
+	// LLM で作ると決まってから ScoreScenes で採点して ShotID を決める。
+	sceneCands []ScenePick
+}
+
+// ThemeSpareWords はテーマ指定の回に、差し替え用に多めに引く語の数。
+// 場面に結び付かずテーマにも合わない語（themefit）を落とした穴をこれで埋める。
+const ThemeSpareWords = 3
+
+// keepThemeWords は場面合致のあと、テーマに合わない語を外す。
+//
+//	テーマ指定 : 場面に結び付いた語と、テーマに合う語（themefit）を先頭から count 本。
+//	             足りなければ外した語で埋める（例文が欠けるよりよい）。まとめたテーマで
+//	             場面の無い語は、中身のうち合うテーマに付け替える
+//	おまかせ   : 枠のテーマに合わない語はテーマを外し、LLM に任せる（語は落とさない）
+//
+// テーマ指定の回で、語を無理にテーマへ入れた文が出た（เล่นงาน × 買い物 →
+// 財布を擬人化した文、2026-12-02）。場面に結び付いた語は場面で自然に作れるので見ない。
+func keepThemeWords(out []TargetWord, choice TopicChoice, count int) []TargetWord {
+	if choice.Topic == "" {
+		for i := range out {
+			tw := &out[i]
+			if tw.sceneLinked || tw.Topic == "" || themefit.Fits(tw.Word, []string{tw.Topic}) {
+				continue
+			}
+			log.Printf("テーマに合わない語のテーマを外す word=%s topic=%s", tw.Word, tw.Topic)
+			tw.Topic = ""
+		}
+		return out
+	}
+	allowed := pinnedTopics(choice.Topic)
+	var keep, drop []TargetWord
+	for _, tw := range out {
+		if tw.sceneLinked {
+			keep = append(keep, tw)
+			continue
+		}
+		if tw.Group != "" {
+			// 場面の無い語は中身から一様に引いたテーマなので、合うテーマへ付け替える。
+			if !themefit.Fits(tw.Word, []string{tw.Topic}) {
+				for _, m := range allowed {
+					if themefit.Fits(tw.Word, []string{m}) {
+						tw.Topic = m
+						break
+					}
+				}
+			}
+		}
+		if themefit.Fits(tw.Word, []string{tw.Topic}) {
+			keep = append(keep, tw)
+		} else {
+			drop = append(drop, tw)
+		}
+	}
+	for _, tw := range drop {
+		log.Printf("テーマに合わない語を外す word=%s topic=%s", tw.Word, tw.Topic)
+	}
+	if len(keep) < count {
+		log.Printf("テーマに合う語が足りない。合わない語で埋める keep=%d count=%d", len(keep), count)
+		keep = append(keep, drop[:min(len(drop), count-len(keep))]...)
+	}
+	return keep[:min(len(keep), count)]
 }
 
 // SelectTargetWords はテーマを決めたうえで UVM からターゲット語を選ぶ
@@ -334,13 +499,19 @@ func (s *TargetWordSelector) selectTargetWords(
 	if matched {
 		if choice.Topic != "" {
 			allowed := pinnedTopics(choice.Topic)
-			req.Prefer = func(w string) bool { return s.Scenes.HasScene(w, allowed, SceneZPinned) }
+			req.Prefer = func(w string) bool {
+				return s.Scenes.HasScene(w, allowed, SceneZPinned) || themefit.Fits(w, allowed)
+			}
+			// 場面に結び付かずテーマにも合わない語は使わない（keepThemeWords）。差し替え用に多めに引く。
+			req.Count = count + ThemeSpareWords
 		} else {
 			choice.Slots = s.omakaseTopics(choice.Pool, count)
 			req.PreferEach = make([]func(string) bool, len(choice.Slots))
 			for i, topic := range choice.Slots {
 				allowed := []string{topic}
-				req.PreferEach[i] = func(w string) bool { return s.Scenes.HasScene(w, allowed, SceneZPinned) }
+				req.PreferEach[i] = func(w string) bool {
+					return s.Scenes.HasScene(w, allowed, SceneZPinned) || themefit.Fits(w, allowed)
+				}
 			}
 			req.SkipTopicMatch = true
 		}
@@ -354,7 +525,7 @@ func (s *TargetWordSelector) selectTargetWords(
 		return nil, ErrNoTargetWords
 	}
 	if matched {
-		return s.assignScenes(words, choice), nil
+		return keepThemeWords(s.assignScenes(ctx, words, choice, strParam(params, "medium")), choice, count), nil
 	}
 
 	out, err := assignTopics(ctx, words, topic, choice, s.Session.Emb)
@@ -400,8 +571,23 @@ func pinnedTopics(topic string) []string {
 //	おまかせ   : 枠ごとのテーマ（choice.Slots）をテーマ指定と同じ扱いにする。
 //	             枠の無い語（Slots が足りない）は Pool の場面から選び、合わなければ
 //	             テーマも空にして LLM に候補から選ばせる
-func (s *TargetWordSelector) assignScenes(words []string, choice TopicChoice) []TargetWord {
+//
+// Fit があれば語ごとに候補を SceneFitCandidates 個引き、点のいちばん高い場面にする
+// （chooseScenes）。抽選は語の順に先に済ませ、採点だけを全語まとめて並列に聞く。
+// 媒体もここで決め（medium が空なら抽選）、場面を使わない媒体の回は採点しない。
+//
+// 採点はここでは、結果で語の扱いが変わる語（needsFitNow）だけにする。残りは候補を
+// sceneCands に持たせ、在庫に無く LLM で作ると決まってから ScoreScenes で採点する
+// （在庫から出す語の採点は使われず、費用だけかかっていた。2026-12-09）。
+func (s *TargetWordSelector) assignScenes(
+	ctx context.Context, words []string, choice TopicChoice, medium string,
+) []TargetWord {
 	out := make([]TargetWord, len(words))
+	cands, fit := s.fitter()
+	var all [][]ScenePick
+	if fit {
+		all = make([][]ScenePick, len(words))
+	}
 	for i, w := range words {
 		tw := TargetWord{Word: w, Topic: choice.Topic, Matched: true}
 		topics, minZ := choice.Pool, SceneZOmakase
@@ -415,10 +601,156 @@ func (s *TargetWordSelector) assignScenes(words []string, choice TopicChoice) []
 				tw.Topic = members[s.intn(len(members))]
 			}
 		}
-		if pick, ok := s.Scenes.PickScene(w, topics, minZ); ok {
+		if fit {
+			cs := cands.PickScenes(w, topics, minZ, SceneFitCandidates)
+			all[i], tw.Medium = s.sceneMedium(cands, cs, w, medium)
+			if len(cs) > 0 && len(all[i]) == 0 {
+				// 媒体の例文で作る。場面は使わないので採点せず、テーマだけ従来の1つ目に揃える。
+				tw.Topic = cs[0].Topic
+			}
+		} else if pick, ok := s.Scenes.PickScene(w, topics, minZ); ok {
 			tw.Topic, tw.ShotID = pick.Topic, pick.ShotID
+			tw.sceneLinked = true
 		}
 		out[i] = tw
+	}
+	if fit {
+		now := make([][]ScenePick, len(words))
+		for i, cs := range all {
+			if needsFitNow(words[i], i, choice) {
+				now[i] = cs
+			} else {
+				out[i].sceneCands = cs
+			}
+		}
+		s.applyScenes(ctx, out, now)
+	}
+	return out
+}
+
+// needsFitNow は採点の結果が在庫を引く前に要る語か。keepThemeWords は場面の付かない語を
+// テーマ（themefit）で見て外す・テーマを外すので、テーマに合わない語は先に採点する。
+// 枠の無いおまかせの語は採点した場面でテーマが決まり、在庫もそのテーマで引くので先に採点する。
+func needsFitNow(word string, i int, choice TopicChoice) bool {
+	switch {
+	case choice.Topic != "":
+		return !themefit.Fits(word, pinnedTopics(choice.Topic))
+	case i < len(choice.Slots):
+		return !themefit.Fits(word, []string{choice.Slots[i]})
+	default:
+		return true
+	}
+}
+
+// ScoreScenes は採点を後回しにした語（sceneCands）の場面を採点して決める。
+// LLM で作る語だけに呼ぶ。在庫から出す語は採点しない。
+func (s *TargetWordSelector) ScoreScenes(ctx context.Context, tws []TargetWord) {
+	if s.Fit == nil {
+		return
+	}
+	cands := make([][]ScenePick, len(tws))
+	for i := range tws {
+		cands[i], tws[i].sceneCands = tws[i].sceneCands, nil
+	}
+	s.applyScenes(ctx, tws, cands)
+}
+
+// applyScenes は cands[i]（tws[i] の候補）を採点し、選んだ場面を tws[i] に付ける。
+func (s *TargetWordSelector) applyScenes(ctx context.Context, tws []TargetWord, cands [][]ScenePick) {
+	if !slices.ContainsFunc(cands, func(cs []ScenePick) bool { return len(cs) > 0 }) {
+		return
+	}
+	words := make([]string, len(tws))
+	for i := range tws {
+		words[i] = tws[i].Word
+	}
+	for i, pick := range s.chooseScenes(ctx, cands, words) {
+		if pick.ShotID != "" {
+			tws[i].Topic, tws[i].ShotID = pick.Topic, pick.ShotID
+			tws[i].sceneLinked = true
+		}
+	}
+}
+
+// sceneMedium は語 word の候補の回の媒体を決め（medium が空なら1つ目の候補のテーマで
+// mediumFor）、その媒体で場面を使う候補だけを返す。候補が無ければ媒体も決めない（生成時に引く）。
+func (s *TargetWordSelector) sceneMedium(c SceneCandidates, cs []ScenePick, word, medium string) ([]ScenePick, string) {
+	if len(cs) == 0 {
+		return nil, medium
+	}
+	if medium == "" {
+		medium = mediumFor(word, cs[0].Topic, s.intn)
+	}
+	var keep []ScenePick
+	for _, p := range cs {
+		if c.UsesScene(p.Topic, medium) {
+			keep = append(keep, p)
+		}
+	}
+	return keep, medium
+}
+
+// fitter は場面の候補に点を付けられるときの候補の出し手を返す。
+func (s *TargetWordSelector) fitter() (SceneCandidates, bool) {
+	if s.Fit == nil {
+		return nil, false
+	}
+	c, ok := s.Scenes.(SceneCandidates)
+	return c, ok
+}
+
+// chooseScenes は語ごとの候補（cands[i] は words[i] の候補）に点を付け、語ごとに
+// 使う場面を返す。点は全語まとめて並列に聞き、SceneFitTimeout で打ち切る。
+//
+//	採点できた   : 点のいちばん高い候補。SceneFitMin 未満しか無ければゼロ値（ショットなし）
+//	採点に失敗   : 1つ目の候補（PickScene と同じ分布の従来の選び方）
+//	候補が無い   : ゼロ値
+func (s *TargetWordSelector) chooseScenes(ctx context.Context, cands [][]ScenePick, words []string) []ScenePick {
+	ctx, cancel := context.WithTimeout(ctx, SceneFitTimeout)
+	defer cancel()
+	out := make([]ScenePick, len(cands))
+	var wg sync.WaitGroup
+	for i, cs := range cands {
+		if len(cs) == 0 {
+			continue
+		}
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			scores, err := s.Fit.SceneFit(ctx, words[i], cs)
+			if err != nil || len(scores) != len(cs) {
+				log.Printf("場面の採点に失敗。1つ目の候補を使う word=%s: %v", words[i], err)
+				out[i] = cs[0]
+				return
+			}
+			best := -1
+			for j, v := range scores {
+				if v >= s.fitMin() && (best < 0 || v > scores[best]) {
+					best = j
+				}
+			}
+			if best >= 0 {
+				out[i] = cs[best]
+			}
+			log.Printf("場面の採点 word=%s scores=%v chose=%q", words[i], fmtScores(cs, scores), out[i].ShotID)
+		}()
+	}
+	wg.Wait()
+	return out
+}
+
+func (s *TargetWordSelector) fitMin() float64 {
+	if s.FitMin > 0 {
+		return s.FitMin
+	}
+	return SceneFitMin
+}
+
+// fmtScores はログ用に「ショットID=点」を並べる。
+func fmtScores(cs []ScenePick, scores []float64) []string {
+	out := make([]string, len(cs))
+	for i, c := range cs {
+		out[i] = fmt.Sprintf("%s=%.2f", c.ShotID, scores[i])
 	}
 	return out
 }

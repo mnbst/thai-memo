@@ -145,6 +145,11 @@ func AppendPool(
 		}
 		cond = storage.Conditions{GenerationMatch: attrs.Generation}
 	}
+	for i := range incoming {
+		if incoming[i].Reviewed == "" {
+			incoming[i].Reviewed = sentence.ReviewedPoolReview
+		}
+	}
 	merged, added := MergePool(existing, incoming)
 	if added == 0 {
 		return 0, nil

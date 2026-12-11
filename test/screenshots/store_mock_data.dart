@@ -5,6 +5,8 @@
 // =============================================================================
 
 import 'package:thai_memo/core/constants/generation_constants.dart';
+import 'package:thai_memo/data/models/thai_sentence.dart';
+import 'package:thai_memo/data/models/vocab_test_step.dart';
 import 'package:thai_memo/data/models/vocab_word.dart';
 
 /// 描く見本の組。`--dart-define=SET=travel` / `SET=work` でカスタムプロダクトページ用の
@@ -369,4 +371,89 @@ List<VocabEntry> storeVocabEntries(String lang) {
     // スコアより下の語は、ほとんど覚えている。
     for (var i = 0; i < 260; i++) filler(560 - i * 2, i % 5 == 0 ? 0.4 : 0.8),
   ];
+}
+
+// -----------------------------------------------------------------------------
+// X の機能紹介（12〜19）だけで使う素材。ストアのスクショには出さない。
+// -----------------------------------------------------------------------------
+
+/// 例文の一覧・語の詳細に並べる別の例文（タイ語・読み・ja・en・ko）。
+/// 先頭の2つは「อร่อย」を含み、語の詳細に元の例文と一緒に並ぶ。
+const List<(String, String, String, String, String)> _moreSentences = [
+  ('ส้มตำจานนี้อร่อยที่สุด', 'sôm-tam jaan níi à-rɔ̀i thîi-sùt',
+      'このソムタムが一番おいしい。', 'This som tam is the best.', '이 쏨땀이 제일 맛있어.'),
+  ('แม่ทำกับข้าวอร่อยทุกวัน', 'mɛ̂ɛ tham kàp-khâao à-rɔ̀i thúk wan',
+      '母は毎日おいしいご飯を作る。', 'Mom cooks delicious food every day.', '엄마는 매일 맛있는 밥을 해.'),
+  ('พรุ่งนี้ไปทะเลกันไหม', 'phrûng-níi pai thá-lee kan mǎi',
+      '明日、海に行かない？', 'Want to go to the beach tomorrow?', '내일 바다 갈래?'),
+  ('ขอโทษที่มาสายนะ', 'khɔ̌ɔ-thôot thîi maa sǎai ná',
+      '遅れてごめんね。', 'Sorry I\'m late.', '늦어서 미안해.'),
+];
+
+/// [base]（元の例文）をもとに、本文と訳だけ替えた例文を作る。
+List<ThaiSentence> storeMoreSentences(ThaiSentence base, String lang) => [
+      for (final (i, (thai, pron, ja, en, ko)) in _moreSentences.indexed)
+        base.copyWith(
+          id: 'store-more-$i',
+          thaiText: thai,
+          pronunciation: pron,
+          japaneseTranslation: _pick(lang, ja, en, ko),
+          createdAt: (base.createdAt ?? DateTime(2026, 10, 6))
+              .subtract(Duration(days: i + 1)),
+          isFavorite: i == 0,
+        ),
+    ];
+
+/// 履歴の検索欄に入れる語。どの言語でも元の例文と「อร่อย」の2文に当たる。
+String storeSearchQuery(String lang) => _pick(lang, 'おいしい', 'delicious', '맛있');
+
+/// 語の詳細に出す語（อร่อย）。
+VocabEntry storeWordEntry(ThaiSentence base, String lang) => VocabEntry(
+      progress: const VocabWord(word: 'อร่อย', rank: 612, p: 0.72, answered: true),
+      pronunciation: 'à-rɔ̀i',
+      meaning: _pick(lang, 'おいしい', 'delicious', '맛있다'),
+      sentences: [base, ...storeMoreSentences(base, lang).take(2)],
+    );
+
+/// 並び替え問題の1問（ご飯を食べに行かない？）。
+Map<String, dynamic> storeWordOrderQuizJson(String lang) {
+  String t(String ja, String en, String ko) => _pick(lang, ja, en, ko);
+  return {
+    'sentence_id': 'store-sentence',
+    'thai_text': 'ไปกินข้าวกันไหม',
+    'correct_answer': 'ไปกินข้าวกันไหม',
+    'choices': ['กิน', 'ไหม', 'ไป', 'ข้าว', 'กัน'],
+    'choice_pronunciations': ['kin', 'mǎi', 'pai', 'khâao', 'kan'],
+    'word_order_answer': ['ไป', 'กิน', 'ข้าว', 'กัน', 'ไหม'],
+    'word_order_show_pronunciation': true,
+    'japanese_translation': t('ご飯を食べに行かない？', 'Want to go eat?', '밥 먹으러 갈래?'),
+    'sentence_pronunciation': 'pai kin khâao kan mǎi',
+    'explanation': '',
+    'quiz_format': 'word_order',
+  };
+}
+
+/// 語彙テストの1段（6問）。
+VocabTestStep storeVocabTestStep(String lang) {
+  String t(String ja, String en, String ko) => _pick(lang, ja, en, ko);
+  return VocabTestStep(
+    done: false,
+    stage: 3,
+    totalStages: 8,
+    questions: [
+      VocabTestQuestion(word: 'เงียบ', choices: [
+        t('遠い', 'far', '멀다'),
+        t('静かな', 'quiet', '조용하다'),
+        t('危険な', 'dangerous', '위험하다'),
+        t('普通の', 'normal', '보통'),
+      ]),
+      for (var i = 0; i < 5; i++)
+        VocabTestQuestion(word: 'ถนน', choices: [
+          t('道路', 'road', '도로'),
+          t('国', 'country', '나라'),
+          t('かばん', 'bag', '가방'),
+          t('映画', 'movie', '영화'),
+        ]),
+    ],
+  );
 }

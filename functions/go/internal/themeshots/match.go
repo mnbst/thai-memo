@@ -2,6 +2,7 @@ package themeshots
 
 import (
 	"log"
+	"slices"
 	"sync"
 
 	"github.com/mnbst/thai-memo/functions/go/internal/bldrama"
@@ -90,9 +91,6 @@ func (b *Builder) matchScenes(word string, topics []string, minSceneZ float64) [
 	}
 	var out [][]matched
 	for _, topic := range topics {
-		if topic == sentence.Topics[15] && blNoShotWords[word] {
-			continue
-		}
 		scores, ok := b.topicScores(word, topic)
 		if !ok {
 			// 語の embedding が無い。どのテーマでも同じなので打ち切る。
@@ -119,16 +117,6 @@ func (b *Builder) matchScenes(word string, topics []string, minSceneZ float64) [
 		}
 	}
 	return out
-}
-
-// blNoShotWords は BL のセリフに結びつけない性的な語。語彙1万語で BL のショットに
-// 当たっていた（ช่วยตัวเอง 26文・ร่วมรัก 127文・ร่วมเพศ→「ไม่นอนกอดกันแบบนี้…」、2026-10-27）。
-// 添い寝・キスの場面に寄せると性的な文になる。2026-11-01 に出題からも外した（uvm/excluded.go）。
-// ここは出題以外の経路（語の固定・既存データ）でショットを付けないための残し。
-var blNoShotWords = map[string]bool{
-	"ทางเพศ": true, "ร่วมเพศ": true, "เพศสัมพันธ์": true, "ร่วมรัก": true, "หลับนอน": true,
-	"ช่วยตัวเอง": true, "เพศ": true, "โป๊": true, "ยั่ว": true, "ขายตัว": true, "ใคร่": true,
-	"ล่วงละเมิด": true, "ปล้ำ": true, "ลูบ": true, "สวาท": true, "ข่มขืน": true,
 }
 
 // minShotZ は表に残すショット z の下限。どのテーマの閾値（SceneThresholds）より低くする。
@@ -200,6 +188,96 @@ func (b *Builder) PickScene(word string, topics []string, minSceneZ float64) (se
 	return sentence.ScenePick{
 		Topic: hit.topic, Scene: hit.scene, ShotID: hit.ids[b.intn(len(hit.ids))],
 	}, true
+}
+
+// PickSceneExcept は PickScene と同じ選び方で、used の場面を除いて選ぶ。
+//
+// unknown は場面の記録が無い既存の例文の数。それぞれ合致する場面のどれかを
+// 使っているものとして、除いたあとに残る場面が unknown より多いときだけ選ぶ
+// （記録の無い1文と、合致する場面1つだけなら選ばない）。
+func (b *Builder) PickSceneExcept(
+	word string, topics []string, minSceneZ float64, used map[string]bool, unknown int,
+) (sentence.ScenePick, bool) {
+	var rest [][]matched
+	n := 0
+	for _, hits := range b.matchScenes(word, topics, minSceneZ) {
+		var keep []matched
+		for _, h := range hits {
+			if !used[h.scene] {
+				keep = append(keep, h)
+			}
+		}
+		if len(keep) > 0 {
+			rest = append(rest, keep)
+			n += len(keep)
+		}
+	}
+	if n <= unknown {
+		return sentence.ScenePick{}, false
+	}
+	hits := rest[b.intn(len(rest))]
+	hit := hits[b.intn(len(hits))]
+	return sentence.ScenePick{
+		Topic: hit.topic, Scene: hit.scene, ShotID: hit.ids[b.intn(len(hit.ids))],
+	}, true
+}
+
+// PickScenes は PickScene と同じ選び方を、場面を戻さずに最大 n 回繰り返す（sentence.SceneCandidates）。
+// 1つ目は PickScene と同じ分布になる。場面ごとに点を付けて選ぶための候補。
+func (b *Builder) PickScenes(word string, topics []string, minSceneZ float64, n int) []sentence.ScenePick {
+	return b.drawScenes(b.matchScenes(word, topics, minSceneZ), n)
+}
+
+// PickScenesExcept は PickSceneExcept と同じ除き方で、候補を最大 n 個返す。
+func (b *Builder) PickScenesExcept(
+	word string, topics []string, minSceneZ float64, used map[string]bool, unknown, n int,
+) []sentence.ScenePick {
+	var rest [][]matched
+	total := 0
+	for _, hits := range b.matchScenes(word, topics, minSceneZ) {
+		var keep []matched
+		for _, h := range hits {
+			if !used[h.scene] {
+				keep = append(keep, h)
+			}
+		}
+		if len(keep) > 0 {
+			rest = append(rest, keep)
+			total += len(keep)
+		}
+	}
+	if total <= unknown {
+		return nil
+	}
+	return b.drawScenes(rest, n)
+}
+
+// drawScenes はテーマ → 場面 → ショットの順に一様に選び、選んだ場面を外して n 回まで繰り返す。
+func (b *Builder) drawScenes(byTopic [][]matched, n int) []sentence.ScenePick {
+	pool := make([][]matched, len(byTopic))
+	for i, hits := range byTopic {
+		pool[i] = slices.Clone(hits)
+	}
+	var out []sentence.ScenePick
+	for len(out) < n && len(pool) > 0 {
+		ti := b.intn(len(pool))
+		si := b.intn(len(pool[ti]))
+		hit := pool[ti][si]
+		out = append(out, sentence.ScenePick{
+			Topic: hit.topic, Scene: hit.scene, ShotID: hit.ids[b.intn(len(hit.ids))],
+		})
+		pool[ti] = slices.Delete(pool[ti], si, si+1)
+		if len(pool[ti]) == 0 {
+			pool = slices.Delete(pool, ti, ti+1)
+		}
+	}
+	return out
+}
+
+// UsesScene は topic の回を medium で作るとき場面のショットを使うか（sentence.SceneCandidates）。
+// 媒体の例文がある媒体では ShotSection が先にそれを返す。BL は会話に固定なので常に使う。
+func (b *Builder) UsesScene(topic, medium string) bool {
+	return topic == sentence.Topics[15] || len(writtenShots[topic][medium]) == 0
 }
 
 // HasScene は場面合致を通る場面があるか（テーマ寄せの判定用。抽選しない）。

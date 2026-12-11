@@ -56,19 +56,22 @@ lib/core/constants/generation_constants.dart
 日次生成上限（free/premium別クォータ値）。
 
 lib/core/constants/loading_tips.dart
-ローディング画面のヒントメッセージ。ガイド（語順・発音・声調・タイ文字・使い方のコツ）の文言から組み立てる分と、ガイドにない固有Tips（文化・数字・日常表現など）からなる。
+読み込み中に出す Tips 105件。ja・en は X の Tips（study_posts.json の kind=tip）と同じ文言を見出し・タイ語・要点の段落に分けたもので、文言は arb の loadTip_*（ko は別）。
 
 lib/core/constants/word_order_rules.dart
-語順ガイドの項目データ（WordOrderRule・WordOrderExample）。ガイド画面とローディングTipsで共用。
+語順ガイドの項目データ（WordOrderRule・WordOrderExample）。
 
 lib/core/constants/tips_quiz.dart
 コツ問題（ガイド出典の4択）のデータと出題の選び方。まとめクイズが5問に満たないとき端末で1問だけ足し、出した問題は一巡するまで重ねない。一覧は docs/tips_quiz_questions.md。
+
+lib/core/constants/whats_new.dart
+起動時に一度だけ出すアップデートのお知らせの中身。アプリのバージョンと一致するときだけ出すので、リリースごとに書き換える。
 
 lib/core/constants/guide_sections.dart
 ガイド画面の節の名前（声調・タイ文字）と発音ガイドの「読みの記号」の番号。コツ問題から出典の節を開くのに使う。
 
 lib/core/constants/pronunciation_guide_sections.dart
-発音ガイドの節データ（PronSection・PronRow・PronWord）。ガイド画面とローディングTipsで共用。
+発音ガイドの節データ（PronSection・PronRow・PronWord）。
 
 ## Authentication
 
@@ -142,6 +145,9 @@ lib/services/learning_progress_store.dart
 lib/presentation/providers/quiz_provider.dart
 クイズ状態管理（initial→pending→generating→ready→answering→result→summary）。保存した進行は持ち主（確認クイズ=例文ID / まとめクイズ=セットID）が今の対象と一致するときだけ復元する。
 
+lib/presentation/providers/loading_hold_provider.dart
+読み込み中の Tips を、読み込み後も右矢印が押されるまで残すかの状態（例文生成・まとめクイズ）。正本は学習レコード（learning_progress_store）の tipsHeldSentenceId・summaryQuizTipsHeld で、再起動しても矢印から。
+
 lib/presentation/providers/quiz_offer_experiment_provider.dart
 例文→1問確認クイズ導線のvariant定義。v1のA/Bテストはinlineカードで確定済み（全端末inline）。
 
@@ -161,7 +167,7 @@ lib/presentation/providers/vocab_stats_provider.dart
 語彙スコア・語彙テストの受験日と測定値。users/{uid} の共有listenerから受け取る。
 
 lib/presentation/providers/streak_provider.dart
-連続日数（例文を作った・配信を受け取った日だけ数える。クイズは数えない）。端末の daily_activity に記録し、最長・直近7日・次の節目（7/14/30日）を出す。
+連続日数（クイズを1問でも解いた日を数える）。端末の daily_activity に記録し、最長・直近7日・次の節目（7/14/30日）を出す。
 
 lib/presentation/providers/remaining_quota_provider.dart
 users/{uid} を監視する唯一のlistener（userDocSnapshotProvider）。残回数・Premium・体験トライアル・語彙がこの1本を共有する。
@@ -213,6 +219,12 @@ test/screenshots/pass_effect_mock_app.dart
 test/screenshots/first_set_steps_mock_app.dart
 学習の手順カードと詳細の案内カードを、本物の学習タブ・詳細画面に載せて Firebase なしでシミュレーターに出すモック（flutter run -t、下のボタンで場面切替）。
 
+test/screenshots/recognition_notice_mock_app.dart
+発音練習で子音・母音を判定できなかったときの案内（RecognitionNotice）を、本物の判定結果画面に載せてシミュレーターに出すモック（flutter run -t、端末・状態・ダウンロード結果・言語を切替）。
+
+test/screenshots/recognition_notice_screenshot.dart
+判定できないときの案内を iOS／Android の各状態で PNG に書き出す。
+
 test/screenshots/quiz_range_mock_app.dart
 セット最後の確認クイズの結果（「先に復習する」と「まとめクイズへ」）と、そこから復習タブへ切り替えた一覧を Firebase なしでシミュレーターに出すモック（flutter run -t）。
 
@@ -237,6 +249,9 @@ test/screenshots/vocab_cap_sheet_mock_app.dart
 test/screenshots/paywall_mock_app.dart
 ペイウォールを Firebase・ストアなしでシミュレーターに出すモック（商品は差し込み、flutter run -t）。
 
+test/screenshots/review_premium_mock_app.dart
+上限到達（free）の訴求画面を出すモック。ボタンから課金画面へ進める（flutter run -t）。
+
 test/screenshots/premium_copy_screenshot.dart
 有料版の説明（ペイウォール・プラン表・体験終了ダイアログ・語彙100シート）を PNG に書き出す見比べ用。
 
@@ -248,9 +263,14 @@ test/screenshots/streak_burst_screenshot.dart
 
 test/screenshots/streak_burst_mock_app.dart
 連続日数の炎の演出を、日数ボタンで何度でも出してシミュレーターで確かめるモック（flutter run -t）。
+test/screenshots/loading_tips_mock_app.dart
+読み込み中の Tips（LoadingCard）と読み込み後の右矢印を、言語・待つもの・読み込み時間を変えて確かめるモック（flutter run -t）。
 
 test/screenshots/notify_schedule_screenshot.dart
 通知時刻の設定画面を Firebase なしで描画して PNG に書き出すモック（X 告知・見た目確認用）。プラン（premium/free）・言語を dart-define で切り替える。
+
+test/screenshots/whats_new_mock_app.dart / whats_new_screenshot.dart
+アップデート内容ダイアログを Firebase なしでシミュレーターに出すモックと PNG 書き出し（中身は whats_new.dart）。
 
 test/screenshots/settings_screenshot.dart
 設定画面を Firebase なしで描画して PNG に書き出す見た目確認用モック。プラン（trial/free/premium）・言語・高さを dart-define で切り替える。
@@ -271,7 +291,7 @@ lib/presentation/screens/interview_screen.dart
 初回起動で最初に出すヒアリング4問（この後に使い方ガイド→語彙テスト）（スキップ不可）。前置きの1枚に既存アカウントのサインイン入口。応答は挟まず、最後に1画面だけ回答に寄せた考え方を出す。回答は端末保存＋users docで、level は語彙テストの開始段に使う。
 
 lib/presentation/screens/vocab_test_screen.dart
-語彙テスト。4択を1段（4問）ずつサーバーから受け取り、落ちた段で終わる（初心者は4問）。初回は使い方ガイドの直後（mandatory: 戻る・スキップ無しで必ず測る）、以後は設定から。プレミアム限定。
+語彙テスト。4択を1段（6問）ずつサーバーから受け取る（階段 V2：飛ばし・戻りあり）。「ここで終える」で通過した段までで測る。初回は使い方ガイドの直後（mandatory: 戻る・スキップ無しで必ず測る）、以後は設定から。プレミアム限定。
 
 lib/presentation/screens/tone_guide_screen.dart
 タイ語声調システムのチュートリアル。
@@ -291,7 +311,7 @@ lib/presentation/widgets/guide_section_anchor.dart
 ガイド画面の節を包み、指定された節なら開いた直後にそこまでスクロールする。
 
 lib/presentation/widgets/loading_tip_carousel.dart
-API呼び出し中のヒントカルーセルと、それを載せる生成待ちの白カード（LoadingCard）。例文生成・クイズ生成で共用。
+読み込み中の Tips（タップで次へ、3行をふわっと出す）と、それを載せる生成待ちのカード（LoadingCard。読み込み後は右矢印のボタンに替えられる）。例文・クイズの読み込みで共用。
 
 lib/presentation/widgets/tone_guide_offer.dart
 ヒアリングで「声調が難しい」と答えた人へ声調ガイドを1回だけ勧めるカード（今日タブ、確認クイズを1問解いた後から）。
@@ -312,7 +332,7 @@ lib/presentation/widgets/vocab_level.dart
 語彙レベルの区切り（入門〜上級）とラベル・アイコン、free の語彙スコア上限。
 
 lib/presentation/widgets/streak_widgets.dart
-連続日数の表示。学習画面ヘッダーのチップ（StreakChip）と設定画面の週の帯カード（StreakCard）。節目ごとに炎のチップが温まる。連続が伸びた日は中央に達成カード（StreakBurst）を出し、7/14/30/50/100日は光の筋・紙吹雪・振動で祝う。
+連続日数の表示。学習画面ヘッダーのチップ（StreakChip）と設定画面の週の帯カード（StreakCard）。節目ごとに炎のチップが温まる。連続が伸びた日はクイズの回答画面でもその場で中央に達成カード（StreakCelebrator→StreakBurst）を出し、7/14/30/50/100日は光の筋・紙吹雪・振動で祝う。
 
 lib/presentation/widgets/tablet_width_limit.dart
 iPad など幅の広い画面で、アプリ全体を最大680ptの縦長の列にして中央に寄せる（MaterialApp.builder で適用）。
@@ -355,6 +375,9 @@ lib/presentation/widgets/premium_lifetime_migration_dialog.dart
 
 lib/presentation/widgets/premium_trial_ended_dialog.dart
 プレミアム体験トライアル終了を伝えて登録へ誘導するダイアログ。起動時に一度だけ表示。失う実数（例文の回数、語彙テストで測った値→free上限）だけを並べる。
+
+lib/presentation/widgets/whats_new_dialog.dart
+アップデート内容（バージョンと項目の一覧）を知らせるダイアログ。起動時に一度だけ出す判定は home_screen.dart の _maybeShowWhatsNew。
 
 lib/presentation/widgets/premium_trial_started_dialog.dart
 後から配られたプレミアム体験の開放を伝えるダイアログ（premium_trial_backfilled_at が目印）。課金は勧めない。
@@ -400,7 +423,7 @@ lib/services/sentence_view_marker.dart
 画面に出した例文へ既読（viewed=true）を付ける。未送信ぶんは端末に溜め、起動時に流す。まとめクイズが未読の例文を出さないために要る。
 
 lib/services/review_prompt_service.dart
-ストアのレビュー依頼をOSダイアログで出す（iOS: AppDelegate、Android: ReviewPromptChannel.kt）。クイズ完走と例文生成の2経路から発火し、バージョン単位＋60日クールダウンで重複を防ぐ。
+ストアのレビュー依頼をOSダイアログで出す（iOS: AppDelegate、Android: ReviewPromptChannel.kt）。まとめクイズの結果（2回目以降・累計10問・語彙スコア+3語以上）でだけ発火し、1ユーザー1回きり。
 
 lib/services/interview_reporter.dart
 初回ヒアリングの回答を users doc へ記録（interview / interview_answer_count）。属性別の定着分析に使う。送信できるまで起動のたびに再送。
@@ -588,7 +611,7 @@ functions/go/update_uvm.go
 updateUvm の Go 版。クイズ結果からUVMを更新する。uvm_handlers.py と等価。
 
 functions/go/vocabtest.go
-startVocabTest / submitVocabTest。語彙テストの出題・採点と estimated_vocab の書き込み。全員1段目から出題。プレミアム限定＋月1回（開始時刻を起点に30日、中断のやり直しのみ同一期間内3回まで）。
+startVocabTest / submitVocabTest。語彙テストの出題・採点・途中終了（quit）と estimated_vocab の書き込み。階段の版（V1/V2）はクライアントの宣言で決めセッションに残す。全員1段目から出題。プレミアム限定＋月1回（開始時刻を起点に30日、中断のやり直しのみ同一期間内3回まで）。
 
 functions/go/cmd/dedupsentences/main.go
 同じ key_word・同じ本文の例文 doc が複数ある人について、新しい1本を残して残りに削除印を付ける一回きりの掃除（既定は dry run）。
@@ -621,7 +644,7 @@ functions/go/internal/uvm/freqrank.go
 GCSからfreq_rank_top10000.jsonを読みキャッシュする。
 
 functions/go/internal/uvm/vocabtest.go
-語彙テストの純ロジック。段の昇降・早期終了・スコア変換・出題の組み立て・測定値が支える下限。11段（上限3000）／1段6問・5問通過。語ごとのPには触らない。
+語彙テストの純ロジック。段の昇降・早期終了・スコア変換・出題の組み立て・測定値が支える下限。階段 V1（11段・上限3000）と V2（15段・上限4000、5問で1段・全問で2段飛ばし＋戻り）、途中終了の採点。1段6問・5問通過。語ごとのPには触らない。
 
 functions/go/internal/uvm/vocabtest_items.go
 GCSから vocab_test_items_<lang>.json（出題語と訳）を読みキャッシュする。
@@ -693,7 +716,7 @@ functions/go/sentence_audio.go
 getSentenceAudio callable。例文の全文のお手本音声（Cloud TTS Chirp3-HD の MP3）を返す。GCS に無ければ作って置く（新しく作るのは1人1日100文まで、tts_usage で数える）。
 
 functions/go/internal/ttsaudio/
-お手本音声の声の選択（文末→一人称→BL→ハッシュ）・ファイル名（中身のハッシュ）・生成と GCS 保存（無いときだけ書く）。
+お手本音声の声の選択（文末→一人称→BL→ハッシュ）・読ませる文（ๆ を直前の語の繰り返しに、略記の ฯ を落とす）・ファイル名（中身のハッシュ）・生成と GCS 保存（無いときだけ書く）。
 
 functions/go/internal/poolreview/
 確認待ちのコレクション名・状態・doc ID と、OK の文を本番プールへ足す処理（重複排除・上限なし）。
@@ -703,6 +726,9 @@ pool-review スキルの道具。list（直近48時間の生成例文をその�
 
 functions/go/cmd/poolreview/native.go
 ネイティブ確認の道具。sample（-cands で未確認の文から候補を書き出す → -judged で Codex の判定を付け、指摘の文7割・Codex OK の文3割の表をスプレッドシートのタブか CSV に書き、載せた文を status=native、残りを status=screened で確認待ちへ）・sheet（記入待ちの表を書き出し直す）・native（記入済みの表で、OK は残す・案でOK は Codex の直し・FIX は Claude の直しで置き換える・NG はプールから外す。枠ごとの判定数を出す。バックアップを取ってから書く）。
+
+functions/go/cmd/poolreview/codex.go
+既存プールの未確認の文を、ネイティブ表を通さず Codex の判定どおりに反映する（codex。OK は確認の印だけ・FIX は置き換え・NG は外す）。
 
 functions/go/internal/poolreview/native.go
 ネイティブ確認の表（列・判定・直し案の欄）の書き出しと読み込み、FIX の文の組み立て、プール1本への置き換え・削除（EditPool）。
@@ -716,6 +742,9 @@ functions/go/internal/poolreview/gsheet.go
 functions/go/quality_check.go
 quality.Judge（Jev）を sentence.Checker として包む。生成直後の1文1回きりの判定（ReviewAll）で、不合格なら sentence_flags へ1件書く。キーが無ければ nil（判定なしで動く）。
 
+functions/go/scene_fit.go
+場面の候補の採点器（themeshots.FitScorer）を組み立てる。SCENE_FIT_CHECK=0 かキーが無ければ nil（従来の一様な選び方）。
+
 functions/go/sentence_pool.go
 プールの1件（poolEntry）の組み立て。ティア別プール（premium: corpus_pool_<lang>.json / free: free_pool_<lang>.json）の振り分け先を持つ。
 
@@ -725,11 +754,11 @@ functions/go/sentence_pool_test.go
 functions/go/sentence_audit_test.go
 プール候補の抽出条件（premium限定・バンク除外・本文必須）、quality による振り分け、束分けのテスト。
 
-functions/go/sentence_audit_live_test.go
-Jev judgeを実際に叩くdry run。実Firestoreの直近の例文、または cmd/sample の出力JSONを判定して結果を出力する（sentence_flagsには書かない）。
-
 functions/go/internal/sentence/produce_check_test.go
 生成直後の品質判定（QualityCheck）のテスト。1文1回だけ判定・不合格は作り直さずセットから外す・判定失敗時は元の文・バンク由来は判定しない。
+
+functions/go/internal/sentence/produce_poolonly_test.go
+在庫だけの語（王室の語、uvm.IsPoolOnlyTargetWord）を在庫切れで LLM に回さず、別の語を引き直してセットを埋めるテスト。
 
 functions/go/internal/sentence/reuse.go
 未出語だけで例文を作る版（UsesUnseenOnly）で、最低2本に足りないぶんを本人の既出例文（帯の既出語を P の小さい順）で埋める。LLM を呼ばない。出し直しは新しい doc を作り、同じ本文の元 doc に削除印を付けて置き換える（配信は読まれてから）。
@@ -758,17 +787,11 @@ functions/go/internal/quality/judge.go
 functions/go/internal/quality/gemini.go
 Gemini Decisions API（gemini-decision-1）で観点を判定する（本番の判定器）。訳の加筆を除く全観点を1回で聞き、閾値0.52（呼称の音写だけ0.7）。任意の問いを noul で聞く Ask も持つ。
 
-functions/go/internal/quality/gemini_eval_live_test.go
-評価セットを本番と同じ経路で Gemini にかけ、観点ごとの確率を書き出す。問いの文面の案（QUESTION_VARIANTS）を並べて比べられる（JUDGE_EVAL_LIVE=1）。
-
 functions/go/internal/quality/pool.go
 Aspects に足す Jev の観点（場面として言わない文・訳の意味のずれ）。ReviewAll（生成直後に Aspects と合わせて判定）と ReviewPool。
 
 functions/go/internal/quality/rules.go
 コードで判定する観点（訳の文法用語・英訳の助動詞なし not・既知の誤訳・語の誤用の正規表現・頭なしの ก็ตาม）と、語が文にあるときだけ Jev に用法を聞く語ごとの観点（wordUsages）。
-
-functions/go/internal/quality/judge_eval_live_test.go
-評価セット（testdata/judge_eval.json、欠陥55・正常70）を実際の Jev にかけ、欠陥の検出数・正常の誤検出数と中身を出す。観点・閾値を変えたら前後で回す（JUDGE_EVAL_LIVE=1）。
 
 functions/go/internal/quality/testdata/judge_eval.json
 judge の評価セット。prod 監査・罠・過去の誤検出から作った欠陥/正常のラベル付き例文。
@@ -779,6 +802,9 @@ Jevスタブでの合否振り分け・観点別閾値・英訳で訳の観点�
 functions/go/deliver_daily_sentence.go
 daily_sentence_handlers.py の Go 版。毎時起動し、notify_utc_hour と notify_utc_hours（複数時刻）で引いた配信対象へ例文をセット（1.4.8以降は5本・旧版は1本）作ってFirestoreに書きFCM通知する。free はキャッシュのみ、実効プレミアム（premium.IsEffectivePremium）はLLM生成。通知成功後に、1本も読まれなかった過去の配信セットを消す（洗い替え）。
 
+functions/go/deliver_daily_sentence_unexpose.go
+洗い替えた未読配信の key_word のうち、一度も答えておらず生きた例文も無い語の UVM doc を消して未出に戻す。
+
 functions/go/deliver_daily_sentence_golden_test.go
 配信の生成分岐・コミット時の更新内容・ロールバックの更新内容をPython実装の出力と突き合わせる。
 
@@ -788,17 +814,11 @@ functions/go/deliver_daily_sentence_batch_test.go
 functions/go/deliver_daily_sentence_purge_test.go
 未読セットの洗い替え判定（全未読のみ削除・既読混在は残す・viewed無しは残す・旧形式）のテスト。
 
-functions/go/deliver_daily_sentence_live_test.go
-dev の実Firestore・実Geminiに対して5本セット配信を通しで確かめる（通知だけ差し替え）。
-
 functions/go/daily_batch_golden_test.go
 resetQuota と duplicateTokenUids をJS実装の出力（golden JSON）と突き合わせる。
 
 functions/go/daily_batch_live_test.go
 dailyBatch のFirestore書き込み部分を実Firestoreで検証。全体実行は行わない（Auth実削除を含むため）。
-
-functions/go/quiz_language_live_test.go
-韓国語の解説が出た例文を実Geminiで作り直し、解説とダミー理由が日本語で出るか確かめる。QUIZ_LANGUAGE_LIVE=1 で実行。
 
 functions/go/internal/notify/notify.go
 notifyUtcHour の Go 版。現地の配信希望時刻がUTCの何時に当たるかを求める。tzdataを埋め込む。
@@ -1058,6 +1078,9 @@ OpenAI Responses API のリクエスト組み立て・出力抽出・トーク�
 functions/go/internal/llm/gemini.go
 Gemini generateContent のリクエスト組み立て・出力抽出・トークン単価計算。
 
+functions/go/internal/llm/decisions_tally.go
+CF リクエスト1回分の Gemini Decisions 使用量を足し合わせ、終わりに1行のコストログで出す。
+
 functions/go/internal/llm/errors.go
 LLM API エラー型。再送してよいステータスの判定。
 
@@ -1080,7 +1103,10 @@ functions/go/internal/thainlp/enrich.go
 word_breakdownへの音節分割・発音・品詞の付与（nlp.py:enrich_with_nlp）と品詞ラベルの英訳。
 
 functions/go/internal/sentence/resolve.go
-生成パラメータの確定（テーマ候補のゲート・時制と関係の抽選・サブテーマ選出）。
+生成パラメータの確定（テーマ候補のゲート・時制と関係の抽選・サブテーマ選出）。書き言葉の語は媒体を解説・紹介文にする（mediumFor）。
+
+functions/go/internal/sentence/written_words.go
+書き言葉の語の判定（語クラス formal と、Codex で選んだ64語）。key_word がこれなら解説・紹介文で作る。
 
 functions/go/internal/sentence/timeframe.go
 語が自然に置ける時点（time_frames.json、Jevで事前判定）から時制の候補を絞る。
@@ -1097,6 +1123,9 @@ resolve_generation_params の確定部分をPython実装と突き合わせる。
 functions/go/internal/bldrama/bldrama.go
 BLドラマ回の専用プロンプト断片。参考セリフの選出（embedding／ランダム）と断片の組み立て。
 
+functions/go/internal/bldrama/mood_pick.go
+BLの雰囲気回（場面の合わない回）の作品選び。セリフの平均の近さで上位20作品に絞り、Gemini Decisions で設定に語が合う作品を選ぶ（0.75 未満なら設定を付けない）。
+
 functions/go/internal/bldrama/data.go
 BLドラマの設定・セリフ2723件（正本。直接編集。2026年作品はGMMTV公式クリップ題名から、3作品は公式本編の自動字幕からも採取）。
 
@@ -1107,7 +1136,16 @@ functions/go/internal/themeshots/themeshots.go
 BL以外の全テーマの参考例文ブロック。語との近さ（場面ごとに標準化した z）の重みつきランダムで場面を選んだ1文の選出と、テーマ別の代わりのやり取りを含む断片の組み立て。
 
 functions/go/internal/themeshots/match.go
-premium の場面合致（SceneMatch）。BLを含む全テーマの場面を、場面 z とショット単体 z の両方で足切りし、テーマ→場面→ショットの順に一様に選ぶ。
+premium の場面合致（SceneMatch）。BLを含む全テーマの場面を、場面 z とショット単体 z の両方で足切りし、テーマ→場面→ショットの順に一様に選ぶ。採点用に別々の場面の候補を複数引く PickScenes も。
+
+functions/go/internal/themeshots/fit.go
+場面の候補ごとに、学習語がその場面で自然に使えるかを Gemini Decisions で採点する（FitScorer、並列）。語の働き（wordnuance）の SceneFit の語は入力に足して採点する。
+
+functions/go/internal/themeshots/written_pick.go
+解説・紹介文の例文選び。テーマの例文（10文まで）を全部 Gemini Decisions で採点し、いちばん高い例文を使う（足切りなし）。
+
+functions/go/internal/wordnuance/wordnuance.go
+誤用しやすい語の働きと判定の問いの表。生成プロンプト（BuildKeyWordNuance）と判定（quality.wordUsages）は全語、場面採点（FitScorer）は SceneFit の語だけが引く。
 
 functions/go/internal/themeshots/table.go
 場面合致の表（語ごとの場面 z・ショット z を事前計算した scene_match_table.json）の作成・読み込み。版が合わなければその場の計算に戻す。
@@ -1129,6 +1167,24 @@ functions/go/internal/uvm/lean_test.go
 
 functions/go/internal/uvm/themesim_test.go
 テーマ寄せの90日シミュレーション。合う語の割合・寄せる範囲（帯全体／est 以下）ごとの est と素通りを比べる。
+
+functions/go/internal/uvm/themefiltersim_test.go
+テーマに合う語だけを出題したときの90日シミュレーション（実データの合う語・推定の窓から合わない語を外す案との比較）。
+
+functions/go/internal/themefit/themefit.go
+語 × 個別テーマの適合表（theme_fit.json、Gemini Decisions で事前採点）を引く。テーマ指定の回で場面に結び付かない語を落とすのに使う。
+
+functions/go/internal/themefit/neutral_data.go
+テーマを選ばない語の一覧（生成物）。Fits が表を見ずに通す。
+
+functions/go/cmd/themefit/main.go
+語 × テーマの適合表（internal/themefit/theme_fit.json）を Gemini Decisions で作り直す。
+
+functions/go/cmd/themefit/neutral.go
+-neutral で、品詞（接続詞・副詞等）と表の点の平らさからテーマを選ばない語を選び neutral_data.go を書き出す。
+
+functions/go/internal/sentence/theme_keep_test.go
+テーマ指定の回にテーマに合わない語を外す・まとめたテーマの付け替え・おまかせでテーマを外すテスト。
 
 functions/go/internal/themeshots/data.go
 BL以外15テーマの参考例文22699件（正本。タイ暮らし・タイ旅行の7テーマと恋愛はエピソードを時系列で書かせた行を含み（旅行は旅の雑談・旅先の交流・旅のトラブルも、恋愛・趣味・推し活・仕事・伝統・あいさつ・礼儀作法・宗教・学校は12章の物語も、推し活は出演作・推しの素顔・ロケ地巡りの会話も、タイ暮らし・タイ旅行の7テーマと恋愛・仕事・趣味・伝統・宗教・礼儀作法はテーマの中心から少し外れた会話も）、その行は具体的な状況 shotSituation をプロンプトの場面の行に使う。Thai PBS [CC] の Foodwork・シットコム・Dohiru 等、短編映画 The Ghost Studio の字幕、Thai PBS ドラマ抜粋の自動字幕から採取。文のみで人名・注釈なし）。
@@ -1174,6 +1230,9 @@ functions/go/vocabtest_session_test.go
 
 functions/go/internal/uvm/scoresim_test.go
 語彙テストの測定精度シミュレーション（SIM=1 で実行）。段の階段・1段の問題数・通過本数・世界側の推測率/slip を差し替えて誤差と到達率を比べる。TestStages 等を触る前に回す。
+
+functions/go/internal/uvm/skipsim_test.go
+語彙テストの段の飛ばし・戻り・段構成（上限4000）の比較シミュレーション（SIM=1）。TestLadderV2 を決めた根拠。
 
 functions/go/internal/uvm/irtsim_test.go
 IRT（3PL・θ=logランク・適応出題）で測った場合の精度を、いまの階段と同条件で比べるシミュレーション（SIM=1）。世界モデル（pKnowの形）を線形/logで差し替えられる。本番コードは使わない検証専用。
@@ -1256,14 +1315,26 @@ Firestore の quiz_questions を走査し、解説・ダミー理由が指定と
 functions/go/cmd/poolrecheck/main.go
 GCS の例文プールを今の判定（Aspects＋PoolAspects）でティア別（-tier premium / free）に洗い直すコマンド。既定は dry run、-write でバックアップを取ってから書き戻す。-in でローカルの JSON（上げる前のキャッシュ例文）を判定する。
 
+functions/go/cmd/poolpatch/main.go
+GCS の例文プールから指定の文（thai_text）を外し、直した文を足すコマンド。足す文は CheckFixed を通し品詞を揃える。既定は dry run、-write でバックアップを取ってから読んだ版のまま書き戻す。
+
 functions/go/cmd/poolretag/main.go
 GCS の例文プールの品詞を今のタガーで付け直すコマンド。確度の高い語だけを変え、手で直した文は -skip で外す。既定は dry run、-write でバックアップを取ってから書き戻す。
+
+functions/go/cmd/poolrepron/main.go
+GCS の例文プールの読み（語と文の pronunciation）を、指定した文字列を含む語だけ今の読み変換で付け直すコマンド。既定は dry run、-write でバックアップを取ってから書き戻す。
 
 functions/go/cmd/pilot/main.go
 cmd/corpus のマニフェストから本番と同じ経路で例文を生成し、judge の通過率と差し戻しの成功率を実測するコマンド。
 
 functions/go/cmd/translate/main.go
 cmd/gencorpus の出力に internal/corpustrans で日英の訳を付け直し、最終コーパスのJSONLを書くコマンド。生成時の日本語訳は下書き扱いで置き換える。-en-only は完成コーパスを入力に取り、英訳だけ差し替える（日本語は持ち越す）。
+
+functions/go/cmd/usageeval/main.go
+cmd/sample の出力を本番の judge にかけて文ごとの不合格の観点を出す。-questions で語ごとの問いだけを聞き、確率を出す（wordUsages に足す語の閾値選び）。
+
+functions/go/cmd/nuancefit/main.go
+働き（wordnuance）のある語ごとに、足切りを通った全場面を働きの有無で採点し、紐づくショットの違いを出す（例文は生成しない）。
 
 functions/go/cmd/usagefill/main.go
 最終コーパスの各文に「使い方」4項目（style / emotion / usage_scenarios / cultural_notes、日英）を付けてサイドカーJSONLに書く。-max-rank で頻度の高い語から流せる。
@@ -1336,6 +1407,9 @@ docs/scene_gap_words.json
 
 docs/pool_fix_log.md
 prod 例文プールを手で直した（削除・訳・空白）・見送った履歴。
+
+docs/formal_borderline.json
+語クラス formal（書き言葉・改まった場の語）に入れるか判断が分かれた語と、会話文を生成して確かめた判定結果。
 
 ---
 
@@ -1498,13 +1572,13 @@ tools/x_post/README.md
 X（@everydaythai775）へ毎日の例文を自動投稿する仕組みの全体像と、必要なシークレットの手順。
 
 tools/x_post/pick_sentence.py
-枠ごとにテーマを表示回数から決め、テーマと語数で絞った候補から1件を均等に抽選する。投稿済みと履歴は x_post/posted.json で管理。
+枠ごとにテーマを表示回数から決め、テーマと語数で絞った候補から8件を抽選し、品質がよく目を引く1件を Gemini に選ばせる。1行目の書き出しは Gemini が1行に収まる長さで考える。投稿済みと履歴は x_post/posted.json で管理。
 
 tools/x_post/pick_study_post.py
-Tips・ガイドの枠で study_posts.json から投稿文を1件抽選する（一巡するまで重複なし）。ガイドは貼る欄を guide_shot.env に書く。
+Tips・ガイド・機能紹介の枠で study_posts.json から投稿文を1件抽選する（一巡するまで重複なし）。機能紹介は機能を選んでから書き出しの型を均等に選ぶ。ガイドは貼る欄を guide_shot.env に書く。
 
 tools/x_post/study_posts.json
-Tips・ガイドの X 投稿文（アプリの Tips とガイドから書き起こした確認済みの完成文）。
+Tips・ガイド・機能紹介の X 投稿文（確認済みの完成文。機能紹介は書き出しの型ちがいを variants に持つ）。
 
 tools/x_post/feature_captions.json
 機能紹介（20時枠）に貼る画像の並びと見出し。ストア用スクショの合成（store_screenshots.dart の CAPTIONS / OUT）に渡して feature_images/ を作る。
@@ -1518,11 +1592,14 @@ Google Cloud TTS（Chirp3-HD）で例文の読み上げ音声を作る。声は�
 tools/x_post/build_video.py
 例文の縦動画の連番フレームに frames.json の音声（と --bgm の BGM）を重ね、mp4 にする（1080x1920）。
 
+tools/x_post/build_card_video.py
+Tips・ガイドのカード画像を、本文の長さに合わせた尺の静止画の縦動画にする（YouTube Shorts 用、--bgm で BGM）。
+
 tools/x_post/build_quiz.py
 動画の確認クイズ（単語→意味の4択）を例文の単語分解から作る。ダミーは同じ例文のほかの語の意味。
 
 tools/x_post/upload_to_drive.py
-TikTok 用の素材（英語の例文の動画、Tips かガイドの英語の画像と説明文。tiktok ジョブが1日1回）を Google Drive のフォルダに置く。--record で TikTok の投稿済みに記録する。
+TikTok 用の素材（日本語の例文の動画、Tips かガイドの日本語の画像と説明文。tiktok ジョブが1日1回）を Google Drive のフォルダに置く。--record で TikTok の投稿済みに記録する。
 
 tools/x_post/issue_drive_token.py
 Drive に置くための OAuth（drive.file）を本人のアカウントで許可し、フォルダを作って secret google-drive-upload に入れる。
@@ -1537,13 +1614,16 @@ tools/x_post/post_to_threads.py
 Threadsへ投稿し、投稿済みを x_post/threads/posted.json へ記録する。メディアはGCSの署名付きURLで渡し、動画＋画像はカルーセル。長期トークンを古ければ延長する。
 
 tools/x_post/post_to_youtube.py
-例文の縦動画を YouTube Shorts に出し、投稿済みを x_post/youtube/posted.json へ記録する。再生回数の取り直しもここ。
+例文の縦動画（と Tips・ガイドのカード動画）を YouTube Shorts に出し、投稿済みを x_post/youtube/posted.json へ記録する。再生回数の取り直しもここ。
 
 tools/x_post/issue_youtube_token.py
 YouTube 投稿用の OAuth の鍵を作り、secret youtube-upload に入れる。
 
 tools/x_post/platforms.py
 投稿先（X / Threads / TikTok〈Drive に置いた分〉/ YouTube）と言語（ja / en）ごとの投稿済み記録の置き場所と、履歴の投稿IDの取り出し。
+
+tools/x_post/install_ffmpeg.sh
+ランナーに ffmpeg を入れる。Ubuntu の apt ソースが抜けたランナーでは公式アーカイブを足して入れ直す。
 
 tools/x_post/fetch_fonts.sh
 スクリーンショット描画に使う日本語フォントを取得する（リポジトリには置かない）。
@@ -1558,7 +1638,7 @@ test/screenshots/tiktok_video_screenshot.dart
 例文の縦動画（9:16）。例文詳細でお手本を聞く→各欄をスクロール→学習単語の詳細→確認クイズに迷って正解、までの連番フレームを書き出す。
 
 .github/workflows/post-daily-x.yml
-X / Threads / YouTube Shorts 投稿と TikTok 素材（platform=tiktok は英語の例文動画を Drive に置く別ジョブ）のワークフロー。platform で投稿先、lang でアカウントの言語、kind で例文 / Tips / ガイドを切り替え、Cloud Scheduler が枠ごとに起動する。dry_run で投稿せず確認できる。
+X / Threads / YouTube Shorts 投稿と TikTok 素材（platform=tiktok は日本語の例文動画を Drive に置く別ジョブ）のワークフロー。platform で投稿先、lang でアカウントの言語、kind で例文 / Tips / ガイドを切り替え、Cloud Scheduler が枠ごとに起動する。dry_run で投稿せず確認できる。
 
 ## TikTok 動画（試作）
 
@@ -1590,9 +1670,6 @@ tools/store_screenshots/captions.json
 
 tools/store_screenshots/captions_travel.json / captions_work.json
 カスタムプロダクトページ（旅行・仕事、ja/en）用の見出し。素材は store_mock_screens.dart を SET=travel / SET=work で描く。
-
-tools/store_screenshots/captions_ab_notify.json
-プロダクトページの A/B テスト用1枚目（今日の例文に通知 00_notif を重ねる）の見出し。CAPTIONS・OUT を指定して store_screenshots.dart で書き出す。
 
 tools/store_screenshots/capture.sh
 シミュレータ（iPhone 6.9／iPad 13）をステータスバー固定で起動し、captions.json の順に素材を build/store_shots/raw へ撮る。

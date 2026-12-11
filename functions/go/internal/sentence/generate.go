@@ -238,6 +238,8 @@ type Request struct {
 	Enrich func(*Sentence, lang.Lang)
 	// NameKana は日本語の使い方・文化メモで置き換える名前（DramaSection.NameKana）。
 	NameKana map[string]string
+	// NameHangul は韓国語の使い方・文化メモで置き換える名前（DramaSection.NameHangul）。
+	NameHangul map[string]string
 }
 
 func (r *Request) enrich(s *Sentence) {
@@ -273,12 +275,17 @@ func GenerateSingle(ctx context.Context, gen Generator, req Request) (*Sentence,
 			return nil, fmt.Errorf("LLM_API_ERROR: unexpected structured output: %w", err)
 		}
 
+		// 自称の欄は訳を一人称にするための下書き。保存しない。
+		delete(s.Context, SpeakerSelfWordsField)
 		ApplyResponseCompat(s, req.ResolvedContext)
 		canonicalizeTopic(s, req.ResolvedContext)
 		// 軸ラベル（テーマ・文体など）はサーバー側の日本語定数なので、en は英語へ。
 		s.Context = LocalizeContext(s.Context, req.Lang)
-		if req.Lang == lang.JA {
+		switch req.Lang {
+		case lang.JA:
 			replaceNames(s.Context, req.NameKana)
+		case lang.KO:
+			replaceNames(s.Context, req.NameHangul)
 		}
 
 		compacted := CompactYamok(s.ThaiText)
@@ -290,6 +297,7 @@ func GenerateSingle(ctx context.Context, gen Generator, req Request) (*Sentence,
 		for i := range s.WordBreakdown {
 			s.WordBreakdown[i].Word = words[i]
 		}
+		s.WordBreakdown = MergeLoneYamok(s.WordBreakdown)
 		req.enrich(s)
 
 		missing = ValidateTargetWords(s.BreakdownWords(), req.TargetWords)
@@ -357,7 +365,7 @@ type ShotBuilder interface {
 // （場面合致の回）。themeshots.Builder が実装する。
 type shotSectioner interface {
 	// shotID が空なら媒体の例文、無ければテーマのショットを雰囲気として返す。
-	ShotSection(topic, shotID, medium string) DramaSection
+	ShotSectionFor(topic, shotID, medium string, targetWords []string) DramaSection
 }
 
 // dramaSectioner は BL のショット ID からドラマのブロックを作る。bldrama.Builder が実装する。
@@ -365,10 +373,10 @@ type dramaSectioner interface {
 	SectionFor(shotID string) DramaSection
 }
 
-// dramaMooder は BL で語に近いセリフが無い回に、同じ作品の数文と設定のブロックを作る。
+// dramaMooder は BL で語に近いセリフが無い回に、語に合う作品の数文と設定のブロックを作る。
 // bldrama.Builder が実装する。実装しなければ従来どおりブロックを付けない。
 type dramaMooder interface {
-	MoodSection() DramaSection
+	MoodSection(targetWords []string) DramaSection
 }
 
 // Service は例文生成の入口。
@@ -387,7 +395,7 @@ type Service struct {
 // プロンプトを自前で組む cmd/pilot・cmd/gencorpus もこれを通す。
 func (s *Service) SceneSection(resolved *ResolvedParams, targetWords []string) DramaSection {
 	if resolved.SceneMatched {
-		return s.matchedSection(resolved)
+		return s.matchedSection(resolved, targetWords)
 	}
 	if resolved.Topic == Topics[15] {
 		resolved.Medium = Media[0].Name
@@ -418,13 +426,13 @@ func (s *Service) SceneSection(resolved *ResolvedParams, targetWords []string) D
 // matchedSection は場面合致の回（premium）のブロック。選定時に決めたショットを
 // そのまま使い、ここでは引き直さない。ショットが無ければ語と合わない1文は付けず、
 // テーマのショットを雰囲気として数文付ける（BL はドラマの場面が大事なので付けない）。会話以外の媒体の例文は従来どおり媒体で付ける。
-func (s *Service) matchedSection(resolved *ResolvedParams) DramaSection {
+func (s *Service) matchedSection(resolved *ResolvedParams, targetWords []string) DramaSection {
 	resolved.SubTheme = ""
 	if resolved.Topic == Topics[15] {
 		resolved.Medium = Media[0].Name
 		if resolved.ShotID == "" {
 			if m, ok := s.Drama.(dramaMooder); ok {
-				return m.MoodSection()
+				return m.MoodSection(targetWords)
 			}
 			return DramaSection{}
 		}
@@ -439,7 +447,7 @@ func (s *Service) matchedSection(resolved *ResolvedParams) DramaSection {
 		resolved.Medium = Media[0].Name
 		return DramaSection{}
 	}
-	section := sh.ShotSection(resolved.Topic, resolved.ShotID, resolved.Medium)
+	section := sh.ShotSectionFor(resolved.Topic, resolved.ShotID, resolved.Medium, targetWords)
 	resolved.ApplyShotRelation(section)
 	if section.Medium != "" {
 		resolved.Medium = section.Medium
@@ -495,6 +503,7 @@ func (s *Service) GenerateSentenceWithNotes(
 		ResolvedContext: resolvedContext,
 		Lang:            l,
 		NameKana:        drama.NameKana,
+		NameHangul:      drama.NameHangul,
 	})
 	if out != nil {
 		out.Scene, out.ShotID = drama.Scene, drama.ShotID

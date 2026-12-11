@@ -114,14 +114,14 @@ func TestSelectSentencesBySRS(t *testing.T) {
 		}
 	}
 
-	// UVM。補充は「2回以上出題して P が低い」語を優先する。
+	// UVM。補充は「出題して P が低い」語を優先する。
 	uvmSeeds := map[string]map[string]any{
 		"กิน":  {"p": 0.1, "quiz_attempts": int64(0)}, // 1日前の2件のうち低い方
 		"ไป":   {"p": 0.9, "quiz_attempts": int64(0)},
 		"แมว":  {"p": 0.5, "quiz_attempts": int64(0)},
 		"สวย":  {"p": 0.5, "quiz_attempts": int64(0)},
 		"น้ำ":  {"p": 0.25, "quiz_attempts": int64(5)}, // weak: 優先される
-		"บ้าน": {"p": 0.05, "quiz_attempts": int64(1)}, // P は低いが weak ではない
+		"บ้าน": {"p": 0.05, "quiz_attempts": int64(0)}, // P は低いが未出題なので weak ではない
 	}
 	for word, data := range uvmSeeds {
 		if _, err := uvm.Doc(word).Set(ctx, data); err != nil {
@@ -180,7 +180,7 @@ func TestSelectSentencesBySRS(t *testing.T) {
 		t.Fatalf("補充が2件未満: %v", fillerOrder)
 	}
 	if fillerOrder[0] != "s-5d-filler" {
-		t.Errorf("weak な語（น้ำ, quiz_attempts>=2 かつ p<0.3）が先に来るはず: %v",
+		t.Errorf("weak な語（น้ำ, quiz_attempts>=1 かつ p<0.3）が先に来るはず: %v",
 			fillerOrder)
 	}
 }

@@ -7,15 +7,19 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
+	"maps"
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/mnbst/thai-memo/functions/go/internal/llm"
 )
 
 // Gemini は Gemini Decisions API（gemini-decision-1）で観点を判定する。
 //
 // 2026-11-21 に「Luna（gpt-6-luna）が主、Jev は2観点」から Gemini 一本へ切り替えた。
-// 同じ問いで、各文の欠陥の検出・正常の誤検出は（gemini_eval_live_test.go）:
+// 同じ問いで、各文の欠陥の検出・正常の誤検出は:
 //
 //	                       ja 評価セット  prod 不合格82本  en 評価セット
 //	                       （欠陥60・正常80）（本物39・誤検出43）（欠陥55・正常145）
@@ -42,6 +46,9 @@ type Gemini struct {
 	APIKey string
 	// Model が空なら gemini-decision-1。
 	Model string
+	// Label はコストログ（llm.GeminiUsageLog）の tier 欄。空なら "decisions"。
+	// 例文生成の費用の集計（gemini-cost-inspect）に、生成のログと同じ形で入る。
+	Label string
 	// Endpoint と HTTP はテストで差し替える。空なら既定値。
 	Endpoint string
 	HTTP     *http.Client
@@ -56,7 +63,21 @@ const (
 
 // geminiThresholds は geminiThreshold と別の閾値にする観点。
 // 呼称の音写は正しいあだ名表記（マウィンさん、prod の「先輩」）が 0.6 を超えていた（Luna で測った値を引き継ぐ）。
-var geminiThresholds = map[string]float64{"trans_vocative": vocativeThreshold}
+// 語ごとの用法の観点は wordnuance の Threshold を使う（0 なら共通の値）。
+var geminiThresholds = func() map[string]float64 {
+	m := map[string]float64{"trans_vocative": vocativeThreshold}
+	for _, u := range wordUsages {
+		if u.Threshold > 0 {
+			m[u.ID] = u.Threshold
+		}
+	}
+	return m
+}()
+
+// geminiKeywordSceneQuestion は usage_scenarios がある文の key_word の用法の問い。
+// 場面を渡して問いでも見させると、語を合わない物・相手に使う文を拾う
+// （2026-11-25: ×เมนูนี้ใช้ไม่ได้ 0.27→0.56、prod プール100件で不合格 3→13・増えた10件は目視・Codex で7〜8件が怪しい文）。
+const geminiKeywordSceneQuestion = "`key_word` が `thai_text` の中で、タイ語の母語話者が使わない形で使われている（本来と違う意味で使う、その語が合わない相手・物・場面に使う 等）。`usage_scenarios` の場面で言う文として、`key_word` の意味が合わないものも含む。くだけた言い方や話し言葉の綴りであること自体は当てはまらない"
 
 // geminiSkip は Gemini に聞かない観点。訳の加筆は Luna で正常 5/48・欠陥 5/51 と見分けがつかず、
 // Gemini でも聞かずに測った。
@@ -102,24 +123,27 @@ func geminiAspects(c Candidate, aspects []Aspect) (send, judged []Aspect) {
 
 // geminiRequest は Decisions API の本文を組む。state は Jev と同じもの（thai_text が先頭）を
 // JSON 文字列にしてテキストとして渡す。問いの文面は Jev と同じ（前置き＋問い）。
+// 前置きを入力へ1回だけ置くと 2,111 → 1,631 トークンに減るが、確率が動いて評価セットの
+// 誤検出が 0→4/80 に増えた（2026-11-25）。閾値はこの形で測ったものなので問いごとに付ける。
 func geminiRequest(model string, c Candidate, aspects []Aspect) (map[string]any, error) {
-	jb := requestBody("", c, aspects)
-	state, err := json.Marshal(jb["state"])
+	st, preamble := stateAndPreamble(c)
+	state, err := json.Marshal(st)
 	if err != nil {
 		return nil, err
 	}
-	jq := jb["questions"].(map[string]any)
 	qs := make(map[string]any, len(aspects))
 	for _, a := range aspects {
-		q, ok := jq[a.ID].(map[string]any)
-		if !ok {
+		if a.Check != nil {
 			continue
 		}
-		instr := q["instructions"].(string)
+		instr := a.Question
 		if alt, ok := geminiQuestions[a.ID]; ok {
-			instr = strings.TrimSuffix(instr, a.Question) + alt
+			instr = alt
 		}
-		qs[a.ID] = map[string]any{"type": "noul", "instructions": instr}
+		if a.ID == "keyword" && c.UsageScenarios != "" {
+			instr = geminiKeywordSceneQuestion
+		}
+		qs[a.ID] = map[string]any{"type": "noul", "instructions": preamble + instr}
 	}
 	return map[string]any{
 		"model":     model,
@@ -130,6 +154,42 @@ func geminiRequest(model string, c Candidate, aspects []Aspect) (map[string]any,
 
 // score は aspects（Gemini に送る観点）を聞き、観点 ID → はいの確率 を返す。
 func (g *Gemini) score(ctx context.Context, c Candidate, aspects []Aspect) (map[string]float64, error) {
+	if len(aspects) == 0 {
+		return map[string]float64{}, nil
+	}
+	// usage_scenarios は key_word の用法の問いにだけ見せる。入力は全問で共有されるので、
+	// 同じリクエストに載せると他の観点も場面に引っ張られる（訳の意味のずれの誤検出が
+	// prod プール300件で 0→10。「見ずに判定する」と問いに書いても 6 残った）。
+	if c.UsageScenarios != "" {
+		var kw, rest []Aspect
+		for _, a := range aspects {
+			if a.ID == "keyword" {
+				kw = append(kw, a)
+			} else {
+				rest = append(rest, a)
+			}
+		}
+		if len(kw) > 0 {
+			plain := c
+			plain.UsageScenarios = ""
+			out, err := g.score(ctx, plain, rest)
+			if err != nil {
+				return nil, err
+			}
+			ks, err := g.scoreOnce(ctx, c, kw)
+			if err != nil {
+				return nil, err
+			}
+			maps.Copy(out, ks)
+			return out, nil
+		}
+		c.UsageScenarios = ""
+	}
+	return g.scoreOnce(ctx, c, aspects)
+}
+
+// scoreOnce は aspects を1回のリクエストで聞く。
+func (g *Gemini) scoreOnce(ctx context.Context, c Candidate, aspects []Aspect) (map[string]float64, error) {
 	if len(aspects) == 0 {
 		return map[string]float64{}, nil
 	}
@@ -207,6 +267,7 @@ func (g *Gemini) post(ctx context.Context, req map[string]any, ids []string) (ma
 		if resp.StatusCode != http.StatusOK {
 			return nil, fmt.Errorf("gemini: status %d: %s", resp.StatusCode, strings.TrimSpace(string(raw)))
 		}
+		g.logUsage(ctx, raw)
 		scores, err := parseGemini(raw, ids)
 		if errors.Is(err, errGeminiMissing) && attempt == 0 {
 			continue
@@ -216,6 +277,32 @@ func (g *Gemini) post(ctx context.Context, req map[string]any, ids []string) (ma
 }
 
 var errGeminiMissing = errors.New("gemini: answer missing")
+
+// logUsage はレスポンスの usage を ctx の集計先（llm.WithDecisionsTally）へ足す。
+// 集計先が無ければ（cmd/ のツール等）例文生成と同じ形のコストログをそのつど出す。
+// 出力トークンは課金されない（GeminiPricing の gemini-decision-1）。
+func (g *Gemini) logUsage(ctx context.Context, raw []byte) {
+	var resp struct {
+		Usage *struct {
+			TotalTokens      int `json:"total_tokens"`
+			TotalInputTokens int `json:"total_input_tokens"`
+		} `json:"usage"`
+	}
+	if json.Unmarshal(raw, &resp) != nil || resp.Usage == nil {
+		return
+	}
+	if llm.AddDecisions(ctx, g.model(), resp.Usage.TotalInputTokens, resp.Usage.TotalTokens) {
+		return
+	}
+	label := g.Label
+	if label == "" {
+		label = "decisions"
+	}
+	log.Print(llm.GeminiUsageLog(llm.GeminiUsage{
+		PromptTokenCount: resp.Usage.TotalInputTokens,
+		TotalTokenCount:  resp.Usage.TotalTokens,
+	}, label, g.model()))
+}
 
 func parseGemini(raw []byte, ids []string) (map[string]float64, error) {
 	var resp struct {

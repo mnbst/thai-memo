@@ -15,6 +15,7 @@ import (
 	"log"
 	"math/rand"
 	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 	"sync"
@@ -68,6 +69,9 @@ func main() {
 	timeFrame := flag.String("timeframe", "", "話している時点を固定する（例: これからの予定）")
 	coarseTime := flag.Bool("coarse-time", false, "時点を 過去／現在／未来／習慣 の言い方でプロンプトに出す")
 	matched := flag.Bool("matched", false, "場面合致で外れた回（premium、ショット無し）として生成する")
+	fitMin := flag.Float64("fitmin", 0, "-scenematch fit で場面を使う点の下限。0 なら本番の値（sentence.SceneFitMin）")
+	pairsFile := flag.String("pairs", "", "語とテーマの組を固定する JSON（[{\"word\",\"topic\"}]）。指定時は -words・-topic より優先")
+	sceneMatch := flag.String("scenematch", "", "本番の場面合致で場面を選ぶ（uniform: 一様に選ぶ従来の形 / fit: 候補を Decisions で採点）。テーマの指定が要る")
 	blMood := flag.Bool("blmood", true, "-matched の BL 回に同じ作品の3文と設定を付ける（false で従来どおり付けない）")
 	flag.Parse()
 	if *coarseTime {
@@ -93,6 +97,21 @@ func main() {
 		}
 	}
 	topics := pickTopics(*topic)
+	if *pairsFile != "" {
+		raw, err := os.ReadFile(*pairsFile)
+		if err != nil {
+			log.Fatal(err)
+		}
+		var pairs []struct{ Word, Topic string }
+		if err := json.Unmarshal(raw, &pairs); err != nil {
+			log.Fatal(err)
+		}
+		words, topics = nil, nil
+		for _, p := range pairs {
+			words = append(words, wordRank{Word: p.Word})
+			topics = append(topics, p.Topic)
+		}
+	}
 
 	ctx := context.Background()
 	key, err := secrets.Get(ctx, "gemini-api-key")
@@ -123,6 +142,26 @@ func main() {
 		svc.Shots = &themeshots.Builder{}
 	}
 
+	// 本番と同じ場面合致（選定時に場面とショットを決め、sceneMatched で渡す）。
+	var picker *sentence.TargetWordSelector
+	if *sceneMatch != "" {
+		store, err := embeddings.LoadLocalShots(filepath.Dir(*rankFile))
+		if err != nil {
+			log.Fatalf("embedding を読めない: %v", err)
+		}
+		b := &themeshots.Builder{Ctx: ctx, Scenes: store, Tables: store}
+		svc.Shots = b
+		picker = &sentence.TargetWordSelector{Scenes: b}
+		if *sceneMatch == "fit" {
+			// 本番（newProducer）と同じく、場面・BL の雰囲気回の作品・解説文の例文を同じ採点器で選ぶ。
+			asker := &quality.Gemini{APIKey: key}
+			picker.Fit = &themeshots.FitScorer{Asker: asker}
+			picker.FitMin = *fitMin
+			b.Fit = asker
+			drama.Fit, drama.Ranker = asker, store
+		}
+	}
+
 	recs := make([]record, len(words))
 	sem := make(chan struct{}, *conc)
 	var wg sync.WaitGroup
@@ -149,6 +188,16 @@ func main() {
 			}
 			if *matched {
 				params["sceneMatched"] = true
+			}
+			if picker != nil && topic != "" {
+				// 合う場面が無ければショットなし（本番は雰囲気の数文で作る）。
+				params["sceneMatched"] = true
+				if tw, ok := picker.FreshSceneTarget(w.Word, topic, nil, 0); ok {
+					params["topic"], params["shotID"] = tw.Topic, tw.ShotID
+					if tw.Medium != "" {
+						params["medium"] = tw.Medium
+					}
+				}
 			}
 			s, err := svc.GenerateSentence(ctx, params, !*free,
 				[]string{w.Word}, *vocab, lang.Lang(*langCode))
@@ -203,6 +252,7 @@ func retry(
 			JapaneseTranslation: r.JapaneseTranslation,
 			KeyWord:             r.Word,
 			Topic:               contextTopic(r.Sentence.Context),
+			UsageScenarios:      contextUsage(r.Sentence.Context),
 			Lang:                l,
 			Words:               qualityWords(r.Sentence.WordBreakdown),
 		})
@@ -268,6 +318,7 @@ func recheck(ctx context.Context, j *quality.Judge, recs []record, l lang.Lang) 
 			JapaneseTranslation: r.Retried.JapaneseTranslation,
 			KeyWord:             r.Word,
 			Topic:               contextTopic(r.Retried.Context),
+			UsageScenarios:      contextUsage(r.Retried.Context),
 			Lang:                l,
 			Words:               qualityWords(r.Retried.WordBreakdown),
 		})
@@ -318,6 +369,7 @@ func regenerate(
 		ResolvedContext: rc,
 		Lang:            l,
 		NameKana:        drama.NameKana,
+		NameHangul:      drama.NameHangul,
 	})
 }
 
@@ -454,6 +506,11 @@ func (f fixedShot) FindBestDramaShot(
 }
 
 // contextTopic は context.topic を返す。BLドラマ回の判定に登場人物の名前を渡すのに使う。
+func contextUsage(ctx map[string]any) string {
+	u, _ := ctx["usage_scenarios"].(string)
+	return u
+}
+
 func contextTopic(ctx map[string]any) string {
 	t, _ := ctx["topic"].(string)
 	return t

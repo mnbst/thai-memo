@@ -30,6 +30,8 @@ import 'dart:async';
 import '../../services/quiz_stats_sync.dart';
 import '../../services/pending_operations.dart';
 
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -230,6 +232,9 @@ class QuizController extends StateNotifier<QuizState> {
   /// 現在のクイズが学習クイズ（true）かまとめクイズ（false）かを区別するフラグ。
   /// UVM更新のタイミングやSP保存先キーの選択に影響する。
   bool _isLearningQuiz = false;
+
+  /// いま出しているのがまとめクイズか（確認クイズでないか）。
+  bool get isSummaryQuiz => !_isLearningQuiz;
 
   /// 例文画面でタップされたA/Bテスト導線。まとめクイズではnull。
   String? _quizOfferSource;
@@ -463,6 +468,12 @@ class QuizController extends StateNotifier<QuizState> {
       state = const QuizGenerating();
       final generated = await _apiService.generateQuiz();
       if (generated.isEmpty || _hasInvalidQuizChoices(generated)) {
+        _reportSummaryQuizFailure(
+          StateError(generated.isEmpty
+              ? 'empty questions'
+              : 'invalid choices: ${_describeQuestions(generated)}'),
+          StackTrace.current,
+        );
         state = QuizError(_l10n().errQuizGenerationFailed);
         return;
       }
@@ -479,11 +490,28 @@ class QuizController extends StateNotifier<QuizState> {
       state = const QuizNoSentences();
     } on BackendApiRateLimitException {
       state = QuizError(_l10n().quotaQuizReached);
-    } catch (e) {
+    } catch (e, stack) {
       debugPrint('クイズ生成エラー: $e');
+      _reportSummaryQuizFailure(e, stack);
       state = QuizError(_l10n().errQuizGenerationFailed);
     }
   }
+
+  /// まとめクイズの生成失敗を Crashlytics に送る（非致命）。リリース版では
+  /// debugPrint が残らず、失敗の理由を追えないため。
+  void _reportSummaryQuizFailure(Object error, StackTrace stack) {
+    if (Firebase.apps.isEmpty) return;
+    unawaited(
+      FirebaseCrashlytics.instance
+          .recordError(error, stack, reason: 'summary quiz generation failed')
+          .catchError((_) {}),
+    );
+  }
+
+  /// 弾いた問題の形式と選択肢。どの条件で落ちたかを Crashlytics で見るため。
+  String _describeQuestions(List<QuizQuestion> questions) => questions
+      .map((q) => '${q.quizFormat}:${q.correctAnswer}:${q.choices}')
+      .join(' | ');
 
   /// 中断したまとめクイズを復元する。復元できたときだけ true。
   ///
@@ -949,6 +977,16 @@ class QuizController extends StateNotifier<QuizState> {
     return _enqueueQuizStateWrite(
       () => _saveQuizState(slot, quizState, sentenceId: sentenceId),
     );
+  }
+
+  /// クイズの保存・消去と同じ順番で学習レコードを書き換える。
+  ///
+  /// まとめクイズの前の矢印（summaryQuizTipsHeld）は、開始直前の reset() が
+  /// 積んだ消去より後に書かないと、消去に上書きされて再起動で戻らない。
+  Future<void> updateProgressInOrder(
+    LearningProgressRecord Function(LearningProgressRecord) change,
+  ) {
+    return _enqueueQuizStateWrite(() => _progress.update(change));
   }
 
   Future<void> _enqueueQuizStateClear(_QuizSlot slot) {

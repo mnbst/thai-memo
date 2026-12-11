@@ -715,7 +715,7 @@ resource "google_cloud_scheduler_job" "post_daily_x_en" {
   depends_on = [google_project_service.required_apis]
 }
 
-# TikTok 用の素材（英語の例文の縦動画）を1日1回作って Drive に置く（post-daily-x.yml の
+# TikTok 用の素材（日本語の例文の縦動画）を1日1回作って Drive に置く（post-daily-x.yml の
 # tiktok ジョブ。投稿はしない）。var.tiktok_daily_schedule が空なら作らない。
 resource "google_cloud_scheduler_job" "tiktok_daily" {
   count = nonsensitive(var.github_dispatch_token != "") && var.tiktok_daily_schedule != "" ? 1 : 0
@@ -723,11 +723,10 @@ resource "google_cloud_scheduler_job" "tiktok_daily" {
   name        = "tiktok-daily"
   project     = var.project_id
   region      = var.region
-  description = "TikTok 用の英語の例文動画を作って Drive に置くワークフローを起動する"
+  description = "TikTok 用の日本語の例文動画を作って Drive に置くワークフローを起動する"
 
-  # 英語の例文なので枠は米国西部で数える（x_post_en_slots と同じ）。
   schedule  = var.tiktok_daily_schedule
-  time_zone = "America/Los_Angeles"
+  time_zone = "Asia/Tokyo"
 
   attempt_deadline = "30s"
 
@@ -740,7 +739,7 @@ resource "google_cloud_scheduler_job" "tiktok_daily" {
     uri         = "https://api.github.com/repos/${var.github_repo}/actions/workflows/post-daily-x.yml/dispatches"
     body = base64encode(jsonencode({
       ref    = "main"
-      inputs = { platform = "tiktok", lang = "en", slot = "1200" }
+      inputs = { platform = "tiktok", lang = "ja", slot = "1200" }
     }))
 
     headers = {
@@ -800,7 +799,7 @@ resource "google_cloud_scheduler_job" "post_daily_threads" {
   depends_on = [google_project_service.required_apis]
 }
 
-# YouTube Shorts への投稿枠（日本語の例文の縦動画。X と別の文を選ぶ）。
+# YouTube Shorts への投稿枠（日本語の例文の縦動画。X と別の文を選ぶ。kind=study は Tips・ガイドのカード動画）。
 # 鍵（youtube-upload）を入れてから var.youtube_post_slots に足す。
 resource "google_cloud_scheduler_job" "post_daily_youtube" {
   for_each = nonsensitive(var.github_dispatch_token != "") ? var.youtube_post_slots : {}
@@ -808,7 +807,7 @@ resource "google_cloud_scheduler_job" "post_daily_youtube" {
   name        = "post-daily-youtube-${each.key}"
   project     = var.project_id
   region      = var.region
-  description = "YouTube Shorts への投稿ワークフローを起動する（${each.value.themes != "" ? each.value.themes : "全テーマ"}）"
+  description = each.value.kind == "study" ? "YouTube Shorts へ Tips・ガイドを出すワークフローを起動する" : "YouTube Shorts への投稿ワークフローを起動する（${each.value.themes != "" ? each.value.themes : "全テーマ"}）"
 
   schedule  = each.value.schedule
   time_zone = "Asia/Tokyo"
@@ -824,7 +823,7 @@ resource "google_cloud_scheduler_job" "post_daily_youtube" {
     uri         = "https://api.github.com/repos/${var.github_repo}/actions/workflows/post-daily-x.yml/dispatches"
     body = base64encode(jsonencode({
       ref    = "main"
-      inputs = { themes = each.value.themes, kind = "sentence", slot = each.key, platform = "youtube" }
+      inputs = { themes = each.value.themes, kind = each.value.kind, slot = each.key, platform = "youtube" }
     }))
 
     headers = {

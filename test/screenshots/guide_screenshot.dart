@@ -10,6 +10,8 @@
 //     --dart-define=H=4000       # 論理高さ。大きくすると全体を1枚に収める
 //     --dart-define=FROM=5つの声調  # 指定すると、この見出しを含む欄（Card）だけを切り出す
 //     --dart-define=TO=子音クラス    # 指定すると、FROM の見出しからこの見出しの手前まで
+//     --dart-define=AFTER=末子音が付くと形が変わる母音  # FROM/TO をこの見出しより下で探す（同じ語が上にもあるとき）
+//     --dart-define=EXPAND=中子音の声調変化  # 指定すると、この見出しの折りたたみを開いてから撮る
 //
 // FROM/TO は X 投稿（tools/x_post/pick_study_post.py）がガイドの1欄を貼るのに使う。
 //
@@ -40,6 +42,8 @@ const _out = String.fromEnvironment('OUT', defaultValue: 'build/guide.png');
 const _lang = String.fromEnvironment('LANG', defaultValue: 'ja');
 const _from = String.fromEnvironment('FROM');
 const _to = String.fromEnvironment('TO');
+const _after = String.fromEnvironment('AFTER');
+const _expand = String.fromEnvironment('EXPAND');
 // 切り出す欄の上下に残す余白（論理px）。
 const _margin = 6.0;
 
@@ -75,6 +79,10 @@ void main() {
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
     navigator.push(MaterialPageRoute<void>(builder: (_) => _screens[_screen]!));
     await tester.pumpAndSettle();
+    if (_expand.isNotEmpty) {
+      await tester.tap(find.textContaining(_expand, findRichText: true).first);
+      await tester.pumpAndSettle();
+    }
     await tester.pump(const Duration(seconds: 1));
 
     final boundary = tester.renderObject<RenderRepaintBoundary>(
@@ -101,10 +109,28 @@ Rect _sectionRect(WidgetTester tester, double height) {
   // 見出しは本文にも同じ語が出るので、完全一致を先に探す。
   Finder heading(String text) {
     final exact = find.text(text, findRichText: true);
-    return (exact.evaluate().isNotEmpty
-            ? exact
-            : find.textContaining(text, findRichText: true))
+    final found = exact.evaluate().isNotEmpty
+        ? exact
+        : find.textContaining(text, findRichText: true);
+    if (_after.isEmpty || text == _after) return found.first;
+    // AFTER の見出しより下にある最初のもの。
+    final floor = tester.getTopLeft(heading(_after)).dy;
+    return find
+        .byElementPredicate((e) =>
+            found.evaluate().contains(e) &&
+            tester.getTopLeft(find.byElementPredicate((x) => x == e)).dy >
+                floor)
         .first;
+  }
+
+  // 語の札（押せるタイル）の中の文字なら、札の上端から切る（札の角が欠けないように）。
+  double topOf(String text) {
+    final f = heading(text);
+    final tile = find.ancestor(of: f, matching: find.byType(InkWell));
+    final y = tester.getTopLeft(f).dy;
+    if (tile.evaluate().isEmpty) return y;
+    final tileTop = tester.getTopLeft(tile.first).dy;
+    return tileTop < y ? tileTop : y;
   }
 
   final Rect rect;
@@ -113,8 +139,7 @@ Rect _sectionRect(WidgetTester tester, double height) {
         find.ancestor(of: heading(_from), matching: find.byType(Card)).first;
     rect = tester.getRect(card).inflate(_margin);
   } else {
-    rect = Rect.fromLTRB(0, tester.getTopLeft(heading(_from)).dy - _margin, 390,
-        tester.getTopLeft(heading(_to)).dy - _margin);
+    rect = Rect.fromLTRB(0, topOf(_from) - _margin, 390, topOf(_to) - _margin);
   }
   if (rect.bottom <= rect.top || rect.bottom > height) {
     throw StateError('欄の範囲がおかしい: $_from〜$_to ($rect / H=$height)');

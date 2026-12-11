@@ -122,6 +122,8 @@ func convertSyllable(ipaSyl string) string {
 	result = strings.ReplaceAll(result, "CH", "ch")
 	result = strings.ReplaceAll(result, "J", "j")
 
+	result = thaiFinal(result)
+
 	return addTone(result, tone)
 }
 
@@ -139,6 +141,9 @@ var pronunciationOverrides = map[string]string{
 	"ลิขสิทธิ์":      "lík-khà-sìt",
 	"อัตรา":          "àt-traa",
 	"เหอะ":           "hə̀",
+	"เนอะ":           "nə́",
+	"แคชเชียร์":      "khɛ́t-chiia",
+	"อัปสกิล":        "àp-sà-kin",
 	"เอ้ย":           "ə̂əi",
 	"โอ้ย":           "ôoi",
 	"อืมม":           "ʉʉm",
@@ -155,7 +160,6 @@ var pronunciationOverrides = map[string]string{
 	"แมชีนเนอรี่":    "mɛɛ-chiin-nə̂ə-rîi",
 	"อัป":            "àp",
 	"ซีรีส์":         "sii-rîi",
-	"เลานจ์":         "laan",
 	"ไดมอนด์":        "dai-mɔɔn",
 	"ไดรเวอร์":       "drai-wə̂ə",
 	"มิสเตอร์":       "mít-təə",
@@ -164,6 +168,10 @@ var pronunciationOverrides = map[string]string{
 	"แอคเคานต์":      "ɛ̀k-khaw",
 	"แฟนมีต":         "fɛɛn-mîit",
 	"แฟนมีตติ้ง":     "fɛɛn-mîit-tîng",
+	"เรต":            "rêet",
+	"เรตติ้ง":        "rêet-tîng",
+	"แคช":            "khɛ́t",
+	"แฟกซ์":          "fɛ́k",
 	"สเปรย์":         "sà-pree",
 	"สติกเกอร์":      "sà-tík-kə̂ə",
 	"สตรีมเมอร์":     "sà-trii-mə̂ə",
@@ -185,8 +193,22 @@ var pronunciationParts = map[string]string{
 	"สตรีม":    "sà-triim",
 	"สงกรานต์": "sǒng-kraan",
 	"มีตติ้ง":  "mîit-tîng",
-	"ภรรยา":    "phan-rá-yaa",
-	"พลาสติก":  "phlâat-sà-tìk",
+	// 2026-12-04: 複合語の中で読みが崩れていた外来語（ทริปนี้ → síp-níi、เดตนี้ → dee-tà-nîi、
+	// เฟซบุ๊ก → fee-sá-búk、อัปเดต → àp-pà-dèet、งานแฟนมีต → ngaan-fɛɛ-ná-mîit）。
+	"ทริป":    "thríp",
+	"เดต":     "dèet",
+	"เฟซ":     "féet",
+	"แฟนมีต":  "fɛɛn-mîit",
+	"ภรรยา":   "phan-rá-yaa",
+	"พลาสติก": "phlâat-sà-tìk",
+	// 2026-12-08: เลานจ์ は น・จ を読まない（laan と誤登録していた）。
+	"เลานจ์": "law",
+	// 2026-12-08: 統計が誤った長さ・声調を選ぶ語（ช่าง châng・ฟิล์ม fiim・แก๊ง kɛ́ɛng 等）。
+	"ช่าง":  "châang",
+	"ฟิล์ม": "fim",
+	"ก็อป":  "kɔ́p",
+	"แก๊ง":  "kɛ́ng",
+	"แป๊บ":  "pɛ́p",
 }
 
 // partKeys は pronunciationParts のキーを長い順に並べたもの（同じ位置で長い綴りを先に当てる）。
@@ -202,7 +224,8 @@ var partKeys = func() []string {
 // reSaCluster は語頭の ส を sà と読む綴り（สตร・สกอ・สตอ・สปอ）。G2P は ส を
 // 前の音節の末子音と見て สตรีม→sòt-riim、สกอร์→sòk-ɔɔ と読む。辞書でこの綴りの語は
 // 外来語と สตรี だけで、どれも sà- で始まる（略語の สตอ. 等は除く）。
-var reSaCluster = regexp.MustCompile(`^ส(?:ตร|[กตป]อ)`)
+// 2026-12-08: สกร・สคร も足した（สกรู→sòk-ruu・สคริปต์→sòk-ríp）。สปร は残りを別に読むと崩れる（ปริงค์→pà-ring）ので入れない。
+var reSaCluster = regexp.MustCompile(`^ส(?:ตร|[กค]ร|[กตป]อ)`)
 
 // reNumber は数字の並び（アラビア・タイ数字、桁区切りのカンマ、小数点）。
 // G2P は数字を読めず、空や崩れた発音を返す（50→"5"）。
@@ -362,4 +385,23 @@ func joiner(b byte) string {
 		return " "
 	}
 	return "-"
+}
+
+// loanFinals は外来語の語末子音を、タイ語の話し手が実際に言う音に置き換える表。
+// tltk は外来語の綴りの s・l・f を末子音にそのまま残す（เอส ées・เซลล์ seel・
+// อัฟ áf）。タイ語の末子音は p・t・k・m・n・ng・i・w だけで、話し手は
+// ส→t・ล→n・ฟ→p と言う（บัส bát・คลาส khláat・เซลล์ seen）。
+var loanFinals = map[rune]rune{'s': 't', 'l': 'n', 'f': 'p'}
+
+// thaiFinal は音節末の s・l・f（母音の直後に限る）を loanFinals で置き換える。
+func thaiFinal(syl string) string {
+	r := []rune(syl)
+	n := len(r)
+	if n < 2 || !strings.ContainsRune(vowelSet, r[n-2]) {
+		return syl
+	}
+	if f, ok := loanFinals[r[n-1]]; ok {
+		r[n-1] = f
+	}
+	return string(r)
 }

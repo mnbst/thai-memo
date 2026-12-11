@@ -8,9 +8,10 @@ name: Post Daily Sentence to X
 # x_post_extra_slots で決める。
 # lang は投稿するアカウントの言語（ja: @everydaythai775 / en: @daily_thai11）。en は
 # 例文の X 投稿だけ（Tips・ガイド・機能紹介と Threads は日本語だけ）。枠は Terraform の x_post_en_slots。
-# platform=tiktok は投稿せず、英語の例文の縦動画（9:16）を1本作って Google Drive に置く（tiktok ジョブ。
+# platform=tiktok は投稿せず、日本語の例文の縦動画（9:16）を1本作って Google Drive に置く（tiktok ジョブ。
 # 枠は Terraform の tiktok_daily）。WIF がこのファイルに限られるので、ワークフローは分けずにジョブで分ける。
 # platform=youtube は日本語の例文の縦動画を YouTube Shorts に出す（X と別の文。枠は Terraform の youtube_post_slots）。
+# kind=study は Tips かガイド（日替わり）。YouTube は Tips・ガイドのカード画像を数秒の静止画動画にして出す。
 
 on:
   # 毎朝 07:00 JST に Cloud Scheduler（terraform/main.tf の post_daily_x）が
@@ -30,12 +31,12 @@ on:
         type: string
         default: ''
       kind:
-        description: '出すもの（sentence: 例文 / tip: Tips / guide: ガイド / feature: 機能紹介）'
+        description: '出すもの（sentence: 例文 / tip: Tips / guide: ガイド / study: Tips かガイド（日替わり） / feature: 機能紹介）'
         type: choice
-        options: [sentence, tip, guide, feature]
+        options: [sentence, tip, guide, study, feature]
         default: sentence
       platform:
-        description: '投稿先（x / youtube: Shorts / tiktok: Drive に英語の例文動画を置くだけ）'
+        description: '投稿先（x / youtube: Shorts / tiktok: Drive に日本語の例文動画を置くだけ）'
         type: choice
         # threads は止めている。
         options: [x, youtube, tiktok]
@@ -51,6 +52,9 @@ concurrency:
   # 言語が違えば記録も別なので並べてよい。
   group: post-daily-${{ inputs.lang || 'ja' }}-${{ inputs.slot || github.run_id }}
   cancel-in-progress: false
+  # 12:00 は X・YouTube・TikTok の3本が同じグループに入る。既定（single）は待ち1本までで、
+  # 3本目が来ると待っていた方が消えるので、全部待たせる。
+  queue: max
 
 permissions:
   contents: read
@@ -75,15 +79,22 @@ jobs:
     if: (inputs.platform || 'x') != 'tiktok'
     runs-on: ubuntu-latest
     steps:
+      # WIF は main からの起動しか通さない（terraform/main.tf の x_post の attribute_condition）。
+      # ほかのブランチから起動すると認証で落ちるので、準備に時間を使う前に止める。
+      - name: Check branch
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "main 以外（$GITHUB_REF）からは起動できない。WIF の条件で GCP の認証が通らない"
+          exit 1
       - name: Check inputs
         if: env.LANG_CODE != 'ja' && (env.KIND != 'sentence' || env.PLATFORM != 'x')
         run: |
           echo "lang=$LANG_CODE は例文の X 投稿だけ（kind=$KIND platform=$PLATFORM）"
           exit 1
       - name: Check inputs (YouTube)
-        if: env.PLATFORM == 'youtube' && env.KIND != 'sentence'
+        if: env.PLATFORM == 'youtube' && env.KIND == 'feature'
         run: |
-          echo "YouTube は例文の動画だけ（kind=$KIND）"
+          echo "YouTube は例文と Tips・ガイドだけ（kind=$KIND）"
           exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
@@ -135,8 +146,8 @@ jobs:
         run: |
           flutter pub get
           pip install -r tools/x_post/requirements.txt
-          if [ "$KIND" = sentence ]; then
-            sudo apt-get update && sudo apt-get install -y ffmpeg
+          if [ "$KIND" = sentence ] || [ "$PLATFORM" = youtube ]; then
+            tools/x_post/install_ffmpeg.sh
           fi
 
       - name: Fetch Japanese font
@@ -169,22 +180,38 @@ jobs:
         run: python tools/x_post/build_quiz.py --out "$OUT_DIR" || true
 
       - name: Pick tip or guide
+        id: study
         if: env.KIND != 'sentence'
+        # X の鍵は、同じ種類の過去の投稿の反応を引くのに使う。
+        env:
+          X_API_KEY: ${{ steps.secrets.outputs.X_API_KEY }}
+          X_API_SECRET: ${{ steps.secrets.outputs.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ steps.secrets.outputs.X_ACCESS_TOKEN }}
+          X_ACCESS_TOKEN_SECRET: ${{ steps.secrets.outputs.X_ACCESS_TOKEN_SECRET }}
+        # study は Tips とガイドを日替わりに（TikTok と逆の日にして、毎日どちらも出す）。
         run: |
+          STUDY_KIND=$KIND
+          if [ "$KIND" = study ]; then
+            STUDY_KIND=guide; [ $(( 10#$(TZ=$POST_TZ date +%j) % 2 )) = 1 ] && STUDY_KIND=tip
+          fi
+          echo "kind=$STUDY_KIND" >> "$GITHUB_OUTPUT"
           python tools/x_post/pick_study_post.py \
-            --project "$GCP_PROJECT" --out "$OUT_DIR" --kind "$KIND" \
+            --project "$GCP_PROJECT" --out "$OUT_DIR" --kind "$STUDY_KIND" \
             --platform "$PLATFORM"
 
       # ガイドはアプリのガイド画面から、該当する欄（Card）だけを切り出して貼る。
       # 描けなくても本文だけで出す。
       - name: Render guide section
-        if: env.KIND == 'guide'
+        if: env.KIND == 'guide' && env.PLATFORM != 'youtube'
         continue-on-error: true
         run: |
           set -a; . "$OUT_DIR/guide_shot.env"; set +a
           flutter test test/screenshots/guide_screenshot.dart \
             --dart-define=SCREEN="$SCREEN" \
             --dart-define=FROM="$FROM" \
+            --dart-define=TO="${TO:-}" \
+            --dart-define=AFTER="${AFTER:-}" \
+            --dart-define=EXPAND="${EXPAND:-}" \
             --dart-define=H=12000 \
             --dart-define=OUT="$OUT_DIR/image_1.png"
 
@@ -195,9 +222,9 @@ jobs:
             --sentence "$OUT_DIR/sentence.json" --out "$OUT_DIR"
 
       # BGM（GCS の x_post/bgm/ から1曲）。取れなければ BGM なしで作る。
-      # X は BGM を付けない（取らなければ build_video.py が BGM なしで作る）。
+      # BGM を付けるのは YouTube だけ（X・TikTok は付けない）。
       - name: Fetch BGM
-        if: env.KIND == 'sentence' && env.PLATFORM != 'x'
+        if: env.PLATFORM == 'youtube'
         env:
           SLOT: ${{ inputs.slot }}
         run: |
@@ -223,12 +250,26 @@ jobs:
           python tools/x_post/build_video.py --out "$OUT_DIR" \
             --frames "$OUT_DIR/video_$FORMAT" --format "$FORMAT" --bgm "$OUT_DIR/bgm.mp3"
 
+      # YouTube の Tips・ガイド: TikTok と同じカード画像を、読み切れる尺の静止画動画にする。
+      - name: Render card video
+        if: env.KIND != 'sentence' && env.PLATFORM == 'youtube'
+        run: |
+          LABEL=Tips; [ "${{ steps.study.outputs.kind }}" = guide ] && LABEL=Guide
+          flutter test test/screenshots/tip_card_screenshot.dart \
+            --dart-define=TIP_TEXT="$OUT_DIR/text.txt" \
+            --dart-define=TIP_OUT="$OUT_DIR/card.png" \
+            --dart-define=TIP_LABEL=$LABEL \
+            --dart-define=X_POST_LANG=$LANG_CODE
+          python tools/x_post/build_card_video.py --card "$OUT_DIR/card.png" \
+            --text "$OUT_DIR/text.txt" --out "$OUT_DIR/post.mp4" --bgm "$OUT_DIR/bgm.mp3"
+
       - name: Upload media as artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ env.PLATFORM }}-${{ env.LANG_CODE }}-post-media
           path: |
             ${{ env.OUT_DIR }}/image_*.png
+            ${{ env.OUT_DIR }}/card.png
             ${{ env.OUT_DIR }}/post.mp4
             ${{ env.OUT_DIR }}/text.txt
           retention-days: 7
@@ -243,6 +284,7 @@ jobs:
         run: |
           python tools/x_post/post_to_x.py \
             --project "$GCP_PROJECT" --out "$OUT_DIR" --lang "$LANG_CODE" \
+            ${{ env.KIND == 'sentence' && env.LANG_CODE == 'ja' && '--link-reply' || '' }} \
             ${{ inputs.dry_run && '--dry-run' || '' }}
 
       - name: Post to YouTube
@@ -268,18 +310,27 @@ jobs:
             # ${{ inputs.dry_run && '--dry-run' || '' }}
 
 
-  # TikTok 用（英語だけ、投稿はしない）。Drive に置くもの:
-  #  - 例文: 英語のコーパスから選んだ例文の 9:16 の縦動画
-  #  - Tips かガイド（1日おきに交互）: 英語の文字カード画像と説明文
-  # 置けたら x_post/en/tiktok/posted.json に記録して、同じものを重ねない（例文は英語の X 枠とも重ねない）。
+  # TikTok 用（@daily_thai4、日本語。投稿はしない）。Drive に置くもの:
+  #  - 例文: 日本語のコーパスから選んだ例文の 9:16 の縦動画
+  #  - Tips かガイド（1日おきに交互）: 日本語の文字カード画像と説明文
+  # 置けたら x_post/tiktok/posted.json に記録して、同じものを重ねない（例文は日本語の X・YouTube とも重ねない）。
+  # 言語は TIKTOK_LANG で切り替える（en に戻すときは TIKTOK_TZ も America/Los_Angeles に）。
   tiktok:
     if: inputs.platform == 'tiktok'
     runs-on: ubuntu-latest
     env:
       OUT_DIR: build/tiktok
       STUDY_DIR: build/tiktok_study
-      TIKTOK_TZ: America/Los_Angeles
+      TIKTOK_LANG: ja
+      TIKTOK_TZ: Asia/Tokyo
     steps:
+      # WIF は main からの起動しか通さない（terraform/main.tf の x_post の attribute_condition）。
+      # ほかのブランチから起動すると認証で落ちるので、準備に時間を使う前に止める。
+      - name: Check branch
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "main 以外（$GITHUB_REF）からは起動できない。WIF の条件で GCP の認証が通らない"
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
@@ -309,7 +360,7 @@ jobs:
         run: |
           flutter pub get
           pip install -r tools/x_post/requirements.txt
-          sudo apt-get update && sudo apt-get install -y ffmpeg
+          tools/x_post/install_ffmpeg.sh
 
       - name: Fetch fonts
         run: tools/x_post/fetch_fonts.sh
@@ -321,8 +372,8 @@ jobs:
         run: |
           python tools/x_post/pick_sentence.py \
             --project "$GCP_PROJECT" --out "$OUT_DIR" \
-            --seed "$(date -u +%F)-$SLOT-tiktok-en" --themes "$THEMES" --slot "$SLOT" \
-            --platform tiktok --lang en --tz "$TIKTOK_TZ"
+            --seed "$(date -u +%F)-$SLOT-tiktok-$TIKTOK_LANG" --themes "$THEMES" --slot "$SLOT" \
+            --platform tiktok --lang "$TIKTOK_LANG" --tz "$TIKTOK_TZ"
 
       - name: Build quiz
         run: python tools/x_post/build_quiz.py --out "$OUT_DIR" || true
@@ -332,13 +383,7 @@ jobs:
           python tools/x_post/synth_tts.py \
             --sentence "$OUT_DIR/sentence.json" --out "$OUT_DIR"
 
-      - name: Fetch BGM
-        env:
-          SLOT: ${{ inputs.slot }}
-        run: |
-          python tools/x_post/fetch_bgm.py --project "$GCP_PROJECT" \
-            --seed "$(date -u +%F)-$SLOT-tiktok-en" --out "$OUT_DIR/bgm.mp3"
-
+      # TikTok は BGM を付けない。
       - name: Render video
         run: |
           AUDIO_MS=$(ffprobe -v error -show_entries format=duration \
@@ -349,9 +394,9 @@ jobs:
             --dart-define=TIKTOK_QUIZ=$OUT_DIR/quiz.json \
             --dart-define=TIKTOK_OUT=$OUT_DIR/video_tiktok \
             --dart-define=X_POST_AUDIO_MS=$AUDIO_MS \
-            --dart-define=X_POST_LANG=en
+            --dart-define=X_POST_LANG=$TIKTOK_LANG
           python tools/x_post/build_video.py --out "$OUT_DIR" \
-            --frames "$OUT_DIR/video_tiktok" --format tiktok --bgm "$OUT_DIR/bgm.mp3"
+            --frames "$OUT_DIR/video_tiktok" --format tiktok
 
       # Tips かガイドを1日おきに交互に。作れなくても例文の動画は置く。
       - name: Pick and render tip or guide
@@ -362,19 +407,20 @@ jobs:
           echo "kind=$KIND" >> "$GITHUB_OUTPUT"
           python tools/x_post/pick_study_post.py \
             --project "$GCP_PROJECT" --out "$STUDY_DIR" --kind "$KIND" \
-            --platform tiktok --seed "$(date -u +%F)-tiktok-$KIND"
+            --platform tiktok --lang "$TIKTOK_LANG" --seed "$(date -u +%F)-tiktok-$KIND"
+          TEXT="$STUDY_DIR/text.txt"; [ "$TIKTOK_LANG" = en ] && TEXT="$STUDY_DIR/text_en.txt"
           LABEL=Tips; [ "$KIND" = guide ] && LABEL=Guide
           flutter test test/screenshots/tip_card_screenshot.dart \
-            --dart-define=TIP_TEXT="$STUDY_DIR/text_en.txt" \
-            --dart-define=TIP_OUT="$STUDY_DIR/media/${KIND}_en.png" \
+            --dart-define=TIP_TEXT="$TEXT" \
+            --dart-define=TIP_OUT="$STUDY_DIR/media/${KIND}_$TIKTOK_LANG.png" \
             --dart-define=TIP_LABEL=$LABEL \
-            --dart-define=X_POST_LANG=en
-          cp "$STUDY_DIR/text_en.txt" "$STUDY_DIR/media/caption_en.txt"
+            --dart-define=X_POST_LANG=$TIKTOK_LANG
+          cp "$TEXT" "$STUDY_DIR/media/caption_$TIKTOK_LANG.txt"
 
       - name: Upload media as artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: tiktok-en-media
+          name: tiktok-${{ env.TIKTOK_LANG }}-media
           path: |
             ${{ env.OUT_DIR }}/post.mp4
             ${{ env.OUT_DIR }}/text.txt
@@ -387,13 +433,13 @@ jobs:
           GOOGLE_DRIVE_UPLOAD: ${{ steps.drive_secrets.outputs.GOOGLE_DRIVE_UPLOAD }}
           SLOT: ${{ inputs.slot }}
         run: |
-          PREFIX="$(TZ=$TIKTOK_TZ date +%F)_${SLOT:-$(TZ=$TIKTOK_TZ date +%H%M)}_en"
+          PREFIX="$(TZ=$TIKTOK_TZ date +%F)_${SLOT:-$(TZ=$TIKTOK_TZ date +%H%M)}_$TIKTOK_LANG"
           python tools/x_post/upload_to_drive.py --prefix "$PREFIX" \
-            --record "$OUT_DIR" --project "$GCP_PROJECT" --lang en \
+            --record "$OUT_DIR" --project "$GCP_PROJECT" --lang "$TIKTOK_LANG" \
             "$OUT_DIR/post.mp4"
           if [ "${{ steps.study.outcome }}" = success ]; then
             python tools/x_post/upload_to_drive.py \
               --prefix "$(TZ=$TIKTOK_TZ date +%F)_${{ steps.study.outputs.kind }}" \
-              --record "$STUDY_DIR" --project "$GCP_PROJECT" --lang en \
+              --record "$STUDY_DIR" --project "$GCP_PROJECT" --lang "$TIKTOK_LANG" \
               "$STUDY_DIR"/media/*
           fi

@@ -16,6 +16,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/platform/store_platform.dart';
 import '../../core/pronunciation/pass_tier.dart';
@@ -29,6 +30,7 @@ import '../../core/thai_tone_analyzer.dart';
 import '../../data/models/word_breakdown.dart';
 import '../../domain/sentence_tone_spans.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/speech_capture_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../providers/pronunciation_provider.dart';
 import '../providers/remaining_quota_provider.dart';
@@ -208,6 +210,7 @@ class _PracticeBody extends ConsumerWidget {
             syllableLabels: spans.syllableLabels,
             expectedWords: spans.words.map((w) => w.wordText).toList(),
           );
+          if (!context.mounted) return;
           ref.invalidate(pronunciationTodayCountProvider);
         },
         l10n: l10n,
@@ -687,7 +690,7 @@ class _ResultView extends StatelessWidget {
         // ここに文章を足すと同じことを二度言うだけになる。
         if (!_hasRecognition) ...[
           const SizedBox(height: 8),
-          _RecognitionNotice(l10n: l10n, recognitionStatus: recognitionStatus),
+          RecognitionNotice(l10n: l10n, recognitionStatus: recognitionStatus),
         ],
         if (selected != null)
           Column(
@@ -1622,8 +1625,10 @@ class _WordChips extends StatelessWidget {
 /// **直せるものは直し方まで出す。** タイ語の音声入力が入っていない端末が
 /// 大半で、これは端末の設定で直る。「非対応です」で終わらせると、直せる人まで
 /// 諦める。
-class _RecognitionNotice extends StatelessWidget {
-  const _RecognitionNotice({
+@visibleForTesting
+class RecognitionNotice extends ConsumerStatefulWidget {
+  const RecognitionNotice({
+    super.key,
     required this.l10n,
     required this.recognitionStatus,
   });
@@ -1631,20 +1636,134 @@ class _RecognitionNotice extends StatelessWidget {
   final L10n l10n;
   final String recognitionStatus;
 
+  @override
+  ConsumerState<RecognitionNotice> createState() => _RecognitionNoticeState();
+}
+
+class _RecognitionNoticeState extends ConsumerState<RecognitionNotice> {
+  /// Android でタイ語の端末内認識がどうなっているか。調べ終わるまで null。
+  ///
+  /// 機種ごとに認識サービスが違い、タイ語を持たないものもある。ダウンロードで
+  /// 直らない端末にボタンを出さないため、案内の前に聞く。
+  String? _support;
+
+  L10n get l10n => widget.l10n;
+
+  bool get _androidNoAsset =>
+      widget.recognitionStatus == 'no_on_device_asset' &&
+      StorePlatform.current == StorePlatform.googlePlay;
+
+  /// ダウンロードを頼んでいる最中。二度押しで依頼を重ねないため。
+  bool _downloading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkSupport();
+  }
+
+  @override
+  void didUpdateWidget(RecognitionNotice oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.recognitionStatus != widget.recognitionStatus) {
+      _support = null;
+      _checkSupport();
+    }
+  }
+
+  Future<void> _checkSupport() async {
+    if (!_androidNoAsset) return;
+    String support;
+    try {
+      support =
+          await ref.read(speechCaptureServiceProvider).recognitionSupport();
+    } catch (_) {
+      support = 'unknown';
+    }
+    if (mounted) setState(() => _support = support);
+  }
+
+  /// 文言と、手順（無ければ null）。
   (String, String?) get _notice {
-    switch (recognitionStatus) {
+    switch (widget.recognitionStatus) {
+      case 'no_on_device_asset' when _androidNoAsset:
+        return switch (_support) {
+          // 調べ終わるまでは、ボタンを指す手順を出さない。
+          null => (l10n.pronunciationSpeechNoAsset, null),
+          'unsupported' => (l10n.pronunciationSpeechThaiUnsupported, null),
+          'pending' => (
+              l10n.pronunciationSpeechNoAsset,
+              l10n.pronunciationSpeechDownloadPending
+            ),
+          'installed' => (l10n.pronunciationSpeechReady, null),
+          // downloadable／unknown。unknown でも試せるようにボタンは出す。
+          _ => (
+              l10n.pronunciationSpeechNoAsset,
+              l10n.pronunciationSpeechNoAssetHow(StorePlatform.current.id),
+            ),
+        };
       case 'no_on_device_asset':
         return (
           l10n.pronunciationSpeechNoAsset,
           l10n.pronunciationSpeechNoAssetHow(StorePlatform.current.id),
         );
+      case 'language_unsupported':
+        return (l10n.pronunciationSpeechThaiUnsupported, null);
       case 'auth_denied':
-        return (l10n.pronunciationSpeechAuthDenied, null);
+        // 音声認識だけの許可があるのは iOS だけ。
+        return (
+          l10n.pronunciationSpeechAuthDenied,
+          l10n.pronunciationSpeechAuthDeniedHow,
+        );
       case 'android_unsupported':
         return (l10n.pronunciationSpeechAndroid, null);
       default:
         return (l10n.pronunciationSpeechUnavailable, null);
     }
+  }
+
+  /// 案内の下に出すボタン。設定の場所を文で探させず、押せば済むようにする。
+  (String, Future<void> Function())? get _action {
+    if (widget.recognitionStatus == 'auth_denied') {
+      return (l10n.pronunciationPermissionOpenSettings, _openSettings);
+    }
+    if (_androidNoAsset &&
+        (_support == 'downloadable' || _support == 'unknown')) {
+      return (l10n.pronunciationSpeechDownload, _downloadModel);
+    }
+    return null;
+  }
+
+  Future<void> _openSettings() async {
+    try {
+      await launchUrl(Uri.parse('app-settings:'));
+    } catch (_) {
+      // 開けなくても手順は文で出している。
+    }
+  }
+
+  Future<void> _downloadModel() async {
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _downloading = true);
+    String status;
+    try {
+      status = await ref
+          .read(speechCaptureServiceProvider)
+          .downloadRecognitionModel();
+    } catch (_) {
+      status = 'failed';
+    }
+    if (mounted) setState(() => _downloading = false);
+    final message = switch (status) {
+      'success' => l10n.pronunciationSpeechDownloadDone,
+      'scheduled' => l10n.pronunciationSpeechDownloadScheduled,
+      'started' || 'requested' => l10n.pronunciationSpeechDownloadStarted,
+      _ => l10n.pronunciationSpeechDownloadFailed,
+    };
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+    if (!mounted || status == 'failed') return;
+    // 頼めたらボタンを引っ込め、ダウンロード中の案内に替える。
+    setState(() => _support = status == 'success' ? 'installed' : 'pending');
   }
 
   @override
@@ -1654,6 +1773,7 @@ class _RecognitionNotice extends StatelessWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
     final (message, how) = _notice;
+    final action = _action;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1661,11 +1781,17 @@ class _RecognitionNotice extends StatelessWidget {
         Text(message, style: style),
         if (how != null) ...[
           const SizedBox(height: 2),
-          Text(
-            how,
-            style: style?.copyWith(color: theme.colorScheme.outline),
-          ),
+          Text(how, style: style),
         ],
+        if (action != null)
+          TextButton(
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              visualDensity: VisualDensity.compact,
+            ),
+            onPressed: _downloading ? null : action.$2,
+            child: Text(action.$1),
+          ),
       ],
     );
   }

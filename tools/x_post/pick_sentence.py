@@ -1,7 +1,9 @@
 """X 投稿に使う例文を1件選ぶ。
 
 候補は GCS の静的コーパスとプール。枠（--slot）ごとに、過去の表示回数からテーマを
-コードで決め、テーマと語数で絞った候補から1件を均等に抽選する。
+コードで決め、テーマと語数で絞った候補から SELECT_CANDIDATES 件を抽選し、その中から
+品質がよく目を引く1件を Gemini に選ばせる（答えられなければ抽選）。1行目の書き出し（👇まで）は
+Gemini に考えさせ、1行に収まる長さ（280字の残りが少なければそちら）を上限として渡す。
 
 投稿済みと履歴は gs://<project>-uvm-data/x_post/posted.json（X）と
 x_post/threads/posted.json（Threads）で管理する（--platform で切り替える）。
@@ -28,7 +30,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import requests
-from google.cloud import storage
+from google.cloud import secretmanager, storage
 from requests_oauthlib import OAuth1Session
 
 from pick_study_post import TWEET_LIMIT, weighted_length
@@ -199,6 +201,19 @@ DEFAULT_HOOK = {
 }
 
 
+def body_lines(sentence: dict) -> list[str]:
+    """書き出しのあとに並ぶ本文（タイ語・読み・訳）。"""
+    body = [sentence["thai_text"]]
+    if sentence.get("pronunciation"):
+        body.append(sentence["pronunciation"])
+    return body + ["", sentence["japanese_translation"]]
+
+
+def hook_point(lang: str) -> str:
+    # 英語は語と絵文字の間を空ける。
+    return " 👇" if lang == "en" else "👇"
+
+
 def build_text(
     sentence: dict, hook: str = "", theme: str = "", lang: str = "ja"
 ) -> str:
@@ -207,13 +222,8 @@ def build_text(
     書き出しが空か、入れると280字を超えるときはテーマの決まり文句に替える。
     ハッシュタグは付けない（2026-11 から。表示はおすすめ欄が中心で効きが薄い）。
     """
-    body = [sentence["thai_text"]]
-    if sentence.get("pronunciation"):
-        body.append(sentence["pronunciation"])
-    body += ["", sentence["japanese_translation"]]
-    text = ""
-    # 英語は語と絵文字の間を空ける。
-    point = " 👇" if lang == "en" else "👇"
+    body = body_lines(sentence)
+    point = hook_point(lang)
     for h in (hook, FALLBACK_HOOKS[lang].get(theme, DEFAULT_HOOK[lang])):
         if not h:
             continue
@@ -221,6 +231,256 @@ def build_text(
         if weighted_length(text) <= TWEET_LIMIT:
             return text
     return "\n".join(body)
+
+
+GEMINI_SECRET = "gemini-api-key"
+GEMINI_MODEL = "gemini-3.1-flash-lite"
+GEMINI_ENDPOINT = (
+    "https://generativelanguage.googleapis.com/v1beta/models/"
+    "{model}:generateContent"
+)
+# Gemini に見せる候補の数。全候補は多すぎるので、抽選で絞ってから選ばせる。
+SELECT_CANDIDATES = 8
+# 書き出しが決まりに合わなかったとき、理由を添えて考え直させる回数（初回を含む）。
+HOOK_ATTEMPTS = 3
+# 伸びた書き出しの参考に渡す数。
+TOP_HOOKS = 5
+_THAI = re.compile("[\u0e00-\u0e7f]")
+# 書き出しの上限。スマホのタイムラインで1行に収まる長さ。英語は1字が細いので長めに取る。
+HOOK_MAX = {"ja": 20, "en": 45}
+# BLドラマ回の書き出しに入れない語（作品の手がかりのほか）。登場人物を「推し」と
+# 言い換えると推し活の話に読める（2026-11-03 に出た）。
+BL_OFF_THEME_WORDS = ["推し"]
+
+HOOK_PROMPT = {
+    "ja": """あなたは日本語話者向けのタイ語学習アカウントの中の人です。
+X に次の例文を投稿します。投稿は「書き出し👇 → タイ語 → 発音 → 日本語訳」の順に並びます。
+タイ語が読めない人もタイムラインで手を止める「書き出し」（1行目）を1つ書いてください。
+型は決めません。この例文に一番合う書き方を自分で考えてください。
+
+テーマ: {theme}
+タイ語: {thai}
+日本語訳: {translation}
+使い方: {usage}
+
+決まり:
+- 日本語で{limit}字以内の1行（{target}字前後が目安）。末尾の👇はこちらで付けるので書かない
+- タイ文字・ハッシュタグ・絵文字は使わない
+- 読んだ人が「この一言をいつ・誰に言うのか」が分かるように、使う場面を書く
+- 例文の中身を説明・実況しない（「〜がこちら」「〜です」のような紹介文にしない）
+- 例文の内容と食い違うことを書かない
+- 使い方に書かれた「誰が・誰に言うか」を変えない（仲間に話す場面を、相手本人に言う場面にしない 等）
+- 訳は最後に出るので、訳をそのまま繰り返さない
+- BLドラマのときは作品名・登場人物名・「推し」を出さない
+{top_hooks}
+出力は JSON で {{"hook": "書き出し"}}。""",
+    "en": """You run a Thai-learning account for English speakers.
+You are posting this sentence on X. The post is laid out as: hook 👇 -> Thai -> pronunciation -> English translation.
+Write one hook (the first line) that makes people who cannot read Thai stop scrolling.
+There is no fixed template. Choose the wording that fits this sentence best.
+
+Theme: {theme}
+Thai: {thai}
+Translation: {translation}
+Usage: {usage}
+
+Rules:
+- One line in English, at most {limit} characters (aim for about {target}). Do not add the 👇; it is appended for you
+- No Thai script, no hashtags, no emoji
+- Make it clear when and to whom you would say this line: describe the moment you would use it
+- Do not narrate or introduce the sentence's content (no "Here is..." style captions)
+- Do not contradict what the sentence actually says
+- Keep who is speaking and who is being addressed exactly as the Usage says (do not turn a line said to an ally into one said to the target, etc.)
+- The translation comes last, so do not repeat it
+- For BL drama posts, never name the drama, its characters, or say "oshi"/"fave"
+{top_hooks}
+Output JSON: {{"hook": "the hook"}}.""",
+}
+
+SELECT_PROMPT = {
+    "ja": """あなたは日本語話者向けのタイ語学習アカウントの中の人です。
+X に例文を1つ投稿します。次の候補から、投稿するのに一番よい1件を選んでください。
+
+テーマ: {theme}
+
+選ぶ基準（上ほど大事）:
+1. タイ人が実際にその場面で言う自然なタイ語で、日本語訳が正確で自然
+2. 場面が具体的で、読んだ人が「自分も言いそう」「言ってみたい」と思える
+3. タイムラインで目を引く（意外・ちょっと笑える・感情がある）。教科書的で平凡な文は避ける
+
+候補:
+{candidates}
+
+出力は JSON で {{"index": 候補の番号, "reason": "選んだ理由を40字以内で"}}。""",
+    "en": """You run a Thai-learning account for English speakers.
+You are posting one sentence on X. Pick the best one to post from the candidates below.
+
+Theme: {theme}
+
+Criteria (most important first):
+1. Natural Thai that a Thai person would actually say in that moment, with an accurate, natural translation
+2. A concrete situation that makes readers think "I'd say that" or "I want to try saying that"
+3. Stands out in the timeline (surprising, a little funny, or emotional). Avoid bland textbook sentences
+
+Candidates:
+{candidates}
+
+Output JSON: {{"index": candidate number, "reason": "why you picked it, under 80 characters"}}.""",
+}
+SELECT_SCHEMA = {
+    "type": "object",
+    "properties": {"index": {"type": "integer"}, "reason": {"type": "string"}},
+    "required": ["index", "reason"],
+}
+HOOK_SCHEMA = {
+    "type": "object",
+    "properties": {"hook": {"type": "string"}},
+    "required": ["hook"],
+}
+
+TOP_HOOKS_SECTION = {
+    "ja": "\n参考: これまで表示回数が多かった書き出し（多い順）。文言は使い回さないこと。\n{lines}\n",
+    "en": "\nReference: hooks that got the most views so far. Do not reuse their wording.\n{lines}\n",
+}
+RETRY_NOTE = {
+    "ja": "\n前回の書き出し「{hook}」は使えなかった（{problem}）。直して書き直してください。",
+    "en": "\nYour last hook \"{hook}\" was rejected ({problem}). Write a new one.",
+}
+
+
+def hook_limit(sentence: dict, lang: str) -> int:
+    """書き出しに使える字数。1行に収まる長さか、280字（日本語は2字分）から本文と👇を
+    引いた残りの短いほう。"""
+    rest = "\n".join([hook_point(lang), ""] + body_lines(sentence))
+    budget = TWEET_LIMIT - weighted_length(rest)
+    return min(HOOK_MAX[lang], budget // 2 if lang == "ja" else budget)
+
+
+def hook_problem(hook: str, theme: str, limit: int) -> str:
+    """書き出しが決まりに合わない理由。合えば空。"""
+    if not hook:
+        return "空"
+    if len(hook) > limit:
+        return f"{len(hook)}字で{limit}字を超えた。{len(hook) - limit}字以上削る"
+    if "#" in hook or _THAI.search(hook):
+        return "ハッシュタグかタイ文字が入った"
+    if theme == "BLドラマ":
+        clues = list(BL_DRAMA_MARKERS) + [
+            m for ms in BL_DRAMA_MARKERS.values() for m in ms if not _THAI.search(m)
+        ] + BL_OFF_THEME_WORDS
+        hit = next((c for c in clues if c.lower() in hook.lower()), "")
+        if hit:
+            return f"作品の手がかり「{hit}」が入った"
+    return ""
+
+
+def top_hooks_section(history: list[dict], now: datetime, lang: str) -> str:
+    """表示回数が確定した投稿から、伸びた書き出しを上から並べる。"""
+    done = [
+        h
+        for h in history
+        if h.get("hook") and "impressions" in h and settled(h, now)
+    ]
+    top = sorted(done, key=lambda h: h["impressions"], reverse=True)[:TOP_HOOKS]
+    if not top:
+        return ""
+    lines = "\n".join(f"- {h['hook']}（{h['impressions']}）" for h in top)
+    return TOP_HOOKS_SECTION[lang].format(lines=lines)
+
+
+def gemini_key(project: str) -> str:
+    """Gemini の鍵。取れなければ空（投稿は止めない）。"""
+    try:
+        return secretmanager.SecretManagerServiceClient().access_secret_version(
+            request={
+                "name": f"projects/{project}/secrets/{GEMINI_SECRET}/versions/latest"
+            }
+        ).payload.data.decode("utf-8")
+    except Exception as error:  # noqa: BLE001 鍵が取れなくても投稿は止めない
+        print(f"Gemini の鍵が取れない: {error}", file=sys.stderr)
+        return ""
+
+
+def ask_gemini(key: str, prompt: str, schema: dict) -> dict:
+    response = requests.post(
+        GEMINI_ENDPOINT.format(model=GEMINI_MODEL),
+        headers={"x-goog-api-key": key},
+        json={
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {
+                "temperature": 0.7,
+                # 思考は使わず、出力の上限で費用を抑える。
+                "maxOutputTokens": 256,
+                "thinkingConfig": {"thinkingLevel": "minimal"},
+                "responseMimeType": "application/json",
+                "responseSchema": schema,
+            },
+        },
+        timeout=60,
+    )
+    response.raise_for_status()
+    text = response.json()["candidates"][0]["content"]["parts"][0]["text"]
+    return json.loads(text)
+
+
+def ask_hook(key: str, prompt: str) -> str:
+    hook = str(ask_gemini(key, prompt, HOOK_SCHEMA).get("hook") or "").strip()
+    # 1行目だけ使い、付けてしまった👇は外す（こちらで付ける）。
+    return hook.splitlines()[0].rstrip("👇").strip() if hook else ""
+
+
+def choose_with_gemini(
+    key: str, candidates: list[dict], theme: str, lang: str
+) -> tuple[int, str] | None:
+    """候補から品質がよく目を引く1件を Gemini に選ばせる。答えられなければ None。"""
+    lines = "\n".join(
+        f"[{i}] {s['thai_text']} / {s['japanese_translation']}"
+        f" / {(s.get('context') or {}).get('usage_scenarios') or '-'}"
+        for i, s in enumerate(candidates)
+    )
+    prompt = SELECT_PROMPT[lang].format(theme=theme, candidates=lines)
+    try:
+        answer = ask_gemini(key, prompt, SELECT_SCHEMA)
+        index = int(answer["index"])
+    except (requests.RequestException, KeyError, IndexError, ValueError, TypeError) as error:
+        print(f"Gemini の例文選びに失敗: {error}", file=sys.stderr)
+        return None
+    if not 0 <= index < len(candidates):
+        print(f"Gemini が候補に無い番号を返した: {index}", file=sys.stderr)
+        return None
+    return index, str(answer.get("reason") or "").strip()
+
+
+def generate_hook(
+    key: str, sentence: dict, theme: str, lang: str, top_hooks: str
+) -> str:
+    """Gemini に書き出しを考えさせる。決まりに合わなければ理由を添えて考え直させ、
+    最後まで合わなければ空を返す（呼び出し側でテーマの決まり文句に替わる）。"""
+    limit = hook_limit(sentence, lang)
+    if limit <= 0 or not key:
+        return ""
+    prompt = HOOK_PROMPT[lang].format(
+        theme=theme,
+        thai=sentence["thai_text"],
+        translation=sentence["japanese_translation"],
+        usage=(sentence.get("context") or {}).get("usage_scenarios") or "-",
+        limit=limit,
+        target=limit * 3 // 4,
+        top_hooks=top_hooks,
+    )
+    note = ""
+    for _ in range(HOOK_ATTEMPTS):
+        try:
+            hook = ask_hook(key, prompt + note)
+        except (requests.RequestException, KeyError, IndexError, ValueError) as error:
+            print(f"Gemini の書き出しに失敗: {error}", file=sys.stderr)
+            continue
+        problem = hook_problem(hook, theme, limit)
+        if not problem:
+            return hook
+        print(f"書き出しを考え直させる: {hook}（{problem}）", file=sys.stderr)
+        note = RETRY_NOTE[lang].format(hook=hook, problem=problem)
+    return ""
 
 
 # 発音表記に算用数字が残っていたら、数字が読みに変換されていない
@@ -262,6 +522,20 @@ def sound_only(pool: list[dict]) -> list[dict]:
     sound = [s for s in pool if not looks_broken(s)]
     print(f"破綻を除いて {len(sound)}/{len(pool)} 件", file=sys.stderr)
     return sound
+
+
+def reviewed_only(pool: list[dict]) -> list[dict]:
+    """確認（pool_review か Codex の見直し）を通った文に絞る。
+
+    確認前の在庫には自然さを見ていない文が混じり、X に出て目立ったため（2026-12-03）。
+    印（reviewed）の付いた文が1件も無いプール（en など、印を付ける前）は絞らない。
+    """
+    reviewed = [s for s in pool if s.get("reviewed")]
+    if not reviewed:
+        print("確認済みの印が無いので絞らない", file=sys.stderr)
+        return pool
+    print(f"確認済みに絞って {len(reviewed)}/{len(pool)} 件", file=sys.stderr)
+    return reviewed
 
 
 def theme_only(pool: list[dict], theme: str) -> list[dict]:
@@ -603,7 +877,7 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
-    sound = sound_only(corpus)
+    sound = sound_only(reviewed_only(corpus))
 
     # 取り直した数字を先に履歴へ重ねる。テーマの点数も過去の投稿の並びも新しい値で見る。
     fetched = refresh_metrics(state.get("history", []), slot, now, args.platform)
@@ -630,8 +904,15 @@ def main() -> int:
         return 1
     print(f"テーマ: {theme}（{theme_reason}）", file=sys.stderr)
 
-    picked = rng.choice(candidates)
-    reason, hook, chooser = "", "", "抽選"
+    # 抽選で絞った候補から、品質がよく目を引く1件を Gemini に選ばせる。
+    key = gemini_key(args.project)
+    shortlist = rng.sample(candidates, min(SELECT_CANDIDATES, len(candidates)))
+    chosen = choose_with_gemini(key, shortlist, theme, lang) if key else None
+    if chosen:
+        picked, reason, chooser = shortlist[chosen[0]], chosen[1], "gemini"
+    else:
+        picked, reason, chooser = rng.choice(shortlist), "", "抽選"
+    print(f"選定: {chooser}（{len(shortlist)}件から）{reason}", file=sys.stderr)
 
     # 詳細画面は作成日を出す。Firestore の Timestamp はそのままでは JSON に
     # できないので、投稿日に置き換えて「不明」を出さない。
@@ -646,10 +927,14 @@ def main() -> int:
     (out / "sentence.json").write_text(
         json.dumps(picked, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    text = build_text(picked, hook, theme, lang)
+    generated = generate_hook(
+        key, picked, theme, lang, top_hooks_section(history, now, lang)
+    )
+    text = build_text(picked, generated, theme, lang)
     # 実際に使った書き出し（決まり文句に替わった場合も含む）を履歴に残す。
     first = text.splitlines()[0]
     hook = first if first.endswith("👇") else ""
+    print(f"書き出し: {first}（{'Gemini' if generated else '決まり文句'}）", file=sys.stderr)
     (out / "text.txt").write_text(text, encoding="utf-8")
     (out / "key.txt").write_text(sentence_key(picked), encoding="utf-8")
     (out / "theme.txt").write_text(theme, encoding="utf-8")
@@ -665,6 +950,7 @@ def main() -> int:
                 "reason": reason,
                 "hook": hook,
                 "chooser": chooser,
+                "hook_by": "gemini" if generated else "fallback",
                 **features(picked),
             },
             ensure_ascii=False,

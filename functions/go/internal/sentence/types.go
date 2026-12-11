@@ -49,7 +49,17 @@ type Sentence struct {
 	// Scene と ShotID は生成時に付けた参考例文の場面と ID。付けていなければ空。
 	Scene  string `json:"scene,omitempty"`
 	ShotID string `json:"shot_id,omitempty"`
+	// Reviewed はプールの文がどの確認を通ったか。空は確認前に入った在庫。
+	// "pool_review": 生成後の確認（cmd/poolreview）を通って足した文。
+	// "codex": 在庫の全文を Codex で見直し（2026-12）、OK だった文か直した文。
+	Reviewed string `json:"reviewed,omitempty"`
 }
+
+// プールの文の Reviewed の値。
+const (
+	ReviewedPoolReview = "pool_review"
+	ReviewedCodex      = "codex"
+)
 
 // FromMap は LLM のレスポンス map を Sentence に読み込む。
 //

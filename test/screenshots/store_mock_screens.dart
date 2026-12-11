@@ -19,10 +19,18 @@
 // - 10_notify:        通知時刻の設定（プレミアムの3枠）
 // - 11_streak:        設定タブ（語彙スコアと連続日数のカード）
 //
+// - 12_vocabtest:      語彙テストの設問（4択）
+// - 13_usage:          例文の詳細を「使い方」まで送ったところ
+// - 14_word_sentences: 復習タブの語の詳細（その語が出てきた例文の一覧）
+// - 15_word_order:     並び替え問題（2語まで置いたところ）
+// - 16_flow:           学習の流れ（初回の簡易ガイド）
+// - 17_search:         すべての例文を検索したところ
+// - 18_learned:        クイズで語が「覚えた」に入ったときのカード
+// - 19_interview:      初回のヒアリング（2問目・使いたい場面）
+//
 // 09 以降はストアには出さず、X の機能紹介（tools/x_post/feature_captions.json）で使う。
 //
-// - 00_notif:         ロック画面に届いた例文の通知（A/B テスト用の1枚目で 01_today に重ねる切り抜き。
-//                     tools/store_screenshots/captions_ab_notify.json）
+// - 00_notif:         ロック画面に届いた例文の通知（1枚目の 01_today に重ねる切り抜き）
 //
 // 例文・クイズの中身は store_mock_data.dart。出力は
 // build/store_shots/raw/<device>/<lang>/<id>.png で、その後
@@ -52,6 +60,14 @@ import 'package:thai_memo/core/theme/app_theme.dart';
 import 'package:thai_memo/core/thai_tone_analyzer.dart';
 import 'package:thai_memo/data/datasources/local/database_helper.dart';
 import 'package:thai_memo/data/models/quiz_question.dart';
+import 'package:thai_memo/data/datasources/backend_api_service.dart';
+import 'package:thai_memo/data/models/vocab_test_step.dart';
+import 'package:thai_memo/presentation/screens/history_screen.dart';
+import 'package:thai_memo/presentation/screens/interview_screen.dart';
+import 'package:thai_memo/presentation/screens/quick_guide_screen.dart';
+import 'package:thai_memo/presentation/screens/vocab_test_screen.dart';
+import 'package:thai_memo/presentation/screens/vocab_word_screen.dart';
+import 'package:thai_memo/presentation/widgets/learned_word_card.dart';
 import 'package:thai_memo/data/models/thai_sentence.dart';
 import 'package:thai_memo/l10n/app_localizations.dart';
 import 'package:thai_memo/presentation/providers/analytics_provider.dart';
@@ -206,6 +222,90 @@ final _shots = [
     '11_streak',
     (s, lang) => const _TabShell(tab: 2, child: SettingsScreen()),
     overrides: _settingsOverrides,
+  ),
+  _Shot(
+    '12_vocabtest',
+    (s, lang) => VocabTestScreen(
+      source: 'store',
+      api: _StoreVocabTestApi(storeVocabTestStep(lang)),
+    ),
+    act: (tester, l10n) async {
+      await tester.tap(find.text(l10n.vocabTestStart).last);
+      await tester.pumpAndSettle();
+    },
+  ),
+  _Shot(
+    '13_usage',
+    (s, lang) => DetailScreen(sentence: s, source: 'store'),
+    act: (tester, l10n) =>
+        _scrollTo(tester, find.text(l10n.detailUsageSection), offset: 160),
+  ),
+  _Shot(
+    '14_word_sentences',
+    (s, lang) => VocabWordScreen(entry: storeWordEntry(s, lang)),
+  ),
+  _Shot(
+    '15_word_order',
+    (s, lang) =>
+        _TabShell(child: QuizScreen(title: lookupL10n(Locale(lang)).navLearn)),
+    overrides: () {
+      final q = QuizQuestion.fromJson(storeWordOrderQuizJson('ja'));
+      return [
+        quizControllerProvider.overrideWith(
+          (ref) => _StubQuizController(
+            QuizAnswering(List.filled(5, q), 2, const [true, true]),
+          ),
+        ),
+      ];
+    },
+    // 先頭の2語（ไป・กิน）を枠に置いたところ。
+    act: (tester, l10n) async {
+      for (final word in ['ไป', 'กิน']) {
+        await tester.tap(find.text(word).last);
+        await tester.pumpAndSettle();
+      }
+    },
+  ),
+  _Shot(
+    '16_flow',
+    (s, lang) => QuickGuideScreen(onDone: () {}),
+  ),
+  _Shot(
+    '17_search',
+    (s, lang) => const HistoryScreen(),
+    act: (tester, l10n) async {
+      await tester.enterText(
+          find.byType(TextField).first, storeSearchQuery(l10n.localeName));
+      await tester.pumpAndSettle();
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+    },
+  ),
+  _Shot(
+    '18_learned',
+    (s, lang) =>
+        _TabShell(child: QuizScreen(title: lookupL10n(Locale(lang)).navLearn)),
+    act: (tester, l10n) async {
+      final lang = l10n.localeName;
+      unawaited(showLearnedWordCard(
+        tester.element(find.byType(QuizScreen)),
+        word: storeBlankWord,
+        pronunciation: 'à-rɔ̀i',
+        meaning: lang == 'ja' ? 'おいしい' : (lang == 'ko' ? '맛있다' : 'delicious'),
+      ));
+      await tester.pump(const Duration(milliseconds: 400));
+    },
+  ),
+  _Shot(
+    '19_interview',
+    (s, lang) => InterviewScreen(onComplete: () {}),
+    act: (tester, l10n) async {
+      // 1問目（レベル）に答えて、2問目（使いたい場面）を出す。
+      await tester.tap(find.text(l10n.interviewIntroStart).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.interviewLevelWords).last);
+      await tester.pumpAndSettle();
+    },
   ),
   _Shot(
     '00_notif',
@@ -415,6 +515,9 @@ Widget _host(String lang, _Device device, _Shot shot, ThaiSentence sentence) {
       ),
       vocabEntriesProvider.overrideWith((ref) async => storeVocabEntries(lang)),
       quizStatsProvider.overrideWith((ref) async => const QuizStatsData()),
+      allSentencesProvider.overrideWith(
+        (ref) async => [sentence, ...storeMoreSentences(sentence, lang)],
+      ),
       myRankProvider.overrideWith((ref) async => _myRank),
       leaderboardRowsProvider.overrideWith((ref) async => _rows),
       vocabDistributionProvider.overrideWith((ref) async => _distribution),
@@ -566,6 +669,16 @@ class _NoopDatabase extends Fake implements DatabaseHelper {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}
+
+/// 語彙テストの通信。始めると [step] の段を返す。
+class _StoreVocabTestApi extends Fake implements BackendApiService {
+  _StoreVocabTestApi(this.step);
+
+  final VocabTestStep step;
+
+  @override
+  Future<VocabTestStep> startVocabTest() async => step;
 }
 
 /// サインイン済み（バナーを出さない）。
@@ -985,7 +1098,7 @@ List<String> _materialIconsCandidates() {
 /// 文言はサーバーの通知（functions/go/internal/dailysentence/notification.go の
 /// BuildNotificationText）と同じ形：タイトルは「🇹🇭 語（意味） ほかN本」、本文は
 /// タイ文／（発音）／→ 訳。国旗の絵文字は試験の環境に絵文字の字形が無いので図形で描く。
-/// 切り抜く範囲（captions_ab_notify.json の zoom）が端末で変わらないよう、
+/// 切り抜く範囲（captions.json の 01_today の zoom）が端末で変わらないよう、
 /// 通知は上から [top] の位置に高さ [height] の固定の大きさで置く。
 class _NotifLockScreen extends StatelessWidget {
   const _NotifLockScreen({required this.lang});

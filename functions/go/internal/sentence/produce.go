@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/mnbst/thai-memo/functions/go/internal/themefit"
 	"log"
 	"math/rand"
 	"sync"
@@ -20,6 +21,11 @@ func GenerationTier(usePremiumSpec bool) string {
 		return "premium"
 	}
 	return "free"
+}
+
+// sceneScorer は選定で後回しにした場面の採点を、LLM で作る語にだけ行える選定（TargetWordSelector）。
+type sceneScorer interface {
+	ScoreScenes(ctx context.Context, tws []TargetWord)
 }
 
 // WordSelector はターゲット語を選ぶ。実装は TargetWordSelector。
@@ -148,6 +154,15 @@ type ProduceRequest struct {
 	// UnseenOnly が真なら例文は帯の未出語だけで作り、最低本数（MinSetSize）に
 	// 足りないぶんを既出例文で埋める（UsesUnseenOnly）。
 	UnseenOnly bool
+	// excludeWords はこの呼び出しで選ばない key_word（同じセットに既に入った語）。
+	excludeWords map[string]bool
+	// LLMBudget はこの呼び出しで LLM に作らせてよい残りの本数（premium の1日上限の
+	// 残り）。nil なら数えない。今は作り直し（RegenerateAppearances）だけが見る。
+	LLMBudget *int
+	// RegenerateRepeated が真なら、同じ文が RegenerateAppearances 回出たあとを
+	// LLM で別の場面の文に作り直す。ユーザーがテーマを指定した premium だけ真にする
+	// （配信がヒアリングから補ったテーマは指定に数えない）。
+	RegenerateRepeated bool
 }
 
 // ErrQualityRejected は品質判定に通らず、文をセットから外したこと。
@@ -223,7 +238,23 @@ func (p *Producer) ProduceBatch(
 		if err != nil {
 			log.Printf("produce: 既出例文の取得に失敗 uid=%s: %v", req.UID, err)
 		}
+		reused = p.regenerateRepeated(ctx, req, reused, llmCount(results))
 		results = append(results, reused...)
+		// テーマ指定では出し直しをそのテーマの文に絞るので（PickReused）、足りない
+		// ことがある。別テーマの文で埋めず、既出語も使う従来の選び方でテーマどおりに作る。
+		if strParam(req.Params, "topic") != "" && len(results) < want {
+			fill := req
+			fill.UnseenOnly = false
+			fill.excludeWords = map[string]bool{}
+			for _, r := range results {
+				fill.excludeWords[r.TargetWords[0]] = true
+			}
+			more, err := p.produceBatch(ctx, db, freqRank, fill, want-len(results))
+			if err != nil {
+				log.Printf("produce: テーマどおりの補充に失敗 uid=%s: %v", req.UID, err)
+			}
+			results = append(results, more...)
+		}
 	}
 	if len(results) > 0 {
 		return results, nil
@@ -234,6 +265,77 @@ func (p *Producer) ProduceBatch(
 	log.Printf("produce: 未出語も既出例文も無い uid=%s。従来の選び方に戻す", req.UID)
 	req.UnseenOnly = false
 	return p.produceBatch(ctx, db, freqRank, req, n)
+}
+
+// RegenerateAppearances は、テーマ指定の premium で同じ文がこの回数出たあと、
+// 次に出し直す代わりに LLM で別の場面の文を作るしきい値（4回目を作り直す）。
+//
+// テーマ指定の人は、コーパスの別の文で埋めると同じ語・同じテーマで場面も
+// 言い回しも似た文が続く。毎回 LLM で作ると費用がかさむので、同じ文が
+// 続いたときだけ作る。
+const RegenerateAppearances = 3
+
+// regenerateRepeated は出し直す文のうち、登場回数が RegenerateAppearances 以上の
+// ものを、まだ使っていない場面で LLM に作り直させる。
+//
+// 対象はテーマ指定の premium だけ。場面が無い・LLM の残りが無い・生成に
+// 失敗したときは元の出し直しのまま返す（セットを欠かさない）。作り直した文は
+// 置き換えではないので Reuse を付けず、元の doc に削除印も付かない。
+// usedLLM はこの呼び出しで既に LLM が作った本数。
+func (p *Producer) regenerateRepeated(
+	ctx context.Context, req ProduceRequest, reused []*Produced, usedLLM int,
+) []*Produced {
+	topic := strParam(req.Params, "topic")
+	if !req.RegenerateRepeated || !req.UsePremiumSpec || req.CacheOnly || topic == "" || len(reused) == 0 {
+		return reused
+	}
+	fresh, ok := p.Selector.(freshSceneSelector)
+	if !ok {
+		return reused
+	}
+	remaining := -1
+	if req.LLMBudget != nil {
+		remaining = max(*req.LLMBudget-usedLLM, 0)
+	}
+	for i, r := range reused {
+		if r.Reuse == nil || r.Reuse.Appearances < RegenerateAppearances {
+			continue
+		}
+		if remaining == 0 {
+			break
+		}
+		word := r.TargetWords[0]
+		if uvm.IsPoolOnlyTargetWord(word) {
+			continue // 在庫しか出さない語は LLM で作り直さない。
+		}
+		tw, ok := fresh.FreshSceneTarget(word, topic, r.Reuse.UsedScenes, r.Reuse.UnknownScenes)
+		if !ok {
+			continue
+		}
+		generated, err := p.generate(ctx, req, []TargetWord{tw})
+		if len(generated) == 0 {
+			log.Printf("produce: 作り直しに失敗、出し直しのまま uid=%s key_word=%s: %v", req.UID, word, err)
+			continue
+		}
+		log.Printf("produce: regenerated_repeated uid=%s key_word=%s appearances=%d shot=%s",
+			req.UID, word, r.Reuse.Appearances, tw.ShotID)
+		reused[i] = generated[0]
+		if remaining > 0 {
+			remaining--
+		}
+	}
+	return reused
+}
+
+// llmCount は LLM で新しく作った本数（キャッシュ・出し直しは数えない）。
+func llmCount(produced []*Produced) int {
+	n := 0
+	for _, p := range produced {
+		if !p.FromCache && p.Reuse == nil {
+			n++
+		}
+	}
+	return n
 }
 
 func (p *Producer) produceBatch(
@@ -286,8 +388,15 @@ func (p *Producer) produceBatch(
 	// （下の CacheOnly の最後の1周）でも、セット内の重複だけは避ける。
 	setTexts := map[string]bool{}
 	used := map[string]bool{}
+	for w := range req.excludeWords {
+		used[w] = true
+	}
 	retries := max(1, req.SelectRetry)
-	for range retries {
+	// 在庫しか出さない語（uvm.IsPoolOnlyTargetWord）を在庫切れで外した周は、
+	// そのぶんを次の周で引き直す。引き直しは poolOnlyExtraRounds 周まで。
+	extra := 0
+	poolOnlyDropped := 0
+	for round := 0; round < retries+extra; round++ {
 		want := n - len(results)
 		if want <= 0 {
 			break
@@ -296,9 +405,10 @@ func (p *Producer) produceBatch(
 		if unseen, ok := p.Selector.(unseenWordSelector); ok && req.UnseenOnly {
 			selectWords = unseen.SelectUnseenTargetWords
 		}
+		// 外す語のぶん多めに引き、重複を除いたあと want 本に切る。
 		selected, err := selectWords(
 			ctx, db, freqRank, req.UID, req.Params,
-			maxVocab, want, usePremiumPrompt, &req.EstimatedVocab, req.TestedVocab,
+			maxVocab, want+len(req.excludeWords)+poolOnlyDropped, usePremiumPrompt, &req.EstimatedVocab, req.TestedVocab,
 		)
 		if req.UnseenOnly && errors.Is(err, ErrNoTargetWords) {
 			break // 帯の未出語が尽きた。埋めるのは ProduceBatch の既出例文。
@@ -309,6 +419,9 @@ func (p *Producer) produceBatch(
 		// 引き直し（CacheOnly）は前の周と別の呼び出しなので、そこだけ重複しうる。
 		fresh := make([]TargetWord, 0, len(selected))
 		for _, tw := range selected {
+			if len(fresh) >= want {
+				break
+			}
 			if used[tw.Word] {
 				continue
 			}
@@ -360,8 +473,14 @@ func (p *Producer) produceBatch(
 			continue
 		}
 
+		missed, dropped := dropPoolOnly(missed)
+		poolOnlyDropped += dropped
 		generated, err := p.generate(ctx, req, missed)
 		results = append(results, generated...)
+		if dropped > 0 && extra < poolOnlyExtraRounds {
+			extra++
+			continue
+		}
 		if len(results) == 0 && err != nil {
 			return nil, err
 		}
@@ -418,7 +537,14 @@ func pickCached(
 	ctx context.Context, bank CachedSentences, tw TargetWord, l lang.Lang, strictTopic bool,
 	skip map[string]bool,
 ) (*Sentence, string, error) {
+	// premium（場面合致）は、語がテーマに合わない組の在庫を使わない。在庫には語を
+	// 無理にテーマへ入れた文がある（เล่นงาน × 買い物 → 財布を擬人化した文）。
+	// LLM で場面つきに作り直させる。free は在庫が無いと生成が増えるので従来どおり。
+	unfit := func(topic string) bool { return tw.Matched && !themefit.Fits(tw.Word, []string{topic}) }
 	if tw.Group == "" {
+		if strictTopic && unfit(tw.Topic) {
+			return nil, tw.Topic, nil
+		}
 		cached, err := bank.Pick(ctx, tw.Word, l, tw.Topic, strictTopic)
 		return cached, tw.Topic, err
 	}
@@ -426,6 +552,9 @@ func pickCached(
 	var sentences []*Sentence
 	var topics []string
 	for _, t := range TopicGroups[tw.Group] {
+		if unfit(t) {
+			continue
+		}
 		cached, err := bank.Pick(ctx, tw.Word, l, t, true)
 		if err != nil {
 			return nil, tw.Topic, err
@@ -450,6 +579,22 @@ func pickCached(
 	return sentences[i], topics[i], nil
 }
 
+// poolOnlyExtraRounds は在庫しか出さない語を外したあとに引き直す周の上限。
+const poolOnlyExtraRounds = 2
+
+// dropPoolOnly は在庫しか出さない語（uvm.IsPoolOnlyTargetWord）を LLM 生成の対象から外す。
+func dropPoolOnly(picks []TargetWord) ([]TargetWord, int) {
+	out := picks[:0:0]
+	for _, tw := range picks {
+		if uvm.IsPoolOnlyTargetWord(tw.Word) {
+			log.Printf("produce: pool_only_skip key_word=%s（在庫切れ・LLM で作らない）", tw.Word)
+			continue
+		}
+		out = append(out, tw)
+	}
+	return out, len(picks) - len(out)
+}
+
 // generate は語ごとに LLM 生成を並列で回す。戻り値は選定順。
 //
 // テーマは語ごと（TargetWord.Topic）。
@@ -460,6 +605,10 @@ func (p *Producer) generate(
 ) ([]*Produced, error) {
 	if len(picks) == 0 {
 		return nil, nil
+	}
+	// 場面の採点は LLM で作る語だけ（在庫から出した語は採点しない）。
+	if sc, ok := p.Selector.(sceneScorer); ok {
+		sc.ScoreScenes(ctx, picks)
 	}
 	produced := make([]*Produced, len(picks))
 	errs := make([]error, len(picks))
@@ -477,6 +626,10 @@ func (p *Producer) generate(
 				// 選定時に場面合致で決めたショットをそのまま使う（L4 で引き直さない）。
 				callParams[sceneMatchedParam] = true
 				callParams[shotIDParam] = pk.ShotID
+				if pk.Medium != "" {
+					// 選定時に決めた媒体（場面を使うかを見て採点したので、引き直さない）。
+					callParams["medium"] = pk.Medium
+				}
 			}
 
 			s, err := p.Service.GenerateSentence(

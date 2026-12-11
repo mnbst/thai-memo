@@ -9,12 +9,15 @@ import '../../l10n/app_localizations.dart';
 import '../providers/analytics_provider.dart';
 import '../providers/remaining_quota_provider.dart';
 import '../providers/settings_provider.dart';
+import '../widgets/vocab_cap_sheet.dart';
 
 /// 語彙テスト。4択でいまの語彙量を測り、estimated_vocab の出発点を決める。
 ///
-/// 出題は1段（4問）ずつサーバーが返す。全員1段目から始め、段を通過すれば
-/// 次の段へ上がり、落ちたらそこで終わる。初心者は1段目で落ちて4問で終わる
-/// （オンボーディングの末尾に置くので、長いと最初の例文に辿り着く前に離脱する）。
+/// 出題は1段（6問）ずつサーバーが返す。全員1段目から始め、通過すれば上の段へ
+/// 進む（正答数によって1〜2段飛ばし、飛んだ先で落ちたら飛ばした段へ戻る。
+/// サーバーの uvm.TestLadderV2）。初心者は1段目で落ちて6問で終わる。
+/// 長いと最初の例文に辿り着く前に離脱するので、「ここで終える」でいつでも
+/// 止められ、それまでに通過した段で測る。
 ///
 /// ヒアリングの申告レベルは渡さない。語彙スコアは測定だけで決める。
 ///
@@ -51,6 +54,9 @@ class _VocabTestScreenState extends ConsumerState<VocabTestScreen> {
   _Phase _phase = _Phase.intro;
   VocabTestStep? _step;
 
+  /// 上限シートを結果画面で一度だけ出す。
+  bool _capSheetScheduled = false;
+
   /// いま出している設問の位置（段の中）。
   int _index = 0;
 
@@ -71,6 +77,16 @@ class _VocabTestScreenState extends ConsumerState<VocabTestScreen> {
 
   Future<void> _start() => _call(() => _api.startVocabTest());
 
+  /// 「ここで終える」。いまの段は採点せず、通過した段までで測ってもらう。
+  bool _quitting = false;
+
+  Future<void> _quit() {
+    if (_phase != _Phase.question) return Future.value();
+    _quitting = true;
+    final stage = _step?.stage;
+    return _call(() => _api.quitVocabTest(stage: stage));
+  }
+
   Future<void> _submit() {
     final answers = List<int>.from(_answers);
     final stage = _step?.stage;
@@ -89,6 +105,13 @@ class _VocabTestScreenState extends ConsumerState<VocabTestScreen> {
     try {
       final step = await request();
       if (!mounted) return;
+      // 1段も通過せずに終えた。測れていないので結果は出さずに閉じる。
+      if (step.done && !step.measured) {
+        _leaveLogged = true;
+        unawaited(_log('quit', value: 0));
+        widget.onFinished?.call(null);
+        return;
+      }
       setState(() {
         _step = step;
         _index = 0;
@@ -96,7 +119,7 @@ class _VocabTestScreenState extends ConsumerState<VocabTestScreen> {
         _phase = step.done ? _Phase.result : _Phase.question;
       });
       if (step.done) {
-        unawaited(_log('complete', value: step.vocab));
+        unawaited(_log(_quitting ? 'quit' : 'complete', value: step.vocab));
       } else {
         unawaited(_log('stage', value: step.stage));
       }
@@ -170,7 +193,20 @@ class _VocabTestScreenState extends ConsumerState<VocabTestScreen> {
         if (didPop) _logLeave();
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(l10n.vocabTestTitle)),
+        appBar: AppBar(
+          title: Text(l10n.vocabTestTitle),
+          // 前の画面へ戻るのではなくテストをやめて閉じるので ✕ にする。
+          // 結果では「閉じる」ボタンと重なり、結果や上限シートを見ずに
+          // 抜けられてしまうので出さない。
+          automaticallyImplyLeading: false,
+          leading: _phase == _Phase.result
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.close),
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                  onPressed: () => Navigator.maybePop(context),
+                ),
+        ),
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -253,19 +289,29 @@ class _VocabTestScreenState extends ConsumerState<VocabTestScreen> {
   ///
   /// 分子を段から作るのは、通信のやり直しで段が再送されても値が戻らない
   /// ようにするため（画面側でカウンタを持つとそこでずれる）。
+  ///
+  /// 段を飛ばしたあと落ちると、飛ばした段へ戻る。そのままだとバーが
+  /// 巻き戻るので、それまでの最大より下げない。
   double _progress(VocabTestStep step) {
     final perStage = step.questions.length;
     if (perStage == 0) return 0;
     final within = (_index + 1) / perStage;
     if (step.totalStages <= 0) return within;
-    return ((step.stage + within) / step.totalStages).clamp(0.0, 1.0);
+    final value = ((step.stage + within) / step.totalStages).clamp(0.0, 1.0);
+    _maxProgress = value > _maxProgress ? value : _maxProgress;
+    return _maxProgress;
   }
+
+  double _maxProgress = 0;
 
   Widget _questionBody(
       L10n l10n, VocabTestStep step, VocabTestQuestion question) {
     final theme = Theme.of(context);
     // 何問目かも通し。段の中の番号だと 1〜6 を何度も繰り返すことになる。
-    final asked = step.stage * step.questions.length + _index + 1;
+    // 段が飛ぶので、サーバーが数えた「これまでに答えた数」を使う。
+    final asked = (step.answered ?? step.stage * step.questions.length) +
+        _index +
+        1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -306,6 +352,13 @@ class _VocabTestScreenState extends ConsumerState<VocabTestScreen> {
           onPressed: () => _answer(-1),
           child: Text(l10n.vocabTestDontKnow),
         ),
+        TextButton(
+          onPressed: _quit,
+          style: TextButton.styleFrom(
+            foregroundColor: theme.colorScheme.onSurfaceVariant,
+          ),
+          child: Text(l10n.vocabTestQuit),
+        ),
       ],
     );
   }
@@ -314,6 +367,20 @@ class _VocabTestScreenState extends ConsumerState<VocabTestScreen> {
     final theme = Theme.of(context);
     final step = _step;
     final vocab = step?.vocab ?? 0;
+
+    // free_capped はサーバーが測定値だけで立てるので、プレミアムには出さない。
+    // free は直後の同期でスコアが100へ下がるため、まとめクイズ後と同じ
+    // 上限シート（テスト版）を結果の上に重ねて、見落とされない形で伝える。
+    if (!_capSheetScheduled &&
+        (step?.freeCapped ?? false) &&
+        !ref.watch(effectivePremiumProvider)) {
+      _capSheetScheduled = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          unawaited(VocabCapSheet.showIfDue(context, testedVocab: vocab));
+        }
+      });
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -334,8 +401,7 @@ class _VocabTestScreenState extends ConsumerState<VocabTestScreen> {
         ),
         const SizedBox(height: 24),
         Text(l10n.vocabTestResultBody, style: theme.textTheme.bodyMedium),
-        // free_capped はサーバーが測定値だけで立てるので、プレミアムには出さない。
-        // free は直後の同期でスコアが100へ下がるため、見落とされない形で伝える。
+        // 上のシートを閉じたあとも、スコアが100に下がることを結果に残す。
         if ((step?.freeCapped ?? false) &&
             !ref.watch(effectivePremiumProvider)) ...[
           const SizedBox(height: 16),

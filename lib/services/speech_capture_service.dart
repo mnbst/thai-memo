@@ -13,6 +13,7 @@
 
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 収録1回ぶんの生の結果。
 class SpeechCaptureResult {
@@ -31,7 +32,8 @@ class SpeechCaptureResult {
   /// 認識が使えなかった理由。実機での切り分け用。
   ///
   /// ok / auth_denied / no_recognizer_for_locale / recognizer_unavailable /
-  /// no_on_device_asset / android_unsupported / not_started。
+  /// no_on_device_asset / language_unsupported（Android：端末内認識がタイ語を
+  /// 扱えない）/ android_unsupported / not_started。
   ///
   /// **シミュレータでは必ず no_on_device_asset になる**（端末内認識のアセットが
   /// 無いため）。実機でも、その端末にタイ語の認識アセットが入っていなければ同じ。
@@ -60,19 +62,41 @@ class SpeechCaptureService {
 
   /// マイク（と音声認識）の使用許可。未許可なら要求ダイアログが出る。
   /// 現在の許可状態を返すだけ。ダイアログは出さない。
+  ///
+  /// iOS では、マイクが許可済みでも音声認識をまだ聞いていなければ false
+  /// （[requestPermission] で聞かせるため）。
   Future<bool> hasPermission() async {
     final granted = await _channel.invokeMethod<bool>('hasPermission');
     return granted ?? false;
   }
 
-  /// 許可ダイアログを出す。許可されたら true。
+  /// 許可ダイアログを出す。マイクが許可されたら true。
   ///
-  /// 音声認識の許可は、その言語の端末内認識が使える端末でだけ聞く
-  /// （[localeId] を渡すのはその判定のため）。
-  Future<bool> requestPermission({String localeId = 'th-TH'}) async {
-    final granted = await _channel
-        .invokeMethod<bool>('requestPermission', {'localeId': localeId});
+  /// iOS では音声認識の許可も続けて聞く（拒否されてもピッチ判定はできるので
+  /// 戻り値には含めない）。
+  Future<bool> requestPermission() async {
+    final granted = await _channel.invokeMethod<bool>('requestPermission');
     return granted ?? false;
+  }
+
+  /// [localeId] の端末内認識がこの端末でどうなっているか（Android 13 以上）。
+  ///
+  /// installed／pending（ダウンロード中）／downloadable（入れれば使える）／
+  /// unsupported（この端末では使えない）／unknown（調べられなかった）。
+  Future<String> recognitionSupport({String localeId = 'th-TH'}) async {
+    final status = await _channel
+        .invokeMethod<String>('recognitionSupport', {'localeId': localeId});
+    return status ?? 'unknown';
+  }
+
+  /// [localeId] の端末内認識の言語データを OS にダウンロードしてもらう。
+  ///
+  /// started／success／scheduled（あとで落とす）／requested（頼んだが結果は
+  /// 分からない。Android 13）／failed。
+  Future<String> downloadRecognitionModel({String localeId = 'th-TH'}) async {
+    final status = await _channel.invokeMethod<String>(
+        'downloadRecognitionModel', {'localeId': localeId});
+    return status ?? 'failed';
   }
 
   /// 収録を開始する。
@@ -102,3 +126,7 @@ class SpeechCaptureService {
   /// 収録を破棄する。
   Future<void> cancel() => _channel.invokeMethod<void>('cancel');
 }
+
+/// 案内のボタンから使う。モックで差し替えられるようにプロバイダにする。
+final speechCaptureServiceProvider =
+    Provider<SpeechCaptureService>((ref) => SpeechCaptureService());

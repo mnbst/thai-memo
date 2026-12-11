@@ -18,6 +18,7 @@ import (
 	"github.com/mnbst/thai-memo/functions/go/internal/dailysentence"
 	"github.com/mnbst/thai-memo/functions/go/internal/fbapp"
 	"github.com/mnbst/thai-memo/functions/go/internal/lang"
+	"github.com/mnbst/thai-memo/functions/go/internal/llm"
 	"github.com/mnbst/thai-memo/functions/go/internal/premium"
 	"github.com/mnbst/thai-memo/functions/go/internal/sentence"
 	"github.com/mnbst/thai-memo/functions/go/internal/uvm"
@@ -213,6 +214,35 @@ type pickedSet struct {
 	Lang lang.Lang
 }
 
+// pinnedTopicFallback は premium の生成に失敗したとき、本人が選んだテーマの
+// 在庫（コーパス・プール）だけで n 本まで埋める。LLM は呼ばない。
+// UsePremiumSpec にするのは、在庫をテーマで絞って引く（strictTopic）経路を通すため。
+// 1本も無ければ nil（配信しない）。
+func (d *deliverer) pinnedTopicFallback(
+	ctx context.Context, uid string, userData map[string]any, params map[string]any,
+	l lang.Lang, n int,
+) *pickedSet {
+	produced, err := d.Producer.ProduceBatch(ctx, d.DB, d.FreqRank, sentence.ProduceRequest{
+		UID:            uid,
+		Params:         params,
+		UsePremiumSpec: true,
+		EstimatedVocab: intValue(userData["estimated_vocab"]),
+		TestedVocab:    intValue(userData["vocab_test_vocab"]),
+		CacheOnly:      true,
+		SelectRetry:    dailysentence.MaxTargetWordRetry * n,
+		Lang:           l,
+		UnseenOnly:     sentence.UsesUnseenOnly(userData),
+	}, n)
+	if err != nil {
+		log.Printf("daily_sentence: pinned topic fallback failed for %s: %v", uid, err)
+		return nil
+	}
+	if len(produced) == 0 {
+		return nil
+	}
+	return &pickedSet{Produced: produced, UsePremiumSpec: true, Lang: l}
+}
+
 // buildSentences は配信する例文を n 本作る。
 //
 // 生成コアは通常生成と共通の Producer.ProduceBatch（単語選定1回・生成は語ごとに並列）。
@@ -239,8 +269,12 @@ func (d *deliverer) buildSentences(
 		params := map[string]any{}
 		// 本人が選んだテーマ > ヒアリングの用途 > key_word 起点の自動選出。
 		preferred, _ := userData["preferred_topic"].(string)
+		userPinnedTopic := preferred != ""
+		// あいさつの生成を止めたユーザーはヒアリングから補うので、選んだテーマとして扱わない。
+		pinnedUsable := userPinnedTopic
 		if sentence.GreetingGenerationStopped(userData, preferred) {
 			preferred = ""
+			pinnedUsable = false
 		}
 		if preferred == "" {
 			preferred = sentence.ResolveInterviewTopic(userData, d.intn)
@@ -260,11 +294,20 @@ func (d *deliverer) buildSentences(
 			// LLM 生成分を1回判定し、不合格の文はセットから外す。
 			QualityCheck: deliveryQualityCheck(),
 			UnseenOnly:   sentence.UsesUnseenOnly(userData),
+			// 本人が選んだテーマ（preferred_topic）のときだけ、同じ文が続いたら
+			// 別の場面で作り直す。ヒアリングから補ったテーマは対象にしない。
+			RegenerateRepeated: userPinnedTopic,
+			LLMBudget:          premiumLLMBudget(userData, true),
 		}, n)
 		if err != nil {
 			log.Printf("daily_sentence: premium generation failed for %s: %v", uid, err)
 		} else if len(produced) > 0 {
 			return &pickedSet{Produced: produced, UsePremiumSpec: true, Lang: l}
+		}
+		// 本人がテーマを選んでいるときは、下の free の在庫（テーマを見ない）へ
+		// 落とさず、そのテーマの在庫だけで埋める。無ければその日は配信しない。
+		if pinnedUsable {
+			return d.pinnedTopicFallback(ctx, uid, userData, params, l, n)
 		}
 	}
 
@@ -539,6 +582,9 @@ func rollbackUpdate(
 func (d *deliverer) deliverOne(
 	ctx context.Context, uid string, userData map[string]any, now time.Time,
 ) string {
+	// 場面の採点・品質判定（Gemini Decisions）の費用は、このユーザーの分をまとめて1行で出す。
+	ctx, decisions := llm.WithDecisionsTally(ctx)
+	defer decisions.Log()
 	userRef := d.DB.Collection("users").Doc(uid)
 
 	// 候補列挙後に購入検証が完了することがあるため、元のtierに関係なく生成直前に
@@ -595,6 +641,8 @@ func (d *deliverer) deliverOne(
 			FromCache:      produced.FromCache,
 			TrackViewed:    sentence.SupportsViewTracking(userData),
 			Quality:        produced.Quality,
+			// 出し直しは元の登場回数 +1、それ以外は 1。
+			AppearanceCount: produced.AppearanceCount(),
 		})
 		data["daily"] = true
 		data["daily_date"] = localDate
@@ -843,6 +891,7 @@ func (d *deliverer) purgeUnreadDeliveredSets(
 
 	bw := d.DB.BulkWriter(ctx)
 	marked := 0
+	purged := map[string]bool{}
 	for _, doc := range docs {
 		if isSentenceDeleted(doc.Data) || !stale[deliveredSetID(doc.ID, doc.Data)] {
 			continue
@@ -856,6 +905,7 @@ func (d *deliverer) purgeUnreadDeliveredSets(
 			log.Printf("daily_sentence: 未読セットの削除印に失敗 %s: %v", userRef.ID, err)
 			continue
 		}
+		purged[doc.ID] = true
 		marked++
 	}
 	removed := 0
@@ -867,8 +917,9 @@ func (d *deliverer) purgeUnreadDeliveredSets(
 		removed++
 	}
 	bw.End()
-	log.Printf("daily_sentence: purged unread sets uid=%s sets=%d marked=%d removed=%d",
-		userRef.ID, len(stale), marked, removed)
+	unexposed := unexposePurgedKeyWords(ctx, d.DB, userRef, purgedKeyWords(docs, purged), purged)
+	log.Printf("daily_sentence: purged unread sets uid=%s sets=%d marked=%d removed=%d unexposed=%d",
+		userRef.ID, len(stale), marked, removed, unexposed)
 }
 
 // expiredPurgedDocIDs は洗い替えで削除印を付けてから猶予を過ぎた doc。
