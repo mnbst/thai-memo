@@ -153,8 +153,12 @@ func main() {
 		svc.Shots = b
 		picker = &sentence.TargetWordSelector{Scenes: b}
 		if *sceneMatch == "fit" {
-			picker.Fit = &themeshots.FitScorer{Asker: &quality.Gemini{APIKey: key}}
+			// 本番（newProducer）と同じく、場面・BL の雰囲気回の作品・解説文の例文を同じ採点器で選ぶ。
+			asker := &quality.Gemini{APIKey: key}
+			picker.Fit = &themeshots.FitScorer{Asker: asker}
 			picker.FitMin = *fitMin
+			b.Fit = asker
+			drama.Fit, drama.Ranker = asker, store
 		}
 	}
 
