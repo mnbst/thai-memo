@@ -95,6 +95,14 @@ func runCodex(ctx context.Context, project string, args []string) error {
 		}
 		switch j.Verdict {
 		case poolreview.VerdictOK:
+			// 学習語が複合語の一部にしか無い文は、確認クイズを作れないので外す。
+			if c.Sentence.KeyWord != "" && !poolreview.KeyWordBlankable(c.Sentence) {
+				log.Printf("学習語が1語でない %s: key_word=%s", c.ID, c.Sentence.KeyWord)
+				nNG++
+				e.Remove[c.Sentence.ThaiText] = true
+				marks = append(marks, mark{id: c.ID, orig: c.Sentence, j: j, status: poolreview.StatusRejected})
+				continue
+			}
 			nOK++
 			marks = append(marks, mark{id: c.ID, orig: c.Sentence, j: j, status: poolreview.StatusApproved})
 		case poolreview.VerdictNG:
