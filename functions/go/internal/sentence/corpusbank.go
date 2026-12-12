@@ -78,14 +78,7 @@ func (b *CorpusBank) Load(ctx context.Context, l lang.Lang) (map[string][]Senten
 			log.Printf("corpus bank: %s missing for lang=%s", name, l)
 			continue
 		}
-		skipped := 0
-		for _, s := range sentences {
-			if !quizBlankable(s) {
-				skipped++
-				continue
-			}
-			index[s.KeyWord] = append(index[s.KeyWord], s)
-		}
+		skipped := addToIndex(index, sentences)
 		log.Printf("corpus bank loaded: object=%s lang=%s sentences=%d words=%d skipped_unblankable=%d",
 			name, l, len(sentences), len(index), skipped)
 	}
@@ -95,6 +88,18 @@ func (b *CorpusBank) Load(ctx context.Context, l lang.Lang) (map[string][]Senten
 	}
 	b.index[l] = index
 	return index, nil
+}
+
+// addToIndex は例文を key_word で索引に足し、確認クイズを作れずに外した件数を返す。
+func addToIndex(index map[string][]Sentence, sentences []Sentence) (skipped int) {
+	for _, s := range sentences {
+		if !quizBlankable(s) {
+			skipped++
+			continue
+		}
+		index[s.KeyWord] = append(index[s.KeyWord], s)
+	}
+	return skipped
 }
 
 // quizBlankable は key_word が word_breakdown の語として本文にあるか
