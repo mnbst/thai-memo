@@ -48,6 +48,18 @@ func resolveBlankTarget(sentence QuizSentenceSeed) (blankTarget, bool) {
 	}, true
 }
 
+// CanBlankKeyWord は key_word を本文の語として空欄にできるか（確認クイズを
+// 作れるか）を返す。words は word_breakdown の語（出現順）。
+//
+// key_word が複合語の一部にしか無い文（พูด に対して word_breakdown が
+// พูดคุย）は false。そういう文を配ると確認クイズが必ず失敗する。
+func CanBlankKeyWord(thaiText, keyWord string, words []string) bool {
+	_, ok := resolveBlankTarget(QuizSentenceSeed{
+		ThaiText: thaiText, KeyWord: keyWord, Words: words,
+	})
+	return ok
+}
+
 // repeatMark はタイ語の繰り返し記号 ๆ。
 const repeatMark = "ๆ"
 

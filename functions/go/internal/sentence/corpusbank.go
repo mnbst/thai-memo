@@ -12,6 +12,7 @@ import (
 	"cloud.google.com/go/storage"
 
 	"github.com/mnbst/thai-memo/functions/go/internal/lang"
+	"github.com/mnbst/thai-memo/functions/go/internal/quizgen"
 	"github.com/mnbst/thai-memo/functions/go/internal/thainlp"
 )
 
@@ -77,11 +78,16 @@ func (b *CorpusBank) Load(ctx context.Context, l lang.Lang) (map[string][]Senten
 			log.Printf("corpus bank: %s missing for lang=%s", name, l)
 			continue
 		}
+		skipped := 0
 		for _, s := range sentences {
+			if !quizBlankable(s) {
+				skipped++
+				continue
+			}
 			index[s.KeyWord] = append(index[s.KeyWord], s)
 		}
-		log.Printf("corpus bank loaded: object=%s lang=%s sentences=%d words=%d",
-			name, l, len(sentences), len(index))
+		log.Printf("corpus bank loaded: object=%s lang=%s sentences=%d words=%d skipped_unblankable=%d",
+			name, l, len(sentences), len(index), skipped)
 	}
 
 	if b.index == nil {
@@ -89,6 +95,17 @@ func (b *CorpusBank) Load(ctx context.Context, l lang.Lang) (map[string][]Senten
 	}
 	b.index[l] = index
 	return index, nil
+}
+
+// quizBlankable は key_word が word_breakdown の語として本文にあるか
+// （確認クイズを作れるか）を返す。key_word が複合語の一部にしか無い文
+// （พูด に対して พูดคุย）を配ると、その文の確認クイズが必ず失敗する。
+func quizBlankable(s Sentence) bool {
+	words := make([]string, 0, len(s.WordBreakdown))
+	for _, w := range s.WordBreakdown {
+		words = append(words, w.Word)
+	}
+	return quizgen.CanBlankKeyWord(s.ThaiText, s.KeyWord, words)
 }
 
 // Pick は target_word の例文を1件返す。無ければ nil（LLM 生成へ落ちる）。
