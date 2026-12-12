@@ -18,6 +18,7 @@ import (
 	"cloud.google.com/go/storage"
 
 	"github.com/mnbst/thai-memo/functions/go/internal/lang"
+	"github.com/mnbst/thai-memo/functions/go/internal/quizgen"
 	"github.com/mnbst/thai-memo/functions/go/internal/sentence"
 )
 
@@ -100,7 +101,7 @@ func PoolLabels(tier string, l lang.Lang) lang.Lang {
 }
 
 // CheckFixed は手で直した文がプールの1件として崩れていないかを見る。
-// 語の分解をつなげると本文になること、key_word が本文にあること。
+// 語の分解をつなげると本文になること、key_word が分解の1語として本文にあること。
 func CheckFixed(s sentence.Sentence) error {
 	if s.ThaiText == "" || s.Pronunciation == "" || s.JapaneseTranslation == "" {
 		return errors.New("thai_text・pronunciation・訳のどれかが空")
@@ -112,10 +113,24 @@ func CheckFixed(s sentence.Sentence) error {
 	if sentence.StripSpaces(b.String()) != sentence.StripSpaces(s.ThaiText) {
 		return fmt.Errorf("word_breakdown をつなげても thai_text にならない: %q", b.String())
 	}
-	if s.KeyWord != "" && !strings.Contains(s.ThaiText, s.KeyWord) {
-		return fmt.Errorf("key_word %q が thai_text にない", s.KeyWord)
+	if s.KeyWord != "" && !KeyWordBlankable(s) {
+		return fmt.Errorf("key_word %q が word_breakdown の1語として無い（複合語の一部だけ）", s.KeyWord)
 	}
 	return nil
+}
+
+// KeyWordBlankable は key_word が word_breakdown の1語として本文にあるか
+// （確認クイズで空欄にできるか）を返す。
+//
+// 本文に文字列として含まれるだけでは足りない。直しで หยุด を หยุดพัก に、
+// รัก を ตกหลุมรัก にまとめた文がこの検査を通ってプールに入り、確認クイズが
+// 作れず利用者がその例文から進めなくなった（2026-12）。
+func KeyWordBlankable(s sentence.Sentence) bool {
+	words := make([]string, 0, len(s.WordBreakdown))
+	for _, w := range s.WordBreakdown {
+		words = append(words, w.Word)
+	}
+	return quizgen.CanBlankKeyWord(s.ThaiText, s.KeyWord, words)
 }
 
 // AppendPool は本番プール name へ incoming を足して書き戻す。足した本数を返す。
