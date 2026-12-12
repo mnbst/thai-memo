@@ -272,24 +272,38 @@ func generateLearningQuiz(ctx context.Context, req *callable.Request) (any, erro
 	_ = req.Bind(&in)
 	l := lang.Resolve(in.Lang)
 
-	source, ok := buildLearningQuizSourceForClient(
-		in.Sentence,
-		supportsQuizFormat(in.SupportedQuizFormats, quizgen.FormatMeaningChoice),
-		// 択を減らした意味当てを読めるのは、綴り4択に対応したビルド以降。
-		// 能力宣言をそのまま版の代わりに使う（版番号で分岐すると、
-		// 宣言と版の二重管理になる）。
-		supportsQuizFormat(in.SupportedQuizFormats, quizgen.FormatSpellingChoice),
-		func() []uvm.TestItem {
-			// 例文が短くて選択肢が埋まらないときだけ読む（インスタンス内で使い回す）。
-			items, err := vocabTestItems(ctx, l)
-			if err != nil {
-				log.Printf("meaning_choice_topup_unavailable error=%v", err)
-				return nil
-			}
-			return items
-		},
-	)
-	if !ok || !quizgen.IsSeedReady(source.Seed) {
+	build := func(payload map[string]any) (quizSeedSource, bool) {
+		source, ok := buildLearningQuizSourceForClient(
+			payload,
+			supportsQuizFormat(in.SupportedQuizFormats, quizgen.FormatMeaningChoice),
+			// 択を減らした意味当てを読めるのは、綴り4択に対応したビルド以降。
+			// 能力宣言をそのまま版の代わりに使う（版番号で分岐すると、
+			// 宣言と版の二重管理になる）。
+			supportsQuizFormat(in.SupportedQuizFormats, quizgen.FormatSpellingChoice),
+			func() []uvm.TestItem {
+				// 例文が短くて選択肢が埋まらないときだけ読む（インスタンス内で使い回す）。
+				items, err := vocabTestItems(ctx, l)
+				if err != nil {
+					log.Printf("meaning_choice_topup_unavailable error=%v", err)
+					return nil
+				}
+				return items
+			},
+		)
+		return source, ok && quizgen.IsSeedReady(source.Seed)
+	}
+	source, ok := build(in.Sentence)
+	if !ok {
+		// key_word が複合語の一部にしか無い例文（พูด に対して分解が พูดคุย）は、
+		// 端末に届いた後は中身が変わらないので、400 を返すとその例文から
+		// 先へ進めなくなる。分解にある、key_word を含む語で出題する。
+		if rescued, word, found := rescueUnblankableKeyWord(in.Sentence); found {
+			source, ok = build(rescued)
+			log.Printf("learning_quiz_keyword_rescued uid=%s sentence_id=%v key_word=%v to=%s ok=%v",
+				uid, in.Sentence["sentence_id"], in.Sentence["key_word"], word, ok)
+		}
+	}
+	if !ok {
 		return nil, callable.Errorf(callable.InvalidArgument,
 			"クイズに使える例文データがありません")
 	}

@@ -11,6 +11,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/mnbst/thai-memo/functions/go/internal/lang"
+	"github.com/mnbst/thai-memo/functions/go/internal/quizgen"
 	"github.com/mnbst/thai-memo/functions/go/internal/thainlp"
 	"github.com/mnbst/thai-memo/functions/go/internal/wordgap"
 )
@@ -325,11 +326,34 @@ func GenerateSingle(ctx context.Context, gen Generator, req Request) (*Sentence,
 			continue
 		}
 		alignTargetSpelling(s, req.TargetWords)
+
+		// 最後の確認: 確認クイズは先頭のターゲット語（アプリの key_word）を
+		// 空欄にして作る。後処理（分かち書きの詰め・欠落補完）で語の切れ目が
+		// 変わり、複合語の一部にしか残らなかった文は、配ると確認クイズが
+		// 作れず利用者がその例文から進めなくなる。作り直し、直らなければ落とす。
+		if kw := firstTarget(req.TargetWords); kw != "" &&
+			!quizgen.CanBlankKeyWord(s.ThaiText, kw, s.BreakdownWords()) {
+			log.Printf("key word not blankable (attempt %d): key_word=%s text=%s",
+				attempt+1, kw, s.ThaiText)
+			missing = []string{kw}
+			currentPrompt = BuildRetryPrompt(req.Prompt, missing)
+			continue
+		}
 		return s, nil
 	}
 
 	return nil, fmt.Errorf("LLM_API_ERROR: target words missing after retries: %s",
 		strings.Join(missing, ", "))
+}
+
+// firstTarget は空でない最初のターゲット語を返す。
+func firstTarget(targets []string) string {
+	for _, t := range targets {
+		if t = strings.TrimSpace(t); t != "" {
+			return t
+		}
+	}
+	return ""
 }
 
 // alignTargetSpelling は ๆ の前の空白だけが違う語を、単語リストの表記
