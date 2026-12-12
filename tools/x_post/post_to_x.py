@@ -60,6 +60,15 @@ LINK_REPLY_FEATURE = (
         "単語ごとの意味と発音つきで、ほかの例文もアプリで読めます👇",
     ],
 )
+# 語の使い方（kind=nuance）。クイズは答え（<out>/reply.txt）の下にリンクを付ける。
+# 答えの無い✕○の文は、この文から選ぶ。
+LINK_REPLY_NUANCE = (
+    "x_reply_nuance",
+    [
+        "こういう使い分けは、単語ごとの意味つきの例文で身につきます👇",
+        "単語の意味と発音つきの例文が、毎日アプリに届きます👇",
+    ],
+)
 
 
 def credentials() -> dict[str, str]:
@@ -236,13 +245,20 @@ def _key_word(sentence: dict) -> dict | None:
     return None
 
 
-def link_reply(key: str, sentence: dict) -> tuple[str, str]:
+def link_reply(
+    key: str, sentence: dict, nuance: bool = False, answer: str = ""
+) -> tuple[str, str]:
     """リンクのリプライの本文と計測名。例文のキーで決める（再実行しても同じになる）。
 
     型は投稿ごとに交互にし、同じ型の中でも文を替える（同じ文の繰り返しは
-    機械的な重複と見なされうる）。
+    機械的な重複と見なされうる）。語の使い方は、クイズなら答え、それ以外は
+    LINK_REPLY_NUANCE の文にリンクを付ける。
     """
     digest = int(hashlib.sha256(key.encode()).hexdigest(), 16)
+    if nuance:
+        campaign, texts = LINK_REPLY_NUANCE
+        text = answer or texts[digest % len(texts)]
+        return f"{text}\n{LINK_REPLY_URL}{campaign}", campaign
     word = _key_word(sentence)
     campaign, texts = (
         LINK_REPLY_WORD if word and digest % 2 == 0 else LINK_REPLY_FEATURE
@@ -367,7 +383,17 @@ def main() -> int:
     out = Path(args.out)
     text = (out / "text.txt").read_text(encoding="utf-8")
     key = (out / "key.txt").read_text(encoding="utf-8").strip()
-    reply_text, reply_campaign = link_reply(key, _read_json(out / "sentence.json", {}))
+    theme_file = out / "theme.txt"
+    answer_file = out / "reply.txt"
+    reply_text, reply_campaign = link_reply(
+        key,
+        _read_json(out / "sentence.json", {}),
+        nuance=theme_file.exists()
+        and theme_file.read_text(encoding="utf-8").strip() == "語の使い方",
+        answer=answer_file.read_text(encoding="utf-8").strip()
+        if answer_file.exists()
+        else "",
+    )
 
     if args.dry_run:
         media = [p.name for p in sorted(out.glob("image_*.png"))[:IMAGE_LIMIT]]

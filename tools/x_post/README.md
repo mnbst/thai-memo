@@ -26,7 +26,7 @@ prod の1日の枠:
 | 10:00 | Tips（下記「Tips・ガイド」） |
 | 12:00 | 例文 |
 | 15:00 | ガイド（ガイド画面の1欄の画像付き） |
-| 17:00 | 例文 |
+| 17:00 | 語の使い方（2026-12-13 から。それまでは例文） |
 | ~~20:00~~ | 機能紹介（2026-12-12 から停止） |
 
 Scheduler は枠の名前（`slot`: 0700 / 1200 / 1700）をワークフローに渡す。
@@ -104,7 +104,7 @@ X の読み取りは PPU のクレジットを消費する。クレジットが�
 
 ## Tips・ガイド
 
-ワークフローの `kind` が `tip` / `guide` / `feature` の枠は、例文の代わりに `study_posts.json` の
+ワークフローの `kind` が `tip` / `guide` / `feature` / `nuance` の枠は、例文の代わりに `study_posts.json` の
 投稿文を出す（`pick_study_post.py`）。投稿文はアプリの Tips（ローディング画面）と
 ガイド（タイ文字・発音・語順・声調）から書き起こした完成文で、その場で生成はしない
 （タイ語の誤りを避けるため）。足す・直すときはこのファイルを編集する。
@@ -139,6 +139,11 @@ X の読み取りは PPU のクレジットを消費する。クレジットが�
     --dart-define=CAPTIONS=tools/x_post/feature_captions.json --dart-define=OUT=build/x_post_feature
   cp build/x_post_feature/iphone/ja/*.png tools/x_post/feature_images/
   ```
+- 語の使い方（`nuance`）は、辞書の訳のまま使うと誤用になる語（`functions/go/internal/wordnuance` の表など）を
+  1語1本で見せる文。型は「✕○の対比」「クイズ」「言いがちな誤用」の3つを回す。タイ語にはすべて読みを付け、
+  文は「タイ語／読み／＝訳」の3行にする。クイズの答えは `reply` に持ち、自分へのリプライに
+  アプリへのリンク（`app?c=x_reply_nuance`）と一緒に付ける。`reply` の無い文は `LINK_REPLY_NUANCE` の文にリンクを付ける。
+  Tips と違ってアプリ・TikTok には出さない（文言を揃える決まりの外）。
 - 本文の長さ（X の 280）と書式は
   `python tools/x_post/pick_study_post.py --check` で確かめられる。
 

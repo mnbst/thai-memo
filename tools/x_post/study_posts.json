@@ -1564,5 +1564,58 @@
     "kind": "tip",
     "text": "「じゃあ〜にしよう」は文末に แล้วกัน lɛ́ɛw kan👍\n\nเอาอันนี้แล้วกัน ao an-níi lɛ́ɛw kan＝じゃあ、これにしよう\nไปแล้วกัน pai lɛ́ɛw kan＝（迷ったけど）行くことにするよ\n\n迷ったり話し合ったりした末に、決めるときの一言です。",
     "text_en": "\"OK, let's go with...\" is แล้วกัน lɛ́ɛw kan at the end👍\n\nเอาอันนี้แล้วกัน ao an-níi lɛ́ɛw kan＝OK, I'll take this one\nไปแล้วกัน pai lɛ́ɛw kan＝(after thinking it over) I'll go\n\nUse it when you settle on something after hesitating or talking it over."
+  },
+  {
+    "id": "nuance_sabaai_dii",
+    "kind": "nuance",
+    "text": "「この部屋、快適！」を สบายดี sabaai dii で言うと変👇\n\n✕ ห้องนี้สบายดี\nhɔ̂ng níi sabaai dii\n○ ห้องนี้สบายมาก\nhɔ̂ng níi sabaai mâak\n＝この部屋、すごく快適\n\nสบายดี sabaai dii は人の「元気」専用。\n部屋や物の心地よさは สบาย sabaai で言う。"
+  },
+  {
+    "id": "nuance_jai_yen",
+    "kind": "nuance",
+    "text": "本番前で緊張してる友達に言うなら、どっち？👇\n\nA ใจเย็นๆ\njai yen yen\nB ไม่ต้องตื่นเต้น\nmâi tɔ̂ng tʉ̀ʉn-tên\n\n答えはリプで💬",
+    "reply": "答えは B\nไม่ต้องตื่นเต้น\nmâi tɔ̂ng tʉ̀ʉn-tên\n＝緊張しなくていいよ\n\nใจเย็น jai yen は焦り・怒りを鎮める「落ち着いて」。緊張している人には使わない。"
+  },
+  {
+    "id": "nuance_yuu_laew",
+    "kind": "nuance",
+    "text": "「もう予約してあるよ」を อยู่แล้ว yùu lɛ́ɛw で言いがち👇\n\n✕ จองอยู่แล้ว\njɔɔng yùu lɛ́ɛw\n○ จองไว้แล้ว\njɔɔng wái lɛ́ɛw\n＝もう予約してあるよ\n\nอยู่แล้ว yùu lɛ́ɛw は「言われなくても・もともと」。\nรู้อยู่แล้ว\nrúu yùu lɛ́ɛw\n＝そんなの知ってるよ"
+  },
+  {
+    "id": "nuance_duai_kan",
+    "kind": "nuance",
+    "text": "友達を誘うとき、ด้วยคน dûai khon だと変👇\n\n✕ ไปด้วยคนไหม\npai dûai khon mǎi\n○ ไปด้วยกันไหม\npai dûai kan mǎi\n＝一緒に行かない？\n\nด้วยคน dûai khon は「私も混ぜて」と自分を入れてもらう言い方。\nขอไปด้วยคน\nkhɔ̌ɔ pai dûai khon\n＝私も一緒に行かせて"
+  },
+  {
+    "id": "nuance_naa_ja_pen",
+    "kind": "nuance",
+    "text": "「明日は雨が降りそう」はどっち？👇\n\nA พรุ่งนี้น่าจะฝนตก\nphrûng-níi nâa jà fǒn tòk\nB พรุ่งนี้น่าจะเป็นฝนตก\nphrûng-níi nâa jà pen fǒn tòk\n\n答えはリプで💬",
+    "reply": "答えは A\nพรุ่งนี้น่าจะฝนตก\nphrûng-níi nâa jà fǒn tòk\n＝明日は雨が降りそう\n\nこれから起きることは น่าจะ nâa jà だけ。\nน่าจะเป็น nâa jà pen は手がかりから正体を推すとき。\nเสียงนี้น่าจะเป็นแมว\nsǐang níi nâa jà pen mɛɛw\n＝この音、たぶん猫だ"
+  },
+  {
+    "id": "nuance_dichan",
+    "kind": "nuance",
+    "text": "教科書の ดิฉัน dì-chǎn、恋人に使いがち👇\n\n✕ ดิฉันคิดถึงเธอ\ndì-chǎn khít-thʉ̌ng thəə\n○ ฉันคิดถึงเธอ\nchǎn khít-thʉ̌ng thəə\n＝会いたいよ\n\nดิฉัน dì-chǎn は女性が仕事・接客・初対面で使う「わたくし」。\n恋人や友達には ฉัน chǎn や自分の名前で。"
+  },
+  {
+    "id": "nuance_hae",
+    "kind": "nuance",
+    "text": "แฮะ hɛ́ は、ふと気づいたときの「〜だなあ」👇\n\n○ อร่อยดีแฮะ\nà-ròi dii hɛ́\n＝（意外と）おいしいなあ\n\n✕ 予定の説明や報告には付けない\n✕ ครับ khráp・ค่ะ khâ の丁寧な文にも付けない"
+  },
+  {
+    "id": "nuance_long_eei",
+    "kind": "nuance",
+    "text": "「旅行の最後はバンコクで締めくくる予定」はどっち？👇\n\nA ทริปนี้จะปิดท้ายที่กรุงเทพฯ\nthríp níi jà pìt-tháai thîi krung-thêep\nB ทริปนี้จะลงเอยที่กรุงเทพฯ\nthríp níi jà long-əəi thîi krung-thêep\n\n答えはリプで💬",
+    "reply": "答えは A\nปิดท้าย pìt-tháai＝（予定として）締めくくる\n\nลงเอย long-əəi は成り行きの末に「結局〜に落ち着く」。自分で決めた予定には使わない。\nสุดท้ายก็ลงเอยที่ร้านเดิม\nsùt-tháai kɔ̂ɔ long-əəi thîi ráan dəəm\n＝結局いつもの店に落ち着いた"
+  },
+  {
+    "id": "nuance_mo",
+    "kind": "nuance",
+    "text": "「座って休むのにぴったり」を เหมาะกับ mɔ̀ kàp で言いがち👇\n\n✕ เหมาะกับนั่งพัก\nmɔ̀ kàp nâng phák\n○ เหมาะที่จะนั่งพัก\nmɔ̀ thîi jà nâng phák\n＝座って休むのにぴったり\n\nเหมาะกับ mɔ̀ kàp の後ろは名詞。\nเหมาะกับหน้าร้อน\nmɔ̀ kàp nâa rɔ́ɔn\n＝夏にぴったり"
+  },
+  {
+    "id": "nuance_truat_duu",
+    "kind": "nuance",
+    "text": "「彼の気持ちを確かめたい」を ตรวจดู trùat duu で言いがち👇\n\n✕ อยากตรวจดูใจเขา\nyàak trùat duu jai khǎw\n○ อยากรู้ใจเขา\nyàak rúu jai khǎw\n＝彼の気持ちが知りたい\n\nตรวจดู trùat duu は書類や機械を点検する語。\nตรวจดูเอกสารอีกที\ntrùat duu èek-kà-sǎan ìik thii\n＝書類をもう一度確認して"
   }
 ]
