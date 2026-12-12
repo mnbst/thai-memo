@@ -201,12 +201,41 @@ DEFAULT_HOOK = {
 }
 
 
-def body_lines(sentence: dict) -> list[str]:
-    """書き出しのあとに並ぶ本文（タイ語・読み・訳）。"""
+# 日本語の X の書き出しの型（2026-12-13 から）。同じ見た目が続くと読み飛ばされるので回す。
+#   scene   使う場面から入る（それまでの型。「〜時のひとこと」）
+#   hidden  意味を問いかけて、訳は本文に書かず自分へのリプライに回す
+# 型は履歴の hook_type に残し、型ごとに表示回数を比べる。型の無い過去の投稿は scene。
+# 直訳の型も試したが、単語分解は語全体の意味しか持たず（ใจเย็น＝落ち着いた）部品の直訳が
+# 作れないため、崩れた直訳や誤り（หาง を「尻」）が出た（2026-12-13）。入れていない。
+HOOK_TYPES = ("scene", "hidden")
+# hidden の本文で訳の代わりに置く行。
+HIDDEN_LINE = "意味はリプで💬"
+
+
+def body_lines(sentence: dict, hidden: bool = False) -> list[str]:
+    """書き出しのあとに並ぶ本文（タイ語・読み・訳）。hidden は訳をリプライに回す。"""
     body = [sentence["thai_text"]]
     if sentence.get("pronunciation"):
         body.append(sentence["pronunciation"])
-    return body + ["", sentence["japanese_translation"]]
+    return body + ["", HIDDEN_LINE if hidden else sentence["japanese_translation"]]
+
+
+def hidden_reply(sentence: dict) -> str:
+    """hidden の型で、自分へのリプライに書く答え（訳）。下にリンクが付く。"""
+    return f"＝{sentence['japanese_translation']}"
+
+
+def choose_hook_type(history: list[dict], key: str) -> str:
+    """直近の例文の投稿で一番少ない型。並んだら例文のキーで決める（再実行で変わらない）。"""
+    recent = [h for h in history if h.get("theme") in THEMES][-len(HOOK_TYPES) * 4:]
+    counts = {t: 0 for t in HOOK_TYPES}
+    for h in recent:
+        if h.get("hook_type", "scene") in counts:
+            counts[h.get("hook_type", "scene")] += 1
+    fewest = min(counts.values())
+    ties = [t for t in HOOK_TYPES if counts[t] == fewest]
+    digest = int(hashlib.sha256(key.encode()).hexdigest(), 16)
+    return ties[digest % len(ties)]
 
 
 def hook_point(lang: str) -> str:
@@ -215,14 +244,18 @@ def hook_point(lang: str) -> str:
 
 
 def build_text(
-    sentence: dict, hook: str = "", theme: str = "", lang: str = "ja"
+    sentence: dict,
+    hook: str = "",
+    theme: str = "",
+    lang: str = "ja",
+    hidden: bool = False,
 ) -> str:
     """投稿本文。「書き出し👇 → タイ語・読み → 訳」の順に揃える。
 
     書き出しが空か、入れると280字を超えるときはテーマの決まり文句に替える。
     ハッシュタグは付けない（2026-11 から。表示はおすすめ欄が中心で効きが薄い）。
     """
-    body = body_lines(sentence)
+    body = body_lines(sentence, hidden)
     point = hook_point(lang)
     for h in (hook, FALLBACK_HOOKS[lang].get(theme, DEFAULT_HOOK[lang])):
         if not h:
@@ -297,6 +330,18 @@ Rules:
 Output JSON: {{"hook": "the hook"}}.""",
 }
 
+# 型ごとに HOOK_PROMPT["ja"] の「決まり」の前に足す指示。scene は足さない。
+HOOK_TYPE_NOTES = {
+    "hidden": """
+今回の型: 問いかけ。日本語訳は本文に出さず「意味はリプで💬」と書くので、
+読んだ人が意味を考えたくなる問いにする（例: 「恋人にこう言われたら、どういう意味？」）。
+- 必ず「？」で終わる疑問文にする
+- 「意味はリプで」はこちらで本文に書くので、書き出しには入れない
+- 日本語訳の中身や答えになる語を書かない（「ドラマみたい」と言う、のように意味を明かさない）
+- 使う場面（誰が・誰に）は書いてよい
+""",
+}
+
 SELECT_PROMPT = {
     "ja": """あなたは日本語話者向けのタイ語学習アカウントの中の人です。
 X に例文を1つ投稿します。次の候補から、投稿するのに一番よい1件を選んでください。
@@ -348,10 +393,10 @@ RETRY_NOTE = {
 }
 
 
-def hook_limit(sentence: dict, lang: str) -> int:
+def hook_limit(sentence: dict, lang: str, hidden: bool = False) -> int:
     """書き出しに使える字数。1行に収まる長さか、280字（日本語は2字分）から本文と👇を
     引いた残りの短いほう。"""
-    rest = "\n".join([hook_point(lang), ""] + body_lines(sentence))
+    rest = "\n".join([hook_point(lang), ""] + body_lines(sentence, hidden))
     budget = TWEET_LIMIT - weighted_length(rest)
     return min(HOOK_MAX[lang], budget // 2 if lang == "ja" else budget)
 
@@ -374,12 +419,17 @@ def hook_problem(hook: str, theme: str, limit: int) -> str:
     return ""
 
 
-def top_hooks_section(history: list[dict], now: datetime, lang: str) -> str:
-    """表示回数が確定した投稿から、伸びた書き出しを上から並べる。"""
+def top_hooks_section(
+    history: list[dict], now: datetime, lang: str, hook_type: str = "scene"
+) -> str:
+    """表示回数が確定した投稿から、同じ型で伸びた書き出しを上から並べる。"""
     done = [
         h
         for h in history
-        if h.get("hook") and "impressions" in h and settled(h, now)
+        if h.get("hook")
+        and "impressions" in h
+        and settled(h, now)
+        and h.get("hook_type", "scene") == hook_type
     ]
     top = sorted(done, key=lambda h: h["impressions"], reverse=True)[:TOP_HOOKS]
     if not top:
@@ -452,14 +502,24 @@ def choose_with_gemini(
 
 
 def generate_hook(
-    key: str, sentence: dict, theme: str, lang: str, top_hooks: str
+    key: str,
+    sentence: dict,
+    theme: str,
+    lang: str,
+    top_hooks: str,
+    hook_type: str = "scene",
 ) -> str:
     """Gemini に書き出しを考えさせる。決まりに合わなければ理由を添えて考え直させ、
     最後まで合わなければ空を返す（呼び出し側でテーマの決まり文句に替わる）。"""
-    limit = hook_limit(sentence, lang)
+    limit = hook_limit(sentence, lang, hook_type == "hidden")
     if limit <= 0 or not key:
         return ""
-    prompt = HOOK_PROMPT[lang].format(
+    prompt = HOOK_PROMPT[lang]
+    note_text = HOOK_TYPE_NOTES.get(hook_type, "") if lang == "ja" else ""
+    if note_text:
+        # 型の指示は「決まり:」の直前に差し込む。
+        prompt = prompt.replace("\n決まり:", note_text + "\n決まり:", 1)
+    prompt = prompt.format(
         theme=theme,
         thai=sentence["thai_text"],
         translation=sentence["japanese_translation"],
@@ -476,6 +536,8 @@ def generate_hook(
             print(f"Gemini の書き出しに失敗: {error}", file=sys.stderr)
             continue
         problem = hook_problem(hook, theme, limit)
+        if not problem and hook_type == "hidden" and not hook.endswith(("？", "?")):
+            problem = "疑問文になっていない。「？」で終わる問いにする"
         if not problem:
             return hook
         print(f"書き出しを考え直させる: {hook}（{problem}）", file=sys.stderr)
@@ -927,10 +989,24 @@ def main() -> int:
     (out / "sentence.json").write_text(
         json.dumps(picked, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+    # 書き出しの型は日本語の X だけで回す（ほかは場面の型のまま）。
+    hook_type = "scene"
+    if args.platform == "x" and lang == "ja":
+        hook_type = choose_hook_type(history, sentence_key(picked))
     generated = generate_hook(
-        key, picked, theme, lang, top_hooks_section(history, now, lang)
+        key, picked, theme, lang,
+        top_hooks_section(history, now, lang, hook_type), hook_type,
     )
-    text = build_text(picked, generated, theme, lang)
+    if not generated and hook_type == "hidden":
+        # 問いが作れなければ訳を伏せず、場面の型で書き直す。
+        hook_type = "scene"
+        generated = generate_hook(
+            key, picked, theme, lang, top_hooks_section(history, now, lang)
+        )
+    hidden = hook_type == "hidden"
+    text = build_text(picked, generated, theme, lang, hidden)
+    if hidden:
+        (out / "reply.txt").write_text(hidden_reply(picked), encoding="utf-8")
     # 実際に使った書き出し（決まり文句に替わった場合も含む）を履歴に残す。
     first = text.splitlines()[0]
     hook = first if first.endswith("👇") else ""
@@ -951,6 +1027,7 @@ def main() -> int:
                 "hook": hook,
                 "chooser": chooser,
                 "hook_by": "gemini" if generated else "fallback",
+                "hook_type": hook_type,
                 **features(picked),
             },
             ensure_ascii=False,
