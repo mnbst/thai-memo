@@ -60,6 +60,8 @@ LINK_REPLY_FEATURE = (
         "単語ごとの意味と発音つきで、ほかの例文もアプリで読めます👇",
     ],
 )
+# 例文の問いかけの型（訳をリプライで明かす）の計測名。
+LINK_REPLY_HIDDEN = "x_reply_hidden"
 # 語の使い方（kind=nuance）。クイズは答え（<out>/reply.txt）の下にリンクを付ける。
 # 答えの無い✕○の文は、この文から選ぶ。
 LINK_REPLY_NUANCE = (
@@ -252,13 +254,18 @@ def link_reply(
 
     型は投稿ごとに交互にし、同じ型の中でも文を替える（同じ文の繰り返しは
     機械的な重複と見なされうる）。語の使い方は、クイズなら答え、それ以外は
-    LINK_REPLY_NUANCE の文にリンクを付ける。
+    LINK_REPLY_NUANCE の文にリンクを付ける。例文の問いかけの型は、答え（訳）の下に
+    アプリの一言とリンクを付ける。
     """
     digest = int(hashlib.sha256(key.encode()).hexdigest(), 16)
     if nuance:
         campaign, texts = LINK_REPLY_NUANCE
         text = answer or texts[digest % len(texts)]
         return f"{text}\n{LINK_REPLY_URL}{campaign}", campaign
+    if answer:
+        # 例文の問いかけの型（hook_type=hidden）。本文で伏せた訳を答えとして書く。
+        text = f"{answer}\n{LINK_REPLY_FEATURE[1][digest % len(LINK_REPLY_FEATURE[1])]}"
+        return f"{text}\n{LINK_REPLY_URL}{LINK_REPLY_HIDDEN}", LINK_REPLY_HIDDEN
     word = _key_word(sentence)
     campaign, texts = (
         LINK_REPLY_WORD if word and digest % 2 == 0 else LINK_REPLY_FEATURE
