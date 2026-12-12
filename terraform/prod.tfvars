@@ -28,7 +28,8 @@ x_post_extra_slots = {
   "1000" = { schedule = "0 10 * * *", kind = "tip" }
   "1200" = { schedule = "0 12 * * *" }
   "1500" = { schedule = "0 15 * * *", kind = "guide" }
-  "1700" = { schedule = "0 17 * * *" }
+  # 2026-12-13 に 17:00 を例文から語の使い方に替えた。17:00 の例文は表示の中央値が全枠で最低（394）だったため。
+  "1700" = { schedule = "0 17 * * *", kind = "nuance" }
   # "2000" = { schedule = "0 20 * * *", kind = "feature" }
 }
 

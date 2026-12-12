@@ -13,6 +13,10 @@ test/screenshots/guide_screenshot.dart に任せ、ここでは <out>/guide_shot
 SCREEN と FROM を書くだけ。機能紹介（feature）の文には、image_file に書いた
 固定の画像（ストア用スクショ）を <out>/image_1.png に置く。
 
+語の使い方（nuance）は、辞書の訳のまま使うと誤用になる語を✕○・クイズで見せる文。
+クイズの答えは reply に持ち、<out>/reply.txt に書く。post_to_x.py が自分への
+リプライにアプリのリンクと一緒に付ける（答えを開かせて滞在と返信を増やす）。
+
 機能紹介は1つの機能に書き出しの型ちがいの文（variants）を2〜3本持つ。まず機能を
 上の一巡の決まりで均等に選び、次にその機能の型を均等に選ぶ。選んだ機能と型は
 <out>/selection.json に書き、post_to_x.py が履歴に残す（型ごとに表示回数を比べるため）。
@@ -41,7 +45,12 @@ from platforms import LANGS, PLATFORMS, posted_object
 POSTS_FILE = Path(__file__).with_name("study_posts.json")
 
 # 履歴に残すテーマ名。例文のテーマと混ざらないようにする。
-KIND_THEMES = {"tip": "Tips", "guide": "ガイド", "feature": "機能紹介"}
+KIND_THEMES = {
+    "tip": "Tips",
+    "guide": "ガイド",
+    "feature": "機能紹介",
+    "nuance": "語の使い方",
+}
 GUIDE_SCREENS = ("script", "pron", "word_order", "tone")
 # 機能紹介の書き出しの型。problem は「〇〇問題」、question は読み手への問いかけ、
 # scene は使う場面（時間・場所・操作）から入る。
@@ -49,6 +58,8 @@ FEATURE_HOOKS = ("problem", "question", "scene")
 
 # X の文字数の上限（重み付き）。日本語・タイ文字・絵文字は2、ASCII などは1。
 TWEET_LIMIT = 280
+# X は URL を長さによらず23字と数える。リプライにはアプリへのリンクが付く。
+URL_LENGTH = 23
 _LIGHT = re.compile(
     "[\u0000-ჿ -‍‐-‟′-‷]"
 )
@@ -97,6 +108,13 @@ def load_posts(kind: str | None = None) -> list[dict]:
                 errors.append(f"{pid}: 書き出しの型が不正か重複: {hooks}")
         elif "variants" in post:
             errors.append(f"{pid}: variants は機能紹介だけ")
+        reply = post.get("reply")
+        if reply is not None:
+            if post.get("kind") != "nuance" or not reply.strip():
+                errors.append(f"{pid}: reply は語の使い方だけ（空は不可）")
+            # リプライは答えの下に改行とリンクが付く。
+            elif weighted_length(reply.rstrip()) + 1 + URL_LENGTH > TWEET_LIMIT:
+                errors.append(f"{pid}: reply が長すぎる（リンク込み）")
         image = post.get("image")
         if post.get("kind") == "guide" and not image:
             errors.append(f"{pid}: ガイドなのに画像の指定が無い")
@@ -229,6 +247,8 @@ def main() -> int:
         fetched = refresh_metrics(state.get("history", []), KIND_THEMES[args.kind])
         (out / "metrics.json").write_text(json.dumps(fetched), encoding="utf-8")
     # 英語版（画像・説明文）。英語の文がある Tips・ガイドだけ。
+    if picked.get("reply"):
+        (out / "reply.txt").write_text(picked["reply"].rstrip(), encoding="utf-8")
     if picked.get("text_en"):
         (out / "text_en.txt").write_text(picked["text_en"].rstrip(), encoding="utf-8")
     image_file = picked.get("image_file")

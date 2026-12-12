@@ -31,9 +31,9 @@ on:
         type: string
         default: ''
       kind:
-        description: '出すもの（sentence: 例文 / tip: Tips / guide: ガイド / study: Tips かガイド（日替わり） / feature: 機能紹介）'
+        description: '出すもの（sentence: 例文 / tip: Tips / guide: ガイド / study: Tips かガイド（日替わり） / feature: 機能紹介 / nuance: 語の使い方）'
         type: choice
-        options: [sentence, tip, guide, study, feature]
+        options: [sentence, tip, guide, study, feature, nuance]
         default: sentence
       platform:
         description: '投稿先（x / youtube: Shorts / tiktok: Drive に日本語の例文動画を置くだけ）'
@@ -92,7 +92,7 @@ jobs:
           echo "lang=$LANG_CODE は例文の X 投稿だけ（kind=$KIND platform=$PLATFORM）"
           exit 1
       - name: Check inputs (YouTube)
-        if: env.PLATFORM == 'youtube' && env.KIND == 'feature'
+        if: env.PLATFORM == 'youtube' && (env.KIND == 'feature' || env.KIND == 'nuance')
         run: |
           echo "YouTube は例文と Tips・ガイドだけ（kind=$KIND）"
           exit 1
@@ -284,7 +284,7 @@ jobs:
         run: |
           python tools/x_post/post_to_x.py \
             --project "$GCP_PROJECT" --out "$OUT_DIR" --lang "$LANG_CODE" \
-            ${{ env.KIND == 'sentence' && env.LANG_CODE == 'ja' && '--link-reply' || '' }} \
+            ${{ (env.KIND == 'sentence' || env.KIND == 'nuance') && env.LANG_CODE == 'ja' && '--link-reply' || '' }} \
             ${{ inputs.dry_run && '--dry-run' || '' }}
 
       - name: Post to YouTube
