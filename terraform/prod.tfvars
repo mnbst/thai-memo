@@ -51,7 +51,8 @@ threads_post_enabled = false
 # YouTube Shorts（日本語の例文動画、X と別の文）。2026-11-19 開始。1200 は Tips・ガイドのカード動画（日替わり）。
 # 時刻は X の枠（17:00 と 20:00）の間。再生回数がたまったら見直す。
 youtube_post_slots = {
-  "1900" = { schedule = "0 19 * * *" }
+  # 2026-12-13 から 19:00 は例文の動画と語の使い方のショートを日替わり（mix）にした。
+  "1900" = { schedule = "0 19 * * *", kind = "mix" }
   "1200" = { schedule = "0 12 * * *", kind = "study" }
 }
 

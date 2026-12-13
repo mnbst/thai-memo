@@ -183,8 +183,13 @@ def main() -> int:
         print("post.mp4 が無いので出さない", file=sys.stderr)
         return 1
 
-    title = (build_title(text, sentence.get("thai_text", "")) if sentence
-             else build_study_title(text))
+    # 語の使い方のショートは build_nuance_short.py がタイトルを書く。
+    title_file = out / "title.txt"
+    if title_file.exists():
+        title = title_file.read_text(encoding="utf-8").strip() + " #タイ語 #Shorts"
+    else:
+        title = (build_title(text, sentence.get("thai_text", "")) if sentence
+                 else build_study_title(text))
     description = build_description(text)
     if args.dry_run:
         print(f"--- title\n{title}\n--- description\n{description}")

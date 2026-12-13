@@ -31,9 +31,9 @@ on:
         type: string
         default: ''
       kind:
-        description: '出すもの（sentence: 例文 / tip: Tips / guide: ガイド / study: Tips かガイド（日替わり） / feature: 機能紹介 / nuance: 語の使い方）'
+        description: '出すもの（sentence: 例文 / tip: Tips / guide: ガイド / study: Tips かガイド（日替わり） / feature: 機能紹介 / nuance: 語の使い方 / mix: YouTube の例文か語の使い方（日替わり））'
         type: choice
-        options: [sentence, tip, guide, study, feature, nuance]
+        options: [sentence, tip, guide, study, feature, nuance, mix]
         default: sentence
       platform:
         description: '投稿先（x / youtube: Shorts / tiktok: Drive に日本語の例文動画を置くだけ）'
@@ -92,10 +92,18 @@ jobs:
           echo "lang=$LANG_CODE は例文の X 投稿だけ（kind=$KIND platform=$PLATFORM）"
           exit 1
       - name: Check inputs (YouTube)
-        if: env.PLATFORM == 'youtube' && (env.KIND == 'feature' || env.KIND == 'nuance')
+        if: (env.PLATFORM == 'youtube' && env.KIND == 'feature') || (env.PLATFORM != 'youtube' && env.KIND == 'mix')
         run: |
-          echo "YouTube は例文と Tips・ガイドだけ（kind=$KIND）"
+          echo "YouTube は例文・Tips・ガイド・語の使い方だけ。mix は YouTube だけ（kind=$KIND platform=$PLATFORM）"
           exit 1
+      # mix は日替わりで、奇数日は語の使い方のショート、偶数日は例文の動画にする。
+      # 以降の手順は KIND を見て分かれるので、ここで置き換える。
+      - name: Resolve mix
+        if: env.KIND == 'mix'
+        run: |
+          KIND=sentence; [ $(( 10#$(TZ=$POST_TZ date +%j) % 2 )) = 1 ] && KIND=nuance
+          echo "KIND=$KIND" >> "$GITHUB_ENV"
+          echo "今日は $KIND"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
@@ -252,8 +260,13 @@ jobs:
             --frames "$OUT_DIR/video_$FORMAT" --format "$FORMAT" --bgm "$OUT_DIR/bgm.mp3"
 
       # YouTube の Tips・ガイド: TikTok と同じカード画像を、読み切れる尺の静止画動画にする。
+      # YouTube の語の使い方: 問いかけ→間違い→正しい文（ネイティブ音声）→使い分けの縦動画。
+      - name: Render nuance short
+        if: env.KIND == 'nuance' && env.PLATFORM == 'youtube'
+        run: python tools/x_post/build_nuance_short.py --out "$OUT_DIR"
+
       - name: Render card video
-        if: env.KIND != 'sentence' && env.PLATFORM == 'youtube'
+        if: env.KIND != 'sentence' && env.KIND != 'nuance' && env.PLATFORM == 'youtube'
         run: |
           LABEL=Tips; [ "${{ steps.study.outputs.kind }}" = guide ] && LABEL=Guide
           flutter test test/screenshots/tip_card_screenshot.dart \
