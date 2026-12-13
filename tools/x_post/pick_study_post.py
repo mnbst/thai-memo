@@ -16,6 +16,8 @@ SCREEN と FROM を書くだけ。機能紹介（feature）の文には、image_
 語の使い方（nuance）は、辞書の訳のまま使うと誤用になる語を✕○・クイズで見せる文。
 クイズの答えは reply に持ち、<out>/reply.txt に書く。post_to_x.py が自分への
 リプライにアプリのリンクと一緒に付ける（答えを開かせて滞在と返信を増やす）。
+YouTube には short（ショート動画の台本）のある文だけを出し、<out>/short.json に書く
+（build_nuance_short.py が動画にする）。
 
 機能紹介は1つの機能に書き出しの型ちがいの文（variants）を2〜3本持つ。まず機能を
 上の一巡の決まりで均等に選び、次にその機能の型を均等に選ぶ。選んだ機能と型は
@@ -108,6 +110,14 @@ def load_posts(kind: str | None = None) -> list[dict]:
                 errors.append(f"{pid}: 書き出しの型が不正か重複: {hooks}")
         elif "variants" in post:
             errors.append(f"{pid}: variants は機能紹介だけ")
+        short = post.get("short")
+        if short is not None:
+            keys = ("title", "hook", "hook_voice", "wrong", "wrong_voice",
+                    "right", "points", "points_voice")
+            if post.get("kind") != "nuance" or any(not short.get(k) for k in keys):
+                errors.append(f"{pid}: short は語の使い方だけで、{'/'.join(keys)} が要る")
+            elif len(short["hook"]) != 2 or len(short["points"]) != 2:
+                errors.append(f"{pid}: short の hook と points は2つずつ")
         reply = post.get("reply")
         if reply is not None:
             if post.get("kind") != "nuance" or not reply.strip():
@@ -203,6 +213,9 @@ def main() -> int:
         parser.error("--project と --kind が要る")
 
     posts = load_posts(args.kind)
+    # YouTube の語の使い方は、ショートの台本がある文だけ。
+    if args.platform == "youtube" and args.kind == "nuance":
+        posts = [p for p in posts if p.get("short")]
     # TikTok の英語は、英語の文がある投稿から選ぶ。記録も英語（x_post/en/tiktok/）。
     lang = args.lang
     if lang == "en":
@@ -254,11 +267,15 @@ def main() -> int:
     # YouTube の Tips・ガイドは 2026-12-13 まで取っておらず、再生回数が空だった。
     if args.platform in ("x", "youtube"):
         themes = (KIND_THEMES[args.kind],)
-        if args.platform == "youtube":
+        if args.platform == "youtube" and args.kind != "nuance":
             themes = (KIND_THEMES["tip"], KIND_THEMES["guide"])
         fetched = refresh_metrics(state.get("history", []), themes, args.platform)
         (out / "metrics.json").write_text(json.dumps(fetched), encoding="utf-8")
     # 英語版（画像・説明文）。英語の文がある Tips・ガイドだけ。
+    if picked.get("short") and args.platform == "youtube":
+        (out / "short.json").write_text(
+            json.dumps(picked["short"], ensure_ascii=False), encoding="utf-8"
+        )
     if picked.get("reply"):
         (out / "reply.txt").write_text(picked["reply"].rstrip(), encoding="utf-8")
     if picked.get("text_en"):

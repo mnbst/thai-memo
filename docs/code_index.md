@@ -1592,6 +1592,9 @@ Google Cloud TTS（Chirp3-HD）で例文の読み上げ音声を作る。声は�
 tools/x_post/build_video.py
 例文の縦動画の連番フレームに frames.json の音声（と --bgm の BGM）を重ね、mp4 にする（1080x1920）。
 
+tools/x_post/build_nuance_short.py
+語の使い方（study_posts.json の short）から YouTube ショートを作る（問いかけ→✕→○ネイティブ音声→使い分け→アプリの5場面、TTS は Chirp3-HD）。
+
 tools/x_post/build_card_video.py
 Tips・ガイドのカード画像を、本文の長さに合わせた尺の静止画の縦動画にする（YouTube Shorts 用、--bgm で BGM）。
 
