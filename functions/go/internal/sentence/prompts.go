@@ -8,6 +8,7 @@ import (
 	"github.com/mnbst/thai-memo/functions/go/internal/lang"
 	"github.com/mnbst/thai-memo/functions/go/internal/wordclass"
 	"github.com/mnbst/thai-memo/functions/go/internal/wordnuance"
+	"github.com/mnbst/thai-memo/functions/go/internal/wordorder"
 )
 
 // functions/python/prompts.py の移植（ロジック部分）。
@@ -233,6 +234,20 @@ func BuildKeyWordNuance(targetWords []string) string {
 		return ""
 	}
 	return "【ターゲット語の働き】\n" + strings.Join(lines, "\n")
+}
+
+// BuildKeyWordOrder はターゲット語に語順の指示（wordorder.Rule）があれば、その指示を末尾ブロックにする。
+func BuildKeyWordOrder(targetWords []string) string {
+	var lines []string
+	for _, w := range targetWords {
+		if r := wordorder.Rule(w); r != "" {
+			lines = append(lines, r)
+		}
+	}
+	if len(lines) == 0 {
+		return ""
+	}
+	return "【ターゲット語の語順】\n" + strings.Join(lines, "\n")
 }
 
 // BuildWordClassConstraint はターゲット語のクラスに応じた末尾ブロックを組み立てる。

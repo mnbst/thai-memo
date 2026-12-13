@@ -1147,6 +1147,9 @@ functions/go/internal/themeshots/written_pick.go
 functions/go/internal/wordnuance/wordnuance.go
 誤用しやすい語の働きと判定の問いの表。生成プロンプト（BuildKeyWordNuance）と判定（quality.wordUsages）は全語、場面採点（FitScorer）は SceneFit の語だけが引く。
 
+functions/go/internal/wordorder/wordorder.go
+置き場所を間違えやすい語の語順の指示の表。生成プロンプト（BuildKeyWordOrder）だけが引き、判定・場面採点には渡さない。
+
 functions/go/internal/themeshots/table.go
 場面合致の表（語ごとの場面 z・ショット z を事前計算した scene_match_table.json）の作成・読み込み。版が合わなければその場の計算に戻す。
 
