@@ -214,7 +214,7 @@ var Aspects = append([]Aspect{
 		Note:  "japanese_translation で、thai_text の語を、それより狭い別の物を指す訳語で訳していた。thai_text の語が指す範囲のまま訳す",
 		Check: knownMistrans},
 	{ID: "word_misuse", Label: "語の場面違い",
-		Note:  "thai_text で、日本語訳が当てはまるだけの語を別の場面に当てていた（体調の語を物の感想に、山頂の語を物や体の上端に、推量の語を依頼の前置きに、乗り場の名を乗り物に）。その場面でタイ語の話者が実際に使う言い方にする",
+		Note:  "thai_text で、日本語訳が当てはまるだけの語を別の場面に当てていた（山頂の語を物や体の上端に、推量の語を依頼の前置きに、乗り場の名を乗り物に）。その場面でタイ語の話者が実際に使う言い方にする",
 		Check: wordMisuse},
 	{ID: "thai_foreign", Label: "本文に日本語の文字",
 		Note:  "thai_text に日本語・韓国語の文字（カタカナ等）が混ざっていた。thai_text はタイ文字で書く",
