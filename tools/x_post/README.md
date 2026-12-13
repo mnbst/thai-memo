@@ -305,6 +305,7 @@ URL で、開いた人の国のストアへ飛ぶ。英語アカウントの BIO
 日本語の例文の縦動画（X と同じ作り）を YouTube Shorts に出す。ワークフローの `platform=youtube`。
 
 - 例文は X と別の文にする（`pick_sentence.py --platform youtube` がほかの投稿先の投稿済みを外す）。
+- 再生回数は、次に同じ種類を出すときに取り直して履歴（`x_post/youtube/posted.json`）に重ねる。Tips・ガイドのカード動画は `pick_study_post.py` が両方まとめて取る（2026-12-13 までは取っていなかった）。
 - タイトルは「書き出し｜タイ語 #タイ語 #Shorts」（100字を超えたらタイ語を落とす）。説明欄は X と同じ本文に、
   アプリの案内と `app?c=youtube_shorts` のリンクを足す。カテゴリは教育。
 - 記録は `x_post/youtube/posted.json`。テーマの点数は YouTube の再生回数で付ける（`videos.list`、1回 1 ユニット）。

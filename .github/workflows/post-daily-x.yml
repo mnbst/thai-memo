@@ -182,12 +182,13 @@ jobs:
       - name: Pick tip or guide
         id: study
         if: env.KIND != 'sentence'
-        # X の鍵は、同じ種類の過去の投稿の反応を引くのに使う。
+        # X・YouTube の鍵は、同じ種類の過去の投稿の反応（YouTube は再生回数）を引くのに使う。
         env:
           X_API_KEY: ${{ steps.secrets.outputs.X_API_KEY }}
           X_API_SECRET: ${{ steps.secrets.outputs.X_API_SECRET }}
           X_ACCESS_TOKEN: ${{ steps.secrets.outputs.X_ACCESS_TOKEN }}
           X_ACCESS_TOKEN_SECRET: ${{ steps.secrets.outputs.X_ACCESS_TOKEN_SECRET }}
+          YOUTUBE_UPLOAD: ${{ steps.youtube_secrets.outputs.YOUTUBE_UPLOAD }}
         # study は Tips とガイドを日替わりに（TikTok と逆の日にして、毎日どちらも出す）。
         run: |
           STUDY_KIND=$KIND
