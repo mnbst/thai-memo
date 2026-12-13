@@ -1566,43 +1566,6 @@
     "text_en": "\"OK, let's go with...\" is แล้วกัน lɛ́ɛw kan at the end👍\n\nเอาอันนี้แล้วกัน ao an-níi lɛ́ɛw kan＝OK, I'll take this one\nไปแล้วกัน pai lɛ́ɛw kan＝(after thinking it over) I'll go\n\nUse it when you settle on something after hesitating or talking it over."
   },
   {
-    "id": "nuance_sabaai_dii",
-    "kind": "nuance",
-    "text": "「この部屋、快適！」を สบายดี sabaai dii で言うと変👇\n\n✕ ห้องนี้สบายดี\nhɔ̂ng níi sabaai dii\n○ ห้องนี้สบายมาก\nhɔ̂ng níi sabaai mâak\n＝この部屋、すごく快適\n\nสบายดี sabaai dii は人の「元気」専用。\n部屋や物の心地よさは สบาย sabaai で言う。",
-    "short": {
-      "title": "「この部屋、快適」をタイ語で言うと？ สบายดี は使えない",
-      "hook": [
-        "「この部屋、快適！」",
-        "タイ語で言える？"
-      ],
-      "hook_voice": "この部屋快適、タイ語で言える？",
-      "wrong": {
-        "thai": "ห้องนี้สบายดี",
-        "roman": "hɔ̂ng níi sabaai dii"
-      },
-      "wrong_voice": "サバーイディーだと、変なんです。",
-      "right": {
-        "thai": "ห้องนี้สบายมาก",
-        "kana": "ホン ニー サバーイ マーク",
-        "roman": "hɔ̂ng níi sabaai mâak",
-        "ja": "この部屋、すごく快適"
-      },
-      "points": [
-        {
-          "thai": "สบายดี",
-          "kana": "サバーイディー",
-          "ja": "人の「元気」専用"
-        },
-        {
-          "thai": "สบาย",
-          "kana": "サバーイ",
-          "ja": "場所・物の「快適」"
-        }
-      ],
-      "points_voice": "サバーイディーは、人の元気専用。快適は、サバーイ。"
-    }
-  },
-  {
     "id": "nuance_jai_yen",
     "kind": "nuance",
     "text": "本番前で緊張してる友達に言うなら、どっち？👇\n\nA ใจเย็นๆ\njai yen yen\nB ไม่ต้องตื่นเต้น\nmâi tɔ̂ng tʉ̀ʉn-tên\n\n答えはリプで💬",
