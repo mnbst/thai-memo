@@ -149,9 +149,12 @@ def rounds_done(posted: list[str], pid: str) -> int:
     return max(rounds) + 1 if rounds else 0
 
 
-def refresh_metrics(history: list[dict], theme: str) -> dict[str, dict]:
-    """同じ種類（Tips・ガイド・機能紹介）の X の投稿で、表示回数が未取得か
-    まだ確定していないものの数字を取り直す。post_to_x.py が履歴に重ねる。"""
+def refresh_metrics(
+    history: list[dict], themes: tuple[str, ...], platform: str = "x"
+) -> dict[str, dict]:
+    """同じ種類（Tips・ガイド・機能紹介）の投稿で、表示回数が未取得か
+    まだ確定していないものの数字を取り直す。post_to_x.py が履歴に重ねる。
+    YouTube は再生回数を取る（Tips とガイドは日替わりなので両方まとめて取る）。"""
     # pick_sentence は読み込み時にこのファイルを読むので、ここで読む。
     from datetime import datetime, timezone
 
@@ -163,9 +166,13 @@ def refresh_metrics(history: list[dict], theme: str) -> dict[str, dict]:
         post_id(h)
         for h in history
         if post_id(h)
-        and h.get("theme") == theme
+        and h.get("theme") in themes
         and ("impressions" not in h or not settled(h, now))
     ][-FETCH_LIMIT:]
+    if platform == "youtube":
+        from post_to_youtube import fetch_youtube_metrics
+
+        return fetch_youtube_metrics(stale)
     return fetch_metrics(stale)
 
 
@@ -243,8 +250,13 @@ def main() -> int:
         f"study:{picked['id']}:{fewest}", encoding="utf-8"
     )
     (out / "theme.txt").write_text(KIND_THEMES[args.kind], encoding="utf-8")
-    if args.platform == "x":
-        fetched = refresh_metrics(state.get("history", []), KIND_THEMES[args.kind])
+    # X と YouTube は、過去の投稿の数字を取り直して履歴に重ねる（post_to_x.record_post）。
+    # YouTube の Tips・ガイドは 2026-12-13 まで取っておらず、再生回数が空だった。
+    if args.platform in ("x", "youtube"):
+        themes = (KIND_THEMES[args.kind],)
+        if args.platform == "youtube":
+            themes = (KIND_THEMES["tip"], KIND_THEMES["guide"])
+        fetched = refresh_metrics(state.get("history", []), themes, args.platform)
         (out / "metrics.json").write_text(json.dumps(fetched), encoding="utf-8")
     # 英語版（画像・説明文）。英語の文がある Tips・ガイドだけ。
     if picked.get("reply"):
