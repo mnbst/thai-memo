@@ -116,27 +116,22 @@ func knownMistrans(c Candidate) bool {
 // wordMisuseRe は、日本語訳が当てはまるだけで場面の違う語を当てた既知の形
 // （prod プール監査 2026-09-30）。静的コーパス 15,864 文で当たるのは 0 件。
 //
-//	สบายดี  体調の「元気」を物や場所の感想に使う（×ใส่แล้วสบายดี／×อากาศที่นี่สบายดี）。
-//	        食後の体調を聞く ○กินกุ้งแล้วสบายดีไหม は正しいので疑問形は外す。
-//	        ○คุณคงสบายดี（人の近況の推量）も正しいので คง は見ない
 //	ยอด     山頂・金額の「頂」を物や体の上端に使う（×ยอดชั้น／×ยอดไหล่）
 //	บางที   「もしかして」の直訳で依頼の前置きにする（×บางทีคุณลดราคาให้ได้ไหม）
 //	วิน     乗り場・サービスの名を乗り物そのものにする（×อย่าขยับบนวิน）
+//
+// สบายดี（体調の「元気」を物や場所の感想に使う ×ใส่แล้วสบายดี）も入れていたが、2026-12-13 に外した。
+// สบาย＋ดี で物・場所の心地よさを言うのは自然（ネイティブの指摘。wordnuance の注記）。
 var wordMisuseRe = []*regexp.Regexp{
-	regexp.MustCompile(`(ใส่|กิน|ทาน|ใช้|นั่ง|นอน)\S{0,24}?แล้วสบายดี|อากาศ\S{0,8}?สบายดี`),
 	regexp.MustCompile(`ยอด(ชั้น|ไหล่|นิ้ว|ตู้|โต๊ะ|หัว|บันได)|จุดยอด`),
 	regexp.MustCompile(`บางที.*(ได้ไหม|ได้มั้ย|ได้หรือเปล่า|ให้หน่อย)`),
 	regexp.MustCompile(`บนวิน`),
 }
 
-// sabaideeQuestionRe は สบายดี の直後に疑問の語が続く形（体調を聞く正しい用法）。
-var sabaideeQuestionRe = regexp.MustCompile(`สบายดี(ไหม|มั้ย|หรือ)`)
-
 // wordMisuse は thai_text に wordMisuseRe の形があるか。
 func wordMisuse(c Candidate) bool {
-	t := sabaideeQuestionRe.ReplaceAllString(c.ThaiText, "")
 	for _, re := range wordMisuseRe {
-		if re.MatchString(t) {
+		if re.MatchString(c.ThaiText) {
 			return true
 		}
 	}

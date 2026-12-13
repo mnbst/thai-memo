@@ -320,9 +320,8 @@ func TestTranslationRules(t *testing.T) {
 		{lang.EN, "ผมซื้อเสื้อที่ตลาดนัดบ่อย", "I often buy shirts at the night market.", true, knownMistrans, "knownMistrans"},
 		{lang.JA, "ผมจะขึ้นรถไฟฟ้า", "私はBTSに乗る。", true, knownMistrans, "knownMistrans"},
 		{lang.JA, "ผมจะขึ้นรถไฟฟ้าบีทีเอส", "私はBTSに乗る。", false, knownMistrans, "knownMistrans"},
-		{lang.JA, "เสื้อตัวนี้ใส่แล้วสบายดีผมชอบครับ", "", true, wordMisuse, "wordMisuse"},
-		{lang.JA, "คุณกินกุ้งแล้วสบายดีไหม", "", false, wordMisuse, "wordMisuse"},
-		{lang.JA, "คุณคงสบายดีหลังจากที่ย้ายไปที่อื่น", "", false, wordMisuse, "wordMisuse"},
+		// สบายดี は 2026-12-13 に外した（物・場所の心地よさに使うのも自然）。
+		{lang.JA, "เสื้อตัวนี้ใส่แล้วสบายดีผมชอบครับ", "", false, wordMisuse, "wordMisuse"},
 		{lang.JA, "มึงดูบนยอดชั้นนี้", "", true, wordMisuse, "wordMisuse"},
 		{lang.JA, "ทัวร์นี้ไปที่ยอดเขาประจำ", "", false, wordMisuse, "wordMisuse"},
 		{lang.JA, "บางทีคุณลดราคาให้ได้ไหมครับ", "", true, wordMisuse, "wordMisuse"},
@@ -368,28 +367,28 @@ func TestConjVocativeTriggers(t *testing.T) {
 // 語の用法の観点は、その語がある文にだけ聞く。
 func TestWordUsageAspectsAreTriggered(t *testing.T) {
 	batch := sample(3)
-	batch[1].ThaiText = "ทางไปโรงแรมนี้ไปทีไรก็สบายดี"
+	batch[1].ThaiText = "มองเห็นยอดตึกจากตรงนี้"
 	batch[2].ThaiText = "รอแป๊บ ห้าวินาที"
 	s := &jevServer{scores: map[string]map[string]float64{
-		"ทางไปโรงแรมนี้ไปทีไรก็สบายดี": {"usage_sabaidee": 0.9},
+		"มองเห็นยอดตึกจากตรงนี้": {"usage_yod": 0.9},
 	}}
 	j := newJudge(t, s)
 	res, err := j.Review(context.Background(), batch)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(res.Flagged) != 1 || res.Flagged[0].ThaiText != "ทางไปโรงแรมนี้ไปทีไรก็สบายดี" {
-		t.Fatalf("สบายดี の文だけ不合格のはず: %+v", res.Verdicts)
+	if len(res.Flagged) != 1 || res.Flagged[0].ThaiText != "มองเห็นยอดตึกจากตรงนี้" {
+		t.Fatalf("ยอด の文だけ不合格のはず: %+v", res.Verdicts)
 	}
 	for _, c := range batch {
 		body := RequestBody("m", c)["questions"].(map[string]any)
-		_, sabai := body["usage_sabaidee"]
+		_, yod := body["usage_yod"]
 		_, win := body["usage_win"]
-		if sabai != strings.Contains(c.ThaiText, "สบายดี") || win {
-			t.Errorf("%s: usage_sabaidee=%v usage_win=%v", c.ThaiText, sabai, win)
+		if yod != strings.Contains(c.ThaiText, "ยอด") || win {
+			t.Errorf("%s: usage_yod=%v usage_win=%v", c.ThaiText, yod, win)
 		}
 	}
-	if notes := res.Verdicts[0].RetryNotes(); len(notes) != 1 || !strings.Contains(notes[0], "体調") {
+	if notes := res.Verdicts[0].RetryNotes(); len(notes) != 1 || !strings.Contains(notes[0], "頂上") {
 		t.Errorf("notes = %v", notes)
 	}
 }
