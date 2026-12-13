@@ -293,6 +293,9 @@ func BuildPrompt(
 	if block := BuildKeyWordNuance(targetWords); block != "" {
 		sections = append(sections, block)
 	}
+	if block := BuildKeyWordOrder(targetWords); block != "" {
+		sections = append(sections, block)
+	}
 
 	return strings.Join(sections, "\n\n"), context
 }
