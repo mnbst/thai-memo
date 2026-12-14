@@ -2547,6 +2547,26 @@ class L10nKo extends L10n {
   String get loadTip_order_point => '요리 이름 뒤에 붙이면 곱빼기(추가 요금)';
 
   @override
+  String get loadTip_khaiDao_head => '\'계란 프라이도 주세요\'는 เอาไข่ดาวด้วย';
+
+  @override
+  String get loadTip_khaiDao_thai =>
+      'เอาไข่ดาวด้วย ao khài daao dûai ＝ 계란 프라이도 주세요';
+
+  @override
+  String get loadTip_khaiDao_point => '문장 끝 ด้วย로 \'~도\'';
+
+  @override
+  String get loadTip_klapBaan_head => '\'포장\'은 เอากลับบ้าน';
+
+  @override
+  String get loadTip_klapBaan_thai =>
+      'เอากลับบ้าน ao klàp bâan ＝ 포장\nกินที่นี่ kin thîi nîi ＝ 여기서 먹을게요';
+
+  @override
+  String get loadTip_klapBaan_point => '직역은 \'집에 가져가다\'';
+
+  @override
   String get loadTip_dayColors_head => '요일마다 색이 있다';
 
   @override
@@ -2565,14 +2585,22 @@ class L10nKo extends L10n {
   String get loadTip_tuktuk_point => '뚝뚝은 기본적으로 미터기가 없다';
 
   @override
-  String get loadTip_thamPen_head => '\'할 줄 안다\'와 \'~인 척\'은 어순 차이뿐';
+  String get loadTip_penCan_head => '\'할 줄 안다\'는 동사 뒤에 เป็น pen';
 
   @override
-  String get loadTip_thamPen_thai =>
-      'ทำเป็นไม่รู้ tham-pen-mâi-rúu ＝ 모르는 척\nทำอาหารเป็น tham-aa-hǎan-pen ＝ 요리할 줄 안다';
+  String get loadTip_penCan_thai => 'ทำอาหารเป็น tham-aa-hǎan-pen ＝ 요리할 줄 안다';
 
   @override
-  String get loadTip_thamPen_point => 'ทำเป็น tham-pen＋동사＝척／동사＋เป็น pen＝할 줄 안다';
+  String get loadTip_penCan_point => '배워서 익힌 능력';
+
+  @override
+  String get loadTip_thamPen_head => '\'~인 척\'은 ทำเป็น tham-pen';
+
+  @override
+  String get loadTip_thamPen_thai => 'ทำเป็นไม่รู้ tham-pen-mâi-rúu ＝ 모르는 척';
+
+  @override
+  String get loadTip_thamPen_point => 'ทำเป็น＋상태＝척';
 
   @override
   String get loadTip_klai_head => '\'가깝다\'는 내리고 \'멀다\'는 평평';
@@ -2910,13 +2938,23 @@ class L10nKo extends L10n {
   String get loadTip_newHouse_point => '더운 나라라서 \'시원하다\'가 \'평온・평화\'의 뜻으로';
 
   @override
-  String get loadTip_anumodana_head => '\'아멘\' 같은 태국어 한마디';
+  String get loadTip_anumodana_head => '공덕을 함께 기뻐하는 말';
 
   @override
-  String get loadTip_anumodana_thai => 'สาธุ sǎa-thú ＝ 훌륭합니다(선재)';
+  String get loadTip_anumodana_thai =>
+      'อนุโมทนาด้วยนะ à-nú-moo-thá-naa dûai ná ＝ 그 공덕을 함께 기뻐해요';
 
   @override
-  String get loadTip_anumodana_point => '독경이나 축복 끝에 합장하며';
+  String get loadTip_anumodana_point => '친구의 출가나 시주 소식을 들으면';
+
+  @override
+  String get loadTip_saathu_head => '\'아멘\' 같은 태국어 한마디';
+
+  @override
+  String get loadTip_saathu_thai => 'สาธุ sǎa-thú ＝ 훌륭합니다(선재)';
+
+  @override
+  String get loadTip_saathu_point => '독경이나 축복 끝에 합장하며';
 
   @override
   String get loadTip_diaoSuay_head => '\'곧 예뻐질 거야\'는 협박';
@@ -2963,6 +3001,26 @@ class L10nKo extends L10n {
 
   @override
   String get loadTip_leiSo_point => '\'그래서\'의 เลย는 주어 뒤, 동사 앞';
+
+  @override
+  String get loadTip_kooLei_head => '회화의 \'그래서\'는 ก็เลย kɔ̂ɔ ləəi';
+
+  @override
+  String get loadTip_kooLei_thai =>
+      'ฝนตก ก็เลยไม่ไป fǒn tòk kɔ̂ɔ ləəi mâi pai\n＝ 비가 와서 안 가';
+
+  @override
+  String get loadTip_kooLei_point => '주어가 있어도 없어도 쓸 수 있어요';
+
+  @override
+  String get loadTip_phro_head => '이유를 뒤에 말하면 เพราะ phrɔ́';
+
+  @override
+  String get loadTip_phro_thai =>
+      'ไม่ไปเพราะฝนตก mâi pai phrɔ́ fǒn tòk\n＝ 비가 와서 안 가';
+
+  @override
+  String get loadTip_phro_point => '결과를 먼저, 이유는 เพราะ 뒤에';
 
   @override
   String get loadTip_daiLeei_head => '부탁받았을 때 \'물론이지!\'';
@@ -3022,11 +3080,19 @@ class L10nKo extends L10n {
   String get loadTip_korDai_point => 'ก็ได้는 마지못해 하는 대답';
 
   @override
-  String get loadTip_duayWith_head => 'ด้วย는 \'함께\'도 \'~로\'도';
+  String get loadTip_duayKan_head => '\'함께\'는 ด้วยกัน dûai kan';
 
   @override
-  String get loadTip_duayWith_thai =>
-      'ไปด้วยกัน pai dûai kan ＝ 같이 가자\nกินด้วยมือ kin dûai mʉʉ ＝ 손으로 먹다';
+  String get loadTip_duayKan_thai => 'ไปด้วยกัน pai dûai kan ＝ 같이 가자';
+
+  @override
+  String get loadTip_duayKan_point => '동사 뒤에 ด้วยกัน';
+
+  @override
+  String get loadTip_duayWith_head => '도구의 \'~로\'는 ด้วย dûai';
+
+  @override
+  String get loadTip_duayWith_thai => 'กินด้วยมือ kin dûai mʉʉ ＝ 손으로 먹다';
 
   @override
   String get loadTip_duayWith_point => '명사 앞에 오면 도구・수단';
@@ -3061,14 +3127,31 @@ class L10nKo extends L10n {
   String get loadTip_korExcuse_point => '회화에서 자주 쓰는 가벼운 말대꾸';
 
   @override
-  String get loadTip_hai_head => 'ให้는 \'주다\'도 \'~하게 하다\'도';
+  String get loadTip_hai_head => '\'주다\'는 ให้ hâi';
 
   @override
-  String get loadTip_hai_thai =>
-      'ให้ของขวัญ hâi khɔ̌ɔng-khwǎn ＝ 선물을 주다\nซื้อให้แม่ sʉ́ʉ hâi mɛ̂ɛ ＝ 엄마에게 사 주다';
+  String get loadTip_hai_thai => 'ให้ของขวัญ hâi khɔ̌ɔng-khwǎn ＝ 선물을 주다';
 
   @override
-  String get loadTip_hai_point => '동사 뒤에 오면 \'~해 주다\'';
+  String get loadTip_hai_point => '물건 앞의 ให้는 \'주다\'';
+
+  @override
+  String get loadTip_haiLet_head => '\'~하게 하다/~하게 해 주다\'는 ให้ hâi＋사람＋동사';
+
+  @override
+  String get loadTip_haiLet_thai => 'ให้เขาไป hâi khǎw pai ＝ 그를 가게 하다';
+
+  @override
+  String get loadTip_haiLet_point => '사람＋동사 앞에 ให้';
+
+  @override
+  String get loadTip_haiFor_head => '\'~해 주다\'는 동사 뒤에 ให้ hâi';
+
+  @override
+  String get loadTip_haiFor_thai => 'ซื้อให้แม่ sʉ́ʉ hâi mɛ̂ɛ ＝ 엄마에게 사 주다';
+
+  @override
+  String get loadTip_haiFor_point => '동사 뒤에 오면 \'~해 주다\'';
 
   @override
   String get loadTip_laewKan_head => '\'그럼 ~로 하자\'는 문장 끝 แล้วกัน';
@@ -3181,6 +3264,15 @@ class L10nKo extends L10n {
 
   @override
   String get loadTip_eengOnly_point => 'ตั้ง tâng(~이나)의 반대로 \'적다\'는 느낌';
+
+  @override
+  String get loadTip_khae_head => '\'~만\'은 숫자・양 앞에 แค่ khɛ̂ɛ';
+
+  @override
+  String get loadTip_khae_thai => 'แค่ห้านาที khɛ̂ɛ hâa naa-thii ＝ 5분만';
+
+  @override
+  String get loadTip_khae_point => '숫자나 양 앞에 놓는 말';
 
   @override
   String get loadTip_eengSelf_head => '\'스스로 ~하다\'는 동사 뒤에 เอง eeng';
