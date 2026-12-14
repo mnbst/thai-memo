@@ -3270,21 +3270,20 @@ class L10nJa extends L10n {
   String get loadTip_penAs_head => '「〜として」は เป็น pen';
 
   @override
-  String get loadTip_penAs_thai =>
-      'ทำงานเป็นครู tham-ngaan pen khruu＝先生として働く\nใช้กล่องเป็นโต๊ะ chái klɔ̀ng pen tó＝箱を机として使う';
+  String get loadTip_penAs_thai => 'ทำงานเป็นครู tham-ngaan pen khruu＝先生として働く';
 
   @override
-  String get loadTip_penAs_point => '動詞のあとの เป็น pen は、英語の as と同じ働きです。';
+  String get loadTip_penAs_point => '名詞の前の เป็น pen で「〜として」になります。';
 
   @override
-  String get loadTip_penInto_head => '「〜に訳す」「〜に両替する」の「に」も เป็น pen';
+  String get loadTip_penInto_head => '「バーツに両替する」の「に」は เป็น pen';
 
   @override
   String get loadTip_penInto_thai =>
-      'แปลเป็นภาษาไทย plɛɛ pen phaa-sǎa thai＝タイ語に訳す\nแลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat＝お金をバーツに両替する';
+      'แลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat＝お金をバーツに両替する';
 
   @override
-  String get loadTip_penInto_point => '別のものに変わるときの「〜に」です。英語の into と同じ働きです。';
+  String get loadTip_penInto_point => '別のものに変わるときの「〜に」です。';
 
   @override
   String get loadTip_paiToo_head => '「高すぎる」は แพงไป phɛɛng pai';
@@ -3298,11 +3297,10 @@ class L10nJa extends L10n {
       '形容詞のあとの ไป pai は「行く」ではなく「〜すぎる」。もっと強く言うなら แพงเกินไป phɛɛng kəən pai。';
 
   @override
-  String get loadTip_paiGone_head => '「忘れちゃった」の「ちゃった」は ไป pai';
+  String get loadTip_paiGone_head => '「なくなっちゃった」は หายไป hǎai pai';
 
   @override
-  String get loadTip_paiGone_thai =>
-      'ลืมไปแล้ว lʉʉm pai lɛ́ɛw＝もう忘れちゃった\nหายไป hǎai pai＝なくなっちゃった';
+  String get loadTip_paiGone_thai => 'หายไป hǎai pai＝なくなっちゃった';
 
   @override
   String get loadTip_paiGone_point => '動詞のあとの ไป pai は、何かが離れていく・消えていく感じを足します。';
@@ -3348,7 +3346,7 @@ class L10nJa extends L10n {
 
   @override
   String get loadTip_taeOnly_point =>
-      '動詞のあとの แต่ tɛ̀ɛ は「でも」ではなく「〜ばかり」。少し呆れた言い方です。';
+      '動詞のあとの แต่ tɛ̀ɛ は「でも」ではなく「〜ばかり」。文脈によっては、少し呆れた感じになります。';
 
   @override
   String get loadTip_tang_head => '「3時間も！」の「も」は ตั้ง tâng';
@@ -3358,8 +3356,7 @@ class L10nJa extends L10n {
       'รอตั้งสามชั่วโมง rɔɔ tâng sǎam chûa-moong＝3時間も待った\nตั้งพันบาท tâng phan bàat＝1000バーツも！';
 
   @override
-  String get loadTip_tang_point =>
-      '数の前の ตั้ง tâng は「多い！」という驚き。少ないときは数のあとに เอง eeng（たった〜）。';
+  String get loadTip_tang_point => '数の前の ตั้ง tâng は「多い！」という驚きです。';
 
   @override
   String get loadTip_eengOnly_head => '「たった〜」は数のあとに เอง eeng';

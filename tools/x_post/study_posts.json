@@ -1622,14 +1622,14 @@
   {
     "id": "tip_pen_as",
     "kind": "tip",
-    "text": "「〜として」は เป็น pen🧑‍🏫\n\nทำงานเป็นครู tham-ngaan pen khruu＝先生として働く\nใช้กล่องเป็นโต๊ะ chái klɔ̀ng pen tó＝箱を机として使う\n\n動詞のあとの เป็น pen は、英語の as と同じ働きです。",
-    "text_en": "\"As a ...\" is เป็น pen🧑‍🏫\n\nทำงานเป็นครู tham-ngaan pen khruu＝work as a teacher\nใช้กล่องเป็นโต๊ะ chái klɔ̀ng pen tó＝use a box as a table\n\nAfter a verb, เป็น pen works just like English \"as\"."
+    "text": "「〜として」は เป็น pen🧑‍🏫\n\nทำงานเป็นครู tham-ngaan pen khruu＝先生として働く\n\n名詞の前の เป็น pen で「〜として」になります。",
+    "text_en": "\"As a ...\" is เป็น pen🧑‍🏫\n\nทำงานเป็นครู tham-ngaan pen khruu＝work as a teacher\n\nBefore a noun, เป็น pen means \"as.\""
   },
   {
     "id": "tip_pen_into",
     "kind": "tip",
-    "text": "「〜に訳す」「〜に両替する」の「に」も เป็น pen🔄\n\nแปลเป็นภาษาไทย plɛɛ pen phaa-sǎa thai＝タイ語に訳す\nแลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat＝お金をバーツに両替する\n\n別のものに変わるときの「〜に」です。英語の into と同じ働きです。",
-    "text_en": "\"Into\" is also เป็น pen🔄\n\nแปลเป็นภาษาไทย plɛɛ pen phaa-sǎa thai＝translate into Thai\nแลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat＝exchange money into baht\n\nUse it when something turns into something else, just like English \"into\"."
+    "text": "「バーツに両替する」の「に」は เป็น pen🔄\n\nแลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat＝お金をバーツに両替する\n\n別のものに変わるときの「〜に」です。",
+    "text_en": "The \"into\" in \"change money into baht\" is เป็น pen🔄\n\nแลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat＝exchange money into baht\n\nUse it when something turns into something else."
   },
   {
     "id": "tip_pai_too",
@@ -1640,8 +1640,8 @@
   {
     "id": "tip_pai_gone",
     "kind": "tip",
-    "text": "「忘れちゃった」の「ちゃった」は ไป pai💨\n\nลืมไปแล้ว lʉʉm pai lɛ́ɛw＝もう忘れちゃった\nหายไป hǎai pai＝なくなっちゃった\n\n動詞のあとの ไป pai は、何かが離れていく・消えていく感じを足します。",
-    "text_en": "The \"gone\" feeling in \"I forgot\" is ไป pai💨\n\nลืมไปแล้ว lʉʉm pai lɛ́ɛw＝I already forgot\nหายไป hǎai pai＝it's gone / it went missing\n\nAfter a verb, ไป pai adds the sense of something moving away or disappearing."
+    "text": "「なくなっちゃった」は หายไป hǎai pai💨\n\nหายไป hǎai pai＝なくなっちゃった\n\n動詞のあとの ไป pai は、何かが離れていく・消えていく感じを足します。",
+    "text_en": "\"It's gone\" is หายไป hǎai pai💨\n\nหายไป hǎai pai＝it's gone / it went missing\n\nAfter a verb, ไป pai adds the sense of something moving away or disappearing."
   },
   {
     "id": "tip_khuen",
@@ -1664,14 +1664,14 @@
   {
     "id": "tip_tae_only",
     "kind": "tip",
-    "text": "「〜ばかり」は แต่ tɛ̀ɛ（「でも」と同じ語）🍬\n\nกินแต่ขนม kin tɛ̀ɛ khanǒm＝お菓子ばかり食べる\nเล่นแต่มือถือ lên tɛ̀ɛ mʉʉ-thʉ̌ʉ＝スマホばかりいじる\n\n動詞のあとの แต่ tɛ̀ɛ は「でも」ではなく「〜ばかり」。少し呆れた言い方です。",
-    "text_en": "\"Nothing but ...\" is แต่ tɛ̀ɛ (the same word as \"but\")🍬\n\nกินแต่ขนม kin tɛ̀ɛ khanǒm＝eat nothing but snacks\nเล่นแต่มือถือ lên tɛ̀ɛ mʉʉ-thʉ̌ʉ＝be on the phone all the time\n\nAfter a verb, แต่ tɛ̀ɛ means \"only / all the time\", not \"but\". It sounds a little exasperated."
+    "text": "「〜ばかり」は แต่ tɛ̀ɛ（「でも」と同じ語）🍬\n\nกินแต่ขนม kin tɛ̀ɛ khanǒm＝お菓子ばかり食べる\nเล่นแต่มือถือ lên tɛ̀ɛ mʉʉ-thʉ̌ʉ＝スマホばかりいじる\n\n動詞のあとの แต่ tɛ̀ɛ は「でも」ではなく「〜ばかり」。文脈によっては、少し呆れた感じになります。",
+    "text_en": "\"Nothing but ...\" is แต่ tɛ̀ɛ (the same word as \"but\")🍬\n\nกินแต่ขนม kin tɛ̀ɛ khanǒm＝eat nothing but snacks\nเล่นแต่มือถือ lên tɛ̀ɛ mʉʉ-thʉ̌ʉ＝be on the phone all the time\n\nAfter a verb, แต่ tɛ̀ɛ means \"only / all the time\", not \"but\". Depending on context, it can sound a little exasperated."
   },
   {
     "id": "tip_tang",
     "kind": "tip",
-    "text": "「3時間も！」の「も」は ตั้ง tâng😲\n\nรอตั้งสามชั่วโมง rɔɔ tâng sǎam chûa-moong＝3時間も待った\nตั้งพันบาท tâng phan bàat＝1000バーツも！\n\n数の前の ตั้ง tâng は「多い！」という驚き。少ないときは数のあとに เอง eeng（たった〜）。",
-    "text_en": "\"As much as ...!\" is ตั้ง tâng😲\n\nรอตั้งสามชั่วโมง rɔɔ tâng sǎam chûa-moong＝waited a whole three hours\nตั้งพันบาท tâng phan bàat＝a whole 1,000 baht!\n\nBefore a number, ตั้ง tâng shows surprise that it's a lot. For \"only\", put เอง eeng after the number."
+    "text": "「3時間も！」の「も」は ตั้ง tâng😲\n\nรอตั้งสามชั่วโมง rɔɔ tâng sǎam chûa-moong＝3時間も待った\nตั้งพันบาท tâng phan bàat＝1000バーツも！\n\n数の前の ตั้ง tâng は「多い！」という驚きです。",
+    "text_en": "\"As much as ...!\" is ตั้ง tâng😲\n\nรอตั้งสามชั่วโมง rɔɔ tâng sǎam chûa-moong＝waited a whole three hours\nตั้งพันบาท tâng phan bàat＝a whole 1,000 baht!\n\nBefore a number, ตั้ง tâng shows surprise that it's a lot."
   },
   {
     "id": "tip_eeng_only",

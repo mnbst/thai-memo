@@ -3528,22 +3528,22 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_penAs_thai =>
-      'ทำงานเป็นครู tham-ngaan pen khruu＝work as a teacher\nใช้กล่องเป็นโต๊ะ chái klɔ̀ng pen tó＝use a box as a table';
+      'ทำงานเป็นครู tham-ngaan pen khruu＝work as a teacher';
 
   @override
-  String get loadTip_penAs_point =>
-      'After a verb, เป็น pen works just like English \"as\".';
+  String get loadTip_penAs_point => 'Before a noun, เป็น pen means \"as.\"';
 
   @override
-  String get loadTip_penInto_head => '\"Into\" is also เป็น pen';
+  String get loadTip_penInto_head =>
+      'The \"into\" in \"change money into baht\" is เป็น pen';
 
   @override
   String get loadTip_penInto_thai =>
-      'แปลเป็นภาษาไทย plɛɛ pen phaa-sǎa thai＝translate into Thai\nแลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat＝exchange money into baht';
+      'แลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat＝exchange money into baht';
 
   @override
   String get loadTip_penInto_point =>
-      'Use it when something turns into something else, just like English \"into\".';
+      'Use it when something turns into something else.';
 
   @override
   String get loadTip_paiToo_head => '\"Too expensive\" is แพงไป phɛɛng pai';
@@ -3557,12 +3557,11 @@ class L10nEn extends L10n {
       'After an adjective, ไป pai doesn\'t mean \"go\" but \"too\". For more emphasis: แพงเกินไป phɛɛng kəən pai.';
 
   @override
-  String get loadTip_paiGone_head =>
-      'The \"gone\" feeling in \"I forgot\" is ไป pai';
+  String get loadTip_paiGone_head => '\"It\'s gone\" is หายไป hǎai pai';
 
   @override
   String get loadTip_paiGone_thai =>
-      'ลืมไปแล้ว lʉʉm pai lɛ́ɛw＝I already forgot\nหายไป hǎai pai＝it\'s gone / it went missing';
+      'หายไป hǎai pai＝it\'s gone / it went missing';
 
   @override
   String get loadTip_paiGone_point =>
@@ -3614,7 +3613,7 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_taeOnly_point =>
-      'After a verb, แต่ tɛ̀ɛ means \"only / all the time\", not \"but\". It sounds a little exasperated.';
+      'After a verb, แต่ tɛ̀ɛ means \"only / all the time\", not \"but\". Depending on context, it can sound a little exasperated.';
 
   @override
   String get loadTip_tang_head => '\"As much as ...!\" is ตั้ง tâng';
@@ -3625,7 +3624,7 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_tang_point =>
-      'Before a number, ตั้ง tâng shows surprise that it\'s a lot. For \"only\", put เอง eeng after the number.';
+      'Before a number, ตั้ง tâng shows surprise that it\'s a lot.';
 
   @override
   String get loadTip_eengOnly_head => '\"Only ...\" is เอง eeng after a number';

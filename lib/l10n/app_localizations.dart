@@ -5767,31 +5767,31 @@ abstract class L10n {
   /// No description provided for @loadTip_penAs_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ทำงานเป็นครู tham-ngaan pen khruu＝先生として働く\nใช้กล่องเป็นโต๊ะ chái klɔ̀ng pen tó＝箱を机として使う'**
+  /// **'ทำงานเป็นครู tham-ngaan pen khruu＝先生として働く'**
   String get loadTip_penAs_thai;
 
   /// No description provided for @loadTip_penAs_point.
   ///
   /// In ja, this message translates to:
-  /// **'動詞のあとの เป็น pen は、英語の as と同じ働きです。'**
+  /// **'名詞の前の เป็น pen で「〜として」になります。'**
   String get loadTip_penAs_point;
 
   /// No description provided for @loadTip_penInto_head.
   ///
   /// In ja, this message translates to:
-  /// **'「〜に訳す」「〜に両替する」の「に」も เป็น pen'**
+  /// **'「バーツに両替する」の「に」は เป็น pen'**
   String get loadTip_penInto_head;
 
   /// No description provided for @loadTip_penInto_thai.
   ///
   /// In ja, this message translates to:
-  /// **'แปลเป็นภาษาไทย plɛɛ pen phaa-sǎa thai＝タイ語に訳す\nแลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat＝お金をバーツに両替する'**
+  /// **'แลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat＝お金をバーツに両替する'**
   String get loadTip_penInto_thai;
 
   /// No description provided for @loadTip_penInto_point.
   ///
   /// In ja, this message translates to:
-  /// **'別のものに変わるときの「〜に」です。英語の into と同じ働きです。'**
+  /// **'別のものに変わるときの「〜に」です。'**
   String get loadTip_penInto_point;
 
   /// No description provided for @loadTip_paiToo_head.
@@ -5815,13 +5815,13 @@ abstract class L10n {
   /// No description provided for @loadTip_paiGone_head.
   ///
   /// In ja, this message translates to:
-  /// **'「忘れちゃった」の「ちゃった」は ไป pai'**
+  /// **'「なくなっちゃった」は หายไป hǎai pai'**
   String get loadTip_paiGone_head;
 
   /// No description provided for @loadTip_paiGone_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ลืมไปแล้ว lʉʉm pai lɛ́ɛw＝もう忘れちゃった\nหายไป hǎai pai＝なくなっちゃった'**
+  /// **'หายไป hǎai pai＝なくなっちゃった'**
   String get loadTip_paiGone_thai;
 
   /// No description provided for @loadTip_paiGone_point.
@@ -5899,7 +5899,7 @@ abstract class L10n {
   /// No description provided for @loadTip_taeOnly_point.
   ///
   /// In ja, this message translates to:
-  /// **'動詞のあとの แต่ tɛ̀ɛ は「でも」ではなく「〜ばかり」。少し呆れた言い方です。'**
+  /// **'動詞のあとの แต่ tɛ̀ɛ は「でも」ではなく「〜ばかり」。文脈によっては、少し呆れた感じになります。'**
   String get loadTip_taeOnly_point;
 
   /// No description provided for @loadTip_tang_head.
@@ -5917,7 +5917,7 @@ abstract class L10n {
   /// No description provided for @loadTip_tang_point.
   ///
   /// In ja, this message translates to:
-  /// **'数の前の ตั้ง tâng は「多い！」という驚き。少ないときは数のあとに เอง eeng（たった〜）。'**
+  /// **'数の前の ตั้ง tâng は「多い！」という驚きです。'**
   String get loadTip_tang_point;
 
   /// No description provided for @loadTip_eengOnly_head.
