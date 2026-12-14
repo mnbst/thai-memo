@@ -5596,6 +5596,204 @@ abstract class L10n {
   /// **'迷ったり話し合ったりした末に、決めるときの一言です。'**
   String get loadTip_laewKan_point;
 
+  /// No description provided for @loadTip_penAs_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「〜として」は เป็น pen'**
+  String get loadTip_penAs_head;
+
+  /// No description provided for @loadTip_penAs_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ทำงานเป็นครู tham-ngaan pen khruu＝先生として働く\nใช้กล่องเป็นโต๊ะ chái klɔ̀ng pen tó＝箱を机として使う'**
+  String get loadTip_penAs_thai;
+
+  /// No description provided for @loadTip_penAs_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'動詞のあとの เป็น pen は、英語の as と同じ働きです。'**
+  String get loadTip_penAs_point;
+
+  /// No description provided for @loadTip_penInto_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「〜に訳す」「〜に両替する」の「に」も เป็น pen'**
+  String get loadTip_penInto_head;
+
+  /// No description provided for @loadTip_penInto_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'แปลเป็นภาษาไทย plɛɛ pen phaa-sǎa thai＝タイ語に訳す\nแลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat＝お金をバーツに両替する'**
+  String get loadTip_penInto_thai;
+
+  /// No description provided for @loadTip_penInto_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'別のものに変わるときの「〜に」です。英語の into と同じ働きです。'**
+  String get loadTip_penInto_point;
+
+  /// No description provided for @loadTip_paiToo_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「高すぎる」は แพงไป phɛɛng pai'**
+  String get loadTip_paiToo_head;
+
+  /// No description provided for @loadTip_paiToo_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'แพงไป phɛɛng pai＝高すぎる\nเผ็ดไป phèt pai＝辛すぎる\nเล็กไป lék pai＝小さすぎる'**
+  String get loadTip_paiToo_thai;
+
+  /// No description provided for @loadTip_paiToo_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'形容詞のあとの ไป pai は「行く」ではなく「〜すぎる」。もっと強く言うなら แพงเกินไป phɛɛng kəən pai。'**
+  String get loadTip_paiToo_point;
+
+  /// No description provided for @loadTip_paiGone_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「忘れちゃった」の「ちゃった」は ไป pai'**
+  String get loadTip_paiGone_head;
+
+  /// No description provided for @loadTip_paiGone_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ลืมไปแล้ว lʉʉm pai lɛ́ɛw＝もう忘れちゃった\nหายไป hǎai pai＝なくなっちゃった'**
+  String get loadTip_paiGone_thai;
+
+  /// No description provided for @loadTip_paiGone_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'動詞のあとの ไป pai は、何かが離れていく・消えていく感じを足します。'**
+  String get loadTip_paiGone_point;
+
+  /// No description provided for @loadTip_khuen_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「太った」「よくなった」は ขึ้น khʉ̂n で言う'**
+  String get loadTip_khuen_head;
+
+  /// No description provided for @loadTip_khuen_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'อ้วนขึ้น ûan khʉ̂n＝（前より）太った\nดีขึ้น dii khʉ̂n＝よくなった\nแพงขึ้น phɛɛng khʉ̂n＝高くなった'**
+  String get loadTip_khuen_thai;
+
+  /// No description provided for @loadTip_khuen_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'形容詞のあとの ขึ้น khʉ̂n（上がる）は、前より量や程度が増えたこと。'**
+  String get loadTip_khuen_point;
+
+  /// No description provided for @loadTip_long_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「痩せた」「安くなった」は ลง long で言う'**
+  String get loadTip_long_head;
+
+  /// No description provided for @loadTip_long_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ผอมลง phɔ̌ɔm long＝（前より）痩せた\nถูกลง thùuk long＝安くなった\nน้อยลง nɔ́ɔi long＝少なくなった'**
+  String get loadTip_long_thai;
+
+  /// No description provided for @loadTip_long_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'形容詞のあとの ลง long（下がる）は、前より量や程度が減ったこと。ขึ้น khʉ̂n の反対です。'**
+  String get loadTip_long_point;
+
+  /// No description provided for @loadTip_waiKeep_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「〜しておく」は ไว้ wái'**
+  String get loadTip_waiKeep_head;
+
+  /// No description provided for @loadTip_waiKeep_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'จองไว้ jɔɔng wái＝予約しておく\nจำไว้ jam wái＝覚えておく\nเปิดไว้ pə̀ət wái＝開けておく'**
+  String get loadTip_waiKeep_thai;
+
+  /// No description provided for @loadTip_waiKeep_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'動詞のあとの ไว้ wái（置く）は、あとのために準備したり、そのままにしたりすること。'**
+  String get loadTip_waiKeep_point;
+
+  /// No description provided for @loadTip_taeOnly_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「〜ばかり」は แต่ tɛ̀ɛ（「でも」と同じ語）'**
+  String get loadTip_taeOnly_head;
+
+  /// No description provided for @loadTip_taeOnly_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'กินแต่ขนม kin tɛ̀ɛ khanǒm＝お菓子ばかり食べる\nเล่นแต่มือถือ lên tɛ̀ɛ mʉʉ-thʉ̌ʉ＝スマホばかりいじる'**
+  String get loadTip_taeOnly_thai;
+
+  /// No description provided for @loadTip_taeOnly_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'動詞のあとの แต่ tɛ̀ɛ は「でも」ではなく「〜ばかり」。少し呆れた言い方です。'**
+  String get loadTip_taeOnly_point;
+
+  /// No description provided for @loadTip_tang_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「3時間も！」の「も」は ตั้ง tâng'**
+  String get loadTip_tang_head;
+
+  /// No description provided for @loadTip_tang_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'รอตั้งสามชั่วโมง rɔɔ tâng sǎam chûa-moong＝3時間も待った\nตั้งพันบาท tâng phan bàat＝1000バーツも！'**
+  String get loadTip_tang_thai;
+
+  /// No description provided for @loadTip_tang_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'数の前の ตั้ง tâng は「多い！」という驚き。少ないときは数のあとに เอง eeng（たった〜）。'**
+  String get loadTip_tang_point;
+
+  /// No description provided for @loadTip_eengOnly_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「たった〜」は数のあとに เอง eeng'**
+  String get loadTip_eengOnly_head;
+
+  /// No description provided for @loadTip_eengOnly_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ร้อยบาทเอง rɔ́ɔi bàat eeng＝たった100バーツ\nห้านาทีเอง hâa naa-thii eeng＝たった5分'**
+  String get loadTip_eengOnly_thai;
+
+  /// No description provided for @loadTip_eengOnly_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ตั้ง tâng（〜も）の反対で「少ない」気持ち。แค่ร้อยบาทเอง khɛ̂ɛ rɔ́ɔi bàat eeng のように แค่ khɛ̂ɛ と一緒にも使います。'**
+  String get loadTip_eengOnly_point;
+
+  /// No description provided for @loadTip_eengSelf_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「自分で〜する」は動詞のあとに เอง eeng'**
+  String get loadTip_eengSelf_head;
+
+  /// No description provided for @loadTip_eengSelf_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ทำเอง tham eeng＝自分で作る\nไปเองได้ pai eeng dâai＝自分で行ける'**
+  String get loadTip_eengSelf_thai;
+
+  /// No description provided for @loadTip_eengSelf_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'動詞のあとの เอง eeng は「人に頼らず自分で」。数のあとの เอง eeng（たった〜）とは別の使い方です。'**
+  String get loadTip_eengSelf_point;
+
   /// No description provided for @tipWordExample.
   ///
   /// In ja, this message translates to:

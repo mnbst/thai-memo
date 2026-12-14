@@ -3180,6 +3180,123 @@ class L10nJa extends L10n {
   String get loadTip_laewKan_point => '迷ったり話し合ったりした末に、決めるときの一言です。';
 
   @override
+  String get loadTip_penAs_head => '「〜として」は เป็น pen';
+
+  @override
+  String get loadTip_penAs_thai =>
+      'ทำงานเป็นครู tham-ngaan pen khruu＝先生として働く\nใช้กล่องเป็นโต๊ะ chái klɔ̀ng pen tó＝箱を机として使う';
+
+  @override
+  String get loadTip_penAs_point => '動詞のあとの เป็น pen は、英語の as と同じ働きです。';
+
+  @override
+  String get loadTip_penInto_head => '「〜に訳す」「〜に両替する」の「に」も เป็น pen';
+
+  @override
+  String get loadTip_penInto_thai =>
+      'แปลเป็นภาษาไทย plɛɛ pen phaa-sǎa thai＝タイ語に訳す\nแลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat＝お金をバーツに両替する';
+
+  @override
+  String get loadTip_penInto_point => '別のものに変わるときの「〜に」です。英語の into と同じ働きです。';
+
+  @override
+  String get loadTip_paiToo_head => '「高すぎる」は แพงไป phɛɛng pai';
+
+  @override
+  String get loadTip_paiToo_thai =>
+      'แพงไป phɛɛng pai＝高すぎる\nเผ็ดไป phèt pai＝辛すぎる\nเล็กไป lék pai＝小さすぎる';
+
+  @override
+  String get loadTip_paiToo_point =>
+      '形容詞のあとの ไป pai は「行く」ではなく「〜すぎる」。もっと強く言うなら แพงเกินไป phɛɛng kəən pai。';
+
+  @override
+  String get loadTip_paiGone_head => '「忘れちゃった」の「ちゃった」は ไป pai';
+
+  @override
+  String get loadTip_paiGone_thai =>
+      'ลืมไปแล้ว lʉʉm pai lɛ́ɛw＝もう忘れちゃった\nหายไป hǎai pai＝なくなっちゃった';
+
+  @override
+  String get loadTip_paiGone_point => '動詞のあとの ไป pai は、何かが離れていく・消えていく感じを足します。';
+
+  @override
+  String get loadTip_khuen_head => '「太った」「よくなった」は ขึ้น khʉ̂n で言う';
+
+  @override
+  String get loadTip_khuen_thai =>
+      'อ้วนขึ้น ûan khʉ̂n＝（前より）太った\nดีขึ้น dii khʉ̂n＝よくなった\nแพงขึ้น phɛɛng khʉ̂n＝高くなった';
+
+  @override
+  String get loadTip_khuen_point => '形容詞のあとの ขึ้น khʉ̂n（上がる）は、前より量や程度が増えたこと。';
+
+  @override
+  String get loadTip_long_head => '「痩せた」「安くなった」は ลง long で言う';
+
+  @override
+  String get loadTip_long_thai =>
+      'ผอมลง phɔ̌ɔm long＝（前より）痩せた\nถูกลง thùuk long＝安くなった\nน้อยลง nɔ́ɔi long＝少なくなった';
+
+  @override
+  String get loadTip_long_point =>
+      '形容詞のあとの ลง long（下がる）は、前より量や程度が減ったこと。ขึ้น khʉ̂n の反対です。';
+
+  @override
+  String get loadTip_waiKeep_head => '「〜しておく」は ไว้ wái';
+
+  @override
+  String get loadTip_waiKeep_thai =>
+      'จองไว้ jɔɔng wái＝予約しておく\nจำไว้ jam wái＝覚えておく\nเปิดไว้ pə̀ət wái＝開けておく';
+
+  @override
+  String get loadTip_waiKeep_point =>
+      '動詞のあとの ไว้ wái（置く）は、あとのために準備したり、そのままにしたりすること。';
+
+  @override
+  String get loadTip_taeOnly_head => '「〜ばかり」は แต่ tɛ̀ɛ（「でも」と同じ語）';
+
+  @override
+  String get loadTip_taeOnly_thai =>
+      'กินแต่ขนม kin tɛ̀ɛ khanǒm＝お菓子ばかり食べる\nเล่นแต่มือถือ lên tɛ̀ɛ mʉʉ-thʉ̌ʉ＝スマホばかりいじる';
+
+  @override
+  String get loadTip_taeOnly_point =>
+      '動詞のあとの แต่ tɛ̀ɛ は「でも」ではなく「〜ばかり」。少し呆れた言い方です。';
+
+  @override
+  String get loadTip_tang_head => '「3時間も！」の「も」は ตั้ง tâng';
+
+  @override
+  String get loadTip_tang_thai =>
+      'รอตั้งสามชั่วโมง rɔɔ tâng sǎam chûa-moong＝3時間も待った\nตั้งพันบาท tâng phan bàat＝1000バーツも！';
+
+  @override
+  String get loadTip_tang_point =>
+      '数の前の ตั้ง tâng は「多い！」という驚き。少ないときは数のあとに เอง eeng（たった〜）。';
+
+  @override
+  String get loadTip_eengOnly_head => '「たった〜」は数のあとに เอง eeng';
+
+  @override
+  String get loadTip_eengOnly_thai =>
+      'ร้อยบาทเอง rɔ́ɔi bàat eeng＝たった100バーツ\nห้านาทีเอง hâa naa-thii eeng＝たった5分';
+
+  @override
+  String get loadTip_eengOnly_point =>
+      'ตั้ง tâng（〜も）の反対で「少ない」気持ち。แค่ร้อยบาทเอง khɛ̂ɛ rɔ́ɔi bàat eeng のように แค่ khɛ̂ɛ と一緒にも使います。';
+
+  @override
+  String get loadTip_eengSelf_head => '「自分で〜する」は動詞のあとに เอง eeng';
+
+  @override
+  String get loadTip_eengSelf_thai =>
+      'ทำเอง tham eeng＝自分で作る\nไปเองได้ pai eeng dâai＝自分で行ける';
+
+  @override
+  String get loadTip_eengSelf_point =>
+      '動詞のあとの เอง eeng は「人に頼らず自分で」。数のあとの เอง eeng（たった〜）とは別の使い方です。';
+
+  @override
   String tipWordExample(String thai, String reading, String meaning) {
     return '$thai（$reading＝$meaning）';
   }

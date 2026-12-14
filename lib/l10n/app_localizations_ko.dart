@@ -3081,6 +3081,118 @@ class L10nKo extends L10n {
   String get loadTip_laewKan_point => '망설이다가 정할 때 쓰는 말';
 
   @override
+  String get loadTip_penAs_head => '\'~로서\'는 เป็น pen';
+
+  @override
+  String get loadTip_penAs_thai =>
+      'ทำงานเป็นครู tham-ngaan pen khruu ＝ 선생님으로 일하다\nใช้กล่องเป็นโต๊ะ chái klɔ̀ng pen tó ＝ 상자를 책상으로 쓰다';
+
+  @override
+  String get loadTip_penAs_point => '동사 뒤의 เป็น pen 은 영어 as 와 같은 역할';
+
+  @override
+  String get loadTip_penInto_head => '\'~로 번역하다·바꾸다\'의 \'~로\'도 เป็น pen';
+
+  @override
+  String get loadTip_penInto_thai =>
+      'แปลเป็นภาษาไทย plɛɛ pen phaa-sǎa thai ＝ 태국어로 번역하다\nแลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat ＝ 돈을 바트로 환전하다';
+
+  @override
+  String get loadTip_penInto_point => '다른 것으로 바뀔 때의 \'~로\'';
+
+  @override
+  String get loadTip_paiToo_head => '\'너무 비싸다\'는 แพงไป phɛɛng pai';
+
+  @override
+  String get loadTip_paiToo_thai =>
+      'แพงไป phɛɛng pai ＝ 너무 비싸다\nเผ็ดไป phèt pai ＝ 너무 맵다';
+
+  @override
+  String get loadTip_paiToo_point => '형용사 뒤의 ไป pai 는 \'가다\'가 아니라 \'너무 ~하다\'';
+
+  @override
+  String get loadTip_paiGone_head => '\'잊어버렸다\'의 \'~버리다\'는 ไป pai';
+
+  @override
+  String get loadTip_paiGone_thai =>
+      'ลืมไปแล้ว lʉʉm pai lɛ́ɛw ＝ 벌써 잊어버렸다\nหายไป hǎai pai ＝ 없어져 버렸다';
+
+  @override
+  String get loadTip_paiGone_point => '동사 뒤의 ไป pai 는 멀어지거나 사라지는 느낌';
+
+  @override
+  String get loadTip_khuen_head => '\'살쪘다\' \'좋아졌다\'는 ขึ้น khʉ̂n';
+
+  @override
+  String get loadTip_khuen_thai =>
+      'อ้วนขึ้น ûan khʉ̂n ＝ (전보다) 살쪘다\nดีขึ้น dii khʉ̂n ＝ 좋아졌다';
+
+  @override
+  String get loadTip_khuen_point => '형용사 뒤의 ขึ้น khʉ̂n(오르다)은 전보다 늘어난 것';
+
+  @override
+  String get loadTip_long_head => '\'살 빠졌다\' \'싸졌다\'는 ลง long';
+
+  @override
+  String get loadTip_long_thai =>
+      'ผอมลง phɔ̌ɔm long ＝ (전보다) 살 빠졌다\nถูกลง thùuk long ＝ 싸졌다';
+
+  @override
+  String get loadTip_long_point => '형용사 뒤의 ลง long(내려가다)은 전보다 줄어든 것';
+
+  @override
+  String get loadTip_waiKeep_head => '\'~해 두다\'는 ไว้ wái';
+
+  @override
+  String get loadTip_waiKeep_thai =>
+      'จองไว้ jɔɔng wái ＝ 예약해 두다\nจำไว้ jam wái ＝ 기억해 두다';
+
+  @override
+  String get loadTip_waiKeep_point =>
+      '동사 뒤의 ไว้ wái(두다)는 나중을 위해 해 두거나 그대로 두는 것';
+
+  @override
+  String get loadTip_taeOnly_head => '\'~만 하다\'는 แต่ tɛ̀ɛ(\'그런데\'와 같은 말)';
+
+  @override
+  String get loadTip_taeOnly_thai =>
+      'กินแต่ขนม kin tɛ̀ɛ khanǒm ＝ 과자만 먹다\nเล่นแต่มือถือ lên tɛ̀ɛ mʉʉ-thʉ̌ʉ ＝ 휴대폰만 하다';
+
+  @override
+  String get loadTip_taeOnly_point =>
+      '동사 뒤의 แต่ tɛ̀ɛ 는 \'그런데\'가 아니라 \'~만\'. 조금 어이없어하는 말투';
+
+  @override
+  String get loadTip_tang_head => '\'3시간이나!\'의 \'~이나\'는 ตั้ง tâng';
+
+  @override
+  String get loadTip_tang_thai =>
+      'รอตั้งสามชั่วโมง rɔɔ tâng sǎam chûa-moong ＝ 3시간이나 기다렸다\nตั้งพันบาท tâng phan bàat ＝ 1000바트나!';
+
+  @override
+  String get loadTip_tang_point => '숫자 앞의 ตั้ง tâng 은 \'많다!\'는 놀람';
+
+  @override
+  String get loadTip_eengOnly_head => '\'겨우 ~\'는 숫자 뒤에 เอง eeng';
+
+  @override
+  String get loadTip_eengOnly_thai =>
+      'ร้อยบาทเอง rɔ́ɔi bàat eeng ＝ 겨우 100바트\nห้านาทีเอง hâa naa-thii eeng ＝ 겨우 5분';
+
+  @override
+  String get loadTip_eengOnly_point => 'ตั้ง tâng(~이나)의 반대로 \'적다\'는 느낌';
+
+  @override
+  String get loadTip_eengSelf_head => '\'스스로 ~하다\'는 동사 뒤에 เอง eeng';
+
+  @override
+  String get loadTip_eengSelf_thai =>
+      'ทำเอง tham eeng ＝ 직접 만들다\nไปเองได้ pai eeng dâai ＝ 혼자 갈 수 있다';
+
+  @override
+  String get loadTip_eengSelf_point => '동사 뒤의 เอง eeng 은 \'남에게 기대지 않고 스스로\'';
+
+  @override
   String tipWordExample(String thai, String reading, String meaning) {
     return '$thai($reading=$meaning)';
   }
