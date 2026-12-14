@@ -670,5 +670,71 @@ class LoadingTips {
           thai: l10n.loadTip_laewKan_thai,
           point: l10n.loadTip_laewKan_point,
         ),
+        LoadingTip(
+          emoji: '🧑‍🏫',
+          head: l10n.loadTip_penAs_head,
+          thai: l10n.loadTip_penAs_thai,
+          point: l10n.loadTip_penAs_point,
+        ),
+        LoadingTip(
+          emoji: '🔄',
+          head: l10n.loadTip_penInto_head,
+          thai: l10n.loadTip_penInto_thai,
+          point: l10n.loadTip_penInto_point,
+        ),
+        LoadingTip(
+          emoji: '💸',
+          head: l10n.loadTip_paiToo_head,
+          thai: l10n.loadTip_paiToo_thai,
+          point: l10n.loadTip_paiToo_point,
+        ),
+        LoadingTip(
+          emoji: '💨',
+          head: l10n.loadTip_paiGone_head,
+          thai: l10n.loadTip_paiGone_thai,
+          point: l10n.loadTip_paiGone_point,
+        ),
+        LoadingTip(
+          emoji: '📈',
+          head: l10n.loadTip_khuen_head,
+          thai: l10n.loadTip_khuen_thai,
+          point: l10n.loadTip_khuen_point,
+        ),
+        LoadingTip(
+          emoji: '📉',
+          head: l10n.loadTip_long_head,
+          thai: l10n.loadTip_long_thai,
+          point: l10n.loadTip_long_point,
+        ),
+        LoadingTip(
+          emoji: '📌',
+          head: l10n.loadTip_waiKeep_head,
+          thai: l10n.loadTip_waiKeep_thai,
+          point: l10n.loadTip_waiKeep_point,
+        ),
+        LoadingTip(
+          emoji: '🍬',
+          head: l10n.loadTip_taeOnly_head,
+          thai: l10n.loadTip_taeOnly_thai,
+          point: l10n.loadTip_taeOnly_point,
+        ),
+        LoadingTip(
+          emoji: '😲',
+          head: l10n.loadTip_tang_head,
+          thai: l10n.loadTip_tang_thai,
+          point: l10n.loadTip_tang_point,
+        ),
+        LoadingTip(
+          emoji: '🪙',
+          head: l10n.loadTip_eengOnly_head,
+          thai: l10n.loadTip_eengOnly_thai,
+          point: l10n.loadTip_eengOnly_point,
+        ),
+        LoadingTip(
+          emoji: '🙋',
+          head: l10n.loadTip_eengSelf_head,
+          thai: l10n.loadTip_eengSelf_thai,
+          point: l10n.loadTip_eengSelf_point,
+        ),
       ];
 }

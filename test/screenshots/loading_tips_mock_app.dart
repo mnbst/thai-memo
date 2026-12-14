@@ -222,20 +222,17 @@ class _ChangedTips extends StatelessWidget {
     final l10n = L10n.of(context);
     final theme = Theme.of(context);
     final picked = <(String, String)>[
-      ('追加', l10n.loadTip_leiSo_head),
-      ('追加', l10n.loadTip_daiLeei_head),
-      ('追加', l10n.loadTip_leiInvite_head),
-      ('追加', l10n.loadTip_leiPass_head),
-      ('追加', l10n.loadTip_leiTaamLeei_head),
-      ('追加', l10n.loadTip_meToo_head),
-      ('追加', l10n.loadTip_korDai_head),
-      ('追加', l10n.loadTip_duayWith_head),
-      ('追加', l10n.loadTip_duayPlease_head),
-      ('追加', l10n.loadTip_thaaKor_head),
-      ('追加', l10n.loadTip_korExcuse_head),
-      ('追加', l10n.loadTip_hai_head),
-      ('追加', l10n.loadTip_laewKan_head),
-      ('修正', l10n.loadTip_cluster_head),
+      ('追加', l10n.loadTip_penAs_head),
+      ('追加', l10n.loadTip_penInto_head),
+      ('追加', l10n.loadTip_paiToo_head),
+      ('追加', l10n.loadTip_paiGone_head),
+      ('追加', l10n.loadTip_khuen_head),
+      ('追加', l10n.loadTip_long_head),
+      ('追加', l10n.loadTip_waiKeep_head),
+      ('追加', l10n.loadTip_taeOnly_head),
+      ('追加', l10n.loadTip_tang_head),
+      ('追加', l10n.loadTip_eengOnly_head),
+      ('追加', l10n.loadTip_eengSelf_head),
     ];
     final all = [
       for (var i = 0; i < LoadingTips.count; i++) LoadingTips.at(l10n, i),

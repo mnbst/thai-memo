@@ -3424,6 +3424,132 @@ class L10nEn extends L10n {
       'Use it when you settle on something after hesitating or talking it over.';
 
   @override
+  String get loadTip_penAs_head => '\"As a ...\" is เป็น pen';
+
+  @override
+  String get loadTip_penAs_thai =>
+      'ทำงานเป็นครู tham-ngaan pen khruu＝work as a teacher\nใช้กล่องเป็นโต๊ะ chái klɔ̀ng pen tó＝use a box as a table';
+
+  @override
+  String get loadTip_penAs_point =>
+      'After a verb, เป็น pen works just like English \"as\".';
+
+  @override
+  String get loadTip_penInto_head => '\"Into\" is also เป็น pen';
+
+  @override
+  String get loadTip_penInto_thai =>
+      'แปลเป็นภาษาไทย plɛɛ pen phaa-sǎa thai＝translate into Thai\nแลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat＝exchange money into baht';
+
+  @override
+  String get loadTip_penInto_point =>
+      'Use it when something turns into something else, just like English \"into\".';
+
+  @override
+  String get loadTip_paiToo_head => '\"Too expensive\" is แพงไป phɛɛng pai';
+
+  @override
+  String get loadTip_paiToo_thai =>
+      'แพงไป phɛɛng pai＝too expensive\nเผ็ดไป phèt pai＝too spicy\nเล็กไป lék pai＝too small';
+
+  @override
+  String get loadTip_paiToo_point =>
+      'After an adjective, ไป pai doesn\'t mean \"go\" but \"too\". For more emphasis: แพงเกินไป phɛɛng kəən pai.';
+
+  @override
+  String get loadTip_paiGone_head =>
+      'The \"gone\" feeling in \"I forgot\" is ไป pai';
+
+  @override
+  String get loadTip_paiGone_thai =>
+      'ลืมไปแล้ว lʉʉm pai lɛ́ɛw＝I already forgot\nหายไป hǎai pai＝it\'s gone / it went missing';
+
+  @override
+  String get loadTip_paiGone_point =>
+      'After a verb, ไป pai adds the sense of something moving away or disappearing.';
+
+  @override
+  String get loadTip_khuen_head =>
+      '\"Gained weight\" or \"got better\" uses ขึ้น khʉ̂n';
+
+  @override
+  String get loadTip_khuen_thai =>
+      'อ้วนขึ้น ûan khʉ̂n＝gained weight\nดีขึ้น dii khʉ̂n＝got better\nแพงขึ้น phɛɛng khʉ̂n＝got more expensive';
+
+  @override
+  String get loadTip_khuen_point =>
+      'After an adjective, ขึ้น khʉ̂n (go up) means it has increased compared to before.';
+
+  @override
+  String get loadTip_long_head =>
+      '\"Lost weight\" or \"got cheaper\" uses ลง long';
+
+  @override
+  String get loadTip_long_thai =>
+      'ผอมลง phɔ̌ɔm long＝lost weight\nถูกลง thùuk long＝got cheaper\nน้อยลง nɔ́ɔi long＝became less';
+
+  @override
+  String get loadTip_long_point =>
+      'After an adjective, ลง long (go down) means it has decreased compared to before. The opposite of ขึ้น khʉ̂n.';
+
+  @override
+  String get loadTip_waiKeep_head =>
+      '\"Do it in advance\" or \"leave it\" is ไว้ wái';
+
+  @override
+  String get loadTip_waiKeep_thai =>
+      'จองไว้ jɔɔng wái＝book in advance\nจำไว้ jam wái＝keep it in mind\nเปิดไว้ pə̀ət wái＝leave it open';
+
+  @override
+  String get loadTip_waiKeep_point =>
+      'After a verb, ไว้ wái (put) means doing something for later, or leaving it as it is.';
+
+  @override
+  String get loadTip_taeOnly_head =>
+      '\"Nothing but ...\" is แต่ tɛ̀ɛ (the same word as \"but\")';
+
+  @override
+  String get loadTip_taeOnly_thai =>
+      'กินแต่ขนม kin tɛ̀ɛ khanǒm＝eat nothing but snacks\nเล่นแต่มือถือ lên tɛ̀ɛ mʉʉ-thʉ̌ʉ＝be on the phone all the time';
+
+  @override
+  String get loadTip_taeOnly_point =>
+      'After a verb, แต่ tɛ̀ɛ means \"only / all the time\", not \"but\". It sounds a little exasperated.';
+
+  @override
+  String get loadTip_tang_head => '\"As much as ...!\" is ตั้ง tâng';
+
+  @override
+  String get loadTip_tang_thai =>
+      'รอตั้งสามชั่วโมง rɔɔ tâng sǎam chûa-moong＝waited a whole three hours\nตั้งพันบาท tâng phan bàat＝a whole 1,000 baht!';
+
+  @override
+  String get loadTip_tang_point =>
+      'Before a number, ตั้ง tâng shows surprise that it\'s a lot. For \"only\", put เอง eeng after the number.';
+
+  @override
+  String get loadTip_eengOnly_head => '\"Only ...\" is เอง eeng after a number';
+
+  @override
+  String get loadTip_eengOnly_thai =>
+      'ร้อยบาทเอง rɔ́ɔi bàat eeng＝only 100 baht\nห้านาทีเอง hâa naa-thii eeng＝only five minutes';
+
+  @override
+  String get loadTip_eengOnly_point =>
+      'The opposite of ตั้ง tâng (as much as): it means \"just a little\". Often paired with แค่ khɛ̂ɛ, as in แค่ร้อยบาทเอง khɛ̂ɛ rɔ́ɔi bàat eeng.';
+
+  @override
+  String get loadTip_eengSelf_head => '\"By myself\" is เอง eeng after a verb';
+
+  @override
+  String get loadTip_eengSelf_thai =>
+      'ทำเอง tham eeng＝make it myself\nไปเองได้ pai eeng dâai＝I can go by myself';
+
+  @override
+  String get loadTip_eengSelf_point =>
+      'After a verb, เอง eeng means \"on my own, without help\". Different from เอง eeng after a number (only).';
+
+  @override
   String tipWordExample(String thai, String reading, String meaning) {
     return '$thai ($reading = $meaning)';
   }
