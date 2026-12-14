@@ -3,7 +3,7 @@
 "CFBundleDisplayName" = "Daily Thai";
 
 /* Microphone permission prompt. Used only for pronunciation practice. */
-"NSMicrophoneUsageDescription" = "We use the microphone to check your pronunciation. Your audio is processed entirely on this device and is never uploaded.";
+"NSMicrophoneUsageDescription" = "We use the microphone to check your pronunciation. Your audio is processed on this device. Only if your device can't check it and you agree to use Apple's servers is it sent to Apple's speech recognition.";
 
 /* Speech recognition permission prompt. Used to check intelligibility, on-device. */
 "NSSpeechRecognitionUsageDescription" = "Used to check whether your Thai pronunciation is understandable. It is only used for pronunciation practice in this app.";

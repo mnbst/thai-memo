@@ -34,8 +34,10 @@ import '../../services/speech_capture_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../providers/pronunciation_provider.dart';
 import '../providers/remaining_quota_provider.dart';
+import '../providers/server_recognition_provider.dart';
 import '../screens/paywall_screen.dart';
 import '../providers/tts_provider.dart';
+import 'server_recognition_consent_sheet.dart';
 
 /// 判定の3段階に対応する色。
 ///
@@ -691,6 +693,11 @@ class _ResultView extends StatelessWidget {
         if (!_hasRecognition) ...[
           const SizedBox(height: 8),
           RecognitionNotice(l10n: l10n, recognitionStatus: recognitionStatus),
+        ],
+        // サーバーで判定したときだけ、どこで判定したかを小さく添える。
+        if (_hasRecognition && recognitionStatus == 'ok_server') ...[
+          const SizedBox(height: 8),
+          _ServerRecognitionBadge(l10n: l10n),
         ],
         if (selected != null)
           Column(
@@ -1653,6 +1660,13 @@ class _RecognitionNoticeState extends ConsumerState<RecognitionNotice> {
       widget.recognitionStatus == 'no_on_device_asset' &&
       StorePlatform.current == StorePlatform.googlePlay;
 
+  /// iOS で端末内のタイ語認識データが無く、サーバー判定にまだ同意していない。
+  /// ダウンロードが iOS 側で止まったまま進まない人がいるため、逃げ道を出す。
+  bool get _offerServer =>
+      widget.recognitionStatus == 'no_on_device_asset' &&
+      StorePlatform.current == StorePlatform.appStore &&
+      ref.watch(serverRecognitionProvider) != true;
+
   /// ダウンロードを頼んでいる最中。二度押しで依頼を重ねないため。
   bool _downloading = false;
 
@@ -1707,6 +1721,8 @@ class _RecognitionNoticeState extends ConsumerState<RecognitionNotice> {
           l10n.pronunciationSpeechNoAsset,
           l10n.pronunciationSpeechNoAssetHow(StorePlatform.current.id),
         );
+      case 'server_failed':
+        return (l10n.pronunciationServerFailed, null);
       case 'language_unsupported':
         return (l10n.pronunciationSpeechThaiUnsupported, null);
       case 'auth_denied':
@@ -1727,6 +1743,9 @@ class _RecognitionNoticeState extends ConsumerState<RecognitionNotice> {
     if (widget.recognitionStatus == 'auth_denied') {
       return (l10n.pronunciationPermissionOpenSettings, _openSettings);
     }
+    if (_offerServer) {
+      return (l10n.pronunciationServerUse, _useServer);
+    }
     if (_androidNoAsset &&
         (_support == 'downloadable' || _support == 'unknown')) {
       return (l10n.pronunciationSpeechDownload, _downloadModel);
@@ -1740,6 +1759,16 @@ class _RecognitionNoticeState extends ConsumerState<RecognitionNotice> {
     } catch (_) {
       // 開けなくても手順は文で出している。
     }
+  }
+
+  Future<void> _useServer() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final agreed = await showServerRecognitionConsentSheet(context);
+    if (!agreed) return;
+    await ref.read(serverRecognitionProvider.notifier).set(true);
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.pronunciationServerEnabled)),
+    );
   }
 
   Future<void> _downloadModel() async {
@@ -1783,15 +1812,47 @@ class _RecognitionNoticeState extends ConsumerState<RecognitionNotice> {
           const SizedBox(height: 2),
           Text(how, style: style),
         ],
+        if (_offerServer) ...[
+          const SizedBox(height: 8),
+          Text(l10n.pronunciationServerOffer, style: style),
+        ],
         if (action != null)
-          TextButton(
+          TextButton.icon(
             style: TextButton.styleFrom(
               padding: EdgeInsets.zero,
               visualDensity: VisualDensity.compact,
             ),
+            icon: _offerServer
+                ? const Icon(Icons.cloud_outlined, size: 18)
+                : null,
             onPressed: _downloading ? null : action.$2,
-            child: Text(action.$1),
+            label: Text(action.$1),
           ),
+      ],
+    );
+  }
+}
+
+/// サーバーで判定した結果に添える小さな表示。端末内で判定したときは出さない。
+class _ServerRecognitionBadge extends StatelessWidget {
+  const _ServerRecognitionBadge({required this.l10n});
+
+  final L10n l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.onSurfaceVariant;
+    return Row(
+      children: [
+        Icon(Icons.cloud_done_outlined, size: 14, color: color),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            l10n.pronunciationServerBadge,
+            style: theme.textTheme.bodySmall?.copyWith(color: color),
+          ),
+        ),
       ],
     );
   }
