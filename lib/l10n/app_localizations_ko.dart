@@ -3168,17 +3168,17 @@ class L10nKo extends L10n {
 
   @override
   String get loadTip_penAs_thai =>
-      'ทำงานเป็นครู tham-ngaan pen khruu ＝ 선생님으로 일하다\nใช้กล่องเป็นโต๊ะ chái klɔ̀ng pen tó ＝ 상자를 책상으로 쓰다';
+      'ทำงานเป็นครู tham-ngaan pen khruu ＝ 선생님으로 일하다';
 
   @override
-  String get loadTip_penAs_point => '동사 뒤의 เป็น pen 은 영어 as 와 같은 역할';
+  String get loadTip_penAs_point => '명사 앞의 เป็น pen 은 \'~로서\'';
 
   @override
-  String get loadTip_penInto_head => '\'~로 번역하다·바꾸다\'의 \'~로\'도 เป็น pen';
+  String get loadTip_penInto_head => '\'바트로 환전하다\'의 \'~로\'는 เป็น pen';
 
   @override
   String get loadTip_penInto_thai =>
-      'แปลเป็นภาษาไทย plɛɛ pen phaa-sǎa thai ＝ 태국어로 번역하다\nแลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat ＝ 돈을 바트로 환전하다';
+      'แลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat ＝ 돈을 바트로 환전하다';
 
   @override
   String get loadTip_penInto_point => '다른 것으로 바뀔 때의 \'~로\'';
@@ -3194,11 +3194,10 @@ class L10nKo extends L10n {
   String get loadTip_paiToo_point => '형용사 뒤의 ไป pai 는 \'가다\'가 아니라 \'너무 ~하다\'';
 
   @override
-  String get loadTip_paiGone_head => '\'잊어버렸다\'의 \'~버리다\'는 ไป pai';
+  String get loadTip_paiGone_head => '\'없어져 버렸다\'는 หายไป hǎai pai';
 
   @override
-  String get loadTip_paiGone_thai =>
-      'ลืมไปแล้ว lʉʉm pai lɛ́ɛw ＝ 벌써 잊어버렸다\nหายไป hǎai pai ＝ 없어져 버렸다';
+  String get loadTip_paiGone_thai => 'หายไป hǎai pai ＝ 없어져 버렸다';
 
   @override
   String get loadTip_paiGone_point => '동사 뒤의 ไป pai 는 멀어지거나 사라지는 느낌';
@@ -3243,7 +3242,7 @@ class L10nKo extends L10n {
 
   @override
   String get loadTip_taeOnly_point =>
-      '동사 뒤의 แต่ tɛ̀ɛ 는 \'그런데\'가 아니라 \'~만\'. 조금 어이없어하는 말투';
+      '동사 뒤의 แต่ tɛ̀ɛ 는 \'그런데\'가 아니라 \'~만\'. 문맥에 따라 조금 어이없어하는 느낌';
 
   @override
   String get loadTip_tang_head => '\'3시간이나!\'의 \'~이나\'는 ตั้ง tâng';
