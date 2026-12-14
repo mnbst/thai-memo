@@ -31,9 +31,10 @@ class SpeechCaptureResult {
 
   /// 認識が使えなかった理由。実機での切り分け用。
   ///
-  /// ok / auth_denied / no_recognizer_for_locale / recognizer_unavailable /
-  /// no_on_device_asset / language_unsupported（Android：端末内認識がタイ語を
-  /// 扱えない）/ android_unsupported / not_started。
+  /// ok / ok_server（iOS：Apple のサーバーで認識した）/ server_failed（iOS：
+  /// サーバー認識で通信できなかった）/ auth_denied / no_recognizer_for_locale /
+  /// recognizer_unavailable / no_on_device_asset / language_unsupported
+  /// （Android：端末内認識がタイ語を扱えない）/ android_unsupported / not_started。
   ///
   /// **シミュレータでは必ず no_on_device_asset になる**（端末内認識のアセットが
   /// 無いため）。実機でも、その端末にタイ語の認識アセットが入っていなければ同じ。
@@ -100,8 +101,17 @@ class SpeechCaptureService {
   }
 
   /// 収録を開始する。
-  Future<void> start({String localeId = 'th-TH'}) =>
-      _channel.invokeMethod<void>('start', {'localeId': localeId});
+  ///
+  /// [allowServerRecognition] が真なら、端末内で認識できないときに Apple の
+  /// サーバーで認識する（iOS のみ。Android は無視する）。
+  Future<void> start({
+    String localeId = 'th-TH',
+    bool allowServerRecognition = false,
+  }) =>
+      _channel.invokeMethod<void>('start', {
+        'localeId': localeId,
+        'allowServerRecognition': allowServerRecognition,
+      });
 
   /// 収録を止め、PCMと認識結果を受け取る。
   Future<SpeechCaptureResult> stop() async {

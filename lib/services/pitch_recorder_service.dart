@@ -19,6 +19,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/pronunciation/pitch_track.dart';
 import '../core/pronunciation/yin.dart';
+import 'server_recognition_consent.dart';
 import 'speech_capture_service.dart';
 
 /// 収録のサンプリングレート（Hz）。ネイティブ側の SAMPLE_RATE と一致させること。
@@ -227,7 +228,10 @@ class PronunciationCapture {
 /// マイク収録からF0系列と認識結果を得るサービス。
 class PitchRecorderService {
   PitchRecorderService({SpeechCaptureService? capture})
-      : _capture = capture ?? SpeechCaptureService();
+      : _capture = capture ?? SpeechCaptureService() {
+    // 録音の開始で待たないよう、同意を先に読んでおく。
+    unawaited(ServerRecognitionConsent.load());
+  }
 
   final SpeechCaptureService _capture;
 
@@ -249,7 +253,10 @@ class PitchRecorderService {
   Future<void> start({VoidCallback? onLimit}) async {
     if (_recording) return;
 
-    await _capture.start();
+    await _capture.start(
+      allowServerRecognition: ServerRecognitionConsent.cachedAllowed ??
+          await ServerRecognitionConsent.isAllowed(),
+    );
     _recording = true;
     _limitTimer = Timer(
       const Duration(seconds: kMaxRecordingSeconds),

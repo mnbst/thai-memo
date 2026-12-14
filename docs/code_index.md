@@ -258,6 +258,9 @@ test/screenshots/premium_copy_screenshot.dart
 test/screenshots/pronunciation_cap_mock_app.dart
 free が発音採点を1日10回使い切ったときの発音練習シートの案（残り回数表示／上限カード）を出すモック（flutter run -t）。
 
+test/screenshots/server_recognition_mock_app.dart
+iOS でタイ語の端末内認識データが無い人向けに、Apple のサーバーで判定する方式の最初の画面案（実装済み。本番は server_recognition_consent_sheet 等）を出すモック（flutter run -t）。
+
 test/screenshots/streak_burst_screenshot.dart
 連続日数が伸びたときの炎の演出を、日数（3/7/14/30/100）ごとに PNG に書き出す（見た目確認用）。
 
@@ -500,6 +503,15 @@ lib/core/pronunciation/segment_coach.dart
 
 lib/services/speech_capture_service.dart
 ネイティブのマイク収録との橋渡し。マイクは1箇所だけが握り、PCMと端末内音声認識へ分岐する（Android は API 33 以降）。
+
+lib/services/server_recognition_consent.dart
+iOS で端末内のタイ語認識データが無いとき、Apple のサーバーで認識してよいかの同意を端末に保存する。
+
+lib/presentation/providers/server_recognition_provider.dart
+サーバー認識の同意（null=未同意/true/false）を画面に渡すプロバイダ。設定スイッチの出し分けにも使う。
+
+lib/presentation/widgets/server_recognition_consent_sheet.dart
+発音練習で「Apple のサーバーで判定する」を押したときの同意シート。
 
 lib/services/pitch_recorder_service.dart
 収録からF0抽出まで。YINは重いので抽出は必ず別isolate（compute）で回す。

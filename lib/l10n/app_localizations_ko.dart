@@ -1483,7 +1483,7 @@ class L10nKo extends L10n {
 
   @override
   String get pronunciationPermissionBody =>
-      '발음을 판정하기 위해 마이크를 사용해요. 녹음한 음성은 기기 안에서만 처리되며 어디에도 전송되지 않아요.';
+      '발음을 판정하기 위해 마이크를 사용해요. 녹음한 음성은 기기 안에서 처리되며 매일 태국어 서버로는 전송되지 않아요.';
 
   @override
   String get pronunciationPermissionOpenSettings => '설정 열기';
@@ -1500,6 +1500,50 @@ class L10nKo extends L10n {
 
   @override
   String get pronunciationSpeechMissing => '발음(자음·모음): 알아듣기 어려워요';
+
+  @override
+  String get pronunciationServerOffer => '다운로드가 끝나지 않을 때는';
+
+  @override
+  String get pronunciationServerUse => 'Apple 서버에서 판정하기';
+
+  @override
+  String get pronunciationServerConsentTitle => 'Apple 서버에서 판정할까요?';
+
+  @override
+  String get pronunciationServerConsentSend =>
+      '녹음한 목소리를 Apple 음성 인식으로 보내 자음·모음을 판정해요';
+
+  @override
+  String get pronunciationServerConsentNotOurs =>
+      '매일 태국어 서버로는 보내지 않고, 저장하지도 않아요';
+
+  @override
+  String get pronunciationServerConsentOnline => '인터넷에 연결되어 있을 때만 사용할 수 있어요';
+
+  @override
+  String get pronunciationServerConsentRevoke =>
+      '‘설정’에서 언제든지 끌 수 있어요. 기기에 태국어 데이터가 들어오면 자동으로 기기 내 판정으로 돌아가요';
+
+  @override
+  String get pronunciationServerConsentLater => '나중에';
+
+  @override
+  String get pronunciationServerEnabled => '다음 녹음부터 Apple 서버에서 판정해요';
+
+  @override
+  String get pronunciationServerBadge => 'Apple 서버에서 판정했어요';
+
+  @override
+  String get pronunciationServerFailed =>
+      'Apple 서버에서 판정하지 못해 발음(자음·모음)은 판정하지 않았어요. 성조만 확인하고 있어요. 신호가 좋은 곳에서 다시 녹음해 주세요';
+
+  @override
+  String get settingsServerRecognition => 'Apple 서버에서 발음 판정';
+
+  @override
+  String get settingsServerRecognitionSubtitle =>
+      '기기에 태국어 받아쓰기 데이터가 없을 때만 녹음한 목소리를 Apple로 보내 자음·모음을 판정해요. 매일 태국어 서버로는 보내지 않아요';
 
   @override
   String get pronunciationSpeechUnavailable =>

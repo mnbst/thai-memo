@@ -2682,7 +2682,7 @@ abstract class L10n {
   /// No description provided for @pronunciationPermissionBody.
   ///
   /// In ja, this message translates to:
-  /// **'発音を判定するためにマイクを使います。録音した音声は端末の中だけで処理され、どこにも送信されません。'**
+  /// **'発音を判定するためにマイクを使います。録音した音声は端末の中で処理され、まいにちタイ語のサーバーには送信されません。'**
   String get pronunciationPermissionBody;
 
   /// No description provided for @pronunciationPermissionOpenSettings.
@@ -2714,6 +2714,84 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'発音（子音・母音）：通じませんでした'**
   String get pronunciationSpeechMissing;
+
+  /// No description provided for @pronunciationServerOffer.
+  ///
+  /// In ja, this message translates to:
+  /// **'ダウンロードが終わらないときは'**
+  String get pronunciationServerOffer;
+
+  /// No description provided for @pronunciationServerUse.
+  ///
+  /// In ja, this message translates to:
+  /// **'Apple のサーバーで判定する'**
+  String get pronunciationServerUse;
+
+  /// No description provided for @pronunciationServerConsentTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'Apple のサーバーで判定しますか？'**
+  String get pronunciationServerConsentTitle;
+
+  /// No description provided for @pronunciationServerConsentSend.
+  ///
+  /// In ja, this message translates to:
+  /// **'録音した声を Apple の音声認識に送り、子音・母音を判定します'**
+  String get pronunciationServerConsentSend;
+
+  /// No description provided for @pronunciationServerConsentNotOurs.
+  ///
+  /// In ja, this message translates to:
+  /// **'まいにちタイ語のサーバーには送りません。保存もしません'**
+  String get pronunciationServerConsentNotOurs;
+
+  /// No description provided for @pronunciationServerConsentOnline.
+  ///
+  /// In ja, this message translates to:
+  /// **'インターネットにつながっているときだけ使えます'**
+  String get pronunciationServerConsentOnline;
+
+  /// No description provided for @pronunciationServerConsentRevoke.
+  ///
+  /// In ja, this message translates to:
+  /// **'「設定」からいつでもやめられます。端末にタイ語のデータが入れば、自動で端末内の判定に戻ります'**
+  String get pronunciationServerConsentRevoke;
+
+  /// No description provided for @pronunciationServerConsentLater.
+  ///
+  /// In ja, this message translates to:
+  /// **'今はしない'**
+  String get pronunciationServerConsentLater;
+
+  /// No description provided for @pronunciationServerEnabled.
+  ///
+  /// In ja, this message translates to:
+  /// **'次の録音から Apple のサーバーで判定します'**
+  String get pronunciationServerEnabled;
+
+  /// No description provided for @pronunciationServerBadge.
+  ///
+  /// In ja, this message translates to:
+  /// **'Apple のサーバーで判定しました'**
+  String get pronunciationServerBadge;
+
+  /// No description provided for @pronunciationServerFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'Apple のサーバーで判定できなかったため、発音（子音・母音）は判定していません。声調だけを見ています。電波のよいところでもう一度録音してください'**
+  String get pronunciationServerFailed;
+
+  /// No description provided for @settingsServerRecognition.
+  ///
+  /// In ja, this message translates to:
+  /// **'Apple のサーバーで発音を判定'**
+  String get settingsServerRecognition;
+
+  /// No description provided for @settingsServerRecognitionSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'端末にタイ語の音声入力データがないときだけ、録音した声を Apple に送って子音・母音を判定します。まいにちタイ語のサーバーには送りません'**
+  String get settingsServerRecognitionSubtitle;
 
   /// No description provided for @pronunciationSpeechUnavailable.
   ///

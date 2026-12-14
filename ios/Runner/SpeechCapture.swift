@@ -9,7 +9,9 @@ import Speech
 /// SFSpeechAudioBufferRecognitionRequest とPCMバッファの両方へ渡すことで避ける。
 ///
 /// 音声認識は端末内実行（requiresOnDeviceRecognition）を優先する。発音の音声を
-/// サーバーへ送らないため。対応していない端末では認識だけを諦め、ピッチ判定は続ける。
+/// サーバーへ送らないため。端末内で認識できない端末では、本人が同意していれば
+/// Apple のサーバーで認識する（allowServer）。同意が無ければ認識だけを諦め、
+/// ピッチ判定は続ける。
 final class SpeechCapture {
   /// ピッチ解析に渡すPCMの形式。Dart側の kRecordSampleRate と一致させること。
   private static let targetSampleRate: Double = 16000
@@ -36,9 +38,37 @@ final class SpeechCapture {
 
   /// 認識が使えなかった理由。実機での切り分け用に Dart 側へ返す。
   ///
-  /// シミュレータには端末内認識のアセットが無いため必ず no_on_device になる。
+  /// シミュレータには端末内認識のアセットが無いため、同意が無ければ必ず
+  /// no_on_device_asset になる（同意があれば ok_server）。
   /// 実機でも、その端末にタイ語の音声認識アセットが入っていなければ同じ。
   private var recognitionStatus = "not_started"
+
+  /// 今回の認識を Apple のサーバーで行っているか。
+  private var usingServer = false
+
+  /// 認識タスクが返したエラー。「声が無かった」だけのエラーを見分けるのに使う。
+  private var recognitionError: Error?
+
+  /// 最終結果（isFinal）が届いたか。サーバー認識で、途中までの結果を
+  /// 判定に使ってしまわないために見る。
+  private var finalReceived = false
+
+  /// 収録ごとに増やす番号。前回の認識タスクから遅れて届く通知を捨てるために使う。
+  /// 捨てないと、前回の結果で今回の文字列を上書きしたり、今回の stop の待ちを
+  /// 早く打ち切ったりする。
+  private var sessionId = 0
+
+  /// stop で最終結果を待っている間の完了処理。最終結果が届いたら待たずに返す。
+  private var pendingStop: (() -> Void)?
+
+  /// 端末内認識で、endAudio から最終結果を待つ上限。
+  private static let onDeviceFinalWait = DispatchTimeInterval.milliseconds(1200)
+
+  /// サーバー認識で最終結果を待つ上限。通信が入る分だけ長くとる。
+  private static let serverFinalWait = DispatchTimeInterval.milliseconds(3000)
+
+  /// 「声が無かった」ことを示す認識エラー。通信の失敗とは分けて扱う。
+  private static let noSpeechErrorCode = 1110
 
   // MARK: - 権限
 
@@ -91,6 +121,9 @@ final class SpeechCapture {
   /// 形式が合うのを待っている最中か。
   private var waitingForFormat = false
 
+  /// 今回の収録で、端末内認識が無ければサーバー認識に切り替えてよいか。
+  private var allowServer = false
+
   /// 入力の形式が音声設定と合うまで読み直す回数と間隔。
   ///
   /// Bluetooth ヘッドセットは setActive の後も A2DP→HFP の切り替えが裏で続き、
@@ -99,14 +132,20 @@ final class SpeechCapture {
   private static let formatRetryInterval = DispatchTimeInterval.milliseconds(100)
 
   /// 収録を開始する。始められたら nil、だめならエラーを返す。
-  func start(localeId: String, completion: @escaping (Error?) -> Void) {
+  func start(localeId: String, allowServer: Bool, completion: @escaping (Error?) -> Void) {
     if capturing { completion(nil); return }
 
     pcmData = Data()
     transcript = ""
     transcriptAvailable = false
     recognitionStatus = "not_started"
+    usingServer = false
+    recognitionError = nil
+    finalReceived = false
+    pendingStop = nil
+    sessionId += 1
     inputPeak = 0
+    self.allowServer = allowServer
 
     let session = AVAudioSession.sharedInstance()
     do {
@@ -228,9 +267,13 @@ final class SpeechCapture {
     audioEngine.stop()
     request?.endAudio()
 
-    let deadline = DispatchTime.now() + .milliseconds(1200)
-    DispatchQueue.main.asyncAfter(deadline: deadline) { [weak self] in
-      guard let self = self else { return }
+    var finished = false
+    let finish = { [weak self] in
+      guard let self = self, !finished else { return }
+      finished = true
+      self.pendingStop = nil
+      // 打ち切りの cancel が返すエラーを通信の失敗と取り違えないよう、先に判定する。
+      self.markServerFailureIfNeeded()
       self.task?.cancel()
       self.task = nil
       self.request = nil
@@ -239,6 +282,26 @@ final class SpeechCapture {
       completion(self.pcmData, self.transcript, self.transcriptAvailable,
                  self.recognitionStatus, self.inputPeak)
     }
+    pendingStop = finish
+
+    let wait = usingServer ? SpeechCapture.serverFinalWait : SpeechCapture.onDeviceFinalWait
+    DispatchQueue.main.asyncAfter(deadline: .now() + wait) { finish() }
+  }
+
+  /// サーバー認識で最終結果が届かなかったら「判定していない」にする。
+  ///
+  /// 通信の失敗・待ちの打ち切り・途中で切れた認識のどれでも、手元にあるのは
+  /// 途中までの文字列か空文字列。それで判定すると、言えている語まで
+  /// 「通じなかった」と出てしまう。
+  /// 声が無かっただけのエラーは失敗にしない（端末内認識と同じ扱いにそろえる）。
+  private func markServerFailureIfNeeded() {
+    guard usingServer, !finalReceived else { return }
+    if let error = recognitionError as NSError?,
+       error.code == SpeechCapture.noSpeechErrorCode {
+      return
+    }
+    recognitionStatus = "server_failed"
+    transcriptAvailable = false
   }
 
   func cancel() {
@@ -285,21 +348,39 @@ final class SpeechCapture {
 
     let request = SFSpeechAudioBufferRecognitionRequest()
     request.shouldReportPartialResults = true
-    // 音声を端末外へ出さない。対応していない端末では認識自体を諦める。
-    // シミュレータと、タイ語の認識アセットが入っていない実機はここで落ちる。
-    guard recognizer.supportsOnDeviceRecognition else {
+    // 音声は端末内で認識する。端末内で認識できない（シミュレータや、タイ語の
+    // 認識アセットが入らない実機）ときは、本人が同意していればサーバーで認識し、
+    // 同意が無ければ認識自体を諦める。
+    if recognizer.supportsOnDeviceRecognition {
+      request.requiresOnDeviceRecognition = true
+      recognitionStatus = "ok"
+    } else if allowServer {
+      request.requiresOnDeviceRecognition = false
+      usingServer = true
+      recognitionStatus = "ok_server"
+    } else {
       recognitionStatus = "no_on_device_asset"
       return
     }
-    request.requiresOnDeviceRecognition = true
-    recognitionStatus = "ok"
 
     self.recognizer = recognizer
     self.request = request
     self.transcriptAvailable = true
-    self.task = recognizer.recognitionTask(with: request) { [weak self] result, _ in
-      guard let self = self, let result = result else { return }
-      self.transcript = result.bestTranscription.formattedString
+    let session = sessionId
+    self.task = recognizer.recognitionTask(with: request) { [weak self] result, error in
+      // 状態の読み書きは stop と同じメインスレッドにそろえる。
+      DispatchQueue.main.async {
+        guard let self = self, session == self.sessionId else { return }
+        if let result = result {
+          self.transcript = result.bestTranscription.formattedString
+          if result.isFinal { self.finalReceived = true }
+        }
+        if let error = error { self.recognitionError = error }
+        // 最終結果かエラーが届いたら、stop の待ちを打ち切って返す。
+        if result?.isFinal == true || error != nil {
+          self.pendingStop?()
+        }
+      }
     }
   }
 
@@ -378,7 +459,8 @@ final class SpeechCaptureChannel {
     case "start":
       let args = call.arguments as? [String: Any]
       let localeId = args?["localeId"] as? String ?? "th-TH"
-      capture.start(localeId: localeId) { error in
+      let allowServer = args?["allowServerRecognition"] as? Bool ?? false
+      capture.start(localeId: localeId, allowServer: allowServer) { error in
         if let error = error {
           result(FlutterError(code: "start_failed", message: error.localizedDescription, details: nil))
         } else {

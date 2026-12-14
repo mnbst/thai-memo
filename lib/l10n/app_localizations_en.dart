@@ -1555,7 +1555,7 @@ class L10nEn extends L10n {
 
   @override
   String get pronunciationPermissionBody =>
-      'We use the microphone to check your pronunciation. Your audio is processed entirely on this device and is never uploaded.';
+      'We use the microphone to check your pronunciation. Your audio is processed on this device and is never sent to Daily Thai\'s servers.';
 
   @override
   String get pronunciationPermissionOpenSettings => 'Open Settings';
@@ -1574,6 +1574,53 @@ class L10nEn extends L10n {
   @override
   String get pronunciationSpeechMissing =>
       'Consonants and vowels: not recognized';
+
+  @override
+  String get pronunciationServerOffer => 'If the download never finishes:';
+
+  @override
+  String get pronunciationServerUse => 'Check on Apple\'s servers';
+
+  @override
+  String get pronunciationServerConsentTitle => 'Check on Apple\'s servers?';
+
+  @override
+  String get pronunciationServerConsentSend =>
+      'Your recording is sent to Apple\'s speech recognition to check consonants and vowels';
+
+  @override
+  String get pronunciationServerConsentNotOurs =>
+      'It is never sent to or stored on Daily Thai\'s servers';
+
+  @override
+  String get pronunciationServerConsentOnline =>
+      'Works only while you\'re online';
+
+  @override
+  String get pronunciationServerConsentRevoke =>
+      'You can turn this off anytime in Settings. Once Thai data is on your device, checking switches back to on-device automatically';
+
+  @override
+  String get pronunciationServerConsentLater => 'Not now';
+
+  @override
+  String get pronunciationServerEnabled =>
+      'From your next recording, Apple\'s servers will check it';
+
+  @override
+  String get pronunciationServerBadge => 'Checked on Apple\'s servers';
+
+  @override
+  String get pronunciationServerFailed =>
+      'Apple\'s servers couldn\'t check this, so consonants and vowels weren\'t checked — tones only. Try again with a better signal';
+
+  @override
+  String get settingsServerRecognition =>
+      'Check pronunciation on Apple\'s servers';
+
+  @override
+  String get settingsServerRecognitionSubtitle =>
+      'Only when Thai dictation data isn\'t on your device, your recording is sent to Apple to check consonants and vowels. Never sent to Daily Thai\'s servers';
 
   @override
   String get pronunciationSpeechUnavailable =>

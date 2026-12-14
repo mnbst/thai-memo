@@ -1476,7 +1476,7 @@ class L10nJa extends L10n {
 
   @override
   String get pronunciationPermissionBody =>
-      '発音を判定するためにマイクを使います。録音した音声は端末の中だけで処理され、どこにも送信されません。';
+      '発音を判定するためにマイクを使います。録音した音声は端末の中で処理され、まいにちタイ語のサーバーには送信されません。';
 
   @override
   String get pronunciationPermissionOpenSettings => '設定を開く';
@@ -1493,6 +1493,49 @@ class L10nJa extends L10n {
 
   @override
   String get pronunciationSpeechMissing => '発音（子音・母音）：通じませんでした';
+
+  @override
+  String get pronunciationServerOffer => 'ダウンロードが終わらないときは';
+
+  @override
+  String get pronunciationServerUse => 'Apple のサーバーで判定する';
+
+  @override
+  String get pronunciationServerConsentTitle => 'Apple のサーバーで判定しますか？';
+
+  @override
+  String get pronunciationServerConsentSend =>
+      '録音した声を Apple の音声認識に送り、子音・母音を判定します';
+
+  @override
+  String get pronunciationServerConsentNotOurs => 'まいにちタイ語のサーバーには送りません。保存もしません';
+
+  @override
+  String get pronunciationServerConsentOnline => 'インターネットにつながっているときだけ使えます';
+
+  @override
+  String get pronunciationServerConsentRevoke =>
+      '「設定」からいつでもやめられます。端末にタイ語のデータが入れば、自動で端末内の判定に戻ります';
+
+  @override
+  String get pronunciationServerConsentLater => '今はしない';
+
+  @override
+  String get pronunciationServerEnabled => '次の録音から Apple のサーバーで判定します';
+
+  @override
+  String get pronunciationServerBadge => 'Apple のサーバーで判定しました';
+
+  @override
+  String get pronunciationServerFailed =>
+      'Apple のサーバーで判定できなかったため、発音（子音・母音）は判定していません。声調だけを見ています。電波のよいところでもう一度録音してください';
+
+  @override
+  String get settingsServerRecognition => 'Apple のサーバーで発音を判定';
+
+  @override
+  String get settingsServerRecognitionSubtitle =>
+      '端末にタイ語の音声入力データがないときだけ、録音した声を Apple に送って子音・母音を判定します。まいにちタイ語のサーバーには送りません';
 
   @override
   String get pronunciationSpeechUnavailable =>
