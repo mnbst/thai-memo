@@ -4561,14 +4561,50 @@ abstract class L10n {
   /// No description provided for @loadTip_order_thai.
   ///
   /// In ja, this message translates to:
-  /// **'พิเศษ phísèet 大盛り\nไม่เผ็ด mâi phèt 辛くしないで\nเอาไข่ดาวด้วย ao khài daao dûai 目玉焼きのせて\nเอากลับบ้าน ao klàp bâan 持ち帰り'**
+  /// **'ผัดไทยพิเศษ phàt thai phísèet＝パッタイ大盛り'**
   String get loadTip_order_thai;
 
   /// No description provided for @loadTip_order_point.
   ///
   /// In ja, this message translates to:
-  /// **'พิเศษ phísèet は店によって具や麺が増え、追加料金になることが多いです。'**
+  /// **'料理名のあとに付けます。店によって具や麺が増え、追加料金になることが多いです。'**
   String get loadTip_order_point;
+
+  /// No description provided for @loadTip_khaiDao_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「目玉焼きものせて」は เอาไข่ดาวด้วย'**
+  String get loadTip_khaiDao_head;
+
+  /// No description provided for @loadTip_khaiDao_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'เอาไข่ดาวด้วย ao khài daao dûai＝目玉焼きものせて'**
+  String get loadTip_khaiDao_thai;
+
+  /// No description provided for @loadTip_khaiDao_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'文末の ด้วย dûai で「〜も」と付け足します。ガパオご飯の定番の頼み方です。'**
+  String get loadTip_khaiDao_point;
+
+  /// No description provided for @loadTip_klapBaan_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'屋台で「持ち帰り」は เอากลับบ้าน'**
+  String get loadTip_klapBaan_head;
+
+  /// No description provided for @loadTip_klapBaan_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'เอากลับบ้าน ao klàp bâan＝持ち帰り\nกินที่นี่ kin thîi nîi＝ここで食べる'**
+  String get loadTip_klapBaan_thai;
+
+  /// No description provided for @loadTip_klapBaan_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'直訳は「家に持って帰る」。注文のときによく聞かれます。'**
+  String get loadTip_klapBaan_point;
 
   /// No description provided for @loadTip_dayColors_head.
   ///
@@ -4606,22 +4642,40 @@ abstract class L10n {
   /// **'トゥクトゥクは基本的にメーターなし。バイタクは料金表があることも多いですが、どちらも乗る前に値段を確かめると安心です。'**
   String get loadTip_tuktuk_point;
 
+  /// No description provided for @loadTip_penCan_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「（習って）できる」は動詞のあとに เป็น pen'**
+  String get loadTip_penCan_head;
+
+  /// No description provided for @loadTip_penCan_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ทำอาหารเป็น tham aahǎan pen＝料理ができる\nว่ายน้ำเป็น wâai náam pen＝泳げる'**
+  String get loadTip_penCan_thai;
+
+  /// No description provided for @loadTip_penCan_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'習って身につけた「できる」です。'**
+  String get loadTip_penCan_point;
+
   /// No description provided for @loadTip_thamPen_head.
   ///
   /// In ja, this message translates to:
-  /// **'「ทำเป็น tham pen」は置く場所で意味が変わる'**
+  /// **'「〜のふり」は ทำเป็น tham pen'**
   String get loadTip_thamPen_head;
 
   /// No description provided for @loadTip_thamPen_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ทำอาหารเป็น tham aahǎan pen 料理ができる\nทำเป็นใจดี tham pen jai dii いい人のふりをする\nทำเป็นไม่รู้ tham pen mâi rúu 知らないふりをする'**
+  /// **'ทำเป็นไม่รู้ tham pen mâi rúu＝知らないふりをする\nทำเป็นใจดี tham pen jai dii＝優しいふりをする'**
   String get loadTip_thamPen_thai;
 
   /// No description provided for @loadTip_thamPen_point.
   ///
   /// In ja, this message translates to:
-  /// **'動詞の後の เป็น pen は「（習って）できる」。ทำเป็น tham pen＋様子は「〜のふり」で皮肉っぽい。'**
+  /// **'ทำเป็น tham pen＋様子で「〜のふり」。皮肉っぽく聞こえます。'**
   String get loadTip_thamPen_point;
 
   /// No description provided for @loadTip_klai_head.
@@ -4813,13 +4867,13 @@ abstract class L10n {
   /// No description provided for @loadTip_suuSuu_thai.
   ///
   /// In ja, this message translates to:
-  /// **'สู้ๆ sûu sûu\nสู้ๆน้า sûu sûu náa 女性がやわらかく\nสู้เว้ย sûu wə́əi 男性がくだけて'**
+  /// **'สู้ๆ sûu sûu\nสู้ๆน้า sûu sûu náa やわらかく、かわいく\nสู้เว้ย sûu wə́əi 親しい相手に荒っぽく'**
   String get loadTip_suuSuu_thai;
 
   /// No description provided for @loadTip_suuSuu_point.
   ///
   /// In ja, this message translates to:
-  /// **'สู้ sûu は「戦う」。試験前の友達にも、推しにも使えます。返事は ขอบคุณ khɔ̀ɔp khun（ありがとう）。同い年や年下には ขอบใจ khɔ̀ɔp jai もよく使います。'**
+  /// **'สู้ sûu は「戦う」。試験前の友達にも、推しにも使えます。'**
   String get loadTip_suuSuu_point;
 
   /// No description provided for @loadTip_keng_head.
@@ -5281,14 +5335,32 @@ abstract class L10n {
   /// No description provided for @loadTip_anumodana_thai.
   ///
   /// In ja, this message translates to:
-  /// **'อนุโมทนา／สาธุ\nà-nú-moo-thá-naa／sǎa-thú'**
+  /// **'อนุโมทนาด้วยนะ\nà-nú-moo-thá-naa dûai ná'**
   String get loadTip_anumodana_thai;
 
   /// No description provided for @loadTip_anumodana_point.
   ///
   /// In ja, this message translates to:
-  /// **'友人の出家やタンブン（寄進）を聞いたら、อนุโมทนาด้วยนะ à-nú-moo-thá-naa dûai ná（あなたの功徳を一緒に喜びます）。\nお経や祝福の終わりには、手を合わせて สาธุ sǎa-thú（善きかな）と唱えます。'**
+  /// **'友人の出家やタンブン（寄進）を聞いたら、こう言います。「あなたの功徳を一緒に喜びます」という意味です。'**
   String get loadTip_anumodana_point;
+
+  /// No description provided for @loadTip_saathu_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'お経や祝福の終わりに唱える สาธุ sǎa-thú'**
+  String get loadTip_saathu_head;
+
+  /// No description provided for @loadTip_saathu_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'สาธุ sǎa-thú＝善きかな'**
+  String get loadTip_saathu_thai;
+
+  /// No description provided for @loadTip_saathu_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'手を合わせて唱えます。「アーメン」に近い一言です。'**
+  String get loadTip_saathu_point;
 
   /// No description provided for @loadTip_diaoSuay_head.
   ///
@@ -5377,8 +5449,44 @@ abstract class L10n {
   /// No description provided for @loadTip_leiSo_point.
   ///
   /// In ja, this message translates to:
-  /// **'「だから」の เลย ləəi は主語の後ろ、動詞の前。\n主語を省くなら ก็เลย kɔ̂ɔ ləəi（だから）：ฝนตก ก็เลยไม่ไป fǒn tòk kɔ̂ɔ ləəi mâi pai\n結果を先に言うなら เพราะ phrɔ́（なぜなら）：ไม่ไปเพราะฝนตก mâi pai phrɔ́ fǒn tòk'**
+  /// **'「だから」の เลย ləəi は主語の後ろ、動詞の前。'**
   String get loadTip_leiSo_point;
+
+  /// No description provided for @loadTip_kooLei_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'会話の「だから」は ก็เลย kɔ̂ɔ ləəi'**
+  String get loadTip_kooLei_head;
+
+  /// No description provided for @loadTip_kooLei_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ฝนตก ก็เลยไม่ไป\nfǒn tòk kɔ̂ɔ ləəi mâi pai\n＝雨なので、行かない'**
+  String get loadTip_kooLei_thai;
+
+  /// No description provided for @loadTip_kooLei_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ก็เลย kɔ̂ɔ ləəi は会話でよく使う「だから」。主語があってもなくても使えます。'**
+  String get loadTip_kooLei_point;
+
+  /// No description provided for @loadTip_phro_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'理由をあとから言うなら เพราะ phrɔ́（なぜなら）'**
+  String get loadTip_phro_head;
+
+  /// No description provided for @loadTip_phro_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ไม่ไปเพราะฝนตก\nmâi pai phrɔ́ fǒn tòk\n＝雨だから行かない'**
+  String get loadTip_phro_thai;
+
+  /// No description provided for @loadTip_phro_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'結果を先に言い、理由は เพราะ phrɔ́ のあとに続けます。'**
+  String get loadTip_phro_point;
 
   /// No description provided for @loadTip_daiLeei_head.
   ///
@@ -5488,22 +5596,40 @@ abstract class L10n {
   /// **'ก็ได้ kɔ̂ɔ dâai は気が進まないときの「いいよ」。笑顔で引き受けるなら ได้เลย dâai ləəi。'**
   String get loadTip_korDai_point;
 
+  /// No description provided for @loadTip_duayKan_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「一緒に」は ด้วยกัน dûai kan'**
+  String get loadTip_duayKan_head;
+
+  /// No description provided for @loadTip_duayKan_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ไปด้วยกัน pai dûai kan＝一緒に行こう\nกินด้วยกัน kin dûai kan＝一緒に食べよう'**
+  String get loadTip_duayKan_thai;
+
+  /// No description provided for @loadTip_duayKan_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'動詞のあとに ด้วยกัน dûai kan を付けると「一緒に」。'**
+  String get loadTip_duayKan_point;
+
   /// No description provided for @loadTip_duayWith_head.
   ///
   /// In ja, this message translates to:
-  /// **'ด้วย dûai は「一緒に」にも「〜を使って」にもなる'**
+  /// **'「手で食べる」の「で」は ด้วย dûai'**
   String get loadTip_duayWith_head;
 
   /// No description provided for @loadTip_duayWith_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ไปด้วยกัน pai dûai kan＝一緒に行こう\nกินด้วยมือ kin dûai mʉʉ＝手で食べる'**
+  /// **'กินด้วยมือ kin dûai mʉʉ＝手で食べる\nเขียนด้วยปากกา khǐan dûai pàak-kaa＝ペンで書く'**
   String get loadTip_duayWith_thai;
 
   /// No description provided for @loadTip_duayWith_point.
   ///
   /// In ja, this message translates to:
-  /// **'กัน kan と組むと「一緒に」、名詞の前に置くと道具や手段を表します。'**
+  /// **'名詞の前の ด้วย dûai は、道具や手段の「〜で」。'**
   String get loadTip_duayWith_point;
 
   /// No description provided for @loadTip_duayPlease_head.
@@ -5563,20 +5689,56 @@ abstract class L10n {
   /// No description provided for @loadTip_hai_head.
   ///
   /// In ja, this message translates to:
-  /// **'ให้ hâi は「あげる」「〜させる」「〜してあげる」'**
+  /// **'「あげる」は ให้ hâi'**
   String get loadTip_hai_head;
 
   /// No description provided for @loadTip_hai_thai.
   ///
   /// In ja, this message translates to:
-  /// **'ให้ของขวัญ hâi khɔ̌ɔng-khwǎn＝プレゼントをあげる\nให้เขาไป hâi khǎw pai＝彼を行かせる\nซื้อให้แม่ sʉ́ʉ hâi mɛ̂ɛ＝母に買ってあげる'**
+  /// **'ให้ของขวัญ hâi khɔ̌ɔng-khwǎn＝プレゼントをあげる\nให้ดอกไม้ hâi dɔ̀ɔk-máai＝花をあげる'**
   String get loadTip_hai_thai;
 
   /// No description provided for @loadTip_hai_point.
   ///
   /// In ja, this message translates to:
-  /// **'物の前なら「あげる」、人＋動詞の前なら「〜させる」、動詞の後ろなら「〜してあげる」。'**
+  /// **'物の前の ให้ hâi は「あげる」。いちばん基本の使い方です。'**
   String get loadTip_hai_point;
+
+  /// No description provided for @loadTip_haiLet_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「〜させる」「〜させてあげる」は ให้ hâi＋人＋動詞'**
+  String get loadTip_haiLet_head;
+
+  /// No description provided for @loadTip_haiLet_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ให้เขาไป hâi khǎw pai＝彼を行かせる（行かせてあげる）\nให้ลูกกินผัก hâi lûuk kin phàk＝子どもに野菜を食べさせる'**
+  String get loadTip_haiLet_thai;
+
+  /// No description provided for @loadTip_haiLet_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'人＋動詞の前に ให้ hâi を置くと「〜させる」「〜させてあげる」になります。'**
+  String get loadTip_haiLet_point;
+
+  /// No description provided for @loadTip_haiFor_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「〜してあげる」は動詞のあとに ให้ hâi'**
+  String get loadTip_haiFor_head;
+
+  /// No description provided for @loadTip_haiFor_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ซื้อให้แม่ sʉ́ʉ hâi mɛ̂ɛ＝母に買ってあげる\nถ่ายรูปให้เพื่อน thàai rûup hâi phʉ̂an＝友達に写真を撮ってあげる'**
+  String get loadTip_haiFor_thai;
+
+  /// No description provided for @loadTip_haiFor_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'動詞のあとの ให้ hâi は「〜してあげる」。あげる相手は ให้ hâi のあとに置きます。'**
+  String get loadTip_haiFor_point;
 
   /// No description provided for @loadTip_laewKan_head.
   ///
@@ -5773,8 +5935,26 @@ abstract class L10n {
   /// No description provided for @loadTip_eengOnly_point.
   ///
   /// In ja, this message translates to:
-  /// **'ตั้ง tâng（〜も）の反対で「少ない」気持ち。แค่ร้อยบาทเอง khɛ̂ɛ rɔ́ɔi bàat eeng のように แค่ khɛ̂ɛ と一緒にも使います。'**
+  /// **'ตั้ง tâng（〜も）の反対で「少ない」気持ち。'**
   String get loadTip_eengOnly_point;
+
+  /// No description provided for @loadTip_khae_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「〜だけ」は数や量の前に แค่ khɛ̂ɛ'**
+  String get loadTip_khae_head;
+
+  /// No description provided for @loadTip_khae_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'แค่ห้านาที khɛ̂ɛ hâa naa-thii＝5分だけ\nแค่นิดเดียว khɛ̂ɛ nít diao＝ちょっとだけ'**
+  String get loadTip_khae_thai;
+
+  /// No description provided for @loadTip_khae_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'แค่ khɛ̂ɛ は前に置く「〜だけ」。数のあとの เอง eeng と違い、位置は前です。'**
+  String get loadTip_khae_point;
 
   /// No description provided for @loadTip_eengSelf_head.
   ///

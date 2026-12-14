@@ -32,7 +32,7 @@ class LoadingTips {
   LoadingTips._();
 
   /// 件数。表示順を決めるだけなら文言を解決する必要はない。
-  static const int count = 116;
+  static const int count = 126;
 
   /// 添字で1件だけ解決する。
   static LoadingTip at(L10n l10n, int index) => all(l10n)[index];
@@ -329,6 +329,18 @@ class LoadingTips {
           point: l10n.loadTip_order_point,
         ),
         LoadingTip(
+          emoji: '🍳',
+          head: l10n.loadTip_khaiDao_head,
+          thai: l10n.loadTip_khaiDao_thai,
+          point: l10n.loadTip_khaiDao_point,
+        ),
+        LoadingTip(
+          emoji: '🥡',
+          head: l10n.loadTip_klapBaan_head,
+          thai: l10n.loadTip_klapBaan_thai,
+          point: l10n.loadTip_klapBaan_point,
+        ),
+        LoadingTip(
           emoji: '🌈',
           head: l10n.loadTip_dayColors_head,
           thai: l10n.loadTip_dayColors_thai,
@@ -339,6 +351,12 @@ class LoadingTips {
           head: l10n.loadTip_tuktuk_head,
           thai: l10n.loadTip_tuktuk_thai,
           point: l10n.loadTip_tuktuk_point,
+        ),
+        LoadingTip(
+          emoji: '🍳',
+          head: l10n.loadTip_penCan_head,
+          thai: l10n.loadTip_penCan_thai,
+          point: l10n.loadTip_penCan_point,
         ),
         LoadingTip(
           emoji: '🤔',
@@ -569,6 +587,12 @@ class LoadingTips {
           point: l10n.loadTip_anumodana_point,
         ),
         LoadingTip(
+          emoji: '🛕',
+          head: l10n.loadTip_saathu_head,
+          thai: l10n.loadTip_saathu_thai,
+          point: l10n.loadTip_saathu_point,
+        ),
+        LoadingTip(
           emoji: '😏',
           head: l10n.loadTip_diaoSuay_head,
           thai: l10n.loadTip_diaoSuay_thai,
@@ -597,6 +621,18 @@ class LoadingTips {
           head: l10n.loadTip_leiSo_head,
           thai: l10n.loadTip_leiSo_thai,
           point: l10n.loadTip_leiSo_point,
+        ),
+        LoadingTip(
+          emoji: '🌂',
+          head: l10n.loadTip_kooLei_head,
+          thai: l10n.loadTip_kooLei_thai,
+          point: l10n.loadTip_kooLei_point,
+        ),
+        LoadingTip(
+          emoji: '💡',
+          head: l10n.loadTip_phro_head,
+          thai: l10n.loadTip_phro_thai,
+          point: l10n.loadTip_phro_point,
         ),
         LoadingTip(
           emoji: '👌',
@@ -636,6 +672,12 @@ class LoadingTips {
         ),
         LoadingTip(
           emoji: '🤝',
+          head: l10n.loadTip_duayKan_head,
+          thai: l10n.loadTip_duayKan_thai,
+          point: l10n.loadTip_duayKan_point,
+        ),
+        LoadingTip(
+          emoji: '✋',
           head: l10n.loadTip_duayWith_head,
           thai: l10n.loadTip_duayWith_thai,
           point: l10n.loadTip_duayWith_point,
@@ -663,6 +705,18 @@ class LoadingTips {
           head: l10n.loadTip_hai_head,
           thai: l10n.loadTip_hai_thai,
           point: l10n.loadTip_hai_point,
+        ),
+        LoadingTip(
+          emoji: '👉',
+          head: l10n.loadTip_haiLet_head,
+          thai: l10n.loadTip_haiLet_thai,
+          point: l10n.loadTip_haiLet_point,
+        ),
+        LoadingTip(
+          emoji: '🤲',
+          head: l10n.loadTip_haiFor_head,
+          thai: l10n.loadTip_haiFor_thai,
+          point: l10n.loadTip_haiFor_point,
         ),
         LoadingTip(
           emoji: '👍',
@@ -729,6 +783,12 @@ class LoadingTips {
           head: l10n.loadTip_eengOnly_head,
           thai: l10n.loadTip_eengOnly_thai,
           point: l10n.loadTip_eengOnly_point,
+        ),
+        LoadingTip(
+          emoji: '🤏',
+          head: l10n.loadTip_khae_head,
+          thai: l10n.loadTip_khae_thai,
+          point: l10n.loadTip_khae_point,
         ),
         LoadingTip(
           emoji: '🙋',
