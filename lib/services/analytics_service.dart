@@ -236,10 +236,14 @@ class AnalyticsService {
   Future<void> logPaywallView({
     required String source,
     required bool productLoaded,
+    String? storeError,
   }) async {
     await _logEvent('paywall_view', {
       'source': source,
       'product_loaded': productLoaded ? 'true' : 'false',
+      // unavailable / query_error / not_found / empty / no_service /
+      // exception / init_failed。読めたときは送らない。
+      'store_error': storeError,
     });
   }
 
