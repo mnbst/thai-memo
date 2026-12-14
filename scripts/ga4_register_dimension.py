@@ -54,6 +54,7 @@ DIMENSIONS = (
     Dimension("monotone", "EVENT", "Pronunciation monotone"),
     Dimension("worst_tone", "EVENT", "Worst pronunciation tone"),
     Dimension("product_loaded", "EVENT", "Paywall product loaded"),
+    Dimension("store_error", "EVENT", "Paywall store error reason"),
     Dimension("status", "EVENT", "Purchase result status"),
     Dimension("code", "EVENT", "Purchase diagnostic code"),
     Dimension("ok", "EVENT", "Purchase verification result"),
