@@ -64,6 +64,7 @@ class _Screen extends StatefulWidget {
 class _ScreenState extends State<_Screen> {
   Duration _load = const Duration(milliseconds: 300);
   _Wait _wait = _Wait.sentence;
+  int _vocabScore = 0;
 
   /// null＝始める前、true＝読み込み中、false＝読み込み済み。
   bool? _loading;
@@ -101,6 +102,7 @@ class _ScreenState extends State<_Screen> {
           : loading
               ? LoadingCard(
                   key: ValueKey(_run),
+                  vocabScore: _vocabScore,
                   message: _wait == _Wait.sentence
                       ? l10n.sentencePreparing
                       : l10n.quizGenerating,
@@ -145,6 +147,18 @@ class _ScreenState extends State<_Screen> {
           ],
           selected: {_wait},
           onSelectionChanged: (s) => setState(() => _wait = s.first),
+        ),
+        const SizedBox(height: 24),
+        Text('語彙スコア', style: theme.textTheme.titleSmall),
+        const SizedBox(height: 8),
+        SegmentedButton<int>(
+          segments: const [
+            ButtonSegment(value: 0, label: Text('0〜')),
+            ButtonSegment(value: 100, label: Text('100〜')),
+            ButtonSegment(value: 300, label: Text('300〜')),
+          ],
+          selected: {_vocabScore},
+          onSelectionChanged: (s) => setState(() => _vocabScore = s.first),
         ),
         const SizedBox(height: 24),
         Text('読み込み時間', style: theme.textTheme.titleSmall),
@@ -202,7 +216,8 @@ class _AllTips extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${i + 1}', style: theme.textTheme.labelSmall),
+              Text('${i + 1}（段階${LoadingTips.at(l10n, i).level}）',
+                  style: theme.textTheme.labelSmall),
               const SizedBox(height: 4),
               LoadingTipPreview(tip: LoadingTips.at(l10n, i)),
             ],
