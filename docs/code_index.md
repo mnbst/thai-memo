@@ -56,10 +56,13 @@ lib/core/constants/generation_constants.dart
 日次生成上限（free/premium別クォータ値）。
 
 lib/core/constants/loading_tips.dart
-読み込み中に出す Tips 105件。ja・en は X の Tips（study_posts.json の kind=tip）と同じ文言を見出し・タイ語・要点の段落に分けたもので、文言は arb の loadTip_*（ko は別）。
+読み込み中に出す Tips 126件。語彙スコアで増える3段階（level）付き。ja・en は X の Tips（study_posts.json の kind=tip）と同じ文言を見出し・タイ語・要点の段落に分けたもので、文言は arb の loadTip_*（ko は別）。
 
 lib/core/constants/word_order_rules.dart
 語順ガイドの項目データ（WordOrderRule・WordOrderExample）。
+
+lib/core/loading_tip_deck.dart
+次に出す読み込み中の Tips を語彙スコアの段階と未読から選ぶ。見た Tips は端末に残す。
 
 lib/core/constants/tips_quiz.dart
 コツ問題（ガイド出典の4択）のデータと出題の選び方。まとめクイズが5問に満たないとき端末で1問だけ足し、出した問題は一巡するまで重ねない。一覧は docs/tips_quiz_questions.md。
@@ -266,6 +269,9 @@ test/screenshots/streak_burst_screenshot.dart
 
 test/screenshots/streak_burst_mock_app.dart
 連続日数の炎の演出を、日数ボタンで何度でも出してシミュレーターで確かめるモック（flutter run -t）。
+test/screenshots/loading_tips_levels_app.dart
+読み込み中の Tips を段階（語彙スコア）ごとのタブで一覧するモック（flutter run -t）。
+
 test/screenshots/loading_tips_mock_app.dart
 読み込み中の Tips（LoadingCard）と読み込み後の右矢印を、言語・待つもの・読み込み時間を変えて確かめるモック（flutter run -t）。
 

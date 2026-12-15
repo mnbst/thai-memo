@@ -487,10 +487,10 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
   Widget build(BuildContext context) {
     final quizState = ref.watch(quizControllerProvider);
     final hold = widget.holdAfterLoading ? ref.watch(tipsHoldProvider) : null;
-    final progress = widget.holdAfterLoading &&
-            summaryQuizTipsShowing(hold, quizState)
-        ? null
-        : quizProgressOf(quizState);
+    final progress =
+        widget.holdAfterLoading && summaryQuizTipsShowing(hold, quizState)
+            ? null
+            : quizProgressOf(quizState);
     // 進み具合は画面の上端に細い帯で置く。本文に混ぜると、読むべき例文より
     // 先に目に入る。
     final body = Column(
@@ -549,6 +549,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
         if (hold.summaryQuiz) {
           return LoadingCard(
             message: L10n.of(context).quizGenerating,
+            vocabScore: _tipsVocabScore(),
             continueLabel: L10n.of(context).loadingStartSummaryQuiz,
             onContinue: () =>
                 ref.read(tipsHoldProvider.notifier).releaseSummaryQuiz(),
@@ -595,8 +596,15 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
   }
 
   Widget _buildGeneratingState(BuildContext context) {
-    return LoadingCard(message: L10n.of(context).quizGenerating);
+    return LoadingCard(
+      message: L10n.of(context).quizGenerating,
+      vocabScore: _tipsVocabScore(),
+    );
   }
+
+  /// Tips の難しさを決める語彙スコア。まだ取れていなければ 0（入門の Tips）。
+  int _tipsVocabScore() =>
+      ref.watch(vocabStatsProvider).valueOrNull?.estimatedVocab ?? 0;
 
   Widget _buildErrorState(BuildContext context, String message) {
     final isQuotaError = isQuotaErrorMessage(message);

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/loading_tips.dart';
+import '../../core/loading_tip_deck.dart';
 import '../../l10n/app_localizations.dart';
 
 /// 生成待ちの面。待っている画面はどれもこの1枚に揃える。
@@ -14,12 +15,16 @@ class LoadingCard extends StatelessWidget {
   const LoadingCard({
     super.key,
     required this.message,
+    required this.vocabScore,
     this.onContinue,
     this.continueLabel,
   });
 
   /// 何を待っているか（「例文を準備中…」など）。
   final String message;
+
+  /// 語彙スコア。これに合う難しさまでの Tips を出す（未取得は 0）。
+  final int vocabScore;
 
   /// 読み込み済み。渡すとくるくるの代わりに右矢印のボタンを出す。
   final VoidCallback? onContinue;
@@ -39,7 +44,7 @@ class LoadingCard extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const LoadingTipCarousel(),
+                LoadingTipCarousel(vocabScore: vocabScore),
                 const SizedBox(height: 20),
                 SizedBox(
                   height: 56,
@@ -97,41 +102,34 @@ class LoadingCard extends StatelessWidget {
 
 /// 読み込み中の Tips。自動では替えず、タップで次へ。
 ///
-/// 下からふわっと浮かせて出す。表示順は起動中で共有し、一巡するまで重ねない。
+/// 下からふわっと浮かせて出す。出す順は [LoadingTipDeck] が決める。
 class LoadingTipCarousel extends StatefulWidget {
-  const LoadingTipCarousel({super.key});
+  const LoadingTipCarousel({super.key, required this.vocabScore});
+
+  final int vocabScore;
 
   @override
   State<LoadingTipCarousel> createState() => _LoadingTipCarouselState();
 }
 
 class _LoadingTipCarouselState extends State<LoadingTipCarousel> {
-  static List<int> _order = _shuffledOrder();
-  static int _next = 0;
+  String? _currentId;
 
-  static List<int> _shuffledOrder() =>
-      List<int>.generate(LoadingTips.count, (i) => i)..shuffle();
-
-  late int _current = _pick();
-
-  int _pick() {
-    if (_next >= _order.length) {
-      _order = _shuffledOrder();
-      _next = 0;
-    }
-    return _order[_next++];
-  }
+  String _pick(List<LoadingTip> tips) =>
+      LoadingTipDeck.instance.pick(tips, widget.vocabScore);
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final tip = LoadingTips.at(L10n.of(context), _current);
+    final tips = LoadingTips.all(L10n.of(context));
+    final id = _currentId ??= _pick(tips);
+    final tip = tips.firstWhere((t) => t.id == id);
     return Semantics(
       button: true,
       label: L10n.of(context).loadingNextTip,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => setState(() => _current = _pick()),
+        onTap: () => setState(() => _currentId = _pick(tips)),
         // 次へ進めることは、文字ではなく右端の薄い山かっこで示す。
         child: Stack(
           alignment: Alignment.centerRight,
@@ -156,7 +154,7 @@ class _LoadingTipCarouselState extends State<LoadingTipCarousel> {
                   ),
                 ),
               ),
-              child: _TipBody(key: ValueKey(_current), tip: tip),
+              child: _TipBody(key: ValueKey(id), tip: tip),
             ),
             Padding(
               padding: const EdgeInsets.only(right: 4),
@@ -254,8 +252,7 @@ class _TipBodyState extends State<_TipBody>
               child: _ThaiLines(
                 tip.thai,
                 style: theme.textTheme.titleLarge?.copyWith(height: 1.4),
-                japanese:
-                    Localizations.localeOf(context).languageCode == 'ja',
+                japanese: Localizations.localeOf(context).languageCode == 'ja',
               ),
             ),
           ),
@@ -318,7 +315,6 @@ Widget _styledLine(
     textAlign: align,
   );
 }
-
 
 /// タイ語の行。日本語表示では「タイ語 読み」と「意味」を塊にして並べ、
 /// 1行に収まらないときは意味の途中で切らずに、意味ごと次の行へ送る。

@@ -12,6 +12,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app.dart';
 import 'core/config/app_config.dart';
+import 'core/loading_tip_deck.dart';
 import 'firebase_options_dev.dart';
 import 'firebase_options_prod.dart';
 import 'firebase_options_tester.dart';
@@ -90,6 +91,8 @@ void main() async {
   unawaited(_reportAppCheckTokenFailure());
 
   // Run app with Riverpod
+  await LoadingTipDeck.instance.load();
+
   runApp(const ProviderScope(child: ThaiMemoApp()));
 }
 
