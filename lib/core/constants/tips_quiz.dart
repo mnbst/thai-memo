@@ -51,6 +51,10 @@ class TipQuizItem {
   /// 2語を比べる問題か（間に ↔ の印を置く）。
   final bool contrast;
 
+  /// [words] の意味（同じ並びを | で区切る）。あれば出題では意味を語に添え、
+  /// 問いは「2つの語の違いは？」だけにする。[question] はまとめの一覧で使う。
+  final String Function(L10n)? meanings;
+
   final String Function(L10n) question;
 
   /// 選択肢。先頭が正解。表示の順は出題時に混ぜる。
@@ -64,6 +68,7 @@ class TipQuizItem {
     required this.kind,
     this.words = const [],
     this.contrast = false,
+    this.meanings,
     required this.question,
     required this.choices,
     required this.explanation,
@@ -82,12 +87,14 @@ TipQuizItem _pron(
   String Function(L10n) explanation,
   int section, {
   bool contrast = false,
+  String Function(L10n)? meanings,
 }) =>
     TipQuizItem(
       id: id,
       kind: TipKind.pronunciation,
       words: words,
       contrast: contrast,
+      meanings: meanings,
       question: question,
       choices: (l) => _split(choices(l)),
       explanation: explanation,
@@ -178,7 +185,7 @@ final _pronunciationItems = <TipQuizItem>[
   _pron('P1', const [PronWord('ไก่', 'kài'), PronWord('ไข่', 'khài')],
       (l) => l.tipQuizP1Question, (l) => l.tipQuizP1Choices,
       (l) => l.pronAspBody, _asp,
-      contrast: true),
+      contrast: true, meanings: (l) => l.tipQuizP1Meanings),
   _pron('P2', const [PronWord('ตา', 'taa'), PronWord('ทา', 'thaa')],
       (l) => l.tipQuizP2Question, (l) => l.tipQuizP2Choices,
       (l) => l.pronAspBody, _asp,
@@ -186,7 +193,7 @@ final _pronunciationItems = <TipQuizItem>[
   _pron('P3', const [PronWord('เข้า', 'khâw'), PronWord('ข้าว', 'khâaw')],
       (l) => l.tipQuizP3Question, (l) => l.tipQuizP3Choices,
       (l) => l.pronLengthBody, _length,
-      contrast: true),
+      contrast: true, meanings: (l) => l.tipQuizP3Meanings),
   _pron('P4', const [], (l) => l.tipQuizP4Question, (l) => l.tipQuizP4Choices,
       (l) => l.pronLengthBody, _length),
   _pron('P5', const [PronWord('แดด', 'dɛ̀ɛt')], (l) => l.tipQuizP5Question,
@@ -199,7 +206,7 @@ final _pronunciationItems = <TipQuizItem>[
   _pron('P8', const [PronWord('จาน', 'jaan'), PronWord('จาง', 'jaang')],
       (l) => l.tipQuizP8Question, (l) => l.tipQuizP8Choices,
       (l) => l.pronFinalBody, _final,
-      contrast: true),
+      contrast: true, meanings: (l) => l.tipQuizP8Meanings),
   _pron(
       'P9',
       const [PronWord('เงิน', 'ngən')],

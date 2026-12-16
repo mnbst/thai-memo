@@ -10,6 +10,7 @@ import '../../core/config/app_config.dart';
 import '../../core/quota_error.dart';
 import '../../core/spelling_breakdown.dart';
 import '../../core/constants/guide_sections.dart';
+import '../../core/constants/pronunciation_guide_sections.dart';
 import '../../core/constants/tips_quiz.dart';
 import 'pronunciation_guide_screen.dart';
 import 'thai_script_guide_screen.dart';
@@ -1757,7 +1758,7 @@ class _QuizQuestionViewState extends ConsumerState<_QuizQuestionView>
   /// 穴埋め例文のカード。ヒントで開く発音と訳文もこの中に積む。
   Widget _buildSentenceCard(BuildContext context) {
     final tip = _tip;
-    if (tip != null) return _TipQuestionCard(item: tip);
+    if (tip != null) return _TipQuestionHeader(item: tip);
     final theme = Theme.of(context);
     final question = widget.question;
     final hasPronunciation = question.sentencePronunciation.isNotEmpty;
@@ -3182,65 +3183,94 @@ void openTipGuide(BuildContext context, TipGuideLink link) {
   );
 }
 
-/// コツ問題の出題カード。タイ語の組（読み付き）を意味4択の出題語と同じ級数で
-/// 並べ、その下に問いを置く。比べる問題は発音ガイドと同じ印で挟む。
-class _TipQuestionCard extends StatelessWidget {
+/// コツ問題の問題文。問いの下に、タイ語・読み・意味を語ごとに縦へまとめて
+/// 並べる。2語なら左右に分けて間を線で区切る。
+/// 選択肢と同じ白い面・罫線は使わない。囲むと問題文まで選択肢の1つに見える。
+class _TipQuestionHeader extends StatelessWidget {
   final TipQuizItem item;
 
-  const _TipQuestionCard({required this.item});
+  const _TipQuestionHeader({required this.item});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
     final theme = Theme.of(context);
-    final base = (theme.textTheme.headlineMedium ?? const TextStyle()).copyWith(
-      fontSize: 28,
-      fontWeight: FontWeight.w500,
-      height: 1.6,
-    );
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (item.words.isNotEmpty) ...[
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  for (final (i, w) in item.words.indexed) ...[
-                    if (i > 0)
-                      item.contrast
-                          ? Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 14),
-                              child: Icon(Icons.swap_horiz,
-                                  size: 22, color: theme.colorScheme.outline),
-                            )
-                          : const SizedBox(width: 20),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(w.thai, style: base),
-                        Text(
-                          w.reading,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ],
+    final colorScheme = theme.colorScheme;
+    final meanings = item.meanings?.call(l10n).split('|') ?? const <String>[];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            meanings.isEmpty
+                ? item.question(l10n)
+                : l10n.tipQuizCompareQuestion,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontSize: 24,
+              fontWeight: FontWeight.w500,
+              height: 1.45,
+            ),
+          ),
+          if (item.words.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(AppConfig.cardBorderRadius),
               ),
-              const SizedBox(height: 14),
-            ],
-            Text(
-              item.question(L10n.of(context)),
-              style: theme.textTheme.titleMedium,
+              child: IntrinsicHeight(
+                child: Row(
+                  children: [
+                    for (final (i, w) in item.words.indexed) ...[
+                      if (i > 0)
+                        VerticalDivider(width: 1, color: colorScheme.outline),
+                      Expanded(
+                        child: _buildWord(
+                            theme, w, i < meanings.length ? meanings[i] : ''),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
           ],
-        ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWord(ThemeData theme, PronWord word, String meaning) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Column(
+        children: [
+          Text(
+            word.thai,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.headlineMedium?.copyWith(
+              fontSize: 34,
+              fontWeight: FontWeight.w500,
+              height: 1.5,
+            ),
+          ),
+          Text(
+            word.reading,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          if (meaning.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              meaning,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyLarge,
+            ),
+          ],
+        ],
       ),
     );
   }

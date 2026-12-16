@@ -4678,7 +4678,13 @@ class L10nKo extends L10n {
   String get pronLearnMore => '발음 자세히 알아보기';
 
   @override
+  String get tipQuizCompareQuestion => '두 단어의 차이는 무엇일까요?';
+
+  @override
   String get tipQuizP1Question => '‘닭’과 ‘달걀’. 두 단어의 차이는 무엇일까요?';
+
+  @override
+  String get tipQuizP1Meanings => '닭|달걀';
 
   @override
   String get tipQuizP1Choices => '숨을 세게 내보내는지 여부|성조 높이|모음 길이|받침 자음';
@@ -4692,6 +4698,9 @@ class L10nKo extends L10n {
 
   @override
   String get tipQuizP3Question => '‘들어가다’와 ‘밥’. 두 단어의 차이는 무엇일까요?';
+
+  @override
+  String get tipQuizP3Meanings => '들어가다|밥';
 
   @override
   String get tipQuizP3Choices => '모음 길이|숨을 세게 내보내는지 여부|성조 높이|받침 자음';
@@ -4725,6 +4734,9 @@ class L10nKo extends L10n {
 
   @override
   String get tipQuizP8Question => '‘접시’와 ‘연하다’. 두 단어의 차이는 무엇일까요?';
+
+  @override
+  String get tipQuizP8Meanings => '접시|연하다';
 
   @override
   String get tipQuizP8Choices => '받침 n과 ng|성조 높이|모음 길이|숨을 세게 내보내는지 여부';
