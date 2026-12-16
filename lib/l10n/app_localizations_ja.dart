@@ -4775,7 +4775,13 @@ class L10nJa extends L10n {
   String get pronLearnMore => '発音について詳しく学ぶ';
 
   @override
+  String get tipQuizCompareQuestion => '2つの語の違いは？';
+
+  @override
   String get tipQuizP1Question => '「鶏」と「卵」。2つの語の違いは？';
+
+  @override
+  String get tipQuizP1Meanings => '鶏|卵';
 
   @override
   String get tipQuizP1Choices => '息を強く出すかどうか|声調の高さ|母音の長さ|最後の子音';
@@ -4788,6 +4794,9 @@ class L10nJa extends L10n {
 
   @override
   String get tipQuizP3Question => '「入る」と「ご飯」。2つの語の違いは？';
+
+  @override
+  String get tipQuizP3Meanings => '入る|ご飯';
 
   @override
   String get tipQuizP3Choices => '母音の長さ|息を強く出すかどうか|声調の高さ|最後の子音';
@@ -4816,10 +4825,13 @@ class L10nJa extends L10n {
 
   @override
   String get tipQuizP7Choices =>
-      '閉じて止める。「ク」「ト」と母音を足さない|「ク」「ト」とはっきり言う|「グ」「ド」と濁らせる|長くのばす';
+      '口の形だけ作って止め、「ク」「ト」とは言わない|「ク」「ト」とはっきり言う|「グ」「ド」と濁らせる|長くのばす';
 
   @override
   String get tipQuizP8Question => '「皿」と「薄い」。2つの語の違いは？';
+
+  @override
+  String get tipQuizP8Meanings => '皿|薄い';
 
   @override
   String get tipQuizP8Choices => '語末の n と ng|声調の高さ|母音の長さ|息を強く出すかどうか';
