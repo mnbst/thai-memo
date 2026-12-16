@@ -13,6 +13,9 @@ x_post/<lang>/ に分け、候補はその言語のコーパス。
 選んだ例文は <out>/sentence.json、投稿本文は <out>/text.txt、選んだ文脈は
 <out>/selection.json に書く。実際に投稿できたかは post_to_x.py が確かめてから
 posted.json を更新する。
+
+--style scene は「こんな時なんて言う？」のショート（build_scene_short.py）用。学習単語が頻度順位の
+最初の SCENE_MAX_RANK 語に入る短い文だけから選び、動画の書き出し2行と絵文字を <out>/scene.json に書く。
 """
 
 from __future__ import annotations
@@ -63,6 +66,11 @@ WEEKDAYS = "月火水木金土日"
 # 投稿に回す例文の語数。短すぎると学びが薄く、長すぎると詳細画面に収まらない。
 MIN_WORDS = 7
 MAX_WORDS = 11
+# 「こんな時なんて言う？」のショート。学習単語（key_word）の頻度順位の上限と語数。
+# 単語ごとの意味を縦に並べるので、6語を超えると画面に収まらない。
+SCENE_MAX_RANK = 100
+SCENE_WORDS = (3, 6)
+FREQ_RANK_OBJECT = "freq_rank_top10000.json"
 
 # 投稿のテーマ。--themes で渡したものから毎日1つ抽選し、コーパスの
 # context.topic か subTheme が挙げた個別テーマで始まるものだけを候補にする。旅行・生活の
@@ -372,6 +380,51 @@ Candidates:
 
 Output JSON: {{"index": candidate number, "reason": "why you picked it, under 80 characters"}}.""",
 }
+# 「こんな時なんて言う？」のショートの例文選び。
+SCENE_SELECT_PROMPT = """あなたは日本語話者向けのタイ語学習ショート動画の作り手です。
+動画は「（場面）こんな時なんて言う？」と問いかけ、答えのタイ語を見せます。次の候補から一番よい1件を選んでください。
+
+テーマ: {theme}
+
+選ぶ基準（上ほど大事）:
+1. 見る人（タイ旅行やタイ人との会話をする日本人）が自分で言う文。店員・運転手・医者などが客に言う文、誰が言うのか分からない文は選ばない
+2. 「こんな時なんて言う？」と問える具体的な場面がある（頼む・尋ねる・断る・褒める・驚く・気持ちを伝える など）。習慣や事実を述べるだけの文は避ける
+3. タイ人が実際にその場面で言う自然なタイ語で、日本語訳が正確で自然
+
+候補:
+{candidates}
+
+出力は JSON で {{"index": 候補の番号, "reason": "選んだ理由を40字以内で"}}。"""
+# 動画の書き出し。画面に大きく2行で出し、そのまま読み上げる。
+SCENE_PROMPT = """あなたは日本語話者向けのタイ語学習ショート動画の作り手です。
+動画は「（1行目）（2行目）」→「こんな時なんて言う？」→ 答えのタイ語と訳、の順に出ます。
+1行目と2行目（場面）と、絵文字を書いてください。
+
+タイ語（答え）: {thai}
+日本語訳: {translation}
+使い方: {usage}
+
+決まり:
+- 2行をつなげて1つの短い文にする。例:「おいしすぎて」「おかわりしたい！」／「食べ方がわからない」「料理が出てきた！」／「タクシーが」「違う道に入った…」
+- 各行{line_max}字以内。行の切れ目は文節の切れ目にする
+- 2行を続けて読んで、助詞や主語がねじれない自然な日本語にする（×「気に入った服が」「別の色がいいな」 ○「気に入った服の」「色ちがいが欲しい！」）
+- 見る人がその場にいると感じる、話し手の状況か気持ちを書く。答えのタイ語をそのまま言いたくなる場面にする
+- 使い方に書かれた「誰が・誰に言うか」を変えない
+- 訳をそのまま書かない。「〜と伝えたい」「〜する時」「〜と言いたい」のような説明にしない
+- 「こんな時」「なんて言う」は書かない。タイ文字・ハッシュタグ・絵文字は行に入れない
+- emoji は場面に合う絵文字をちょうど2つ（1つ目は物や場所、2つ目は顔）
+
+出力は JSON で {{"line1": "1行目", "line2": "2行目", "emoji": "絵文字2つ"}}。"""
+SCENE_SCHEMA = {
+    "type": "object",
+    "properties": {k: {"type": "string"} for k in ("line1", "line2", "emoji")},
+    "required": ["line1", "line2", "emoji"],
+}
+# 1行の上限。これより長いと文字が小さくなる。
+SCENE_LINE_MAX = 11
+SCENE_ASK = "こんな時なんて言う？"
+SCENE_EMOJI = "🇹🇭🤔"
+
 SELECT_SCHEMA = {
     "type": "object",
     "properties": {"index": {"type": "integer"}, "reason": {"type": "string"}},
@@ -480,7 +533,7 @@ def ask_hook(key: str, prompt: str) -> str:
 
 
 def choose_with_gemini(
-    key: str, candidates: list[dict], theme: str, lang: str
+    key: str, candidates: list[dict], theme: str, lang: str, template: str = ""
 ) -> tuple[int, str] | None:
     """候補から品質がよく目を引く1件を Gemini に選ばせる。答えられなければ None。"""
     lines = "\n".join(
@@ -488,7 +541,7 @@ def choose_with_gemini(
         f" / {(s.get('context') or {}).get('usage_scenarios') or '-'}"
         for i, s in enumerate(candidates)
     )
-    prompt = SELECT_PROMPT[lang].format(theme=theme, candidates=lines)
+    prompt = (template or SELECT_PROMPT[lang]).format(theme=theme, candidates=lines)
     try:
         answer = ask_gemini(key, prompt, SELECT_SCHEMA)
         index = int(answer["index"])
@@ -545,12 +598,70 @@ def generate_hook(
     return ""
 
 
+def join_scene(lines: list[str]) -> str:
+    """画面では2行の書き出しを、題名と読み上げ用に句読点でつなぐ。"""
+    marks = tuple("、。！？!?…")
+    out = ""
+    for i, line in enumerate(lines):
+        out += line if line.endswith(marks) else line + ("。" if i == len(lines) - 1 else "、")
+    return out
+
+
+def scene_problem(lines: list[str], emoji: str, sentence: dict) -> str:
+    """ショートの書き出しが決まりに合わない理由。合えば空。"""
+    joined = "".join(lines)
+    if not all(lines):
+        return "空の行がある"
+    long = next((line for line in lines if len(line) > SCENE_LINE_MAX), "")
+    if long:
+        return f"「{long}」が{len(long)}字で{SCENE_LINE_MAX}字を超えた"
+    if "#" in joined or _THAI.search(joined):
+        return "ハッシュタグかタイ文字が入った"
+    if any(w in joined for w in ("こんな時", "なんて言", "伝えたい", "言いたい")):
+        return "「こんな時」「なんて言う」「伝えたい」「言いたい」は使えない"
+    if joined.rstrip("。！!…").endswith(("時", "とき")):
+        return "「〜時」で終わる説明になった。話し手の状況か気持ちにする"
+    bare = str.maketrans("", "", "。、！？!? …")
+    if sentence["japanese_translation"].translate(bare) in joined.translate(bare):
+        return "答えの訳がそのまま入った"
+    if not emoji or len(emoji) > 8 or any(c.isalnum() for c in emoji):
+        return "emoji は絵文字2つだけにする"
+    return ""
+
+
+def generate_scene(key: str, sentence: dict) -> dict | None:
+    """ショートの書き出し2行と絵文字を Gemini に考えさせる。最後まで合わなければ None。"""
+    if not key:
+        return None
+    prompt = SCENE_PROMPT.format(
+        thai=sentence["thai_text"],
+        translation=sentence["japanese_translation"],
+        usage=(sentence.get("context") or {}).get("usage_scenarios") or "-",
+        line_max=SCENE_LINE_MAX,
+    )
+    note = ""
+    for _ in range(HOOK_ATTEMPTS):
+        try:
+            answer = ask_gemini(key, prompt + note, SCENE_SCHEMA)
+            lines = [str(answer[k]).strip() for k in ("line1", "line2")]
+            emoji = str(answer["emoji"]).replace(" ", "")
+        except (requests.RequestException, KeyError, IndexError, ValueError, TypeError) as error:
+            print(f"Gemini の書き出しに失敗: {error}", file=sys.stderr)
+            continue
+        problem = scene_problem(lines, emoji, sentence)
+        if not problem:
+            return {"hook": lines, "emoji": emoji}
+        print(f"書き出しを考え直させる: {lines} {emoji}（{problem}）", file=sys.stderr)
+        note = RETRY_NOTE["ja"].format(hook="／".join(lines), problem=problem)
+    return None
+
+
 # 発音表記に算用数字が残っていたら、数字が読みに変換されていない
 # （例: 「50 บาท」が「5 bàat」）。生成側の取りこぼしなので投稿には回さない。
 _DIGITS = re.compile(r"[0-9\u0e50-\u0e59]")
 
 
-def looks_broken(sentence: dict) -> bool:
+def looks_broken(sentence: dict, words: tuple[int, int] = (MIN_WORDS, MAX_WORDS)) -> bool:
     """機械的に分かる破綻だけ弾く。中身の自然さはプールの確認で見ている。"""
     thai = sentence.get("thai_text") or ""
     pronunciation = sentence.get("pronunciation") or ""
@@ -567,7 +678,7 @@ def looks_broken(sentence: dict) -> bool:
     breakdown = sentence.get("word_breakdown") or []
     if not breakdown:
         return True
-    if not MIN_WORDS <= len(breakdown) <= MAX_WORDS:
+    if not words[0] <= len(breakdown) <= words[1]:
         return True
     # 分解した単語が本文に無い＝分解がずれている。
     for word in breakdown:
@@ -577,11 +688,13 @@ def looks_broken(sentence: dict) -> bool:
     return False
 
 
-def sound_only(pool: list[dict]) -> list[dict]:
+def sound_only(
+    pool: list[dict], words: tuple[int, int] = (MIN_WORDS, MAX_WORDS)
+) -> list[dict]:
     """破綻と語数で候補を絞る。残らなければ空を返して呼び出し側に落とさせる。"""
     if not pool:
         return []
-    sound = [s for s in pool if not looks_broken(s)]
+    sound = [s for s in pool if not looks_broken(s, words)]
     print(f"破綻を除いて {len(sound)}/{len(pool)} 件", file=sys.stderr)
     return sound
 
@@ -598,6 +711,13 @@ def reviewed_only(pool: list[dict]) -> list[dict]:
         return pool
     print(f"確認済みに絞って {len(reviewed)}/{len(pool)} 件", file=sys.stderr)
     return reviewed
+
+
+def basic_only(pool: list[dict], ranks: dict[str, int]) -> list[dict]:
+    """学習単語が頻度順位の最初の SCENE_MAX_RANK 語に入る文だけ残す。"""
+    picked = [s for s in pool if ranks.get(s.get("key_word"), SCENE_MAX_RANK + 1) <= SCENE_MAX_RANK]
+    print(f"最初の{SCENE_MAX_RANK}語に絞って {len(picked)}/{len(pool)} 件", file=sys.stderr)
+    return picked
 
 
 def theme_only(pool: list[dict], theme: str) -> list[dict]:
@@ -898,12 +1018,25 @@ def main() -> int:
     parser.add_argument("--tz", default="Asia/Tokyo")
     parser.add_argument("--platform", choices=PLATFORMS, default="x")
     parser.add_argument("--lang", choices=LANGS, default="ja")
+    parser.add_argument(
+        "--style",
+        choices=("app", "scene"),
+        default="app",
+        help="scene は「こんな時なんて言う？」のショート用（日本語だけ）",
+    )
     args = parser.parse_args()
     lang = args.lang
+    scene_style = args.style == "scene"
+    if scene_style and lang != "ja":
+        print("--style scene は日本語だけ", file=sys.stderr)
+        return 1
 
     themes = [t.strip() for t in args.themes.split(",") if t.strip()] or list(
         THEMES
     )
+    if scene_style:
+        # ドラマのセリフは場面を知らないと問いにならないので外す。
+        themes = [t for t in themes if t != "BLドラマ"]
     unknown = [t for t in themes if t not in THEMES]
     if unknown:
         print(f"知らないテーマ: {','.join(unknown)}", file=sys.stderr)
@@ -939,7 +1072,11 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
-    sound = sound_only(reviewed_only(corpus))
+    if scene_style:
+        ranks = load_json(bucket, FREQ_RANK_OBJECT, {})
+        sound = basic_only(sound_only(reviewed_only(corpus), SCENE_WORDS), ranks)
+    else:
+        sound = sound_only(reviewed_only(corpus))
 
     # 取り直した数字を先に履歴へ重ねる。テーマの点数も過去の投稿の並びも新しい値で見る。
     fetched = refresh_metrics(state.get("history", []), slot, now, args.platform)
@@ -969,7 +1106,13 @@ def main() -> int:
     # 抽選で絞った候補から、品質がよく目を引く1件を Gemini に選ばせる。
     key = gemini_key(args.project)
     shortlist = rng.sample(candidates, min(SELECT_CANDIDATES, len(candidates)))
-    chosen = choose_with_gemini(key, shortlist, theme, lang) if key else None
+    chosen = (
+        choose_with_gemini(
+            key, shortlist, theme, lang, SCENE_SELECT_PROMPT if scene_style else ""
+        )
+        if key
+        else None
+    )
     if chosen:
         picked, reason, chooser = shortlist[chosen[0]], chosen[1], "gemini"
     else:
@@ -993,10 +1136,29 @@ def main() -> int:
     hook_type = "scene"
     if args.platform == "x" and lang == "ja":
         hook_type = choose_hook_type(history, sentence_key(picked))
-    generated = generate_hook(
-        key, picked, theme, lang,
-        top_hooks_section(history, now, lang, hook_type), hook_type,
-    )
+    if scene_style:
+        hook_type = "konna"
+        scene = generate_scene(key, picked)
+        generated = join_scene(scene["hook"]) + SCENE_ASK if scene else ""
+        # 書き出しが作れなければ、訳を見せてタイ語を問う形にする。
+        (out / "scene.json").write_text(
+            json.dumps(
+                scene
+                or {
+                    "hook": ["タイ語でなんて言う？", f"「{picked['japanese_translation']}」"],
+                    "ask": ["答えは…"],
+                    "voice": f"{picked['japanese_translation']} タイ語でなんて言う？",
+                    "emoji": SCENE_EMOJI,
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+    else:
+        generated = generate_hook(
+            key, picked, theme, lang,
+            top_hooks_section(history, now, lang, hook_type), hook_type,
+        )
     if not generated and hook_type == "hidden":
         # 問いが作れなければ訳を伏せず、場面の型で書き直す。
         hook_type = "scene"

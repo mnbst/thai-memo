@@ -4,6 +4,11 @@
 # システムフォントが無いので、ここで明示的に用意する。リポジトリには置かない。
 set -euo pipefail
 
+# --emoji: 「こんな時なんて言う？」の動画（Chrome で描く）用に、ランナーへ絵文字のフォントを入れる。
+if [ "${1:-}" = "--emoji" ]; then
+  fc-list | grep -qi "NotoColorEmoji" || sudo apt-get install -y fonts-noto-color-emoji
+fi
+
 dir="$(cd "$(dirname "$0")" && pwd)/fonts"
 mkdir -p "$dir"
 

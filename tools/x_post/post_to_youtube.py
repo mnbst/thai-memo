@@ -191,6 +191,10 @@ def main() -> int:
         title = (build_title(text, sentence.get("thai_text", "")) if sentence
                  else build_study_title(text))
     description = build_description(text)
+    # クレジットの要る BGM（fetch_bgm.py が書く）。
+    credit_file = out / "bgm_credit.txt"
+    if credit_file.exists():
+        description += "\n\n" + credit_file.read_text(encoding="utf-8").strip()
     if args.dry_run:
         print(f"--- title\n{title}\n--- description\n{description}")
         return 0

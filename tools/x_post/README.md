@@ -196,7 +196,9 @@ MaterialIcons を明示的に読み込んでいる。
 始まった位置ごとに重ねる。BGM は `fetch_bgm.py` が GCS の `x_post/bgm/` から1曲選んで取り、
 `build_video.py --bgm` が小さく敷く（BGM を付けるのは YouTube だけ。X・TikTok は付けない）（ラウドネスを -28 LUFS にそろえ、読み上げの間はさらに下げ、最後はフェードアウト）。
 音源は YouTube オーディオ ライブラリの「帰属表示が不要」の10曲（2026-12-04 から。旧 OpenTracks の曲は `x_post/bgm_old/`）。ライセンス上、音源ファイルは公開の場所に
-置けないので、このリポジトリには入れない。曲を足すときは同じ場所に英数字の名前で mp3 を置く。タイ語フォントはアプリ既定の Sarabun に固定する。
+置けないので、このリポジトリには入れない。曲を足すときは同じ場所に英数字の名前で mp3 を置く。
+「こんな時なんて言う？」の動画はポップな4曲を `x_post/bgm_pop/` から日替わりで回す（`--prefix x_post/bgm_pop/ --rotate`。YouTube だけ）。クレジットの要る曲はメタデータ `credit` に表記を入れると、説明欄に足される。
+タイ語フォントはアプリ既定の Sarabun に固定する。
 
 確認クイズのダミーは、同じ例文のほかの語の意味から選ぶ（生成しないので費用はかからない）。
 
@@ -206,7 +208,7 @@ TikTok（@daily_thai4）は日本語だけ（2026-11-29 に英語から切り替
 
 | 枠 | 置くもの |
 | --- | --- |
-| 例文（1日1回、Terraform の `tiktok_daily_schedule`） | `<日付>_<枠>_ja_post.mp4`（9:16）。ワークフローの `platform=tiktok`（tiktok ジョブ）が日本語のコーパスから選び、置けたら `x_post/tiktok/posted.json` に記録して重ねない（日本語の X・YouTube とも重ねない） |
+| 例文（1日1回、Terraform の `tiktok_daily_schedule`） | `<日付>_<枠>_ja_post.mp4`（「こんな時なんて言う？」の動画、9:16）。ワークフローの `platform=tiktok`（tiktok ジョブ）が日本語のコーパスから選び、置けたら `x_post/tiktok/posted.json` に記録して重ねない（日本語の X・YouTube とも重ねない） |
 | Tips かガイド（同じ tiktok ジョブ、1日おきに交互） | `<日付>_<tip|guide>_*`: 日本語の文字カード画像（`tip_card_screenshot.dart`。見出しは Tips / Guide）と説明文。置けたら同じ記録に積む |
 
 例文の動画は X・Threads とも 9:16。
@@ -302,10 +304,15 @@ URL で、開いた人の国のストアへ飛ぶ。英語アカウントの BIO
 
 ## YouTube Shorts
 
-日本語の例文の縦動画（X と同じ作り）を YouTube Shorts に出す。ワークフローの `platform=youtube`。
+「こんな時なんて言う？」の縦動画（19時）と Tips・ガイドのカード動画（12時）を YouTube Shorts に出す。ワークフローの `platform=youtube`。
 
 - 例文は X と別の文にする（`pick_sentence.py --platform youtube` がほかの投稿先の投稿済みを外す）。
-- 19時は `kind=mix` で、奇数日は語の使い方のショート（`build_nuance_short.py`。`study_posts.json` の `short` から、問いかけ→✕よくある間違い→○正しい文（ネイティブ音声2回）→使い分け→アプリの5場面、15〜23秒）、偶数日は例文の動画にする。`short` の無い文（แฮะ）は YouTube に出さない。
+- 19時は「こんな時なんて言う？」の動画だけ（2026-12-16 から）。場面の問いかけ → タイ語・読み・訳 → 単語ごとの意味 → 文をもう一度 → アプリの案内（ストアで検索）、の20〜25秒。
+  読み上げ（Chirp3-HD）は1語だけだと約2割が無音で返るので、`build_scene_short.py` が長さを見て録り直す。
+  `pick_sentence.py --style scene` が、確認済みで学習単語が頻度順位の最初の100語に入る3〜6語の文（BLドラマは除く）から選び、
+  書き出し2行と絵文字を Gemini に考えさせて `scene.json` に書く。`build_scene_short.py` が `scene_short.html` を Chrome で1コマずつ撮る。
+  カナは `kana.py` がローマ字から規則で作る。TikTok の例文も同じ形式（例文は別、BGM なし）。
+- 語の使い方のショート（`build_nuance_short.py`）は枠から外した。手で出すときは `kind=nuance`。
 - 再生回数は、次に同じ種類を出すときに取り直して履歴（`x_post/youtube/posted.json`）に重ねる。Tips・ガイドのカード動画は `pick_study_post.py` が両方まとめて取る（2026-12-13 までは取っていなかった）。
 - タイトルは「書き出し｜タイ語 #タイ語 #Shorts」（100字を超えたらタイ語を落とす）。説明欄は X と同じ本文に、
   アプリの案内と `app?c=youtube_shorts` のリンクを足す。カテゴリは教育。

@@ -1616,6 +1616,12 @@ tools/x_post/build_video.py
 tools/x_post/build_nuance_short.py
 語の使い方（study_posts.json の short）から YouTube ショートを作る（問いかけ→✕→○ネイティブ音声→使い分け→アプリの5場面、TTS は Chirp3-HD）。
 
+tools/x_post/build_scene_short.py / scene_short.html
+「こんな時なんて言う？」の縦動画（YouTube の19時と TikTok の例文）。pick_sentence.py --style scene の例文（学習単語が頻度100位以内）から、問いかけ→タイ語・読み・訳→単語ごとの意味を Chrome でコマ撮りする。
+
+tools/x_post/kana.py
+アプリのローマ字読みを規則でカナにする（上の動画用）。
+
 tools/x_post/build_card_video.py
 Tips・ガイドのカード画像を、本文の長さに合わせた尺の静止画の縦動画にする（YouTube Shorts 用、--bgm で BGM）。
 
