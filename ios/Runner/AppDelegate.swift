@@ -44,6 +44,10 @@ import UIKit
         self.requestReview(result: result)
       case "getAppVersion":
         result(self?.currentAppVersion() ?? "")
+      case "isSandboxReceipt":
+        // App Store の審査と TestFlight ではレシート名が sandboxReceipt になる。
+        // AppTransaction は通信やサインイン要求が起こりうるため使わない。
+        result(Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt")
       default:
         result(FlutterMethodNotImplemented)
       }

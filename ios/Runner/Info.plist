@@ -8,6 +8,9 @@
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
 	<string>まいにちタイ語</string>
+	<!-- 審査端末の first_open を送らないよう初期は OFF。起動時に AnalyticsService.configureCollection が ON にする -->
+	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
+	<false/>
 	<key>FirebaseAutomaticScreenReportingEnabled</key>
 	<false/>
 	<key>CFBundleExecutable</key>
