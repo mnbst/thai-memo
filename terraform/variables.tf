@@ -147,7 +147,7 @@ variable "x_post_themes" {
 }
 
 variable "x_post_extra_slots" {
-  description = "朝の投稿に加える X 投稿の枠。キーはジョブ名の接尾辞、schedule は JST の cron、themes は x_post_themes と同じ書式、kind は sentence（例文）/ tip / guide / feature（機能紹介）。"
+  description = "朝の投稿に加える X 投稿の枠。キーはジョブ名の接尾辞、schedule は JST の cron、themes は x_post_themes と同じ書式、kind は sentence（例文）/ tip / guide / feature（機能紹介）/ nuance（語の使い方）。"
   type = map(object({
     schedule = string
     themes   = optional(string, "")
@@ -178,7 +178,7 @@ variable "threads_post_enabled" {
 }
 
 variable "youtube_post_slots" {
-  description = "YouTube Shorts（日本語）の投稿枠。キーは枠（JST の HHMM、ジョブ名の接尾辞にもなる）、schedule は JST の cron、themes は x_post_themes と同じ書式。kind は sentence（例文の動画）か study（Tips かガイドのカード動画、日替わり）。鍵（youtube-upload）を入れてから足す。"
+  description = "YouTube Shorts（日本語）の投稿枠。キーは枠（JST の HHMM、ジョブ名の接尾辞にもなる）、schedule は JST の cron、themes は x_post_themes と同じ書式。kind は sentence（「こんな時なんて言う？」の動画）、study（Tips かガイドのカード動画、日替わり）。鍵（youtube-upload）を入れてから足す。"
   type = map(object({
     schedule = string
     themes   = optional(string, "")

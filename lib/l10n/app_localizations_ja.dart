@@ -1476,7 +1476,7 @@ class L10nJa extends L10n {
 
   @override
   String get pronunciationPermissionBody =>
-      '発音を判定するためにマイクを使います。録音した音声は端末の中だけで処理され、どこにも送信されません。';
+      '発音を判定するためにマイクを使います。録音した音声は端末の中で処理され、まいにちタイ語のサーバーには送信されません。';
 
   @override
   String get pronunciationPermissionOpenSettings => '設定を開く';
@@ -1493,6 +1493,49 @@ class L10nJa extends L10n {
 
   @override
   String get pronunciationSpeechMissing => '発音（子音・母音）：通じませんでした';
+
+  @override
+  String get pronunciationServerOffer => 'ダウンロードが終わらないときは';
+
+  @override
+  String get pronunciationServerUse => 'Apple のサーバーで判定する';
+
+  @override
+  String get pronunciationServerConsentTitle => 'Apple のサーバーで判定しますか？';
+
+  @override
+  String get pronunciationServerConsentSend =>
+      '録音した声を Apple の音声認識に送り、子音・母音を判定します';
+
+  @override
+  String get pronunciationServerConsentNotOurs => 'まいにちタイ語のサーバーには送りません。保存もしません';
+
+  @override
+  String get pronunciationServerConsentOnline => 'インターネットにつながっているときだけ使えます';
+
+  @override
+  String get pronunciationServerConsentRevoke =>
+      '「設定」からいつでもやめられます。端末にタイ語のデータが入れば、自動で端末内の判定に戻ります';
+
+  @override
+  String get pronunciationServerConsentLater => '今はしない';
+
+  @override
+  String get pronunciationServerEnabled => '次の録音から Apple のサーバーで判定します';
+
+  @override
+  String get pronunciationServerBadge => 'Apple のサーバーで判定しました';
+
+  @override
+  String get pronunciationServerFailed =>
+      'Apple のサーバーで判定できなかったため、発音（子音・母音）は判定していません。声調だけを見ています。電波のよいところでもう一度録音してください';
+
+  @override
+  String get settingsServerRecognition => 'Apple のサーバーで発音を判定';
+
+  @override
+  String get settingsServerRecognitionSubtitle =>
+      '端末にタイ語の音声入力データがないときだけ、録音した声を Apple に送って子音・母音を判定します。まいにちタイ語のサーバーには送りません';
 
   @override
   String get pronunciationSpeechUnavailable =>
@@ -2576,12 +2619,30 @@ class L10nJa extends L10n {
   String get loadTip_order_head => '屋台で「大盛り」は พิเศษ phísèet（特別）';
 
   @override
-  String get loadTip_order_thai =>
-      'พิเศษ phísèet 大盛り\nไม่เผ็ด mâi phèt 辛くしないで\nเอาไข่ดาวด้วย ao khài daao dûai 目玉焼きのせて\nเอากลับบ้าน ao klàp bâan 持ち帰り';
+  String get loadTip_order_thai => 'ผัดไทยพิเศษ phàt thai phísèet＝パッタイ大盛り';
 
   @override
-  String get loadTip_order_point =>
-      'พิเศษ phísèet は店によって具や麺が増え、追加料金になることが多いです。';
+  String get loadTip_order_point => '料理名のあとに付けます。店によって具や麺が増え、追加料金になることが多いです。';
+
+  @override
+  String get loadTip_khaiDao_head => '「目玉焼きものせて」は เอาไข่ดาวด้วย';
+
+  @override
+  String get loadTip_khaiDao_thai => 'เอาไข่ดาวด้วย ao khài daao dûai＝目玉焼きものせて';
+
+  @override
+  String get loadTip_khaiDao_point =>
+      '文末の ด้วย dûai で「〜も」と付け足します。ガパオご飯の定番の頼み方です。';
+
+  @override
+  String get loadTip_klapBaan_head => '屋台で「持ち帰り」は เอากลับบ้าน';
+
+  @override
+  String get loadTip_klapBaan_thai =>
+      'เอากลับบ้าน ao klàp bâan＝持ち帰り\nกินที่นี่ kin thîi nîi＝ここで食べる';
+
+  @override
+  String get loadTip_klapBaan_point => '直訳は「家に持って帰る」。注文のときによく聞かれます。';
 
   @override
   String get loadTip_dayColors_head => 'タイでは曜日ごとに色がある';
@@ -2605,15 +2666,24 @@ class L10nJa extends L10n {
       'トゥクトゥクは基本的にメーターなし。バイタクは料金表があることも多いですが、どちらも乗る前に値段を確かめると安心です。';
 
   @override
-  String get loadTip_thamPen_head => '「ทำเป็น tham pen」は置く場所で意味が変わる';
+  String get loadTip_penCan_head => '「（習って）できる」は動詞のあとに เป็น pen';
+
+  @override
+  String get loadTip_penCan_thai =>
+      'ทำอาหารเป็น tham aahǎan pen＝料理ができる\nว่ายน้ำเป็น wâai náam pen＝泳げる';
+
+  @override
+  String get loadTip_penCan_point => '習って身につけた「できる」です。';
+
+  @override
+  String get loadTip_thamPen_head => '「〜のふり」は ทำเป็น tham pen';
 
   @override
   String get loadTip_thamPen_thai =>
-      'ทำอาหารเป็น tham aahǎan pen 料理ができる\nทำเป็นใจดี tham pen jai dii いい人のふりをする\nทำเป็นไม่รู้ tham pen mâi rúu 知らないふりをする';
+      'ทำเป็นไม่รู้ tham pen mâi rúu＝知らないふりをする\nทำเป็นใจดี tham pen jai dii＝優しいふりをする';
 
   @override
-  String get loadTip_thamPen_point =>
-      '動詞の後の เป็น pen は「（習って）できる」。ทำเป็น tham pen＋様子は「〜のふり」で皮肉っぽい。';
+  String get loadTip_thamPen_point => 'ทำเป็น tham pen＋様子で「〜のふり」。皮肉っぽく聞こえます。';
 
   @override
   String get loadTip_klai_head => '「近い」と「遠い」が、声調だけの違い';
@@ -2722,11 +2792,10 @@ class L10nJa extends L10n {
 
   @override
   String get loadTip_suuSuu_thai =>
-      'สู้ๆ sûu sûu\nสู้ๆน้า sûu sûu náa 女性がやわらかく\nสู้เว้ย sûu wə́əi 男性がくだけて';
+      'สู้ๆ sûu sûu\nสู้ๆน้า sûu sûu náa やわらかく、かわいく\nสู้เว้ย sûu wə́əi 親しい相手に荒っぽく';
 
   @override
-  String get loadTip_suuSuu_point =>
-      'สู้ sûu は「戦う」。試験前の友達にも、推しにも使えます。返事は ขอบคุณ khɔ̀ɔp khun（ありがとう）。同い年や年下には ขอบใจ khɔ̀ɔp jai もよく使います。';
+  String get loadTip_suuSuu_point => 'สู้ sûu は「戦う」。試験前の友達にも、推しにも使えます。';
 
   @override
   String get loadTip_keng_head => 'タイ語の「すごい！上手！」は เก่ง kèng';
@@ -2995,11 +3064,20 @@ class L10nJa extends L10n {
 
   @override
   String get loadTip_anumodana_thai =>
-      'อนุโมทนา／สาธุ\nà-nú-moo-thá-naa／sǎa-thú';
+      'อนุโมทนาด้วยนะ\nà-nú-moo-thá-naa dûai ná';
 
   @override
   String get loadTip_anumodana_point =>
-      '友人の出家やタンブン（寄進）を聞いたら、อนุโมทนาด้วยนะ à-nú-moo-thá-naa dûai ná（あなたの功徳を一緒に喜びます）。\nお経や祝福の終わりには、手を合わせて สาธุ sǎa-thú（善きかな）と唱えます。';
+      '友人の出家やタンブン（寄進）を聞いたら、こう言います。「あなたの功徳を一緒に喜びます」という意味です。';
+
+  @override
+  String get loadTip_saathu_head => 'お経や祝福の終わりに唱える สาธุ sǎa-thú';
+
+  @override
+  String get loadTip_saathu_thai => 'สาธุ sǎa-thú＝善きかな';
+
+  @override
+  String get loadTip_saathu_point => '手を合わせて唱えます。「アーメン」に近い一言です。';
 
   @override
   String get loadTip_diaoSuay_head => '「すぐキレイになるよ」は、タイ語だと脅し文句';
@@ -3051,8 +3129,28 @@ class L10nJa extends L10n {
       'ฝนตก ผมเลยไม่ไป\nfǒn tòk phǒm ləəi mâi pai\n雨 降る 私 だから 行かない\n＝雨なので、私は行かない';
 
   @override
-  String get loadTip_leiSo_point =>
-      '「だから」の เลย ləəi は主語の後ろ、動詞の前。\n主語を省くなら ก็เลย kɔ̂ɔ ləəi（だから）：ฝนตก ก็เลยไม่ไป fǒn tòk kɔ̂ɔ ləəi mâi pai\n結果を先に言うなら เพราะ phrɔ́（なぜなら）：ไม่ไปเพราะฝนตก mâi pai phrɔ́ fǒn tòk';
+  String get loadTip_leiSo_point => '「だから」の เลย ləəi は主語の後ろ、動詞の前。';
+
+  @override
+  String get loadTip_kooLei_head => '会話の「だから」は ก็เลย kɔ̂ɔ ləəi';
+
+  @override
+  String get loadTip_kooLei_thai =>
+      'ฝนตก ก็เลยไม่ไป\nfǒn tòk kɔ̂ɔ ləəi mâi pai\n＝雨なので、行かない';
+
+  @override
+  String get loadTip_kooLei_point =>
+      'ก็เลย kɔ̂ɔ ləəi は会話でよく使う「だから」。主語があってもなくても使えます。';
+
+  @override
+  String get loadTip_phro_head => '理由をあとから言うなら เพราะ phrɔ́（なぜなら）';
+
+  @override
+  String get loadTip_phro_thai =>
+      'ไม่ไปเพราะฝนตก\nmâi pai phrɔ́ fǒn tòk\n＝雨だから行かない';
+
+  @override
+  String get loadTip_phro_point => '結果を先に言い、理由は เพราะ phrɔ́ のあとに続けます。';
 
   @override
   String get loadTip_daiLeei_head => '頼まれたときの「いいよ！」は ได้เลย dâai ləəi';
@@ -3120,14 +3218,24 @@ class L10nJa extends L10n {
       'ก็ได้ kɔ̂ɔ dâai は気が進まないときの「いいよ」。笑顔で引き受けるなら ได้เลย dâai ləəi。';
 
   @override
-  String get loadTip_duayWith_head => 'ด้วย dûai は「一緒に」にも「〜を使って」にもなる';
+  String get loadTip_duayKan_head => '「一緒に」は ด้วยกัน dûai kan';
+
+  @override
+  String get loadTip_duayKan_thai =>
+      'ไปด้วยกัน pai dûai kan＝一緒に行こう\nกินด้วยกัน kin dûai kan＝一緒に食べよう';
+
+  @override
+  String get loadTip_duayKan_point => '動詞のあとに ด้วยกัน dûai kan を付けると「一緒に」。';
+
+  @override
+  String get loadTip_duayWith_head => '「手で食べる」の「で」は ด้วย dûai';
 
   @override
   String get loadTip_duayWith_thai =>
-      'ไปด้วยกัน pai dûai kan＝一緒に行こう\nกินด้วยมือ kin dûai mʉʉ＝手で食べる';
+      'กินด้วยมือ kin dûai mʉʉ＝手で食べる\nเขียนด้วยปากกา khǐan dûai pàak-kaa＝ペンで書く';
 
   @override
-  String get loadTip_duayWith_point => 'กัน kan と組むと「一緒に」、名詞の前に置くと道具や手段を表します。';
+  String get loadTip_duayWith_point => '名詞の前の ด้วย dûai は、道具や手段の「〜で」。';
 
   @override
   String get loadTip_duayPlease_head => '「助けて！」は ช่วยด้วย chûai dûai';
@@ -3160,14 +3268,36 @@ class L10nJa extends L10n {
   String get loadTip_korExcuse_point => '会話でよく出る、軽い言い返しです。';
 
   @override
-  String get loadTip_hai_head => 'ให้ hâi は「あげる」「〜させる」「〜してあげる」';
+  String get loadTip_hai_head => '「あげる」は ให้ hâi';
 
   @override
   String get loadTip_hai_thai =>
-      'ให้ของขวัญ hâi khɔ̌ɔng-khwǎn＝プレゼントをあげる\nให้เขาไป hâi khǎw pai＝彼を行かせる\nซื้อให้แม่ sʉ́ʉ hâi mɛ̂ɛ＝母に買ってあげる';
+      'ให้ของขวัญ hâi khɔ̌ɔng-khwǎn＝プレゼントをあげる\nให้ดอกไม้ hâi dɔ̀ɔk-máai＝花をあげる';
 
   @override
-  String get loadTip_hai_point => '物の前なら「あげる」、人＋動詞の前なら「〜させる」、動詞の後ろなら「〜してあげる」。';
+  String get loadTip_hai_point => '物の前の ให้ hâi は「あげる」。いちばん基本の使い方です。';
+
+  @override
+  String get loadTip_haiLet_head => '「〜させる」「〜させてあげる」は ให้ hâi＋人＋動詞';
+
+  @override
+  String get loadTip_haiLet_thai =>
+      'ให้เขาไป hâi khǎw pai＝彼を行かせる（行かせてあげる）\nให้ลูกกินผัก hâi lûuk kin phàk＝子どもに野菜を食べさせる';
+
+  @override
+  String get loadTip_haiLet_point =>
+      '人＋動詞の前に ให้ hâi を置くと「〜させる」「〜させてあげる」になります。';
+
+  @override
+  String get loadTip_haiFor_head => '「〜してあげる」は動詞のあとに ให้ hâi';
+
+  @override
+  String get loadTip_haiFor_thai =>
+      'ซื้อให้แม่ sʉ́ʉ hâi mɛ̂ɛ＝母に買ってあげる\nถ่ายรูปให้เพื่อน thàai rûup hâi phʉ̂an＝友達に写真を撮ってあげる';
+
+  @override
+  String get loadTip_haiFor_point =>
+      '動詞のあとの ให้ hâi は「〜してあげる」。あげる相手は ให้ hâi のあとに置きます。';
 
   @override
   String get loadTip_laewKan_head => '「じゃあ〜にしよう」は文末に แล้วกัน lɛ́ɛw kan';
@@ -3178,6 +3308,130 @@ class L10nJa extends L10n {
 
   @override
   String get loadTip_laewKan_point => '迷ったり話し合ったりした末に、決めるときの一言です。';
+
+  @override
+  String get loadTip_penAs_head => '「〜として」は เป็น pen';
+
+  @override
+  String get loadTip_penAs_thai => 'ทำงานเป็นครู tham-ngaan pen khruu＝先生として働く';
+
+  @override
+  String get loadTip_penAs_point => '名詞の前の เป็น pen で「〜として」になります。';
+
+  @override
+  String get loadTip_penInto_head => '「バーツに両替する」の「に」は เป็น pen';
+
+  @override
+  String get loadTip_penInto_thai =>
+      'แลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat＝お金をバーツに両替する';
+
+  @override
+  String get loadTip_penInto_point => '別のものに変わるときの「〜に」です。';
+
+  @override
+  String get loadTip_paiToo_head => '「高すぎる」は แพงไป phɛɛng pai';
+
+  @override
+  String get loadTip_paiToo_thai =>
+      'แพงไป phɛɛng pai＝高すぎる\nเผ็ดไป phèt pai＝辛すぎる\nเล็กไป lék pai＝小さすぎる';
+
+  @override
+  String get loadTip_paiToo_point =>
+      '形容詞のあとの ไป pai は「行く」ではなく「〜すぎる」。もっと強く言うなら แพงเกินไป phɛɛng kəən pai。';
+
+  @override
+  String get loadTip_paiGone_head => '「なくなっちゃった」は หายไป hǎai pai';
+
+  @override
+  String get loadTip_paiGone_thai => 'หายไป hǎai pai＝なくなっちゃった';
+
+  @override
+  String get loadTip_paiGone_point => '動詞のあとの ไป pai は、何かが離れていく・消えていく感じを足します。';
+
+  @override
+  String get loadTip_khuen_head => '「太った」「よくなった」は ขึ้น khʉ̂n で言う';
+
+  @override
+  String get loadTip_khuen_thai =>
+      'อ้วนขึ้น ûan khʉ̂n＝（前より）太った\nดีขึ้น dii khʉ̂n＝よくなった\nแพงขึ้น phɛɛng khʉ̂n＝高くなった';
+
+  @override
+  String get loadTip_khuen_point => '形容詞のあとの ขึ้น khʉ̂n（上がる）は、前より量や程度が増えたこと。';
+
+  @override
+  String get loadTip_long_head => '「痩せた」「安くなった」は ลง long で言う';
+
+  @override
+  String get loadTip_long_thai =>
+      'ผอมลง phɔ̌ɔm long＝（前より）痩せた\nถูกลง thùuk long＝安くなった\nน้อยลง nɔ́ɔi long＝少なくなった';
+
+  @override
+  String get loadTip_long_point =>
+      '形容詞のあとの ลง long（下がる）は、前より量や程度が減ったこと。ขึ้น khʉ̂n の反対です。';
+
+  @override
+  String get loadTip_waiKeep_head => '「〜しておく」は ไว้ wái';
+
+  @override
+  String get loadTip_waiKeep_thai =>
+      'จองไว้ jɔɔng wái＝予約しておく\nจำไว้ jam wái＝覚えておく\nเปิดไว้ pə̀ət wái＝開けておく';
+
+  @override
+  String get loadTip_waiKeep_point =>
+      '動詞のあとの ไว้ wái（置く）は、あとのために準備したり、そのままにしたりすること。';
+
+  @override
+  String get loadTip_taeOnly_head => '「〜ばかり」は แต่ tɛ̀ɛ（「でも」と同じ語）';
+
+  @override
+  String get loadTip_taeOnly_thai =>
+      'กินแต่ขนม kin tɛ̀ɛ khanǒm＝お菓子ばかり食べる\nเล่นแต่มือถือ lên tɛ̀ɛ mʉʉ-thʉ̌ʉ＝スマホばかりいじる';
+
+  @override
+  String get loadTip_taeOnly_point =>
+      '動詞のあとの แต่ tɛ̀ɛ は「でも」ではなく「〜ばかり」。文脈によっては、少し呆れた感じになります。';
+
+  @override
+  String get loadTip_tang_head => '「3時間も！」の「も」は ตั้ง tâng';
+
+  @override
+  String get loadTip_tang_thai =>
+      'รอตั้งสามชั่วโมง rɔɔ tâng sǎam chûa-moong＝3時間も待った\nตั้งพันบาท tâng phan bàat＝1000バーツも！';
+
+  @override
+  String get loadTip_tang_point => '数の前の ตั้ง tâng は「多い！」という驚きです。';
+
+  @override
+  String get loadTip_eengOnly_head => '「たった〜」は数のあとに เอง eeng';
+
+  @override
+  String get loadTip_eengOnly_thai =>
+      'ร้อยบาทเอง rɔ́ɔi bàat eeng＝たった100バーツ\nห้านาทีเอง hâa naa-thii eeng＝たった5分';
+
+  @override
+  String get loadTip_eengOnly_point => 'ตั้ง tâng（〜も）の反対で「少ない」気持ち。';
+
+  @override
+  String get loadTip_khae_head => '「〜だけ」は数や量の前に แค่ khɛ̂ɛ';
+
+  @override
+  String get loadTip_khae_thai =>
+      'แค่ห้านาที khɛ̂ɛ hâa naa-thii＝5分だけ\nแค่นิดเดียว khɛ̂ɛ nít diao＝ちょっとだけ';
+
+  @override
+  String get loadTip_khae_point =>
+      'แค่ khɛ̂ɛ は前に置く「〜だけ」。数のあとの เอง eeng と違い、位置は前です。';
+
+  @override
+  String get loadTip_eengSelf_head => '「自分で〜する」は動詞のあとに เอง eeng';
+
+  @override
+  String get loadTip_eengSelf_thai =>
+      'ทำเอง tham eeng＝自分で作る\nไปเองได้ pai eeng dâai＝自分で行ける';
+
+  @override
+  String get loadTip_eengSelf_point =>
+      '動詞のあとの เอง eeng は「人に頼らず自分で」。数のあとの เอง eeng（たった〜）とは別の使い方です。';
 
   @override
   String tipWordExample(String thai, String reading, String meaning) {

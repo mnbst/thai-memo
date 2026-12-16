@@ -241,6 +241,11 @@ func tagHomographs(words []string, result map[int]string) {
 			continue
 		}
 		switch w {
+		case "วัด":
+			// 寺（ไปวัด）と測る（ผมวัดขนาด）。主語・助動詞の後ろか、測る物が続けば動詞。
+			if (i > 0 && (result[i-1] == "代名詞" || result[i-1] == "助動詞")) || measureObjects[next] {
+				result[i] = "動詞"
+			}
 		case "หก":
 			if numberUnits[next] || numberMarkers[prev] || (i > 0 && result[i-1] == "数詞") || result[i+1] == "数詞" || result[i+1] == "類別詞" {
 				result[i] = "数詞"
@@ -255,11 +260,19 @@ func tagHomographs(words []string, result map[int]string) {
 	}
 }
 
+// measureObjects は「測る」の วัด の後ろに来る語（วัดขนาด・วัดไข้）。
+var measureObjects = map[string]bool{
+	"ขนาด": true, "ไข้": true, "ความดัน": true, "อุณหภูมิ": true, "ส่วนสูง": true, "น้ำหนัก": true,
+	"ระดับ": true, "ผล": true, "ความยาว": true, "รอบ": true,
+}
+
 // classifierWords は名詞の後ろで類別詞になる語。unigram は ใบ・คน・ตัว を一律に名詞にする
 // （ถังใบนี้ の ใบ、นักร้องคนนี้ の คน）。
 var classifierWords = map[string]bool{
 	"ใบ": true, "ตัว": true, "คน": true, "อัน": true, "ชิ้น": true, "เล่ม": true, "คัน": true,
 	"หลัง": true, "ดอก": true, "ขวด": true, "แก้ว": true, "เครื่อง": true, "เส้น": true, "ต้น": true,
+	// 2026-12-14 プール確認で名詞になっていた（ยักษ์ตนนั้น・ปืนกระบอกนี้）。
+	"ตน": true, "กระบอก": true, "เม็ด": true, "แผ่น": true, "ฉบับ": true, "ด้าม": true, "องค์": true,
 }
 
 // quantifiers は直後の classifierWords の語が類別詞になる語（หลายต้น・ทุกคน）。
@@ -271,7 +284,7 @@ var classifierFollowers = map[string]bool{
 }
 
 // tagClassifiers は classifierWords の語を、数詞・หลาย 等の後ろ（สองตัว・หลายต้น）か、
-// 名詞の後ろで指示語が続くとき（ถังใบนี้）に類別詞にする。
+// 名詞の後ろで指示語・形容詞が続くとき（ถังใบนี้・บ้านหลังใหญ่）に類別詞にする。
 func tagClassifiers(words []string, result map[int]string) {
 	for i, w := range words {
 		if !classifierWords[w] || i == 0 {
@@ -281,7 +294,8 @@ func tagClassifiers(words []string, result map[int]string) {
 		// หลัง は数詞の後ろでも「〜の後で」になる（ชั้นสามหลังเลิกเรียน）ので、指示語が続くときだけ。
 		afterNum := (prev == "数詞" || quantifiers[words[i-1]]) && w != "หลัง"
 		nounThenDemo := isNominal(prev) && i+1 < len(words) && classifierFollowers[words[i+1]]
-		if afterNum || nounThenDemo {
+		nounThenAdj := isNominal(prev) && result[i+1] == "形容詞"
+		if afterNum || nounThenDemo || nounThenAdj {
 			result[i] = "類別詞"
 		}
 	}

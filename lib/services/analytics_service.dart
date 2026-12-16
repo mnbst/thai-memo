@@ -1,6 +1,9 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+import '../core/config/app_config.dart';
 
 class AnalyticsService {
   AnalyticsService._internal()
@@ -27,6 +30,29 @@ class AnalyticsService {
   String? _lastTier;
   String? _lastAppLanguage;
   String? _lastInterviewLevel;
+
+  /// iOS は Info.plist で収集を OFF にしてあるので、起動時にここで ON にする。
+  /// prod の審査端末・TestFlight（サンドボックス）だけ OFF のまま残す。
+  /// 判定できないときは実ユーザーを取りこぼさないよう ON にする。
+  Future<void> configureCollection() async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return;
+    var isSandbox = false;
+    if (AppConfig.isProd) {
+      try {
+        isSandbox = await const MethodChannel('thai_memo/review_prompt')
+                .invokeMethod<bool>('isSandboxReceipt') ??
+            false;
+      } catch (error, stackTrace) {
+        _logPlatformFailure('isSandboxReceipt', error, stackTrace);
+      }
+    }
+    try {
+      // 設定は端末に残るため、TestFlight から製品版に移った人も毎回上書きする。
+      await _analytics.setAnalyticsCollectionEnabled(!isSandbox);
+    } catch (error, stackTrace) {
+      _logPlatformFailure('setAnalyticsCollectionEnabled', error, stackTrace);
+    }
+  }
 
   Future<void> setUserId(String? userId) async {
     if (_lastUserId == userId) return;
@@ -236,10 +262,14 @@ class AnalyticsService {
   Future<void> logPaywallView({
     required String source,
     required bool productLoaded,
+    String? storeError,
   }) async {
     await _logEvent('paywall_view', {
       'source': source,
       'product_loaded': productLoaded ? 'true' : 'false',
+      // unavailable / query_error / not_found / empty / no_service /
+      // exception / init_failed。読めたときは送らない。
+      'store_error': storeError,
     });
   }
 

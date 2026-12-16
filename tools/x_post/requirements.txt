@@ -7,3 +7,5 @@ google-cloud-secret-manager>=2.20.0
 certifi>=2024.7.4
 requests>=2.32.0
 requests-oauthlib>=2.0.0
+# 「こんな時なんて言う？」の動画のコマ撮り（Chrome はランナーのものを使う）
+playwright>=1.48.0

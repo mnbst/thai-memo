@@ -210,3 +210,65 @@ func TestToQuizQuestionKeepsMeaningFormat(t *testing.T) {
 		t.Fatalf("choices = %v, want %v", q.Choices, choices)
 	}
 }
+
+func rescuePayload(text, keyWord string, words ...string) map[string]any {
+	breakdown := make([]any, len(words))
+	for i, w := range words {
+		breakdown[i] = map[string]any{"word": w, "meaning": "m-" + w, "pronunciation": "p-" + w}
+	}
+	return map[string]any{
+		"sentence_id": "s", "thai_text": text, "key_word": keyWord,
+		"japanese_translation": "訳", "word_breakdown": breakdown,
+	}
+}
+
+// key_word が複合語の一部にしか無い例文は、key_word を含む語で出題する。
+func TestRescueUnblankableKeyWord(t *testing.T) {
+	cases := []struct {
+		name    string
+		payload map[string]any
+		want    string // "" は救えない
+	}{
+		{"複合語", rescuePayload("ที่นี่มีคนพูดคุยกันเยอะ", "พูด",
+			"ที่นี่", "มี", "คน", "พูดคุย", "กัน", "เยอะ"), "พูดคุย"},
+		// อก は เมื่อกี้ の途中にも文字列として出るが、無関係なので選ばない。
+		{"途中の一致は使わない", rescuePayload("ตอนนี้ยังเจ็บหน้าอกอยู่ไหมเมื่อกี้", "อก",
+			"ตอนนี้", "ยัง", "เจ็บ", "หน้าอก", "อยู่", "ไหม", "เมื่อกี้"), "หน้าอก"},
+		{"途中の一致しか無い", rescuePayload("เมื่อกี้ไปไหน", "อก",
+			"เมื่อกี้", "ไป", "ไหน"), ""},
+		{"引用符", rescuePayload("ไปดูหนังชื่อ “เสือ” กัน", "เสือ",
+			"ไป", "ดู", "หนัง", "ชื่อ", "“เสือ”", "กัน"), "เสือ"},
+		// 2語にまたがる key_word は、key_word に含まれる短い語を拾わない。
+		{"2語にまたがる", rescuePayload("เดินมาถึงที่นัดหมาย", "ถึงที่",
+			"เดิน", "มา", "ถึง", "ที่นัดหมาย"), ""},
+	}
+	for _, c := range cases {
+		rescued, word, found := rescueUnblankableKeyWord(c.payload)
+		if c.want == "" {
+			if found {
+				t.Errorf("%s: 救えないはずが %q", c.name, word)
+			}
+			continue
+		}
+		if !found || word != c.want {
+			t.Errorf("%s: word = %q found=%v, want %q", c.name, word, found, c.want)
+			continue
+		}
+		// 訳と読みは選んだ語の分解から取る。
+		if rescued["key_word_meaning"] != "m-"+c.want && rescued["key_word_meaning"] != "m-“"+c.want+"”" {
+			t.Errorf("%s: meaning = %v", c.name, rescued["key_word_meaning"])
+		}
+		for _, f := range [][2]bool{{true, false}, {false, false}, {true, true}} {
+			src, ok := buildLearningQuizSourceForClient(rescued, f[0], f[1], nil)
+			if !ok || !quizgen.IsSeedReady(src.Seed) {
+				t.Errorf("%s %v: 出題できない %#v", c.name, f, src.Seed)
+			}
+		}
+	}
+	// 元の payload は変えない。
+	p := rescuePayload("ที่นี่มีคนพูดคุยกันเยอะ", "พูด", "ที่นี่", "มี", "คน", "พูดคุย", "กัน", "เยอะ")
+	rescueUnblankableKeyWord(p)
+	if p["key_word"] != "พูด" {
+		t.Fatalf("元の payload が変わった: %v", p["key_word"])
+	}
+}

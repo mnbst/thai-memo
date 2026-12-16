@@ -16,6 +16,7 @@ import '../providers/auth_provider.dart';
 import '../providers/learning_data_reset_provider.dart';
 import '../providers/leaderboard_provider.dart';
 import '../providers/remaining_quota_provider.dart';
+import '../providers/server_recognition_provider.dart';
 import '../providers/sentence_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/subscription_provider.dart';
@@ -751,12 +752,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   /// 学習設定。
+  /// Apple のサーバーでの発音判定のスイッチ。一度でも同意した人にだけ出す。
+  /// ほとんどの人には関係なく、全員に見せると「オンにすべきか」で迷わせるため。
+  Widget? _buildServerRecognitionTile() {
+    final consent = ref.watch(serverRecognitionProvider);
+    if (consent == null) return null;
+    final l10n = L10n.of(context);
+    return SwitchListTile(
+      secondary: const Icon(Icons.cloud_outlined),
+      title: Text(l10n.settingsServerRecognition),
+      subtitle: Text(l10n.settingsServerRecognitionSubtitle),
+      value: consent,
+      onChanged: (v) => ref.read(serverRecognitionProvider.notifier).set(v),
+    );
+  }
+
   List<Widget> _buildLearningTiles() {
     final l10n = L10n.of(context);
     return [
       _buildVocabTestTile(),
       _buildTopicSelectTile(),
       _buildNotificationScheduleTile(),
+      if (_buildServerRecognitionTile() case final tile?) tile,
       ListTile(
         leading: const Icon(Icons.leaderboard_outlined),
         title: Text(l10n.settingsRanking),

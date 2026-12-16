@@ -113,9 +113,13 @@ typedef PurchaseVerifier = Future<void> Function(PurchaseDetails purchase);
 
 /// 課金商品の取得失敗時に、UIへ表示するための説明付き例外
 class PurchaseProductLoadException implements Exception {
-  PurchaseProductLoadException(this.message);
+  PurchaseProductLoadException(this.message, {this.reason = 'load_failed'});
 
   final String message;
+
+  /// 計測用の失敗理由（query_error / not_found / empty / load_failed）。
+  /// 問い合わせで「買えない」と言われたとき、ログだけで原因を分けるため。
+  final String reason;
 
   @override
   String toString() => message;
@@ -206,17 +210,22 @@ class PurchaseService {
       debugPrint('Product query error: ${response.error}');
       throw PurchaseProductLoadException(
         response.error!.message,
+        reason: 'query_error',
       );
     }
 
     if (response.notFoundIDs.contains(kProductIdPremiumMonthly)) {
       throw PurchaseProductLoadException(
         'ストアで課金商品 $kProductIdPremiumMonthly が見つかりませんでした',
+        reason: 'not_found',
       );
     }
 
     if (response.productDetails.isEmpty) {
-      throw PurchaseProductLoadException(l10n().errProductLoadFailed);
+      throw PurchaseProductLoadException(
+        l10n().errProductLoadFailed,
+        reason: 'empty',
+      );
     }
 
     // Android は1つの商品が基本プランとオファーの数だけ並んで返る。

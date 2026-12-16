@@ -8,9 +8,9 @@ name: Post Daily Sentence to X
 # x_post_extra_slots で決める。
 # lang は投稿するアカウントの言語（ja: @everydaythai775 / en: @daily_thai11）。en は
 # 例文の X 投稿だけ（Tips・ガイド・機能紹介と Threads は日本語だけ）。枠は Terraform の x_post_en_slots。
-# platform=tiktok は投稿せず、日本語の例文の縦動画（9:16）を1本作って Google Drive に置く（tiktok ジョブ。
+# platform=tiktok は投稿せず、「こんな時なんて言う？」の縦動画（9:16）を1本作って Google Drive に置く（tiktok ジョブ。
 # 枠は Terraform の tiktok_daily）。WIF がこのファイルに限られるので、ワークフローは分けずにジョブで分ける。
-# platform=youtube は日本語の例文の縦動画を YouTube Shorts に出す（X と別の文。枠は Terraform の youtube_post_slots）。
+# platform=youtube の例文は「こんな時なんて言う？」の縦動画（build_scene_short.py。X と別の文。枠は Terraform の youtube_post_slots）。
 # kind=study は Tips かガイド（日替わり）。YouTube は Tips・ガイドのカード画像を数秒の静止画動画にして出す。
 
 on:
@@ -31,9 +31,9 @@ on:
         type: string
         default: ''
       kind:
-        description: '出すもの（sentence: 例文 / tip: Tips / guide: ガイド / study: Tips かガイド（日替わり） / feature: 機能紹介）'
+        description: '出すもの（sentence: 例文 / tip: Tips / guide: ガイド / study: Tips かガイド（日替わり） / feature: 機能紹介 / nuance: 語の使い方）'
         type: choice
-        options: [sentence, tip, guide, study, feature]
+        options: [sentence, tip, guide, study, feature, nuance]
         default: sentence
       platform:
         description: '投稿先（x / youtube: Shorts / tiktok: Drive に日本語の例文動画を置くだけ）'
@@ -94,7 +94,7 @@ jobs:
       - name: Check inputs (YouTube)
         if: env.PLATFORM == 'youtube' && env.KIND == 'feature'
         run: |
-          echo "YouTube は例文と Tips・ガイドだけ（kind=$KIND）"
+          echo "YouTube は例文・Tips・ガイド・語の使い方だけ（kind=$KIND platform=$PLATFORM）"
           exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
@@ -171,23 +171,25 @@ jobs:
           python tools/x_post/pick_sentence.py \
             --project "$GCP_PROJECT" --out "$OUT_DIR" \
             --seed "$(date -u +%F)-$SLOT-$PLATFORM-$LANG_CODE" --themes "$THEMES" --slot "$SLOT" \
-            --platform "$PLATFORM" --lang "$LANG_CODE" --tz "$POST_TZ"
+            --platform "$PLATFORM" --lang "$LANG_CODE" --tz "$POST_TZ" \
+            ${{ env.PLATFORM == 'youtube' && '--style scene' || '' }}
 
       # 動画の確認クイズ（単語→意味の4択）を単語分解から作る。作れない例文は
       # クイズの場面を飛ばして動画を作るので、ここでは止めない。
       - name: Build quiz
-        if: env.KIND == 'sentence'
+        if: env.KIND == 'sentence' && env.PLATFORM != 'youtube'
         run: python tools/x_post/build_quiz.py --out "$OUT_DIR" || true
 
       - name: Pick tip or guide
         id: study
         if: env.KIND != 'sentence'
-        # X の鍵は、同じ種類の過去の投稿の反応を引くのに使う。
+        # X・YouTube の鍵は、同じ種類の過去の投稿の反応（YouTube は再生回数）を引くのに使う。
         env:
           X_API_KEY: ${{ steps.secrets.outputs.X_API_KEY }}
           X_API_SECRET: ${{ steps.secrets.outputs.X_API_SECRET }}
           X_ACCESS_TOKEN: ${{ steps.secrets.outputs.X_ACCESS_TOKEN }}
           X_ACCESS_TOKEN_SECRET: ${{ steps.secrets.outputs.X_ACCESS_TOKEN_SECRET }}
+          YOUTUBE_UPLOAD: ${{ steps.youtube_secrets.outputs.YOUTUBE_UPLOAD }}
         # study は Tips とガイドを日替わりに（TikTok と逆の日にして、毎日どちらも出す）。
         run: |
           STUDY_KIND=$KIND
@@ -216,26 +218,35 @@ jobs:
             --dart-define=OUT="$OUT_DIR/image_1.png"
 
       - name: Synthesize pronunciation
-        if: env.KIND == 'sentence'
+        if: env.KIND == 'sentence' && env.PLATFORM != 'youtube'
         run: |
           python tools/x_post/synth_tts.py \
             --sentence "$OUT_DIR/sentence.json" --out "$OUT_DIR"
 
       # BGM（GCS の x_post/bgm/ から1曲）。取れなければ BGM なしで作る。
       # BGM を付けるのは YouTube だけ（X・TikTok は付けない）。
+      # 「こんな時なんて言う？」はポップな曲（x_post/bgm_pop/）を日替わりで回す。
       - name: Fetch BGM
         if: env.PLATFORM == 'youtube'
         env:
           SLOT: ${{ inputs.slot }}
         run: |
           python tools/x_post/fetch_bgm.py --project "$GCP_PROJECT" \
-            --seed "$(date -u +%F)-$SLOT-$PLATFORM-$LANG_CODE" --out "$OUT_DIR/bgm.mp3"
+            --seed "$(date -u +%F)-$SLOT-$PLATFORM-$LANG_CODE" --out "$OUT_DIR/bgm.mp3" \
+            ${{ env.KIND == 'sentence' && '--prefix x_post/bgm_pop/ --rotate' || '' }}
+
+      # YouTube の例文: 場面の問いかけ→タイ語・読み・訳→単語ごとの意味。
+      - name: Render scene short
+        if: env.KIND == 'sentence' && env.PLATFORM == 'youtube'
+        run: |
+          tools/x_post/fetch_fonts.sh --emoji
+          python tools/x_post/build_scene_short.py --out "$OUT_DIR" --bgm "$OUT_DIR/bgm.mp3"
 
       # 画面の録画は読み上げの尺に合わせるので、音声を先に作る。
       # 例文→各欄→学習単語の詳細→確認クイズの縦動画1本。
       # X・Threads とも 9:16。
       - name: Render video
-        if: env.KIND == 'sentence'
+        if: env.KIND == 'sentence' && env.PLATFORM != 'youtube'
         run: |
           AUDIO_MS=$(ffprobe -v error -show_entries format=duration \
             -of csv=p=0 "$OUT_DIR/audio.mp3" | awk '{printf "%d", $1 * 1000}')
@@ -251,8 +262,13 @@ jobs:
             --frames "$OUT_DIR/video_$FORMAT" --format "$FORMAT" --bgm "$OUT_DIR/bgm.mp3"
 
       # YouTube の Tips・ガイド: TikTok と同じカード画像を、読み切れる尺の静止画動画にする。
+      # YouTube の語の使い方: 問いかけ→間違い→正しい文（ネイティブ音声）→使い分けの縦動画。
+      - name: Render nuance short
+        if: env.KIND == 'nuance' && env.PLATFORM == 'youtube'
+        run: python tools/x_post/build_nuance_short.py --out "$OUT_DIR"
+
       - name: Render card video
-        if: env.KIND != 'sentence' && env.PLATFORM == 'youtube'
+        if: env.KIND != 'sentence' && env.KIND != 'nuance' && env.PLATFORM == 'youtube'
         run: |
           LABEL=Tips; [ "${{ steps.study.outputs.kind }}" = guide ] && LABEL=Guide
           flutter test test/screenshots/tip_card_screenshot.dart \
@@ -284,16 +300,17 @@ jobs:
         run: |
           python tools/x_post/post_to_x.py \
             --project "$GCP_PROJECT" --out "$OUT_DIR" --lang "$LANG_CODE" \
-            ${{ env.KIND == 'sentence' && env.LANG_CODE == 'ja' && '--link-reply' || '' }} \
+            ${{ (env.KIND == 'sentence' || env.KIND == 'nuance') && env.LANG_CODE == 'ja' && '--link-reply' || '' }} \
             ${{ inputs.dry_run && '--dry-run' || '' }}
 
       - name: Post to YouTube
         if: env.PLATFORM == 'youtube'
         env:
           YOUTUBE_UPLOAD: ${{ steps.youtube_secrets.outputs.YOUTUBE_UPLOAD }}
+          SLOT: ${{ inputs.slot }}
         run: |
           python tools/x_post/post_to_youtube.py \
-            --project "$GCP_PROJECT" --out "$OUT_DIR" \
+            --project "$GCP_PROJECT" --out "$OUT_DIR" --slot "$SLOT" \
             ${{ inputs.dry_run && '--dry-run' || '' }}
 
       # Threads は止めている。
@@ -311,10 +328,10 @@ jobs:
 
 
   # TikTok 用（@daily_thai4、日本語。投稿はしない）。Drive に置くもの:
-  #  - 例文: 日本語のコーパスから選んだ例文の 9:16 の縦動画
+  #  - 例文: 「こんな時なんて言う？」の 9:16 の縦動画（YouTube の19時と同じ形式で、例文は別。BGM なし）
   #  - Tips かガイド（1日おきに交互）: 日本語の文字カード画像と説明文
   # 置けたら x_post/tiktok/posted.json に記録して、同じものを重ねない（例文は日本語の X・YouTube とも重ねない）。
-  # 言語は TIKTOK_LANG で切り替える（en に戻すときは TIKTOK_TZ も America/Los_Angeles に）。
+  # 例文の動画は日本語だけ。TIKTOK_LANG を en に戻すときは前の動画（X と同じ作り）に戻す。
   tiktok:
     if: inputs.platform == 'tiktok'
     runs-on: ubuntu-latest
@@ -373,30 +390,13 @@ jobs:
           python tools/x_post/pick_sentence.py \
             --project "$GCP_PROJECT" --out "$OUT_DIR" \
             --seed "$(date -u +%F)-$SLOT-tiktok-$TIKTOK_LANG" --themes "$THEMES" --slot "$SLOT" \
-            --platform tiktok --lang "$TIKTOK_LANG" --tz "$TIKTOK_TZ"
-
-      - name: Build quiz
-        run: python tools/x_post/build_quiz.py --out "$OUT_DIR" || true
-
-      - name: Synthesize pronunciation
-        run: |
-          python tools/x_post/synth_tts.py \
-            --sentence "$OUT_DIR/sentence.json" --out "$OUT_DIR"
+            --platform tiktok --lang "$TIKTOK_LANG" --tz "$TIKTOK_TZ" --style scene
 
       # TikTok は BGM を付けない。
       - name: Render video
         run: |
-          AUDIO_MS=$(ffprobe -v error -show_entries format=duration \
-            -of csv=p=0 "$OUT_DIR/audio.mp3" | awk '{printf "%d", $1 * 1000}')
-          echo "読み上げ ${AUDIO_MS}ms"
-          flutter test test/screenshots/tiktok_video_screenshot.dart \
-            --dart-define=X_POST_SENTENCE=$OUT_DIR/sentence.json \
-            --dart-define=TIKTOK_QUIZ=$OUT_DIR/quiz.json \
-            --dart-define=TIKTOK_OUT=$OUT_DIR/video_tiktok \
-            --dart-define=X_POST_AUDIO_MS=$AUDIO_MS \
-            --dart-define=X_POST_LANG=$TIKTOK_LANG
-          python tools/x_post/build_video.py --out "$OUT_DIR" \
-            --frames "$OUT_DIR/video_tiktok" --format tiktok
+          tools/x_post/fetch_fonts.sh --emoji
+          python tools/x_post/build_scene_short.py --out "$OUT_DIR"
 
       # Tips かガイドを1日おきに交互に。作れなくても例文の動画は置く。
       - name: Pick and render tip or guide

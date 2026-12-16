@@ -1555,7 +1555,7 @@ class L10nEn extends L10n {
 
   @override
   String get pronunciationPermissionBody =>
-      'We use the microphone to check your pronunciation. Your audio is processed entirely on this device and is never uploaded.';
+      'We use the microphone to check your pronunciation. Your audio is processed on this device and is never sent to Daily Thai\'s servers.';
 
   @override
   String get pronunciationPermissionOpenSettings => 'Open Settings';
@@ -1574,6 +1574,53 @@ class L10nEn extends L10n {
   @override
   String get pronunciationSpeechMissing =>
       'Consonants and vowels: not recognized';
+
+  @override
+  String get pronunciationServerOffer => 'If the download never finishes:';
+
+  @override
+  String get pronunciationServerUse => 'Check on Apple\'s servers';
+
+  @override
+  String get pronunciationServerConsentTitle => 'Check on Apple\'s servers?';
+
+  @override
+  String get pronunciationServerConsentSend =>
+      'Your recording is sent to Apple\'s speech recognition to check consonants and vowels';
+
+  @override
+  String get pronunciationServerConsentNotOurs =>
+      'It is never sent to or stored on Daily Thai\'s servers';
+
+  @override
+  String get pronunciationServerConsentOnline =>
+      'Works only while you\'re online';
+
+  @override
+  String get pronunciationServerConsentRevoke =>
+      'You can turn this off anytime in Settings. Once Thai data is on your device, checking switches back to on-device automatically';
+
+  @override
+  String get pronunciationServerConsentLater => 'Not now';
+
+  @override
+  String get pronunciationServerEnabled =>
+      'From your next recording, Apple\'s servers will check it';
+
+  @override
+  String get pronunciationServerBadge => 'Checked on Apple\'s servers';
+
+  @override
+  String get pronunciationServerFailed =>
+      'Apple\'s servers couldn\'t check this, so consonants and vowels weren\'t checked — tones only. Try again with a better signal';
+
+  @override
+  String get settingsServerRecognition =>
+      'Check pronunciation on Apple\'s servers';
+
+  @override
+  String get settingsServerRecognitionSubtitle =>
+      'Only when Thai dictation data isn\'t on your device, your recording is sent to Apple to check consonants and vowels. Never sent to Daily Thai\'s servers';
 
   @override
   String get pronunciationSpeechUnavailable =>
@@ -2762,11 +2809,33 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_order_thai =>
-      'พิเศษ phísèet large／extra\nไม่เผ็ด mâi phèt not spicy\nเอาไข่ดาวด้วย ao khài daao dûai add a fried egg\nเอากลับบ้าน ao klàp bâan to go (lit. take home)';
+      'ผัดไทยพิเศษ phàt thai phísèet＝large pad thai';
 
   @override
   String get loadTip_order_point =>
-      'With พิเศษ phísèet, most shops add more meat or noodles for a bit extra.';
+      'Add it after the dish name. Most shops add more meat or noodles for a bit extra.';
+
+  @override
+  String get loadTip_khaiDao_head => '\"Add a fried egg\" is เอาไข่ดาวด้วย';
+
+  @override
+  String get loadTip_khaiDao_thai =>
+      'เอาไข่ดาวด้วย ao khài daao dûai＝add a fried egg, too';
+
+  @override
+  String get loadTip_khaiDao_point =>
+      'ด้วย dûai at the end adds \"too.\" A classic order with basil stir-fry rice.';
+
+  @override
+  String get loadTip_klapBaan_head => '\"To go\" is เอากลับบ้าน';
+
+  @override
+  String get loadTip_klapBaan_thai =>
+      'เอากลับบ้าน ao klàp bâan＝to go\nกินที่นี่ kin thîi nîi＝eat here';
+
+  @override
+  String get loadTip_klapBaan_point =>
+      'Literally \"take home.\" Shops often ask this when you order.';
 
   @override
   String get loadTip_dayColors_head =>
@@ -2793,16 +2862,26 @@ class L10nEn extends L10n {
       'Tuk-tuks usually have no meter, and motorbike taxis often have a fare chart—either way, confirm the price before getting on.';
 
   @override
-  String get loadTip_thamPen_head =>
-      'ทำเป็น tham pen: the meaning depends on position';
+  String get loadTip_penCan_head =>
+      '\"Know how to\" is เป็น pen after the verb';
+
+  @override
+  String get loadTip_penCan_thai =>
+      'ทำอาหารเป็น tham aahǎan pen＝can cook\nว่ายน้ำเป็น wâai náam pen＝can swim';
+
+  @override
+  String get loadTip_penCan_point => 'It means a skill you have learned.';
+
+  @override
+  String get loadTip_thamPen_head => '\"Pretend\" is ทำเป็น tham pen';
 
   @override
   String get loadTip_thamPen_thai =>
-      'ทำอาหารเป็น tham aahǎan pen can cook\nทำเป็นใจดี tham pen jai dii pretend to be nice\nทำเป็นไม่รู้ tham pen mâi rúu pretend not to know';
+      'ทำเป็นไม่รู้ tham pen mâi rúu＝pretend not to know\nทำเป็นใจดี tham pen jai dii＝pretend to be kind';
 
   @override
   String get loadTip_thamPen_point =>
-      'เป็น pen after a verb: \"know how to.\" ทำเป็น before a description: \"pretend,\" often sarcastic.';
+      'ทำเป็น tham pen＋a description means \"pretend,\" often sarcastic.';
 
   @override
   String get loadTip_klai_head =>
@@ -2924,11 +3003,11 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_suuSuu_thai =>
-      'สู้ๆ sûu sûu\nสู้ๆน้า sûu sûu náa softer, often by women\nสู้เว้ย sûu wə́əi rougher, among male friends';
+      'สู้ๆ sûu sûu\nสู้ๆน้า sûu sûu náa softer and cuter\nสู้เว้ย sûu wə́əi rough, among close friends';
 
   @override
   String get loadTip_suuSuu_point =>
-      'สู้ sûu means \"to fight.\" Use it before exams or for your idol. Reply with ขอบคุณ khɔ̀ɔp khun (thank you), or ขอบใจ khɔ̀ɔp jai to friends or someone younger.';
+      'สู้ sûu means \"to fight.\" Use it before exams or for your idol.';
 
   @override
   String get loadTip_keng_head =>
@@ -3220,11 +3299,22 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_anumodana_thai =>
-      'อนุโมทนา／สาธุ\nà-nú-moo-thá-naa／sǎa-thú';
+      'อนุโมทนาด้วยนะ\nà-nú-moo-thá-naa dûai ná';
 
   @override
   String get loadTip_anumodana_point =>
-      'When a friend ordains or makes merit, say อนุโมทนาด้วยนะ à-nú-moo-thá-naa dûai ná (\"I rejoice in your merit\").\nAt the end of a chant or blessing, press your palms together and say สาธุ sǎa-thú (\"so be it\").';
+      'When a friend ordains or makes merit, say this. It means \"I rejoice in your merit.\"';
+
+  @override
+  String get loadTip_saathu_head =>
+      'สาธุ sǎa-thú at the end of a chant or blessing';
+
+  @override
+  String get loadTip_saathu_thai => 'สาธุ sǎa-thú＝so be it';
+
+  @override
+  String get loadTip_saathu_point =>
+      'Press your palms together as you say it, a bit like \"amen.\"';
 
   @override
   String get loadTip_diaoSuay_head =>
@@ -3282,7 +3372,31 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_leiSo_point =>
-      'เลย ləəi meaning \"so\" goes after the subject, before the verb.\nWithout a subject, use ก็เลย kɔ̂ɔ ləəi (so): ฝนตก ก็เลยไม่ไป fǒn tòk kɔ̂ɔ ləəi mâi pai\nTo give the result first, use เพราะ phrɔ́ (because): ไม่ไปเพราะฝนตก mâi pai phrɔ́ fǒn tòk';
+      'เลย ləəi meaning \"so\" goes after the subject, before the verb.';
+
+  @override
+  String get loadTip_kooLei_head =>
+      'In conversation, \"so\" is often ก็เลย kɔ̂ɔ ləəi';
+
+  @override
+  String get loadTip_kooLei_thai =>
+      'ฝนตก ก็เลยไม่ไป\nfǒn tòk kɔ̂ɔ ləəi mâi pai\n＝It\'s raining, so (I\'m) not going';
+
+  @override
+  String get loadTip_kooLei_point =>
+      'ก็เลย kɔ̂ɔ ləəi is a common, conversational \"so.\" It works with or without a subject.';
+
+  @override
+  String get loadTip_phro_head =>
+      'To give the reason after, use เพราะ phrɔ́ (because)';
+
+  @override
+  String get loadTip_phro_thai =>
+      'ไม่ไปเพราะฝนตก\nmâi pai phrɔ́ fǒn tòk\n＝Not going, because it\'s raining';
+
+  @override
+  String get loadTip_phro_point =>
+      'Say the result first, then the reason after เพราะ phrɔ́.';
 
   @override
   String get loadTip_daiLeei_head =>
@@ -3355,16 +3469,26 @@ class L10nEn extends L10n {
       'ก็ได้ kɔ̂ɔ dâai is a reluctant \"fine.\" To agree happily, say ได้เลย dâai ləəi.';
 
   @override
-  String get loadTip_duayWith_head =>
-      'ด้วย dûai means \"together\" and \"with (a tool)\"';
+  String get loadTip_duayKan_head => '\"Together\" is ด้วยกัน dûai kan';
+
+  @override
+  String get loadTip_duayKan_thai =>
+      'ไปด้วยกัน pai dûai kan＝Let\'s go together\nกินด้วยกัน kin dûai kan＝Let\'s eat together';
+
+  @override
+  String get loadTip_duayKan_point =>
+      'Add ด้วยกัน dûai kan after a verb to say \"together.\"';
+
+  @override
+  String get loadTip_duayWith_head => '\"With (a tool)\" is ด้วย dûai';
 
   @override
   String get loadTip_duayWith_thai =>
-      'ไปด้วยกัน pai dûai kan＝Let\'s go together\nกินด้วยมือ kin dûai mʉʉ＝eat with your hands';
+      'กินด้วยมือ kin dûai mʉʉ＝eat with your hands\nเขียนด้วยปากกา khǐan dûai pàak-kaa＝write with a pen';
 
   @override
   String get loadTip_duayWith_point =>
-      'With กัน kan it means \"together\"; before a noun it shows the tool or means.';
+      'Before a noun, ด้วย dûai shows the tool or means.';
 
   @override
   String get loadTip_duayPlease_head => '\"Help!\" is ช่วยด้วย chûai dûai';
@@ -3400,16 +3524,39 @@ class L10nEn extends L10n {
       'A light comeback you\'ll hear often in conversation.';
 
   @override
-  String get loadTip_hai_head =>
-      'ให้ hâi means \"give,\" \"let,\" and \"for someone\"';
+  String get loadTip_hai_head => '\"Give\" is ให้ hâi';
 
   @override
   String get loadTip_hai_thai =>
-      'ให้ของขวัญ hâi khɔ̌ɔng-khwǎn＝give a present\nให้เขาไป hâi khǎw pai＝let him go\nซื้อให้แม่ sʉ́ʉ hâi mɛ̂ɛ＝buy it for Mom';
+      'ให้ของขวัญ hâi khɔ̌ɔng-khwǎn＝give a present\nให้ดอกไม้ hâi dɔ̀ɔk-máai＝give flowers';
 
   @override
   String get loadTip_hai_point =>
-      'Before a thing, it means \"give\"; before a person＋verb, \"let\" or \"have someone do\"; after a verb, \"do it for someone.\"';
+      'Before a thing, ให้ hâi means \"give.\" This is its most basic use.';
+
+  @override
+  String get loadTip_haiLet_head =>
+      '\"Let\" or \"have someone do\" is ให้ hâi＋person＋verb';
+
+  @override
+  String get loadTip_haiLet_thai =>
+      'ให้เขาไป hâi khǎw pai＝let him go\nให้ลูกกินผัก hâi lûuk kin phàk＝have the kids eat vegetables';
+
+  @override
+  String get loadTip_haiLet_point =>
+      'Put ให้ hâi before a person＋verb to mean \"let\" or \"have someone do.\"';
+
+  @override
+  String get loadTip_haiFor_head =>
+      '\"Do something for someone\" is verb＋ให้ hâi';
+
+  @override
+  String get loadTip_haiFor_thai =>
+      'ซื้อให้แม่ sʉ́ʉ hâi mɛ̂ɛ＝buy it for Mom\nถ่ายรูปให้เพื่อน thàai rûup hâi phʉ̂an＝take a photo for a friend';
+
+  @override
+  String get loadTip_haiFor_point =>
+      'After a verb, ให้ hâi means \"for someone.\" The person comes after ให้ hâi.';
 
   @override
   String get loadTip_laewKan_head =>
@@ -3422,6 +3569,143 @@ class L10nEn extends L10n {
   @override
   String get loadTip_laewKan_point =>
       'Use it when you settle on something after hesitating or talking it over.';
+
+  @override
+  String get loadTip_penAs_head => '\"As a ...\" is เป็น pen';
+
+  @override
+  String get loadTip_penAs_thai =>
+      'ทำงานเป็นครู tham-ngaan pen khruu＝work as a teacher';
+
+  @override
+  String get loadTip_penAs_point => 'Before a noun, เป็น pen means \"as.\"';
+
+  @override
+  String get loadTip_penInto_head =>
+      'The \"into\" in \"change money into baht\" is เป็น pen';
+
+  @override
+  String get loadTip_penInto_thai =>
+      'แลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat＝exchange money into baht';
+
+  @override
+  String get loadTip_penInto_point =>
+      'Use it when something turns into something else.';
+
+  @override
+  String get loadTip_paiToo_head => '\"Too expensive\" is แพงไป phɛɛng pai';
+
+  @override
+  String get loadTip_paiToo_thai =>
+      'แพงไป phɛɛng pai＝too expensive\nเผ็ดไป phèt pai＝too spicy\nเล็กไป lék pai＝too small';
+
+  @override
+  String get loadTip_paiToo_point =>
+      'After an adjective, ไป pai doesn\'t mean \"go\" but \"too\". For more emphasis: แพงเกินไป phɛɛng kəən pai.';
+
+  @override
+  String get loadTip_paiGone_head => '\"It\'s gone\" is หายไป hǎai pai';
+
+  @override
+  String get loadTip_paiGone_thai =>
+      'หายไป hǎai pai＝it\'s gone / it went missing';
+
+  @override
+  String get loadTip_paiGone_point =>
+      'After a verb, ไป pai adds the sense of something moving away or disappearing.';
+
+  @override
+  String get loadTip_khuen_head =>
+      '\"Gained weight\" or \"got better\" uses ขึ้น khʉ̂n';
+
+  @override
+  String get loadTip_khuen_thai =>
+      'อ้วนขึ้น ûan khʉ̂n＝gained weight\nดีขึ้น dii khʉ̂n＝got better\nแพงขึ้น phɛɛng khʉ̂n＝got more expensive';
+
+  @override
+  String get loadTip_khuen_point =>
+      'After an adjective, ขึ้น khʉ̂n (go up) means it has increased compared to before.';
+
+  @override
+  String get loadTip_long_head =>
+      '\"Lost weight\" or \"got cheaper\" uses ลง long';
+
+  @override
+  String get loadTip_long_thai =>
+      'ผอมลง phɔ̌ɔm long＝lost weight\nถูกลง thùuk long＝got cheaper\nน้อยลง nɔ́ɔi long＝became less';
+
+  @override
+  String get loadTip_long_point =>
+      'After an adjective, ลง long (go down) means it has decreased compared to before. The opposite of ขึ้น khʉ̂n.';
+
+  @override
+  String get loadTip_waiKeep_head =>
+      '\"Do it in advance\" or \"leave it\" is ไว้ wái';
+
+  @override
+  String get loadTip_waiKeep_thai =>
+      'จองไว้ jɔɔng wái＝book in advance\nจำไว้ jam wái＝keep it in mind\nเปิดไว้ pə̀ət wái＝leave it open';
+
+  @override
+  String get loadTip_waiKeep_point =>
+      'After a verb, ไว้ wái (put) means doing something for later, or leaving it as it is.';
+
+  @override
+  String get loadTip_taeOnly_head =>
+      '\"Nothing but ...\" is แต่ tɛ̀ɛ (the same word as \"but\")';
+
+  @override
+  String get loadTip_taeOnly_thai =>
+      'กินแต่ขนม kin tɛ̀ɛ khanǒm＝eat nothing but snacks\nเล่นแต่มือถือ lên tɛ̀ɛ mʉʉ-thʉ̌ʉ＝be on the phone all the time';
+
+  @override
+  String get loadTip_taeOnly_point =>
+      'After a verb, แต่ tɛ̀ɛ means \"only / all the time\", not \"but\". Depending on context, it can sound a little exasperated.';
+
+  @override
+  String get loadTip_tang_head => '\"As much as ...!\" is ตั้ง tâng';
+
+  @override
+  String get loadTip_tang_thai =>
+      'รอตั้งสามชั่วโมง rɔɔ tâng sǎam chûa-moong＝waited a whole three hours\nตั้งพันบาท tâng phan bàat＝a whole 1,000 baht!';
+
+  @override
+  String get loadTip_tang_point =>
+      'Before a number, ตั้ง tâng shows surprise that it\'s a lot.';
+
+  @override
+  String get loadTip_eengOnly_head => '\"Only ...\" is เอง eeng after a number';
+
+  @override
+  String get loadTip_eengOnly_thai =>
+      'ร้อยบาทเอง rɔ́ɔi bàat eeng＝only 100 baht\nห้านาทีเอง hâa naa-thii eeng＝only five minutes';
+
+  @override
+  String get loadTip_eengOnly_point =>
+      'The opposite of ตั้ง tâng (as much as): it means \"just a little.\"';
+
+  @override
+  String get loadTip_khae_head =>
+      '\"Just\" is แค่ khɛ̂ɛ before a number or amount';
+
+  @override
+  String get loadTip_khae_thai =>
+      'แค่ห้านาที khɛ̂ɛ hâa naa-thii＝just five minutes\nแค่นิดเดียว khɛ̂ɛ nít diao＝just a little';
+
+  @override
+  String get loadTip_khae_point =>
+      'แค่ khɛ̂ɛ goes before the number, unlike เอง eeng, which comes after.';
+
+  @override
+  String get loadTip_eengSelf_head => '\"By myself\" is เอง eeng after a verb';
+
+  @override
+  String get loadTip_eengSelf_thai =>
+      'ทำเอง tham eeng＝make it myself\nไปเองได้ pai eeng dâai＝I can go by myself';
+
+  @override
+  String get loadTip_eengSelf_point =>
+      'After a verb, เอง eeng means \"on my own, without help\". Different from เอง eeng after a number (only).';
 
   @override
   String tipWordExample(String thai, String reading, String meaning) {

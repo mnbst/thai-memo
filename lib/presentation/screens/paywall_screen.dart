@@ -76,12 +76,20 @@ class PaywallScreen extends ConsumerStatefulWidget {
             debugPrint('Failed to warm up store: $error');
           })
           .whenComplete(() {
+            final loaded =
+                container.read(subscriptionControllerProvider).product != null;
             unawaited(
               analytics.logPaywallView(
                 source: source,
-                productLoaded:
-                    container.read(subscriptionControllerProvider).product !=
-                    null,
+                productLoaded: loaded,
+                // 読めなかったときの理由。初期化そのものが例外で落ちたときは
+                // 理由が残らないので init_failed にする。
+                storeError: loaded
+                    ? null
+                    : container
+                              .read(subscriptionControllerProvider.notifier)
+                              .lastStoreError ??
+                          'init_failed',
               ),
             );
           }),

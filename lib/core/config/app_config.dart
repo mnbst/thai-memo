@@ -63,6 +63,10 @@ class AppConfig {
   /// 既存ユーザー向け移行処理の実施済みフラグ（初回導線を出し直さない）。
   static const String prefKeyCoachMarksMigrated = 'coach_marks_migrated';
 
+  /// 端末内でタイ語を認識できないとき、Apple のサーバーで認識してよいか（iOS）。
+  /// 未設定（一度も同意していない）と false（同意を取り消した）を分けて持つ。
+  static const String prefKeyServerRecognition = 'server_recognition_consent';
+
   /// 端末の学習データの持ち主（最後にサインインしていた uid）。
   /// サインアウトでは消さず、別アカウントでサインインしたときだけ消すために使う。
   static const String prefKeyLocalDataOwnerUid = 'local_data_owner_uid';

@@ -64,6 +64,7 @@ class _Screen extends StatefulWidget {
 class _ScreenState extends State<_Screen> {
   Duration _load = const Duration(milliseconds: 300);
   _Wait _wait = _Wait.sentence;
+  int _vocabScore = 0;
 
   /// null＝始める前、true＝読み込み中、false＝読み込み済み。
   bool? _loading;
@@ -101,6 +102,7 @@ class _ScreenState extends State<_Screen> {
           : loading
               ? LoadingCard(
                   key: ValueKey(_run),
+                  vocabScore: _vocabScore,
                   message: _wait == _Wait.sentence
                       ? l10n.sentencePreparing
                       : l10n.quizGenerating,
@@ -145,6 +147,18 @@ class _ScreenState extends State<_Screen> {
           ],
           selected: {_wait},
           onSelectionChanged: (s) => setState(() => _wait = s.first),
+        ),
+        const SizedBox(height: 24),
+        Text('語彙スコア', style: theme.textTheme.titleSmall),
+        const SizedBox(height: 8),
+        SegmentedButton<int>(
+          segments: const [
+            ButtonSegment(value: 0, label: Text('0〜')),
+            ButtonSegment(value: 100, label: Text('100〜')),
+            ButtonSegment(value: 300, label: Text('300〜')),
+          ],
+          selected: {_vocabScore},
+          onSelectionChanged: (s) => setState(() => _vocabScore = s.first),
         ),
         const SizedBox(height: 24),
         Text('読み込み時間', style: theme.textTheme.titleSmall),
@@ -202,7 +216,8 @@ class _AllTips extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${i + 1}', style: theme.textTheme.labelSmall),
+              Text('${i + 1}（段階${LoadingTips.at(l10n, i).level}）',
+                  style: theme.textTheme.labelSmall),
               const SizedBox(height: 4),
               LoadingTipPreview(tip: LoadingTips.at(l10n, i)),
             ],
@@ -222,20 +237,17 @@ class _ChangedTips extends StatelessWidget {
     final l10n = L10n.of(context);
     final theme = Theme.of(context);
     final picked = <(String, String)>[
-      ('追加', l10n.loadTip_leiSo_head),
-      ('追加', l10n.loadTip_daiLeei_head),
-      ('追加', l10n.loadTip_leiInvite_head),
-      ('追加', l10n.loadTip_leiPass_head),
-      ('追加', l10n.loadTip_leiTaamLeei_head),
-      ('追加', l10n.loadTip_meToo_head),
-      ('追加', l10n.loadTip_korDai_head),
-      ('追加', l10n.loadTip_duayWith_head),
-      ('追加', l10n.loadTip_duayPlease_head),
-      ('追加', l10n.loadTip_thaaKor_head),
-      ('追加', l10n.loadTip_korExcuse_head),
-      ('追加', l10n.loadTip_hai_head),
-      ('追加', l10n.loadTip_laewKan_head),
-      ('修正', l10n.loadTip_cluster_head),
+      ('追加', l10n.loadTip_penAs_head),
+      ('追加', l10n.loadTip_penInto_head),
+      ('追加', l10n.loadTip_paiToo_head),
+      ('追加', l10n.loadTip_paiGone_head),
+      ('追加', l10n.loadTip_khuen_head),
+      ('追加', l10n.loadTip_long_head),
+      ('追加', l10n.loadTip_waiKeep_head),
+      ('追加', l10n.loadTip_taeOnly_head),
+      ('追加', l10n.loadTip_tang_head),
+      ('追加', l10n.loadTip_eengOnly_head),
+      ('追加', l10n.loadTip_eengSelf_head),
     ];
     final all = [
       for (var i = 0; i < LoadingTips.count; i++) LoadingTips.at(l10n, i),

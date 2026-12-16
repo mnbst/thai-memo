@@ -147,6 +147,11 @@ class SubscriptionController extends StateNotifier<SubscriptionState> {
   final FirebaseFunctions? _functions;
   PurchaseService? _purchaseService;
   Future<void>? _storeReadyFuture;
+
+  /// 直近の商品取得が失敗した理由（paywall_view の store_error に載せる）。
+  /// unavailable は OS が課金不可と返した（スクリーンタイムの制限・管理端末など）。
+  /// 取得できたら null。
+  String? lastStoreError;
   Future<void>? _purchaseStreamFuture;
   Future<void>? _initializeFuture;
   String? _initializeKey;
@@ -438,6 +443,7 @@ class SubscriptionController extends StateNotifier<SubscriptionState> {
       final products = await _purchaseService?.fetchProducts();
       if (!mounted) return;
       if (products != null) {
+        lastStoreError = null;
         state = state.copyWith(
           product: products.monthly,
           yearlyProduct: products.yearly,
@@ -446,14 +452,17 @@ class SubscriptionController extends StateNotifier<SubscriptionState> {
           errorMessage: null,
         );
       } else {
+        lastStoreError = 'no_service';
         state = state.copyWith(errorMessage: _l10n().errProductLoadFailed);
       }
     } on PurchaseProductLoadException catch (e) {
       debugPrint('Failed to load product: $e');
+      lastStoreError = e.reason;
       if (!mounted) return;
       state = state.copyWith(errorMessage: e.message);
     } catch (e) {
       debugPrint('Failed to load product: $e');
+      lastStoreError = 'exception';
       if (!mounted) return;
       state = state.copyWith(errorMessage: _l10n().errProductLoadFailed);
     }
@@ -488,6 +497,7 @@ class SubscriptionController extends StateNotifier<SubscriptionState> {
       final available = await service.initialize();
       if (!mounted) return;
       if (!available) {
+        lastStoreError = 'unavailable';
         state = state.copyWith(
           isLoading: false,
           errorMessage: _l10n().errStoreUnavailable(StorePlatform.current.id),

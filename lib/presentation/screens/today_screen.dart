@@ -362,6 +362,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       if (hold.holdsSentence(state.sentence.id)) {
         return LoadingCard(
           message: L10n.of(context).sentencePreparing,
+          vocabScore: _tipsVocabScore(),
           continueLabel: L10n.of(context).loadingReadSentence,
           onContinue: () =>
               ref.read(tipsHoldProvider.notifier).releaseSentence(),
@@ -384,8 +385,15 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   /// Build loading state
   Widget _buildLoadingState() {
-    return LoadingCard(message: L10n.of(context).sentencePreparing);
+    return LoadingCard(
+      message: L10n.of(context).sentencePreparing,
+      vocabScore: _tipsVocabScore(),
+    );
   }
+
+  /// Tips の難しさを決める語彙スコア。まだ取れていなければ 0（入門の Tips）。
+  int _tipsVocabScore() =>
+      ref.watch(vocabStatsProvider).valueOrNull?.estimatedVocab ?? 0;
 
   /// Build success state with single sentence
   Widget _buildSuccessState(

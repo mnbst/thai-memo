@@ -26,8 +26,8 @@ prod の1日の枠:
 | 10:00 | Tips（下記「Tips・ガイド」） |
 | 12:00 | 例文 |
 | 15:00 | ガイド（ガイド画面の1欄の画像付き） |
-| 17:00 | 例文 |
-| 20:00 | 機能紹介（ストア用スクショ付き） |
+| ~~17:00~~ | 語の使い方（2026-12-13 に開始。難しすぎるため 2026-12-15 に取りやめ） |
+| ~~20:00~~ | 機能紹介（2026-12-12 から停止） |
 
 Scheduler は枠の名前（`slot`: 0700 / 1200 / 1700）をワークフローに渡す。
 
@@ -74,6 +74,16 @@ Scheduler は枠の名前（`slot`: 0700 / 1200 / 1700）をワークフロー�
 文は2つの型を投稿ごとに交互に出し、計測名を分ける：例文の単語に触れる型が `app?c=x_reply_word`、アプリでできることを書く型が `app?c=x_reply_feature`（単語が取れない例文もこちら）。2026-11-29〜30 は `x_reply` だった。付けた投稿は履歴に `link_reply_id` と `link_reply_campaign` が残るので、付ける前の投稿や型どうしで表示回数を比べられる。
 書き出し（👇まで）は Gemini（gemini-3.1-flash-lite）に型を決めずに考えさせ、1行に収まる字数（日本語20字・英語45字。280字の残りが少なければそちら）を上限として渡す。決まりに合わなければ理由を添えて3回まで考え直させ、それでも駄目なとき・Gemini が使えないときだけテーマの決まり文句（`FALLBACK_HOOKS`）に替える。
 
+日本語の X では、2026-12-13 から書き出しの型を2つ回す（`HOOK_TYPES`。直近の例文で一番少ない型を選び、履歴の `hook_type` に残す。型の無い過去の投稿は `scene`）。
+同じ見た目が続くと読み飛ばされるため。型ごとの表示回数で比べる。
+
+| 型 | 中身 |
+| --- | --- |
+| `scene` | 使う場面から入る（それまでの型） |
+| `hidden` | 意味を「？」で終わる問いにし（作れなければ `scene` で書き直す）、本文の訳を「意味はリプで💬」に替える。訳はリンクのリプライに書く（`reply.txt`、計測名 `x_reply_hidden`）。動画には訳が映る |
+
+直訳の型も試したが、単語分解は語全体の意味しか持たず部品の直訳が作れないため、崩れた直訳や誤りが出て入れていない。
+
 投稿済みと、投稿の履歴は `gs://<project>-uvm-data/x_post/posted.json` に持つ。履歴の1件には
 tweet_id・本文・訳・テーマ・投稿日時に加え、`slot` `weekday` `theme_reason` `reason` `hook` `chooser`
 `word_count` `char_count` `scene` `grammar` と表示回数・反応を残す。理由の文章は枠ごとに直近10件だけ残し、
@@ -104,7 +114,7 @@ X の読み取りは PPU のクレジットを消費する。クレジットが�
 
 ## Tips・ガイド
 
-ワークフローの `kind` が `tip` / `guide` / `feature` の枠は、例文の代わりに `study_posts.json` の
+ワークフローの `kind` が `tip` / `guide` / `feature` / `nuance` の枠は、例文の代わりに `study_posts.json` の
 投稿文を出す（`pick_study_post.py`）。投稿文はアプリの Tips（ローディング画面）と
 ガイド（タイ文字・発音・語順・声調）から書き起こした完成文で、その場で生成はしない
 （タイ語の誤りを避けるため）。足す・直すときはこのファイルを編集する。
@@ -139,6 +149,11 @@ X の読み取りは PPU のクレジットを消費する。クレジットが�
     --dart-define=CAPTIONS=tools/x_post/feature_captions.json --dart-define=OUT=build/x_post_feature
   cp build/x_post_feature/iphone/ja/*.png tools/x_post/feature_images/
   ```
+- 語の使い方（`nuance`）は、辞書の訳のまま使うと誤用になる語（`functions/go/internal/wordnuance` の表など）を
+  1語1本で見せる文。型は「✕○の対比」「クイズ」「言いがちな誤用」の3つを回す。タイ語にはすべて読みを付け、
+  文は「タイ語／読み／＝訳」の3行にする。クイズの答えは `reply` に持ち、自分へのリプライに
+  アプリへのリンク（`app?c=x_reply_nuance`）と一緒に付ける。`reply` の無い文は `LINK_REPLY_NUANCE` の文にリンクを付ける。
+  Tips と違ってアプリ・TikTok には出さない（文言を揃える決まりの外）。
 - 本文の長さ（X の 280）と書式は
   `python tools/x_post/pick_study_post.py --check` で確かめられる。
 
@@ -181,7 +196,9 @@ MaterialIcons を明示的に読み込んでいる。
 始まった位置ごとに重ねる。BGM は `fetch_bgm.py` が GCS の `x_post/bgm/` から1曲選んで取り、
 `build_video.py --bgm` が小さく敷く（BGM を付けるのは YouTube だけ。X・TikTok は付けない）（ラウドネスを -28 LUFS にそろえ、読み上げの間はさらに下げ、最後はフェードアウト）。
 音源は YouTube オーディオ ライブラリの「帰属表示が不要」の10曲（2026-12-04 から。旧 OpenTracks の曲は `x_post/bgm_old/`）。ライセンス上、音源ファイルは公開の場所に
-置けないので、このリポジトリには入れない。曲を足すときは同じ場所に英数字の名前で mp3 を置く。タイ語フォントはアプリ既定の Sarabun に固定する。
+置けないので、このリポジトリには入れない。曲を足すときは同じ場所に英数字の名前で mp3 を置く。
+「こんな時なんて言う？」の動画はポップな4曲を `x_post/bgm_pop/` から日替わりで回す（`--prefix x_post/bgm_pop/ --rotate`。YouTube だけ）。クレジットの要る曲はメタデータ `credit` に表記を入れると、説明欄に足される。
+タイ語フォントはアプリ既定の Sarabun に固定する。
 
 確認クイズのダミーは、同じ例文のほかの語の意味から選ぶ（生成しないので費用はかからない）。
 
@@ -191,7 +208,7 @@ TikTok（@daily_thai4）は日本語だけ（2026-11-29 に英語から切り替
 
 | 枠 | 置くもの |
 | --- | --- |
-| 例文（1日1回、Terraform の `tiktok_daily_schedule`） | `<日付>_<枠>_ja_post.mp4`（9:16）。ワークフローの `platform=tiktok`（tiktok ジョブ）が日本語のコーパスから選び、置けたら `x_post/tiktok/posted.json` に記録して重ねない（日本語の X・YouTube とも重ねない） |
+| 例文（1日1回、Terraform の `tiktok_daily_schedule`） | `<日付>_<枠>_ja_post.mp4`（「こんな時なんて言う？」の動画、9:16）。ワークフローの `platform=tiktok`（tiktok ジョブ）が日本語のコーパスから選び、置けたら `x_post/tiktok/posted.json` に記録して重ねない（日本語の X・YouTube とも重ねない） |
 | Tips かガイド（同じ tiktok ジョブ、1日おきに交互） | `<日付>_<tip|guide>_*`: 日本語の文字カード画像（`tip_card_screenshot.dart`。見出しは Tips / Guide）と説明文。置けたら同じ記録に積む |
 
 例文の動画は X・Threads とも 9:16。
@@ -287,10 +304,18 @@ URL で、開いた人の国のストアへ飛ぶ。英語アカウントの BIO
 
 ## YouTube Shorts
 
-日本語の例文の縦動画（X と同じ作り）を YouTube Shorts に出す。ワークフローの `platform=youtube`。
+「こんな時なんて言う？」の縦動画（19時）と Tips・ガイドのカード動画（12時）を YouTube Shorts に出す。ワークフローの `platform=youtube`。
 
 - 例文は X と別の文にする（`pick_sentence.py --platform youtube` がほかの投稿先の投稿済みを外す）。
-- タイトルは「書き出し｜タイ語 #タイ語 #Shorts」（100字を超えたらタイ語を落とす）。説明欄は X と同じ本文に、
+- 19時は「こんな時なんて言う？」の動画だけ（2026-12-16 から）。場面の問いかけ → タイ語・読み・訳 → 単語ごとの意味 → 文をもう一度 → アプリの案内（ストアで検索）、の20〜25秒。
+  読み上げ（Chirp3-HD）は1語だけだと約2割が無音で返るので、`build_scene_short.py` が長さを見て録り直す。
+  `pick_sentence.py --style scene` が、確認済みで学習単語が頻度順位の最初の100語に入る3〜6語の文（BLドラマは除く）から選び、
+  書き出し2行と絵文字を Gemini に考えさせて `scene.json` に書く。`build_scene_short.py` が `scene_short.html` を Chrome で1コマずつ撮る。
+  カナは `kana.py` がローマ字から規則で作る。TikTok の例文も同じ形式（例文は別、BGM なし）。
+- 語の使い方のショート（`build_nuance_short.py`）は枠から外した。手で出すときは `kind=nuance`。
+- 再生回数は、次に同じ種類を出すときに取り直して履歴（`x_post/youtube/posted.json`）に重ねる。Tips・ガイドのカード動画は `pick_study_post.py` が両方まとめて取る（2026-12-13 までは取っていなかった）。
+- 同じ日の同じ枠は1本だけ出す（`slot_claim.py` が投稿の直前に `x_post/claims/` に印を作る。TikTok 用の Drive も同じ）。Scheduler の二重起動や、記録に失敗したあとの再実行で重ならない。枠を空にした手動の実行は確かめない。
+- タイトルは「書き出し｜タイ語 #タイ語 #Shorts」（「こんな時なんて言う？」は外す。100字を超えたらタイ語を落とす）。説明欄は X と同じ本文に、
   アプリの案内と `app?c=youtube_shorts` のリンクを足す。カテゴリは教育。
 - 記録は `x_post/youtube/posted.json`。テーマの点数は YouTube の再生回数で付ける（`videos.list`、1回 1 ユニット）。
 - 投稿は `post_to_youtube.py`。`videos.insert` は1本 1600 ユニットで、既定の 1日 10,000 ユニットなら6本まで。

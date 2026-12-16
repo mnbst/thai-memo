@@ -647,8 +647,20 @@
   {
     "id": "tip_order",
     "kind": "tip",
-    "text": "屋台で「大盛り」は พิเศษ phísèet（特別）🍜\n\nพิเศษ phísèet 大盛り\nไม่เผ็ด mâi phèt 辛くしないで\nเอาไข่ดาวด้วย ao khài daao dûai 目玉焼きのせて\nเอากลับบ้าน ao klàp bâan 持ち帰り\n\nพิเศษ phísèet は店によって具や麺が増え、追加料金になることが多いです。",
-    "text_en": "At Thai food stalls, \"large\" is พิเศษ phísèet (special)🍜\n\nพิเศษ phísèet large／extra\nไม่เผ็ด mâi phèt not spicy\nเอาไข่ดาวด้วย ao khài daao dûai add a fried egg\nเอากลับบ้าน ao klàp bâan to go (lit. take home)\n\nWith พิเศษ phísèet, most shops add more meat or noodles for a bit extra."
+    "text": "屋台で「大盛り」は พิเศษ phísèet（特別）🍜\n\nผัดไทยพิเศษ phàt thai phísèet＝パッタイ大盛り\n\n料理名のあとに付けます。店によって具や麺が増え、追加料金になることが多いです。",
+    "text_en": "At Thai food stalls, \"large\" is พิเศษ phísèet (special)🍜\n\nผัดไทยพิเศษ phàt thai phísèet＝large pad thai\n\nAdd it after the dish name. Most shops add more meat or noodles for a bit extra."
+  },
+  {
+    "id": "tip_khai_dao",
+    "kind": "tip",
+    "text": "「目玉焼きものせて」は เอาไข่ดาวด้วย🍳\n\nเอาไข่ดาวด้วย ao khài daao dûai＝目玉焼きものせて\n\n文末の ด้วย dûai で「〜も」と付け足します。ガパオご飯の定番の頼み方です。",
+    "text_en": "\"Add a fried egg\" is เอาไข่ดาวด้วย🍳\n\nเอาไข่ดาวด้วย ao khài daao dûai＝add a fried egg, too\n\nด้วย dûai at the end adds \"too.\" A classic order with basil stir-fry rice."
+  },
+  {
+    "id": "tip_klap_baan",
+    "kind": "tip",
+    "text": "屋台で「持ち帰り」は เอากลับบ้าน🥡\n\nเอากลับบ้าน ao klàp bâan＝持ち帰り\nกินที่นี่ kin thîi nîi＝ここで食べる\n\n直訳は「家に持って帰る」。注文のときによく聞かれます。",
+    "text_en": "\"To go\" is เอากลับบ้าน🥡\n\nเอากลับบ้าน ao klàp bâan＝to go\nกินที่นี่ kin thîi nîi＝eat here\n\nLiterally \"take home.\" Shops often ask this when you order."
   },
   {
     "id": "tip_day_colors",
@@ -663,10 +675,16 @@
     "text_en": "Check the price before you ride a tuk-tuk or motorbike taxi🛺\n\nตุ๊กตุ๊ก túk túk tuk-tuk\nไป…เท่าไหร่ pai … thâorài How much to ...?\n\nTuk-tuks usually have no meter, and motorbike taxis often have a fare chart—either way, confirm the price before getting on."
   },
   {
+    "id": "tip_pen_can",
+    "kind": "tip",
+    "text": "「（習って）できる」は動詞のあとに เป็น pen🍳\n\nทำอาหารเป็น tham aahǎan pen＝料理ができる\nว่ายน้ำเป็น wâai náam pen＝泳げる\n\n習って身につけた「できる」です。",
+    "text_en": "\"Know how to\" is เป็น pen after the verb🍳\n\nทำอาหารเป็น tham aahǎan pen＝can cook\nว่ายน้ำเป็น wâai náam pen＝can swim\n\nIt means a skill you have learned."
+  },
+  {
     "id": "tip_tham_pen",
     "kind": "tip",
-    "text": "「ทำเป็น tham pen」は置く場所で意味が変わる🤔\n\nทำอาหารเป็น tham aahǎan pen 料理ができる\nทำเป็นใจดี tham pen jai dii いい人のふりをする\nทำเป็นไม่รู้ tham pen mâi rúu 知らないふりをする\n\n動詞の後の เป็น pen は「（習って）できる」。ทำเป็น tham pen＋様子は「〜のふり」で皮肉っぽい。",
-    "text_en": "ทำเป็น tham pen: the meaning depends on position🤔\n\nทำอาหารเป็น tham aahǎan pen can cook\nทำเป็นใจดี tham pen jai dii pretend to be nice\nทำเป็นไม่รู้ tham pen mâi rúu pretend not to know\n\nเป็น pen after a verb: \"know how to.\" ทำเป็น before a description: \"pretend,\" often sarcastic."
+    "text": "「〜のふり」は ทำเป็น tham pen🤔\n\nทำเป็นไม่รู้ tham pen mâi rúu＝知らないふりをする\nทำเป็นใจดี tham pen jai dii＝優しいふりをする\n\nทำเป็น tham pen＋様子で「〜のふり」。皮肉っぽく聞こえます。",
+    "text_en": "\"Pretend\" is ทำเป็น tham pen🤔\n\nทำเป็นไม่รู้ tham pen mâi rúu＝pretend not to know\nทำเป็นใจดี tham pen jai dii＝pretend to be kind\n\nทำเป็น tham pen＋a description means \"pretend,\" often sarcastic."
   },
   {
     "id": "feature_daily",
@@ -1092,8 +1110,8 @@
   {
     "id": "tip_suu_suu",
     "kind": "tip",
-    "text": "タイ語の「がんばって！」は สู้ๆ sûu sûu💪\n\nสู้ๆ sûu sûu\nสู้ๆน้า sûu sûu náa 女性がやわらかく\nสู้เว้ย sûu wə́əi 男性がくだけて\n\nสู้ sûu は「戦う」。試験前の友達にも、推しにも使えます。返事は ขอบคุณ khɔ̀ɔp khun（ありがとう）。同い年や年下には ขอบใจ khɔ̀ɔp jai もよく使います。",
-    "text_en": "Thai for \"You can do it!\" is สู้ๆ sûu sûu💪\n\nสู้ๆ sûu sûu\nสู้ๆน้า sûu sûu náa softer, often by women\nสู้เว้ย sûu wə́əi rougher, among male friends\n\nสู้ sûu means \"to fight.\" Use it before exams or for your idol. Reply with ขอบคุณ khɔ̀ɔp khun (thank you), or ขอบใจ khɔ̀ɔp jai to friends or someone younger."
+    "text": "タイ語の「がんばって！」は สู้ๆ sûu sûu💪\n\nสู้ๆ sûu sûu\nสู้ๆน้า sûu sûu náa やわらかく、かわいく\nสู้เว้ย sûu wə́əi 親しい相手に荒っぽく\n\nสู้ sûu は「戦う」。試験前の友達にも、推しにも使えます。",
+    "text_en": "Thai for \"You can do it!\" is สู้ๆ sûu sûu💪\n\nสู้ๆ sûu sûu\nสู้ๆน้า sûu sûu náa softer and cuter\nสู้เว้ย sûu wə́əi rough, among close friends\n\nสู้ sûu means \"to fight.\" Use it before exams or for your idol."
   },
   {
     "id": "tip_keng",
@@ -1460,8 +1478,14 @@
   {
     "id": "tip_anumodana",
     "kind": "tip",
-    "text": "人の徳積みを一緒に喜ぶ言葉🙏\n\nอนุโมทนา／สาธุ\nà-nú-moo-thá-naa／sǎa-thú\n\n友人の出家やタンブン（寄進）を聞いたら、อนุโมทนาด้วยนะ à-nú-moo-thá-naa dûai ná（あなたの功徳を一緒に喜びます）。\nお経や祝福の終わりには、手を合わせて สาธุ sǎa-thú（善きかな）と唱えます。",
-    "text_en": "Sharing in someone's good deeds🙏\n\nอนุโมทนา／สาธุ\nà-nú-moo-thá-naa／sǎa-thú\n\nWhen a friend ordains or makes merit, say อนุโมทนาด้วยนะ à-nú-moo-thá-naa dûai ná (\"I rejoice in your merit\").\nAt the end of a chant or blessing, press your palms together and say สาธุ sǎa-thú (\"so be it\")."
+    "text": "人の徳積みを一緒に喜ぶ言葉🙏\n\nอนุโมทนาด้วยนะ\nà-nú-moo-thá-naa dûai ná\n\n友人の出家やタンブン（寄進）を聞いたら、こう言います。「あなたの功徳を一緒に喜びます」という意味です。",
+    "text_en": "Sharing in someone's good deeds🙏\n\nอนุโมทนาด้วยนะ\nà-nú-moo-thá-naa dûai ná\n\nWhen a friend ordains or makes merit, say this. It means \"I rejoice in your merit.\""
+  },
+  {
+    "id": "tip_saathu",
+    "kind": "tip",
+    "text": "お経や祝福の終わりに唱える สาธุ sǎa-thú🛕\n\nสาธุ sǎa-thú＝善きかな\n\n手を合わせて唱えます。「アーメン」に近い一言です。",
+    "text_en": "สาธุ sǎa-thú at the end of a chant or blessing🛕\n\nสาธุ sǎa-thú＝so be it\n\nPress your palms together as you say it, a bit like \"amen.\""
   },
   {
     "id": "tip_diao_suay",
@@ -1490,8 +1514,20 @@
   {
     "id": "tip_lei_so",
     "kind": "tip",
-    "text": "「雨なので行かない」は、タイ語だと「私 だから 行かない」☔\n\nฝนตก ผมเลยไม่ไป\nfǒn tòk phǒm ləəi mâi pai\n雨 降る 私 だから 行かない\n＝雨なので、私は行かない\n\n「だから」の เลย ləəi は主語の後ろ、動詞の前。\n主語を省くなら ก็เลย kɔ̂ɔ ləəi：ฝนตก ก็เลยไม่ไป fǒn tòk kɔ̂ɔ ləəi mâi pai",
-    "text_en": "\"It's raining, so I'm not going\" in Thai is \"I so not go\"☔\n\nฝนตก ผมเลยไม่ไป\nfǒn tòk phǒm ləəi mâi pai\nrain fall I so not go\n＝It's raining, so I'm not going\n\nเลย ləəi meaning \"so\" goes after the subject, before the verb.\nWithout a subject, use ก็เลย kɔ̂ɔ ləəi (so): ฝนตก ก็เลยไม่ไป fǒn tòk kɔ̂ɔ ləəi mâi pai\nTo give the result first, use เพราะ phrɔ́ (because): ไม่ไปเพราะฝนตก mâi pai phrɔ́ fǒn tòk"
+    "text": "「雨なので行かない」は、タイ語だと「私 だから 行かない」☔\n\nฝนตก ผมเลยไม่ไป\nfǒn tòk phǒm ləəi mâi pai\n雨 降る 私 だから 行かない\n＝雨なので、私は行かない\n\n「だから」の เลย ləəi は主語の後ろ、動詞の前。",
+    "text_en": "\"It's raining, so I'm not going\" in Thai is \"I so not go\"☔\n\nฝนตก ผมเลยไม่ไป\nfǒn tòk phǒm ləəi mâi pai\nrain fall I so not go\n＝It's raining, so I'm not going\n\nเลย ləəi meaning \"so\" goes after the subject, before the verb."
+  },
+  {
+    "id": "tip_koo_lei",
+    "kind": "tip",
+    "text": "会話の「だから」は ก็เลย kɔ̂ɔ ləəi🌂\n\nฝนตก ก็เลยไม่ไป\nfǒn tòk kɔ̂ɔ ləəi mâi pai\n＝雨なので、行かない\n\nก็เลย kɔ̂ɔ ləəi は会話でよく使う「だから」。主語があってもなくても使えます。",
+    "text_en": "In conversation, \"so\" is often ก็เลย kɔ̂ɔ ləəi🌂\n\nฝนตก ก็เลยไม่ไป\nfǒn tòk kɔ̂ɔ ləəi mâi pai\n＝It's raining, so (I'm) not going\n\nก็เลย kɔ̂ɔ ləəi is a common, conversational \"so.\" It works with or without a subject."
+  },
+  {
+    "id": "tip_phro",
+    "kind": "tip",
+    "text": "理由をあとから言うなら เพราะ phrɔ́（なぜなら）💡\n\nไม่ไปเพราะฝนตก\nmâi pai phrɔ́ fǒn tòk\n＝雨だから行かない\n\n結果を先に言い、理由は เพราะ phrɔ́ のあとに続けます。",
+    "text_en": "To give the reason after, use เพราะ phrɔ́ (because)💡\n\nไม่ไปเพราะฝนตก\nmâi pai phrɔ́ fǒn tòk\n＝Not going, because it's raining\n\nSay the result first, then the reason after เพราะ phrɔ́."
   },
   {
     "id": "tip_dai_leei",
@@ -1530,10 +1566,16 @@
     "text_en": "Add ก็ and \"OK\" turns into \"I guess so\"😐\n\nได้เลย dâai ləəi＝Of course!\nก็ได้ kɔ̂ɔ dâai＝Well, OK\n\nก็ได้ kɔ̂ɔ dâai is a reluctant \"fine.\" To agree happily, say ได้เลย dâai ləəi."
   },
   {
+    "id": "tip_duay_kan",
+    "kind": "tip",
+    "text": "「一緒に」は ด้วยกัน dûai kan🤝\n\nไปด้วยกัน pai dûai kan＝一緒に行こう\nกินด้วยกัน kin dûai kan＝一緒に食べよう\n\n動詞のあとに ด้วยกัน dûai kan を付けると「一緒に」。",
+    "text_en": "\"Together\" is ด้วยกัน dûai kan🤝\n\nไปด้วยกัน pai dûai kan＝Let's go together\nกินด้วยกัน kin dûai kan＝Let's eat together\n\nAdd ด้วยกัน dûai kan after a verb to say \"together.\""
+  },
+  {
     "id": "tip_duay_with",
     "kind": "tip",
-    "text": "ด้วย dûai は「一緒に」にも「〜を使って」にもなる🤝\n\nไปด้วยกัน pai dûai kan＝一緒に行こう\nกินด้วยมือ kin dûai mʉʉ＝手で食べる\n\nกัน kan と組むと「一緒に」、名詞の前に置くと道具や手段を表します。",
-    "text_en": "ด้วย dûai means \"together\" and \"with (a tool)\"🤝\n\nไปด้วยกัน pai dûai kan＝Let's go together\nกินด้วยมือ kin dûai mʉʉ＝eat with your hands\n\nWith กัน kan it means \"together\"; before a noun it shows the tool or means."
+    "text": "「手で食べる」の「で」は ด้วย dûai✋\n\nกินด้วยมือ kin dûai mʉʉ＝手で食べる\nเขียนด้วยปากกา khǐan dûai pàak-kaa＝ペンで書く\n\n名詞の前の ด้วย dûai は、道具や手段の「〜で」。",
+    "text_en": "\"With (a tool)\" is ด้วย dûai✋\n\nกินด้วยมือ kin dûai mʉʉ＝eat with your hands\nเขียนด้วยปากกา khǐan dûai pàak-kaa＝write with a pen\n\nBefore a noun, ด้วย dûai shows the tool or means."
   },
   {
     "id": "tip_duay_please",
@@ -1556,13 +1598,401 @@
   {
     "id": "tip_hai",
     "kind": "tip",
-    "text": "ให้ hâi は「あげる」「〜させる」「〜してあげる」🎁\n\nให้ของขวัญ hâi khɔ̌ɔng-khwǎn＝プレゼントをあげる\nให้เขาไป hâi khǎw pai＝彼を行かせる\nซื้อให้แม่ sʉ́ʉ hâi mɛ̂ɛ＝母に買ってあげる\n\n物の前なら「あげる」、人＋動詞の前なら「〜させる」、動詞の後ろなら「〜してあげる」。",
-    "text_en": "ให้ hâi means \"give,\" \"let,\" and \"for someone\"🎁\n\nให้ของขวัญ hâi khɔ̌ɔng-khwǎn＝give a present\nให้เขาไป hâi khǎw pai＝let him go\nซื้อให้แม่ sʉ́ʉ hâi mɛ̂ɛ＝buy it for Mom\n\nBefore a thing, it means \"give\"; before a person＋verb, \"let\" or \"have someone do\"; after a verb, \"do it for someone.\""
+    "text": "「あげる」は ให้ hâi🎁\n\nให้ของขวัญ hâi khɔ̌ɔng-khwǎn＝プレゼントをあげる\nให้ดอกไม้ hâi dɔ̀ɔk-máai＝花をあげる\n\n物の前の ให้ hâi は「あげる」。いちばん基本の使い方です。",
+    "text_en": "\"Give\" is ให้ hâi🎁\n\nให้ของขวัญ hâi khɔ̌ɔng-khwǎn＝give a present\nให้ดอกไม้ hâi dɔ̀ɔk-máai＝give flowers\n\nBefore a thing, ให้ hâi means \"give.\" This is its most basic use."
+  },
+  {
+    "id": "tip_hai_let",
+    "kind": "tip",
+    "text": "「〜させる」「〜させてあげる」は ให้ hâi＋人＋動詞👉\n\nให้เขาไป hâi khǎw pai＝彼を行かせる（行かせてあげる）\nให้ลูกกินผัก hâi lûuk kin phàk＝子どもに野菜を食べさせる\n\n人＋動詞の前に ให้ hâi を置くと「〜させる」「〜させてあげる」になります。",
+    "text_en": "\"Let\" or \"have someone do\" is ให้ hâi＋person＋verb👉\n\nให้เขาไป hâi khǎw pai＝let him go\nให้ลูกกินผัก hâi lûuk kin phàk＝have the kids eat vegetables\n\nPut ให้ hâi before a person＋verb to mean \"let\" or \"have someone do.\""
+  },
+  {
+    "id": "tip_hai_for",
+    "kind": "tip",
+    "text": "「〜してあげる」は動詞のあとに ให้ hâi🤲\n\nซื้อให้แม่ sʉ́ʉ hâi mɛ̂ɛ＝母に買ってあげる\nถ่ายรูปให้เพื่อน thàai rûup hâi phʉ̂an＝友達に写真を撮ってあげる\n\n動詞のあとの ให้ hâi は「〜してあげる」。あげる相手は ให้ hâi のあとに置きます。",
+    "text_en": "\"Do something for someone\" is verb＋ให้ hâi🤲\n\nซื้อให้แม่ sʉ́ʉ hâi mɛ̂ɛ＝buy it for Mom\nถ่ายรูปให้เพื่อน thàai rûup hâi phʉ̂an＝take a photo for a friend\n\nAfter a verb, ให้ hâi means \"for someone.\" The person comes after ให้ hâi."
   },
   {
     "id": "tip_laew_kan",
     "kind": "tip",
     "text": "「じゃあ〜にしよう」は文末に แล้วกัน lɛ́ɛw kan👍\n\nเอาอันนี้แล้วกัน ao an-níi lɛ́ɛw kan＝じゃあ、これにしよう\nไปแล้วกัน pai lɛ́ɛw kan＝（迷ったけど）行くことにするよ\n\n迷ったり話し合ったりした末に、決めるときの一言です。",
     "text_en": "\"OK, let's go with...\" is แล้วกัน lɛ́ɛw kan at the end👍\n\nเอาอันนี้แล้วกัน ao an-níi lɛ́ɛw kan＝OK, I'll take this one\nไปแล้วกัน pai lɛ́ɛw kan＝(after thinking it over) I'll go\n\nUse it when you settle on something after hesitating or talking it over."
+  },
+  {
+    "id": "tip_pen_as",
+    "kind": "tip",
+    "text": "「〜として」は เป็น pen🧑‍🏫\n\nทำงานเป็นครู tham-ngaan pen khruu＝先生として働く\n\n名詞の前の เป็น pen で「〜として」になります。",
+    "text_en": "\"As a ...\" is เป็น pen🧑‍🏫\n\nทำงานเป็นครู tham-ngaan pen khruu＝work as a teacher\n\nBefore a noun, เป็น pen means \"as.\""
+  },
+  {
+    "id": "tip_pen_into",
+    "kind": "tip",
+    "text": "「バーツに両替する」の「に」は เป็น pen🔄\n\nแลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat＝お金をバーツに両替する\n\n別のものに変わるときの「〜に」です。",
+    "text_en": "The \"into\" in \"change money into baht\" is เป็น pen🔄\n\nแลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat＝exchange money into baht\n\nUse it when something turns into something else."
+  },
+  {
+    "id": "tip_pai_too",
+    "kind": "tip",
+    "text": "「高すぎる」は แพงไป phɛɛng pai💸\n\nแพงไป phɛɛng pai＝高すぎる\nเผ็ดไป phèt pai＝辛すぎる\nเล็กไป lék pai＝小さすぎる\n\n形容詞のあとの ไป pai は「行く」ではなく「〜すぎる」。もっと強く言うなら แพงเกินไป phɛɛng kəən pai。",
+    "text_en": "\"Too expensive\" is แพงไป phɛɛng pai💸\n\nแพงไป phɛɛng pai＝too expensive\nเผ็ดไป phèt pai＝too spicy\nเล็กไป lék pai＝too small\n\nAfter an adjective, ไป pai doesn't mean \"go\" but \"too\". For more emphasis: แพงเกินไป phɛɛng kəən pai."
+  },
+  {
+    "id": "tip_pai_gone",
+    "kind": "tip",
+    "text": "「なくなっちゃった」は หายไป hǎai pai💨\n\nหายไป hǎai pai＝なくなっちゃった\n\n動詞のあとの ไป pai は、何かが離れていく・消えていく感じを足します。",
+    "text_en": "\"It's gone\" is หายไป hǎai pai💨\n\nหายไป hǎai pai＝it's gone / it went missing\n\nAfter a verb, ไป pai adds the sense of something moving away or disappearing."
+  },
+  {
+    "id": "tip_khuen",
+    "kind": "tip",
+    "text": "「太った」「よくなった」は ขึ้น khʉ̂n で言う📈\n\nอ้วนขึ้น ûan khʉ̂n＝（前より）太った\nดีขึ้น dii khʉ̂n＝よくなった\nแพงขึ้น phɛɛng khʉ̂n＝高くなった\n\n形容詞のあとの ขึ้น khʉ̂n（上がる）は、前より量や程度が増えたこと。",
+    "text_en": "\"Gained weight\" or \"got better\" uses ขึ้น khʉ̂n📈\n\nอ้วนขึ้น ûan khʉ̂n＝gained weight\nดีขึ้น dii khʉ̂n＝got better\nแพงขึ้น phɛɛng khʉ̂n＝got more expensive\n\nAfter an adjective, ขึ้น khʉ̂n (go up) means it has increased compared to before."
+  },
+  {
+    "id": "tip_long",
+    "kind": "tip",
+    "text": "「痩せた」「安くなった」は ลง long で言う📉\n\nผอมลง phɔ̌ɔm long＝（前より）痩せた\nถูกลง thùuk long＝安くなった\nน้อยลง nɔ́ɔi long＝少なくなった\n\n形容詞のあとの ลง long（下がる）は、前より量や程度が減ったこと。ขึ้น khʉ̂n の反対です。",
+    "text_en": "\"Lost weight\" or \"got cheaper\" uses ลง long📉\n\nผอมลง phɔ̌ɔm long＝lost weight\nถูกลง thùuk long＝got cheaper\nน้อยลง nɔ́ɔi long＝became less\n\nAfter an adjective, ลง long (go down) means it has decreased compared to before. The opposite of ขึ้น khʉ̂n."
+  },
+  {
+    "id": "tip_wai_keep",
+    "kind": "tip",
+    "text": "「〜しておく」は ไว้ wái📌\n\nจองไว้ jɔɔng wái＝予約しておく\nจำไว้ jam wái＝覚えておく\nเปิดไว้ pə̀ət wái＝開けておく\n\n動詞のあとの ไว้ wái（置く）は、あとのために準備したり、そのままにしたりすること。",
+    "text_en": "\"Do it in advance\" or \"leave it\" is ไว้ wái📌\n\nจองไว้ jɔɔng wái＝book in advance\nจำไว้ jam wái＝keep it in mind\nเปิดไว้ pə̀ət wái＝leave it open\n\nAfter a verb, ไว้ wái (put) means doing something for later, or leaving it as it is."
+  },
+  {
+    "id": "tip_tae_only",
+    "kind": "tip",
+    "text": "「〜ばかり」は แต่ tɛ̀ɛ（「でも」と同じ語）🍬\n\nกินแต่ขนม kin tɛ̀ɛ khanǒm＝お菓子ばかり食べる\nเล่นแต่มือถือ lên tɛ̀ɛ mʉʉ-thʉ̌ʉ＝スマホばかりいじる\n\n動詞のあとの แต่ tɛ̀ɛ は「でも」ではなく「〜ばかり」。文脈によっては、少し呆れた感じになります。",
+    "text_en": "\"Nothing but ...\" is แต่ tɛ̀ɛ (the same word as \"but\")🍬\n\nกินแต่ขนม kin tɛ̀ɛ khanǒm＝eat nothing but snacks\nเล่นแต่มือถือ lên tɛ̀ɛ mʉʉ-thʉ̌ʉ＝be on the phone all the time\n\nAfter a verb, แต่ tɛ̀ɛ means \"only / all the time\", not \"but\". Depending on context, it can sound a little exasperated."
+  },
+  {
+    "id": "tip_tang",
+    "kind": "tip",
+    "text": "「3時間も！」の「も」は ตั้ง tâng😲\n\nรอตั้งสามชั่วโมง rɔɔ tâng sǎam chûa-moong＝3時間も待った\nตั้งพันบาท tâng phan bàat＝1000バーツも！\n\n数の前の ตั้ง tâng は「多い！」という驚きです。",
+    "text_en": "\"As much as ...!\" is ตั้ง tâng😲\n\nรอตั้งสามชั่วโมง rɔɔ tâng sǎam chûa-moong＝waited a whole three hours\nตั้งพันบาท tâng phan bàat＝a whole 1,000 baht!\n\nBefore a number, ตั้ง tâng shows surprise that it's a lot."
+  },
+  {
+    "id": "tip_eeng_only",
+    "kind": "tip",
+    "text": "「たった〜」は数のあとに เอง eeng🪙\n\nร้อยบาทเอง rɔ́ɔi bàat eeng＝たった100バーツ\nห้านาทีเอง hâa naa-thii eeng＝たった5分\n\nตั้ง tâng（〜も）の反対で「少ない」気持ち。",
+    "text_en": "\"Only ...\" is เอง eeng after a number🪙\n\nร้อยบาทเอง rɔ́ɔi bàat eeng＝only 100 baht\nห้านาทีเอง hâa naa-thii eeng＝only five minutes\n\nThe opposite of ตั้ง tâng (as much as): it means \"just a little.\""
+  },
+  {
+    "id": "tip_khae",
+    "kind": "tip",
+    "text": "「〜だけ」は数や量の前に แค่ khɛ̂ɛ🤏\n\nแค่ห้านาที khɛ̂ɛ hâa naa-thii＝5分だけ\nแค่นิดเดียว khɛ̂ɛ nít diao＝ちょっとだけ\n\nแค่ khɛ̂ɛ は前に置く「〜だけ」。数のあとの เอง eeng と違い、位置は前です。",
+    "text_en": "\"Just\" is แค่ khɛ̂ɛ before a number or amount🤏\n\nแค่ห้านาที khɛ̂ɛ hâa naa-thii＝just five minutes\nแค่นิดเดียว khɛ̂ɛ nít diao＝just a little\n\nแค่ khɛ̂ɛ goes before the number, unlike เอง eeng, which comes after."
+  },
+  {
+    "id": "tip_eeng_self",
+    "kind": "tip",
+    "text": "「自分で〜する」は動詞のあとに เอง eeng🙋\n\nทำเอง tham eeng＝自分で作る\nไปเองได้ pai eeng dâai＝自分で行ける\n\n動詞のあとの เอง eeng は「人に頼らず自分で」。数のあとの เอง eeng（たった〜）とは別の使い方です。",
+    "text_en": "\"By myself\" is เอง eeng after a verb🙋\n\nทำเอง tham eeng＝make it myself\nไปเองได้ pai eeng dâai＝I can go by myself\n\nAfter a verb, เอง eeng means \"on my own, without help\". Different from เอง eeng after a number (only)."
+  },
+  {
+    "id": "nuance_jai_yen",
+    "kind": "nuance",
+    "text": "本番前で緊張してる友達に言うなら、どっち？👇\n\nA ใจเย็นๆ\njai yen yen\nB ไม่ต้องตื่นเต้น\nmâi tɔ̂ng tʉ̀ʉn-tên\n\n答えはリプで💬",
+    "reply": "答えは B\nไม่ต้องตื่นเต้น\nmâi tɔ̂ng tʉ̀ʉn-tên\n＝緊張しなくていいよ\n\nใจเย็น jai yen は焦り・怒りを鎮める「落ち着いて」。緊張している人には使わない。",
+    "short": {
+      "title": "緊張している友達に ใจเย็น は合わない｜タイ語",
+      "hook": [
+        "緊張してる友達に",
+        "「大丈夫」って言える？"
+      ],
+      "hook_voice": "緊張してる友達に、大丈夫って言える？",
+      "wrong": {
+        "thai": "ใจเย็นๆ",
+        "roman": "jai yen yen"
+      },
+      "wrong_voice": "ジャイイェンイェンだと、ちょっと違うんです。",
+      "right": {
+        "thai": "ไม่ต้องตื่นเต้น",
+        "kana": "マイ トン トゥーンテン",
+        "roman": "mâi tɔ̂ng tʉ̀ʉn-tên",
+        "ja": "緊張しなくていいよ"
+      },
+      "points": [
+        {
+          "thai": "ใจเย็น",
+          "kana": "ジャイイェン",
+          "ja": "焦り・怒りに「落ち着いて」"
+        },
+        {
+          "thai": "ไม่ต้องตื่นเต้น",
+          "kana": "マイ トン トゥーンテン",
+          "ja": "緊張に「大丈夫」"
+        }
+      ],
+      "points_voice": "ジャイイェンは、焦りや怒りをしずめる言葉。緊張には、マイトン トゥーンテン。"
+    }
+  },
+  {
+    "id": "nuance_yuu_laew",
+    "kind": "nuance",
+    "text": "「もう予約してあるよ」を อยู่แล้ว yùu lɛ́ɛw で言いがち👇\n\n✕ จองอยู่แล้ว\njɔɔng yùu lɛ́ɛw\n○ จองไว้แล้ว\njɔɔng wái lɛ́ɛw\n＝もう予約してあるよ\n\nอยู่แล้ว yùu lɛ́ɛw は「言われなくても・もともと」。\nรู้อยู่แล้ว\nrúu yùu lɛ́ɛw\n＝そんなの知ってるよ",
+    "short": {
+      "title": "「もう予約してあるよ」に อยู่แล้ว は使えない｜タイ語",
+      "hook": [
+        "「もう予約してあるよ」",
+        "タイ語で言える？"
+      ],
+      "hook_voice": "もう予約してあるよ、タイ語で言える？",
+      "wrong": {
+        "thai": "จองอยู่แล้ว",
+        "roman": "jɔɔng yùu lɛ́ɛw"
+      },
+      "wrong_voice": "ユーレーオだと、意味が変わるんです。",
+      "right": {
+        "thai": "จองไว้แล้ว",
+        "kana": "ジョーン ワイ レーオ",
+        "roman": "jɔɔng wái lɛ́ɛw",
+        "ja": "もう予約してあるよ"
+      },
+      "points": [
+        {
+          "thai": "อยู่แล้ว",
+          "kana": "ユー レーオ",
+          "ja": "「もともと・言われなくても」"
+        },
+        {
+          "thai": "ไว้แล้ว",
+          "kana": "ワイ レーオ",
+          "ja": "「もう〜してある」"
+        }
+      ],
+      "points_voice": "ユーレーオは、もともと、言われなくても。済ませてあるは、ワイレーオ。"
+    }
+  },
+  {
+    "id": "nuance_duai_kan",
+    "kind": "nuance",
+    "text": "友達を誘うとき、ด้วยคน dûai khon だと変👇\n\n✕ ไปด้วยคนไหม\npai dûai khon mǎi\n○ ไปด้วยกันไหม\npai dûai kan mǎi\n＝一緒に行かない？\n\nด้วยคน dûai khon は「私も混ぜて」と自分を入れてもらう言い方。\nขอไปด้วยคน\nkhɔ̌ɔ pai dûai khon\n＝私も一緒に行かせて",
+    "short": {
+      "title": "「一緒に行こう」と誘うときは ด้วยกัน｜タイ語",
+      "hook": [
+        "友達を「一緒に行こう」と",
+        "誘える？"
+      ],
+      "hook_voice": "友達を一緒に行こうって、誘える？",
+      "wrong": {
+        "thai": "ไปด้วยคนไหม",
+        "roman": "pai dûai khon mǎi"
+      },
+      "wrong_voice": "ドゥアイコンだと、変なんです。",
+      "right": {
+        "thai": "ไปด้วยกันไหม",
+        "kana": "パイ ドゥアイ ガン マイ",
+        "roman": "pai dûai kan mǎi",
+        "ja": "一緒に行かない？"
+      },
+      "points": [
+        {
+          "thai": "ด้วยคน",
+          "kana": "ドゥアイ コン",
+          "ja": "「私も混ぜて」"
+        },
+        {
+          "thai": "ด้วยกัน",
+          "kana": "ドゥアイ ガン",
+          "ja": "「一緒に」と誘う"
+        }
+      ],
+      "points_voice": "ドゥアイコンは、私も混ぜて。誘うときは、ドゥアイガン。"
+    }
+  },
+  {
+    "id": "nuance_naa_ja_pen",
+    "kind": "nuance",
+    "text": "「明日は雨が降りそう」はどっち？👇\n\nA พรุ่งนี้น่าจะฝนตก\nphrûng-níi nâa jà fǒn tòk\nB พรุ่งนี้น่าจะเป็นฝนตก\nphrûng-níi nâa jà pen fǒn tòk\n\n答えはリプで💬",
+    "reply": "答えは A\nพรุ่งนี้น่าจะฝนตก\nphrûng-níi nâa jà fǒn tòk\n＝明日は雨が降りそう\n\nこれから起きることは น่าจะ nâa jà だけ。\nน่าจะเป็น nâa jà pen は手がかりから正体を推すとき。\nเสียงนี้น่าจะเป็นแมว\nsǐang níi nâa jà pen mɛɛw\n＝この音、たぶん猫だ",
+    "short": {
+      "title": "「明日は雨が降りそう」に น่าจะเป็น は使えない｜タイ語",
+      "hook": [
+        "「明日は雨が降りそう」",
+        "タイ語で言える？"
+      ],
+      "hook_voice": "明日は雨が降りそう、タイ語で言える？",
+      "wrong": {
+        "thai": "พรุ่งนี้น่าจะเป็นฝนตก",
+        "roman": "phrûng-níi nâa jà pen fǒn tòk"
+      },
+      "wrong_voice": "ナージャペンだと、変なんです。",
+      "right": {
+        "thai": "พรุ่งนี้น่าจะฝนตก",
+        "kana": "プルンニー ナー ジャ フォン トック",
+        "roman": "phrûng-níi nâa jà fǒn tòk",
+        "ja": "明日は雨が降りそう"
+      },
+      "points": [
+        {
+          "thai": "น่าจะ",
+          "kana": "ナー ジャ",
+          "ja": "これから「〜しそう」"
+        },
+        {
+          "thai": "น่าจะเป็น",
+          "kana": "ナー ジャ ペン",
+          "ja": "正体を「たぶん〜だ」"
+        }
+      ],
+      "points_voice": "これから起きることは、ナージャ。正体を推すときは、ナージャペン。"
+    }
+  },
+  {
+    "id": "nuance_dichan",
+    "kind": "nuance",
+    "text": "教科書の ดิฉัน dì-chǎn、恋人に使いがち👇\n\n✕ ดิฉันคิดถึงเธอ\ndì-chǎn khít-thʉ̌ng thəə\n○ ฉันคิดถึงเธอ\nchǎn khít-thʉ̌ng thəə\n＝会いたいよ\n\nดิฉัน dì-chǎn は女性が仕事・接客・初対面で使う「わたくし」。\n恋人や友達には ฉัน chǎn や自分の名前で。",
+    "short": {
+      "title": "恋人に ดิฉัน はかたすぎる｜タイ語の「わたし」",
+      "hook": [
+        "恋人に「会いたいよ」",
+        "タイ語で言える？"
+      ],
+      "hook_voice": "恋人に会いたいよって、タイ語で言える？",
+      "wrong": {
+        "thai": "ดิฉันคิดถึงเธอ",
+        "roman": "dì-chǎn khít-thʉ̌ng thəə"
+      },
+      "wrong_voice": "ディチャンだと、かたすぎるんです。",
+      "right": {
+        "thai": "ฉันคิดถึงเธอ",
+        "kana": "チャン キットゥン ター",
+        "roman": "chǎn khít-thʉ̌ng thəə",
+        "ja": "会いたいよ"
+      },
+      "points": [
+        {
+          "thai": "ดิฉัน",
+          "kana": "ディチャン",
+          "ja": "仕事・初対面の「わたくし」"
+        },
+        {
+          "thai": "ฉัน",
+          "kana": "チャン",
+          "ja": "親しい人への「わたし」"
+        }
+      ],
+      "points_voice": "ディチャンは、仕事や初対面のわたくし。恋人には、チャン。"
+    }
+  },
+  {
+    "id": "nuance_hae",
+    "kind": "nuance",
+    "text": "แฮะ hɛ́ は、ふと気づいたときの「〜だなあ」👇\n\n○ อร่อยดีแฮะ\nà-ròi dii hɛ́\n＝（意外と）おいしいなあ\n\n✕ 予定の説明や報告には付けない\n✕ ครับ khráp・ค่ะ khâ の丁寧な文にも付けない"
+  },
+  {
+    "id": "nuance_ruu_jak",
+    "kind": "nuance",
+    "text": "「あの人、知ってる？」はどっち？👇\n\nA รู้เขาไหม\nrúu khǎw mǎi\nB รู้จักเขาไหม\nrúu-jàk khǎw mǎi\n\n答えはリプで💬",
+    "reply": "答えは B\nรู้จักเขาไหม\nrúu-jàk khǎw mǎi\n＝あの人、知ってる？\n\n人や場所を「知ってる」は รู้จัก rúu-jàk。\nรู้ rúu は事実や情報を知っているとき。\nรู้ไหมว่าเขาชื่ออะไร\nrúu mǎi wâa khǎw chʉ̂ʉ à-rai\n＝あの人の名前、知ってる？",
+    "short": {
+      "title": "「あの人知ってる？」は รู้ じゃなく รู้จัก｜タイ語",
+      "hook": [
+        "「あの人、知ってる？」",
+        "タイ語で言える？"
+      ],
+      "hook_voice": "あの人知ってる？、タイ語で言える？",
+      "wrong": {
+        "thai": "รู้เขาไหม",
+        "roman": "rúu khǎw mǎi"
+      },
+      "wrong_voice": "ルーだけだと、変なんです。",
+      "right": {
+        "thai": "รู้จักเขาไหม",
+        "kana": "ルーチャック カオ マイ",
+        "roman": "rúu-jàk khǎw mǎi",
+        "ja": "あの人、知ってる？"
+      },
+      "points": [
+        {
+          "thai": "รู้จัก",
+          "kana": "ルーチャック",
+          "ja": "人・場所を「知ってる」"
+        },
+        {
+          "thai": "รู้",
+          "kana": "ルー",
+          "ja": "事実・情報を「知ってる」"
+        }
+      ],
+      "points_voice": "人や場所は、ルーチャック。事実や情報は、ルー。"
+    }
+  },
+  {
+    "id": "nuance_pen_hiw",
+    "kind": "nuance",
+    "text": "「お腹すいた」を เป็น pen で言いがち👇\n\n✕ ฉันเป็นหิว\nchǎn pen hǐw\n○ ฉันหิว\nchǎn hǐw\n＝お腹すいた\n\nหิว hǐw のような様子を言う語の前に เป็น pen は要らない。\nเป็น pen は名詞の前。\nฉันเป็นคนญี่ปุ่น\nchǎn pen khon yîi-pùn\n＝私は日本人です",
+    "short": {
+      "title": "「お腹すいた」に เป็น は要らない｜タイ語",
+      "hook": [
+        "「お腹すいた」",
+        "タイ語で言える？"
+      ],
+      "hook_voice": "お腹すいた、タイ語で言える？",
+      "wrong": {
+        "thai": "ฉันเป็นหิว",
+        "roman": "chǎn pen hǐw"
+      },
+      "wrong_voice": "ペンを付けると、変なんです。",
+      "right": {
+        "thai": "ฉันหิว",
+        "kana": "チャン ヒウ",
+        "roman": "chǎn hǐw",
+        "ja": "お腹すいた"
+      },
+      "points": [
+        {
+          "thai": "หิว",
+          "kana": "ヒウ",
+          "ja": "様子の語はそのまま"
+        },
+        {
+          "thai": "เป็น",
+          "kana": "ペン",
+          "ja": "＋名詞「〜です」"
+        }
+      ],
+      "points_voice": "様子を言う語は、そのまま。ペンのあとは名詞。"
+    }
+  },
+  {
+    "id": "nuance_dai_yin",
+    "kind": "nuance",
+    "text": "電話で「聞こえる？」を ฟัง fang で言いがち👇\n\n✕ ฟังไหม\nfang mǎi\n○ ได้ยินไหม\ndâi-yin mǎi\n＝聞こえる？\n\nฟัง fang は自分から「聞く」。\n耳に「聞こえる」は ได้ยิน dâi-yin。\nฟังเพลงอยู่\nfang phleeng yùu\n＝音楽を聴いてる",
+    "short": {
+      "title": "電話の「聞こえる？」は ได้ยิน｜タイ語",
+      "hook": [
+        "電話で「聞こえる？」",
+        "タイ語で言える？"
+      ],
+      "hook_voice": "電話で聞こえる？って、タイ語で言える？",
+      "wrong": {
+        "thai": "ฟังไหม",
+        "roman": "fang mǎi"
+      },
+      "wrong_voice": "ファンだと、聞きたい？になるんです。",
+      "right": {
+        "thai": "ได้ยินไหม",
+        "kana": "ダイイン マイ",
+        "roman": "dâi-yin mǎi",
+        "ja": "聞こえる？"
+      },
+      "points": [
+        {
+          "thai": "ฟัง",
+          "kana": "ファン",
+          "ja": "自分から「聞く」"
+        },
+        {
+          "thai": "ได้ยิน",
+          "kana": "ダイイン",
+          "ja": "耳に「聞こえる」"
+        }
+      ],
+      "points_voice": "自分から聞くのは、ファン。聞こえるのは、ダイイン。"
+    }
   }
 ]

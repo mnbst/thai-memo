@@ -236,3 +236,33 @@ func TestCorpusBankPickUnseen(t *testing.T) {
 		t.Errorf("全部既出なのに %q", got)
 	}
 }
+
+// 確認クイズを作れない文（key_word が複合語の一部にしか無い）だけを索引から外す。
+// ๆ の揺れの文は残す。
+func TestAddToIndexSkipsUnblankable(t *testing.T) {
+	words := func(ws ...string) []Word {
+		out := make([]Word, len(ws))
+		for i, w := range ws {
+			out[i] = Word{Word: w}
+		}
+		return out
+	}
+	index := map[string][]Sentence{}
+	skipped := addToIndex(index, []Sentence{
+		{ThaiText: "ที่นี่มีคนพูดคุยกันเยอะ", KeyWord: "พูด",
+			WordBreakdown: words("ที่นี่", "มี", "คน", "พูดคุย", "กัน", "เยอะ")},
+		{ThaiText: "เมื่อกี้พูดว่าไงครับ", KeyWord: "พูด",
+			WordBreakdown: words("เมื่อกี้", "พูด", "ว่า", "ไง", "ครับ")},
+		{ThaiText: "ท้องฟ้าค่อยๆมืดลง", KeyWord: "ค่อย",
+			WordBreakdown: words("ท้องฟ้า", "ค่อยๆ", "มืด", "ลง")},
+	})
+	if skipped != 1 {
+		t.Fatalf("skipped = %d, want 1", skipped)
+	}
+	if got := index["พูด"]; len(got) != 1 || got[0].ThaiText != "เมื่อกี้พูดว่าไงครับ" {
+		t.Fatalf("index[พูด] = %+v", got)
+	}
+	if len(index["ค่อย"]) != 1 {
+		t.Fatalf("ๆ の揺れの文が外れた: %+v", index["ค่อย"])
+	}
+}

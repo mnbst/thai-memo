@@ -461,6 +461,12 @@ func runNative(ctx context.Context, project string, args []string) error {
 				autoFixed++
 				continue
 			}
+			// 学習語が複合語の一部にしか無い文は、確認クイズを作れないので外す。
+			if orig.KeyWord != "" && !poolreview.KeyWordBlankable(orig) {
+				log.Printf("学習語が1語でない %s: key_word=%s", row.ID, orig.KeyWord)
+				reject()
+				continue
+			}
 			marks = append(marks, mark{snap: snap, status: poolreview.StatusApproved, verdict: row.Verdict, comment: row.Comment})
 		case poolreview.VerdictNG:
 			reject()

@@ -8,6 +8,9 @@
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
 	<string>まいにちタイ語</string>
+	<!-- 審査端末の first_open を送らないよう初期は OFF。起動時に AnalyticsService.configureCollection が ON にする -->
+	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
+	<false/>
 	<key>FirebaseAutomaticScreenReportingEnabled</key>
 	<false/>
 	<key>CFBundleExecutable</key>
@@ -73,7 +76,7 @@
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Used to check whether your Thai pronunciation is understandable. It is only used for pronunciation practice in this app.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Used to check your Thai pronunciation. Your audio is processed on this device and is never uploaded.</string>
+	<string>Used to check your Thai pronunciation. Your audio is processed on this device. Only if your device can't check it and you agree to use Apple's servers is it sent to Apple's speech recognition.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>

@@ -356,3 +356,69 @@ func matchesKeyWord(question quizgen.GeneratedQuizQuestion, seed quizgen.QuizSen
 	return seed.KeyWord == "" ||
 		quizgen.MatchesKeyWord(question.CorrectAnswer, seed.KeyWord)
 }
+
+// quoteMarks は分解の語に付いてくる引用符（“เสือ” のように作品名を囲む）。
+const quoteMarks = "“”\"'‘’「」『』"
+
+// rescueUnblankableKeyWord は key_word を空欄にできない確認クイズの例文を、
+// 分解にある「key_word を含む語」を正解にした例文へ置き換える。
+//
+// key_word が複合語の一部にしか無い文（พูด に対して分解が พูดคุย）は、
+// 学習語のままでは穴埋めも意味当ても作れない。端末に届いた例文は変わらない
+// ので、そのままだと利用者はその例文から先へ進めない。本文で実際に読んだ
+// 語で出題し、訳と読みもその語の分解から取る。
+//
+//   - 引用符だけが違う語（“เสือ”）は、引用符を外した語を分解に戻す。
+//   - key_word で始まるか終わる語だけを候補にする。途中に文字列として
+//     出てくるだけの語（อก に対する เมื่อกี้）は無関係なので使わない。
+//   - 逆向き（key_word に含まれる短い語）は無関係な語を拾うので使わない。
+//
+// 返す payload は複製で、元の map は変えない。見つからなければ found=false。
+func rescueUnblankableKeyWord(payload map[string]any) (rescued map[string]any, word string, found bool) {
+	keyWord := quizgen.NormalizeTextValue(payload["key_word"])
+	wordBreakdown, _ := payload["word_breakdown"].([]any)
+	if keyWord == "" || len(wordBreakdown) == 0 {
+		return nil, "", false
+	}
+
+	pick := -1
+	for i, raw := range wordBreakdown {
+		item, ok := raw.(map[string]any)
+		if !ok {
+			continue
+		}
+		w := strings.Trim(quizgen.NormalizeTextValue(item["word"]), quoteMarks)
+		if w == keyWord {
+			pick = i // 引用符だけの違い。これが最優先。
+			break
+		}
+		if pick < 0 && w != "" &&
+			(strings.HasPrefix(w, keyWord) || strings.HasSuffix(w, keyWord)) {
+			pick = i
+		}
+	}
+	if pick < 0 {
+		return nil, "", false
+	}
+
+	chosen, _ := wordBreakdown[pick].(map[string]any)
+	word = strings.Trim(quizgen.NormalizeTextValue(chosen["word"]), quoteMarks)
+
+	rescued = make(map[string]any, len(payload))
+	for k, v := range payload {
+		rescued[k] = v
+	}
+	breakdown := make([]any, len(wordBreakdown))
+	copy(breakdown, wordBreakdown)
+	item := make(map[string]any, len(chosen))
+	for k, v := range chosen {
+		item[k] = v
+	}
+	item["word"] = word
+	breakdown[pick] = item
+	rescued["word_breakdown"] = breakdown
+	rescued["key_word"] = word
+	rescued["key_word_meaning"] = quizgen.NormalizeTextValue(chosen["meaning"])
+	rescued["key_word_pronunciation"] = quizgen.NormalizeTextValue(chosen["pronunciation"])
+	return rescued, word, true
+}

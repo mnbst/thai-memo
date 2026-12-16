@@ -12,9 +12,11 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app.dart';
 import 'core/config/app_config.dart';
+import 'core/loading_tip_deck.dart';
 import 'firebase_options_dev.dart';
 import 'firebase_options_prod.dart';
 import 'firebase_options_tester.dart';
+import 'services/analytics_service.dart';
 
 /// App Check デバッグトークン。dev/tester の Firebase に登録済みの値を
 /// `--dart-define-from-file=dart_defines.json`（git 管理外）で渡す。
@@ -55,6 +57,8 @@ void main() async {
     if (e.code != 'duplicate-app') rethrow;
   }
 
+  await AnalyticsService.instance.configureCollection();
+
   // クラッシュと未処理の例外を Crashlytics に送る。debug は手元で見えるので送らない。
   await FirebaseCrashlytics.instance
       .setCrashlyticsCollectionEnabled(!kDebugMode);
@@ -90,6 +94,8 @@ void main() async {
   unawaited(_reportAppCheckTokenFailure());
 
   // Run app with Riverpod
+  await LoadingTipDeck.instance.load();
+
   runApp(const ProviderScope(child: ThaiMemoApp()));
 }
 

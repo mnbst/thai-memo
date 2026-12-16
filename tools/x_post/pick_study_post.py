@@ -13,6 +13,12 @@ test/screenshots/guide_screenshot.dart に任せ、ここでは <out>/guide_shot
 SCREEN と FROM を書くだけ。機能紹介（feature）の文には、image_file に書いた
 固定の画像（ストア用スクショ）を <out>/image_1.png に置く。
 
+語の使い方（nuance）は、辞書の訳のまま使うと誤用になる語を✕○・クイズで見せる文。
+クイズの答えは reply に持ち、<out>/reply.txt に書く。post_to_x.py が自分への
+リプライにアプリのリンクと一緒に付ける（答えを開かせて滞在と返信を増やす）。
+YouTube には short（ショート動画の台本）のある文だけを出し、<out>/short.json に書く
+（build_nuance_short.py が動画にする）。
+
 機能紹介は1つの機能に書き出しの型ちがいの文（variants）を2〜3本持つ。まず機能を
 上の一巡の決まりで均等に選び、次にその機能の型を均等に選ぶ。選んだ機能と型は
 <out>/selection.json に書き、post_to_x.py が履歴に残す（型ごとに表示回数を比べるため）。
@@ -41,7 +47,12 @@ from platforms import LANGS, PLATFORMS, posted_object
 POSTS_FILE = Path(__file__).with_name("study_posts.json")
 
 # 履歴に残すテーマ名。例文のテーマと混ざらないようにする。
-KIND_THEMES = {"tip": "Tips", "guide": "ガイド", "feature": "機能紹介"}
+KIND_THEMES = {
+    "tip": "Tips",
+    "guide": "ガイド",
+    "feature": "機能紹介",
+    "nuance": "語の使い方",
+}
 GUIDE_SCREENS = ("script", "pron", "word_order", "tone")
 # 機能紹介の書き出しの型。problem は「〇〇問題」、question は読み手への問いかけ、
 # scene は使う場面（時間・場所・操作）から入る。
@@ -49,6 +60,8 @@ FEATURE_HOOKS = ("problem", "question", "scene")
 
 # X の文字数の上限（重み付き）。日本語・タイ文字・絵文字は2、ASCII などは1。
 TWEET_LIMIT = 280
+# X は URL を長さによらず23字と数える。リプライにはアプリへのリンクが付く。
+URL_LENGTH = 23
 _LIGHT = re.compile(
     "[\u0000-ჿ -‍‐-‟′-‷]"
 )
@@ -97,6 +110,21 @@ def load_posts(kind: str | None = None) -> list[dict]:
                 errors.append(f"{pid}: 書き出しの型が不正か重複: {hooks}")
         elif "variants" in post:
             errors.append(f"{pid}: variants は機能紹介だけ")
+        short = post.get("short")
+        if short is not None:
+            keys = ("title", "hook", "hook_voice", "wrong", "wrong_voice",
+                    "right", "points", "points_voice")
+            if post.get("kind") != "nuance" or any(not short.get(k) for k in keys):
+                errors.append(f"{pid}: short は語の使い方だけで、{'/'.join(keys)} が要る")
+            elif len(short["hook"]) != 2 or len(short["points"]) != 2:
+                errors.append(f"{pid}: short の hook と points は2つずつ")
+        reply = post.get("reply")
+        if reply is not None:
+            if post.get("kind") != "nuance" or not reply.strip():
+                errors.append(f"{pid}: reply は語の使い方だけ（空は不可）")
+            # リプライは答えの下に改行とリンクが付く。
+            elif weighted_length(reply.rstrip()) + 1 + URL_LENGTH > TWEET_LIMIT:
+                errors.append(f"{pid}: reply が長すぎる（リンク込み）")
         image = post.get("image")
         if post.get("kind") == "guide" and not image:
             errors.append(f"{pid}: ガイドなのに画像の指定が無い")
@@ -131,9 +159,12 @@ def rounds_done(posted: list[str], pid: str) -> int:
     return max(rounds) + 1 if rounds else 0
 
 
-def refresh_metrics(history: list[dict], theme: str) -> dict[str, dict]:
-    """同じ種類（Tips・ガイド・機能紹介）の X の投稿で、表示回数が未取得か
-    まだ確定していないものの数字を取り直す。post_to_x.py が履歴に重ねる。"""
+def refresh_metrics(
+    history: list[dict], themes: tuple[str, ...], platform: str = "x"
+) -> dict[str, dict]:
+    """同じ種類（Tips・ガイド・機能紹介）の投稿で、表示回数が未取得か
+    まだ確定していないものの数字を取り直す。post_to_x.py が履歴に重ねる。
+    YouTube は再生回数を取る（Tips とガイドは日替わりなので両方まとめて取る）。"""
     # pick_sentence は読み込み時にこのファイルを読むので、ここで読む。
     from datetime import datetime, timezone
 
@@ -145,9 +176,13 @@ def refresh_metrics(history: list[dict], theme: str) -> dict[str, dict]:
         post_id(h)
         for h in history
         if post_id(h)
-        and h.get("theme") == theme
+        and h.get("theme") in themes
         and ("impressions" not in h or not settled(h, now))
     ][-FETCH_LIMIT:]
+    if platform == "youtube":
+        from post_to_youtube import fetch_youtube_metrics
+
+        return fetch_youtube_metrics(stale)
     return fetch_metrics(stale)
 
 
@@ -178,6 +213,9 @@ def main() -> int:
         parser.error("--project と --kind が要る")
 
     posts = load_posts(args.kind)
+    # YouTube の語の使い方は、ショートの台本がある文だけ。
+    if args.platform == "youtube" and args.kind == "nuance":
+        posts = [p for p in posts if p.get("short")]
     # TikTok の英語は、英語の文がある投稿から選ぶ。記録も英語（x_post/en/tiktok/）。
     lang = args.lang
     if lang == "en":
@@ -225,10 +263,21 @@ def main() -> int:
         f"study:{picked['id']}:{fewest}", encoding="utf-8"
     )
     (out / "theme.txt").write_text(KIND_THEMES[args.kind], encoding="utf-8")
-    if args.platform == "x":
-        fetched = refresh_metrics(state.get("history", []), KIND_THEMES[args.kind])
+    # X と YouTube は、過去の投稿の数字を取り直して履歴に重ねる（post_to_x.record_post）。
+    # YouTube の Tips・ガイドは 2026-12-13 まで取っておらず、再生回数が空だった。
+    if args.platform in ("x", "youtube"):
+        themes = (KIND_THEMES[args.kind],)
+        if args.platform == "youtube" and args.kind != "nuance":
+            themes = (KIND_THEMES["tip"], KIND_THEMES["guide"])
+        fetched = refresh_metrics(state.get("history", []), themes, args.platform)
         (out / "metrics.json").write_text(json.dumps(fetched), encoding="utf-8")
     # 英語版（画像・説明文）。英語の文がある Tips・ガイドだけ。
+    if picked.get("short") and args.platform == "youtube":
+        (out / "short.json").write_text(
+            json.dumps(picked["short"], ensure_ascii=False), encoding="utf-8"
+        )
+    if picked.get("reply"):
+        (out / "reply.txt").write_text(picked["reply"].rstrip(), encoding="utf-8")
     if picked.get("text_en"):
         (out / "text_en.txt").write_text(picked["text_en"].rstrip(), encoding="utf-8")
     image_file = picked.get("image_file")

@@ -56,10 +56,13 @@ lib/core/constants/generation_constants.dart
 日次生成上限（free/premium別クォータ値）。
 
 lib/core/constants/loading_tips.dart
-読み込み中に出す Tips 105件。ja・en は X の Tips（study_posts.json の kind=tip）と同じ文言を見出し・タイ語・要点の段落に分けたもので、文言は arb の loadTip_*（ko は別）。
+読み込み中に出す Tips 126件。語彙スコアで増える3段階（level）付き。ja・en は X の Tips（study_posts.json の kind=tip）と同じ文言を見出し・タイ語・要点の段落に分けたもので、文言は arb の loadTip_*（ko は別）。
 
 lib/core/constants/word_order_rules.dart
 語順ガイドの項目データ（WordOrderRule・WordOrderExample）。
+
+lib/core/loading_tip_deck.dart
+次に出す読み込み中の Tips を語彙スコアの段階と未読から選ぶ。見た Tips は端末に残す。
 
 lib/core/constants/tips_quiz.dart
 コツ問題（ガイド出典の4択）のデータと出題の選び方。まとめクイズが5問に満たないとき端末で1問だけ足し、出した問題は一巡するまで重ねない。一覧は docs/tips_quiz_questions.md。
@@ -258,11 +261,17 @@ test/screenshots/premium_copy_screenshot.dart
 test/screenshots/pronunciation_cap_mock_app.dart
 free が発音採点を1日10回使い切ったときの発音練習シートの案（残り回数表示／上限カード）を出すモック（flutter run -t）。
 
+test/screenshots/server_recognition_mock_app.dart
+iOS でタイ語の端末内認識データが無い人向けに、Apple のサーバーで判定する方式の最初の画面案（実装済み。本番は server_recognition_consent_sheet 等）を出すモック（flutter run -t）。
+
 test/screenshots/streak_burst_screenshot.dart
 連続日数が伸びたときの炎の演出を、日数（3/7/14/30/100）ごとに PNG に書き出す（見た目確認用）。
 
 test/screenshots/streak_burst_mock_app.dart
 連続日数の炎の演出を、日数ボタンで何度でも出してシミュレーターで確かめるモック（flutter run -t）。
+test/screenshots/loading_tips_levels_app.dart
+読み込み中の Tips を段階（語彙スコア）ごとのタブで一覧するモック（flutter run -t）。
+
 test/screenshots/loading_tips_mock_app.dart
 読み込み中の Tips（LoadingCard）と読み込み後の右矢印を、言語・待つもの・読み込み時間を変えて確かめるモック（flutter run -t）。
 
@@ -500,6 +509,15 @@ lib/core/pronunciation/segment_coach.dart
 
 lib/services/speech_capture_service.dart
 ネイティブのマイク収録との橋渡し。マイクは1箇所だけが握り、PCMと端末内音声認識へ分岐する（Android は API 33 以降）。
+
+lib/services/server_recognition_consent.dart
+iOS で端末内のタイ語認識データが無いとき、Apple のサーバーで認識してよいかの同意を端末に保存する。
+
+lib/presentation/providers/server_recognition_provider.dart
+サーバー認識の同意（null=未同意/true/false）を画面に渡すプロバイダ。設定スイッチの出し分けにも使う。
+
+lib/presentation/widgets/server_recognition_consent_sheet.dart
+発音練習で「Apple のサーバーで判定する」を押したときの同意シート。
 
 lib/services/pitch_recorder_service.dart
 収録からF0抽出まで。YINは重いので抽出は必ず別isolate（compute）で回す。
@@ -1147,6 +1165,9 @@ functions/go/internal/themeshots/written_pick.go
 functions/go/internal/wordnuance/wordnuance.go
 誤用しやすい語の働きと判定の問いの表。生成プロンプト（BuildKeyWordNuance）と判定（quality.wordUsages）は全語、場面採点（FitScorer）は SceneFit の語だけが引く。
 
+functions/go/internal/wordorder/wordorder.go
+置き場所を間違えやすい語の語順の指示の表。生成プロンプト（BuildKeyWordOrder）だけが引き、判定・場面採点には渡さない。
+
 functions/go/internal/themeshots/table.go
 場面合致の表（語ごとの場面 z・ショット z を事前計算した scene_match_table.json）の作成・読み込み。版が合わなければその場の計算に戻す。
 
@@ -1575,10 +1596,10 @@ tools/x_post/pick_sentence.py
 枠ごとにテーマを表示回数から決め、テーマと語数で絞った候補から8件を抽選し、品質がよく目を引く1件を Gemini に選ばせる。1行目の書き出しは Gemini が1行に収まる長さで考える。投稿済みと履歴は x_post/posted.json で管理。
 
 tools/x_post/pick_study_post.py
-Tips・ガイド・機能紹介の枠で study_posts.json から投稿文を1件抽選する（一巡するまで重複なし）。機能紹介は機能を選んでから書き出しの型を均等に選ぶ。ガイドは貼る欄を guide_shot.env に書く。
+Tips・ガイド・機能紹介・語の使い方の枠で study_posts.json から投稿文を1件抽選する（一巡するまで重複なし）。語の使い方のクイズの答えは reply.txt に書く。機能紹介は機能を選んでから書き出しの型を均等に選ぶ。ガイドは貼る欄を guide_shot.env に書く。
 
 tools/x_post/study_posts.json
-Tips・ガイド・機能紹介の X 投稿文（確認済みの完成文。機能紹介は書き出しの型ちがいを variants に持つ）。
+Tips・ガイド・機能紹介・語の使い方の X 投稿文（確認済みの完成文。機能紹介は書き出しの型ちがいを variants に、語の使い方のクイズは答えを reply に持つ）。
 
 tools/x_post/feature_captions.json
 機能紹介（20時枠）に貼る画像の並びと見出し。ストア用スクショの合成（store_screenshots.dart の CAPTIONS / OUT）に渡して feature_images/ を作る。
@@ -1591,6 +1612,18 @@ Google Cloud TTS（Chirp3-HD）で例文の読み上げ音声を作る。声は�
 
 tools/x_post/build_video.py
 例文の縦動画の連番フレームに frames.json の音声（と --bgm の BGM）を重ね、mp4 にする（1080x1920）。
+
+tools/x_post/build_nuance_short.py
+語の使い方（study_posts.json の short）から YouTube ショートを作る（問いかけ→✕→○ネイティブ音声→使い分け→アプリの5場面、TTS は Chirp3-HD）。
+
+tools/x_post/build_scene_short.py / scene_short.html
+「こんな時なんて言う？」の縦動画（YouTube の19時と TikTok の例文）。pick_sentence.py --style scene の例文（学習単語が頻度100位以内）から、問いかけ→タイ語・読み・訳→単語ごとの意味を Chrome でコマ撮りする。
+
+tools/x_post/slot_claim.py
+同じ日の同じ枠を1回しか出さないための印（YouTube と TikTok 用の Drive）。
+
+tools/x_post/kana.py
+アプリのローマ字読みを規則でカナにする（上の動画用）。
 
 tools/x_post/build_card_video.py
 Tips・ガイドのカード画像を、本文の長さに合わせた尺の静止画の縦動画にする（YouTube Shorts 用、--bgm で BGM）。
