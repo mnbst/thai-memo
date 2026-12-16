@@ -262,7 +262,7 @@ void main() {
     expect(analytics.quizOfferEvents, isEmpty);
   });
 
-  testWidgets('最初の例文に学習の手順を出し、「解く」でそのままクイズを始める',
+  testWidgets('最初の例文に学習の手順を出し、クイズのボタンは重ねない',
       (tester) async {
     final analytics = FakeAnalyticsService();
     ThaiSentence? tappedSentence;
@@ -275,8 +275,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('学習の手順'), findsOneWidget);
-    expect(find.text('0 / 3'), findsOneWidget);
+    expect(find.text('例文カードをタップ'), findsOneWidget);
+    expect(find.text('例文の下のボタンから、1問だけ'), findsOneWidget);
+    expect(find.byIcon(Icons.check_rounded), findsNothing);
+    expect(find.text('解く'), findsNothing);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('first_sentence_id'), 'sentence-quiz-offer');
     expect(
@@ -291,7 +293,7 @@ void main() {
     expect(tappedSentence, isNull);
   });
 
-  testWidgets('済んだ手順はチェックが付き、③で「解く」からクイズを始める',
+  testWidgets('済んだ手順はチェックが付き、例文の下の導線からクイズを始める',
       (tester) async {
     SharedPreferences.setMockInitialValues({
       'first_sentence_id': 'sentence-quiz-offer',
@@ -308,8 +310,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('2 / 3'), findsOneWidget);
-    await tester.tap(find.text('解く'));
+    // 旧版が残した手順名（listenSentence）は数えない。
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    final offer = find.byKey(const ValueKey('quiz_offer_inline_v1'));
+    await tester.ensureVisible(offer);
+    await tester.tap(offer);
     await tester.pumpAndSettle();
     expect(tappedSentence?.id, 'sentence-quiz-offer');
     expect(
@@ -318,7 +323,7 @@ void main() {
       isTrue,
     );
     // 最初の例文を見ている間は、済んでもカードを出したまま。
-    expect(find.text('3 / 3'), findsOneWidget);
+    expect(find.byIcon(Icons.check_rounded), findsNWidgets(2));
   });
 
   testWidgets('クイズを解いたことがある人には学習の手順を出さない', (tester) async {
@@ -332,7 +337,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('学習の手順'), findsNothing);
+    expect(find.text('例文カードをタップ'), findsNothing);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('first_sentence_id'), '');
   });
@@ -349,6 +354,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('学習の手順'), findsNothing);
+    expect(find.text('例文カードをタップ'), findsNothing);
   });
 }

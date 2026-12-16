@@ -190,14 +190,22 @@ class SentenceController extends StateNotifier<SentenceState> {
     final trialActive = _trialActive;
 
     try {
+      final requestFirstSet = count > 1 && await _hasNoLocalSentence();
       final sentences = await _executeGenerateSentence(
-        generationParams:
-            _effectiveGenerationParams(generationParams, trialActive),
+        generationParams: {
+          ..._effectiveGenerationParams(generationParams, trialActive),
+          if (requestFirstSet) 'first_set': 'true',
+        },
         count: count,
       );
       // 表示するのは1本目。残りはセットとして状態に載せ、消化カーソル
       // （dailySetProvider）が拾う。
-      _show(sentences.first, generated: true, generatedSet: sentences);
+      _show(
+        sentences.first,
+        generated: true,
+        generatedSet: sentences,
+        firstSet: sentences.first.isFirstSet,
+      );
       _logGenerateSentence(
         count: sentences.length,
         source: source,
@@ -217,6 +225,19 @@ class SentenceController extends StateNotifier<SentenceState> {
       } else {
         state = const SentenceStateEmpty();
       }
+    }
+  }
+
+  /// 端末に例文がまだ1つも無いか。
+  ///
+  /// このときだけ、初めて使う人の最初の1セット（例文1つ）をサーバーに頼む。
+  /// 再インストールなどでも空になるので、本当に初めてかはサーバーが決め、
+  /// 違えば普段の本数が返る。
+  Future<bool> _hasNoLocalSentence() async {
+    try {
+      return await _executeGetMostRecentSentence() == null;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -265,9 +286,13 @@ class SentenceController extends StateNotifier<SentenceState> {
   }
 
   /// Firestoreフラグに基づき、未生成なら1件自動生成、済みなら最新を表示
+  ///
+  /// [resumeFirstSet] は、最初の1セットを作ったのに応答が届かず、例文だけが
+  /// 同期で端末に入ったとき。その1本を最初のセットとして始める。
   Future<void> loadOrGenerateToday({
     required bool dailySentenceGenerated,
     Map<String, String?> generationParams = const {},
+    bool resumeFirstSet = false,
   }) async {
     state = const SentenceStateLoading();
 
@@ -276,7 +301,16 @@ class SentenceController extends StateNotifier<SentenceState> {
         // 今日生成済み → 最新を表示
         final recent = await _executeGetMostRecentSentence();
         if (recent != null) {
-          _show(recent);
+          if (resumeFirstSet) {
+            _show(
+              recent,
+              generated: true,
+              generatedSet: [recent],
+              firstSet: true,
+            );
+          } else {
+            _show(recent);
+          }
           return;
         }
         // ローカルDBが空（再インストール等） → フラグを無視して生成を試みる
@@ -307,11 +341,13 @@ class SentenceController extends StateNotifier<SentenceState> {
     ThaiSentence sentence, {
     bool generated = false,
     List<ThaiSentence> generatedSet = const [],
+    bool firstSet = false,
   }) {
     state = SentenceStateSuccess(
       sentence,
       generated: generated,
       generatedSet: generatedSet,
+      firstSet: firstSet,
     );
     _viewMarker.markViewed(sentence.id);
   }
@@ -419,10 +455,14 @@ class SentenceStateSuccess extends SentenceState {
   /// 今回まとめて生成した全部（1本目が [sentence]）。生成以外の経路では空。
   final List<ThaiSentence> generatedSet;
 
+  /// [generatedSet] が、初めて使う人の最初の1セット（例文1つ）か。
+  final bool firstSet;
+
   const SentenceStateSuccess(
     this.sentence, {
     this.generated = false,
     this.generatedSet = const [],
+    this.firstSet = false,
   });
 }
 

@@ -881,6 +881,26 @@ void main() {
     expect(state.isLast, isFalse);
   });
 
+  test('最初の1セットは1本でもまとめクイズへ進め、再起動しても同じ扱い', () async {
+    final byId = {'s1': _sentence('s1')};
+    final controller =
+        containerWith(byId).read(dailySetProvider.notifier);
+    await controller.acceptGeneratedSet(_set(['s1']), firstSet: true);
+    expect(controller.currentState.isFirstSet, isTrue);
+    expect(controller.currentState.isLast, isTrue);
+
+    final restored = containerWith(byId);
+    await restored.read(dailySetProvider.notifier).restore();
+    expect(restored.read(dailySetProvider).isLast, isTrue);
+
+    // 次のセットからは普段どおり。
+    final notifier = restored.read(dailySetProvider.notifier);
+    expect(await notifier.advance(), isNull);
+    await notifier.acceptGeneratedSet(_set(['g1', 'g2']));
+    expect(restored.read(dailySetProvider).isFirstSet, isFalse);
+    expect(restored.read(dailySetProvider).isLast, isFalse);
+  });
+
   test('1.4.8以前の分割キーからも続きを復元する', () async {
     // 統合キーが無い＝アップデート直後。旧キーを読み切ったら捨てる。
     SharedPreferences.setMockInitialValues({

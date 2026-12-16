@@ -31,6 +31,10 @@ import 'package:thai_memo/presentation/providers/subscription_provider.dart';
 import 'package:thai_memo/presentation/providers/tts_provider.dart';
 import 'package:thai_memo/presentation/providers/vocab_stats_provider.dart';
 import 'package:thai_memo/presentation/screens/learning_screen.dart';
+import 'package:thai_memo/presentation/screens/quiz_screen.dart';
+import 'package:thai_memo/presentation/screens/today_screen.dart';
+import 'package:thai_memo/presentation/widgets/first_set_cycle_bar.dart';
+import 'package:thai_memo/presentation/widgets/learning_app_bar.dart';
 import 'package:thai_memo/services/analytics_service.dart';
 import 'package:thai_memo/services/daily_set_progress_store.dart';
 import 'package:thai_memo/services/firebase_auth_service.dart';
@@ -394,6 +398,74 @@ void main() {
     expect(record.summaryQuiz?['phase'], 'answering',
         reason: '回答途中の進行が保存されていない');
     expect(record.set.activeSentenceId, 'e', reason: 'カーソルが動いている');
+  });
+
+  testWidgets('セットの進み具合を確認クイズ中も出す', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final container = await _pumpLearningScreen(
+      tester,
+      backend: _FakeBackendApiService(),
+    );
+    await container.read(dailySetProvider.notifier).start(
+      [
+        for (final id in ['a', 'b', 'c']) _sentence(id)
+      ],
+      setId: 'set-a',
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.widgetWithText(LearningAppBar, '例文'), findsOneWidget);
+
+    // 回答中のクイズがあれば、確認クイズの段はそれをそのまま表示する。
+    await container
+        .read(quizControllerProvider.notifier)
+        .generateAndStartQuiz();
+    tester.widget<TodayScreen>(find.byType(TodayScreen)).onStartQuiz!(
+        _sentence('a'), null);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(QuizScreen), findsOneWidget);
+    expect(find.widgetWithText(LearningAppBar, '確認クイズ'), findsOneWidget);
+    expect(find.text('あと2本でまとめクイズ'), findsOneWidget);
+    expect(find.text('1 / 3'), findsOneWidget);
+  });
+
+  testWidgets('最初の1セットは流れの帯を出し、確認クイズからまとめクイズへ進む',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final container = await _pumpLearningScreen(
+      tester,
+      backend: _FakeBackendApiService(),
+    );
+    expect(find.byType(FirstSetCycleBar), findsNothing);
+    await container
+        .read(dailySetProvider.notifier)
+        .acceptGeneratedSet([_sentence('a')], firstSet: true);
+    await container
+        .read(quizControllerProvider.notifier)
+        .generateAndStartQuiz();
+    tester.widget<TodayScreen>(find.byType(TodayScreen)).onStartQuiz!(
+        _sentence('a'), null);
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byType(FirstSetCycleBar), findsOneWidget);
+    expect(
+      tester.widget<QuizScreen>(find.byType(QuizScreen)).nextButtonLabel,
+      'まとめクイズへ',
+    );
+  });
+
+  testWidgets('まとめクイズ中はセットの進み具合を出さない', (tester) async {
+    _seedInProgressSummaryQuizRecord(setId: 'set-a');
+    final container = await _pumpLearningScreen(
+      tester,
+      backend: _FakeBackendApiService(),
+    );
+    await container.read(dailySetProvider.notifier).restore();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(container.read(dailySetProvider).total, 5);
+    expect(find.byType(QuizScreen), findsOneWidget);
+    expect(find.byType(DailySetProgress), findsNothing);
   });
 
   testWidgets('カーソル復元が終わるまで段を決めない', (tester) async {

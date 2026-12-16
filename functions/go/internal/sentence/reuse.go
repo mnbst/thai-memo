@@ -315,3 +315,17 @@ func reusableFields(data map[string]any) map[string]any {
 	}
 	return out
 }
+
+// FromDoc は保存済みの例文 doc を、生成直後と同じ形のレスポンスに戻す。
+func FromDoc(id string, data map[string]any) (*Sentence, error) {
+	s, err := FromMap(reusableFields(data))
+	if err != nil {
+		return nil, err
+	}
+	s.ID = id
+	s.GenerationTier, _ = data["generation_tier"].(string)
+	if keyWord, _ := data["key_word"].(string); keyWord != "" {
+		s.TargetWords = []string{keyWord}
+	}
+	return s, nil
+}

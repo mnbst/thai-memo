@@ -215,7 +215,9 @@ func generateQuiz(ctx context.Context, req *callable.Request) (any, error) {
 	}
 
 	sources := buildQuizSources(selected, sel.limit)
-	if !advanced {
+	// 最初の1セットは、使い方で案内したとおりの穴埋めだけを出す。
+	firstSet := sentence.InFirstSet(userData)
+	if !advanced && !firstSet {
 		words := make([]string, 0, len(sources))
 		for _, source := range sources {
 			words = append(words, source.Seed.KeyWord)
@@ -225,7 +227,7 @@ func generateQuiz(ctx context.Context, req *callable.Request) (any, error) {
 		log.Printf("beginner_quiz_formats_applied uid=%s applied=%d of=%d",
 			uid, applied, len(sources))
 	}
-	if supportsQuizFormat(in.SupportedQuizFormats, quizgen.FormatWordOrder) {
+	if !firstSet && supportsQuizFormat(in.SupportedQuizFormats, quizgen.FormatWordOrder) {
 		rnd := rand.New(rand.NewSource(time.Now().UnixNano()))
 		applied := applyWordOrder(sources, wordOrderLimit(userData, len(sources)), l, !advanced, rnd)
 		log.Printf("word_order_applied uid=%s applied=%d of=%d", uid, applied, len(sources))

@@ -46,6 +46,9 @@ class L10nKo extends L10n {
   String get learnOpenDetail => '상세';
 
   @override
+  String get learnSentenceTitle => '예문';
+
+  @override
   String get learnQuizTitle => '확인 퀴즈';
 
   @override
@@ -174,7 +177,7 @@ class L10nKo extends L10n {
   }
 
   @override
-  String get quizPrompt => '밑줄에 들어갈 단어를 선택해 주세요';
+  String get quizPrompt => '밑줄에 들어갈 태국어를 선택해 주세요';
 
   @override
   String get quizMeaningPrompt => '이 단어의 뜻을 선택해 주세요';
@@ -823,10 +826,10 @@ class L10nKo extends L10n {
   String get topicPickerTitle => '주제 선택';
 
   @override
-  String get nextTopicPrefix => '다음 주제: ';
+  String get nextTopicPrefix => '다음 주제';
 
   @override
-  String get topicPrefix => '주제: ';
+  String get nextTopicChoose => '선택';
 
   @override
   String get topicName_blDrama => '태국 BL 드라마';
@@ -1069,11 +1072,11 @@ class L10nKo extends L10n {
 
   @override
   String paywallLeadScoreUp(int diff) {
-    return '$diff단어 상승!\n프리미엄은 제한 없음';
+    return '어휘 점수 $diff단어 상승!';
   }
 
   @override
-  String get paywallLeadFirstSet => '오늘은 1세트 더 무료.\n프리미엄은 제한 없음';
+  String get paywallLeadFirstSet => '오늘은 1세트 더 무료';
 
   @override
   String get paywallTrialBadge => '첫 이용 한정';
@@ -1220,10 +1223,10 @@ class L10nKo extends L10n {
   String get interviewTimeLong => '30분 이상';
 
   @override
-  String get interviewStruggleQuestion => '태국어를 배우며 어려웠던 점이 있나요?';
+  String get interviewStruggleQuestion => '태국어에서 걱정되는 점이 있나요?';
 
   @override
-  String get interviewStruggleNone => '이제 막 시작했어요';
+  String get interviewStruggleNone => '아직 잘 모르겠어요';
 
   @override
   String get interviewStruggleScript => '문자를 읽기 어려워요';
@@ -1274,20 +1277,7 @@ class L10nKo extends L10n {
       '**퀴즈**로 단어별 학습 정도를 확인해요. 확실히 익히지 못한 단어는 나중에 다시 출제돼요.';
 
   @override
-  String get philosophy3Travel =>
-      '**Premium**에서는 예문 주제를 직접 선택할 수 있어요. ‘태국 여행’을 선택하면 관광, 이동, 쇼핑 등 현지에서 쓸 만한 예문이 도착해요.';
-
-  @override
-  String get philosophy3Work =>
-      '**Premium**에서는 예문 주제를 직접 선택할 수 있어요. ‘직장’을 선택하면 직장에서 쓸 만한 예문이 도착해요.';
-
-  @override
-  String get philosophy3Live =>
-      '**Premium**에서는 예문 주제를 직접 선택할 수 있어요. ‘태국 생활’을 선택하면 쇼핑, 교통, 가족 등 생활 속 예문이 도착해요.';
-
-  @override
-  String get philosophy3Culture =>
-      '**Premium**에서는 예문 주제를 직접 선택할 수 있어요. ‘태국 BL 드라마’나 ‘덕질’을 선택하면 작품이나 팬 활동에서 쓰는 표현이 도착해요.';
+  String get philosophyFirstSet => '첫 세트는 **예문 하나**뿐이에요. 읽고 퀴즈에 답하면 한 세트가 끝나요.';
 
   @override
   String get philosophy3TimeShort => '**몇 분이면** 예문 하나를 읽고 확인 퀴즈까지 풀 수 있어요.';
@@ -1369,10 +1359,7 @@ class L10nKo extends L10n {
   String get quizOfferToQuiz => '확인 퀴즈로';
 
   @override
-  String get quizOfferOneQuestion => '외웠는지 확인';
-
-  @override
-  String get quizOfferBody => '단어를 외웠는지 퀴즈로 확인해요.';
+  String get quizOfferOneQuestion => '확인 퀴즈 풀기';
 
   @override
   String get quizOfferTryOne => '확인';
@@ -3371,11 +3358,10 @@ class L10nKo extends L10n {
 
   @override
   String get vocabTestIntroBody =>
-      '태국어 단어의 뜻을 4지선다로 답해 현재 어휘량을 측정해요. 모르는 단어가 연이어 나오면 종료돼요. 빠르면 6문제로 끝나며, 어휘량이 많을수록 더 오래 걸려요. 중간에 끝내도 그때까지의 결과로 측정해요.';
+      '단어의 뜻을 4지선다로 골라 현재 어휘량을 측정해요. 빠르면 6문제로 끝나고, 중간에 그만둘 수도 있어요.';
 
   @override
-  String get vocabTestIntroNote =>
-      '결과는 예문과 퀴즈 난이도에 반영돼요. 설정 화면에서 한 달에 한 번 다시 응시할 수 있어요.';
+  String get vocabTestIntroNote => '결과는 예문과 퀴즈 난이도에 반영돼요.';
 
   @override
   String get vocabTestStart => '시작';
@@ -3489,7 +3475,22 @@ class L10nKo extends L10n {
   String get settingsRankingSubtitle => '어휘 점수로 다른 학습자와 비교';
 
   @override
-  String get quickGuideTitle => '이렇게 배워요';
+  String get quickGuideTitle => '이 앱의 학습 사이클';
+
+  @override
+  String get quickGuideLead => '예문과 퀴즈를 반복하며 쓸 수 있는 단어를 늘려 가요.';
+
+  @override
+  String get quickGuideCycleRead => '예문 읽기';
+
+  @override
+  String get quickGuideCycleReadHint => '음성과 번역 포함';
+
+  @override
+  String get quickGuideCycleCheckHint => '**단어의 한국어 뜻 고르기**. 딱 한 문제';
+
+  @override
+  String get quickGuideCycleSummaryHint => '**빈칸에 들어갈 태국어 고르기**. 점수 갱신';
 
   @override
   String get quickGuideStepRead => '내 수준에 맞는 예문 읽기';
@@ -3516,9 +3517,6 @@ class L10nKo extends L10n {
 
   @override
   String get quickGuideOptSummaryEvery => '몇 문장마다 나와요';
-
-  @override
-  String get quickGuideMore => '사용법 가이드 자세히 보기';
 
   @override
   String get guideTitle => '사용법 가이드';
@@ -3725,7 +3723,7 @@ class L10nKo extends L10n {
   String get guideHowQuizTitle => '확인 퀴즈 풀기';
 
   @override
-  String get guideHowQuizStep1 => '예문 아래의 ‘외웠는지 확인’에서 확인 퀴즈로 이동해요.';
+  String get guideHowQuizStep1 => '예문 아래의 ‘확인 퀴즈 풀기’에서 시작해요.';
 
   @override
   String get guideHowQuizStep2 => '바로 앞 예문에 있는 금색 단어의 뜻을 4지선다로 선택해요.';
@@ -4447,9 +4445,6 @@ class L10nKo extends L10n {
   }
 
   @override
-  String get streakChipStart => '오늘부터';
-
-  @override
   String streakTitle(int count) {
     return '예문 $count일 연속';
   }
@@ -4547,28 +4542,16 @@ class L10nKo extends L10n {
   String get streakWeekdayLetters => '월화수목금토일';
 
   @override
-  String get firstStepsTitle => '학습 순서';
+  String get firstStepsOpenDetail => '예문 카드 누르기';
 
   @override
-  String get firstStepsListenSentence => '예문 음성 듣기';
-
-  @override
-  String get firstStepsListenSentenceHint => '예문 아래의 ‘모범 발음 듣기’를 눌러요';
-
-  @override
-  String get firstStepsOpenDetail => '예문 카드를 눌러 ‘상세’ 보기';
-
-  @override
-  String get firstStepsOpenDetailHint => '발음 연습과 단어별 성조를 볼 수 있어요';
+  String get firstStepsOpenDetailHint => '단어별 뜻과 발음 연습';
 
   @override
   String get firstStepsQuiz => '확인 퀴즈 풀기';
 
   @override
-  String get firstStepsQuizHint => '한 문제로 익혔는지 확인해요';
-
-  @override
-  String get firstStepsQuizStart => '풀기';
+  String get firstStepsQuizHint => '예문 아래 버튼에서 딱 한 문제';
 
   @override
   String get detailGuideTitle => '이 화면에서 할 수 있어요';

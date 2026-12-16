@@ -78,8 +78,7 @@ class _MockAppState extends State<_MockApp> {
 
   Set<FirstSetStep> get _done => switch (_phase) {
         0 => const {},
-        1 => const {FirstSetStep.listenSentence},
-        _ => const {FirstSetStep.listenSentence, FirstSetStep.openDetail},
+        _ => const {FirstSetStep.openDetail},
       };
 
   ThaiSentence get _shown => _phase == 3 ? _second : _sentence;

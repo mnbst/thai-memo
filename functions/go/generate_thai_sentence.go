@@ -198,6 +198,63 @@ func requestedSetSize(params, userData map[string]any) int {
 	return min(count, sentence.SetSizeFor(userData))
 }
 
+// firstSetParam は「端末に例文が1つも無い」ときだけアプリが付ける目印。
+const firstSetParam = "first_set"
+
+// isFirstSet は初めて使う人の最初の1セットか。
+//
+// 目印だけでは決めない。再インストールや別端末でも端末は空になるので、
+// サーバー側でもまだ一度も生成していないことを確かめる。
+func isFirstSet(params, userData map[string]any) bool {
+	// 生成パラメータはアプリ側で文字列の map なので "true" で届く。
+	flag, _ := params[firstSetParam].(string)
+	return flag == "true" && sentence.NeverGenerated(userData)
+}
+
+// needsFirstSetResend は、最初の1セットを保存したのにアプリが持っていないか。
+// まとめクイズまで進んだ人には届いているので、終えたセットを出し直さない。
+func needsFirstSetResend(params, userData map[string]any) bool {
+	flag, _ := params[firstSetParam].(string)
+	return flag == "true" && sentence.InFirstSet(userData) &&
+		intValue(userData["quiz_generated_count"]) == 0
+}
+
+// committedFirstSet は、保存まで済んだのにアプリへ届かなかった最初の1セットを返す。
+//
+// 応答の途中で通信が切れると、アプリの端末は空のままなので、もう一度目印を付けて
+// 頼んでくる。新しく作ると最初の1セットを飛ばして無料枠も減るため、同じ例文を返す。
+// 当てはまらない・読めないときは nil（いつもどおり作る）。
+func committedFirstSet(
+	ctx context.Context, userRef *firestore.DocumentRef, params, userData map[string]any,
+) []*sentence.Sentence {
+	if !needsFirstSetResend(params, userData) {
+		return nil
+	}
+	docs, err := userRef.Collection("sentences").Documents(ctx).GetAll()
+	if err != nil {
+		log.Printf("committed_first_set_unavailable uid=%s error=%v", userRef.ID, err)
+		return nil
+	}
+	for _, doc := range docs {
+		data := doc.Data()
+		// 配信の例文と、消した例文は除く。
+		if daily, _ := data["daily"].(bool); daily {
+			continue
+		}
+		if deleted, _ := data["deleted"].(bool); deleted {
+			continue
+		}
+		s, err := sentence.FromDoc(doc.Ref.ID, data)
+		if err != nil {
+			log.Printf("committed_first_set_unreadable uid=%s error=%v", userRef.ID, err)
+			return nil
+		}
+		s.FirstSet = true
+		return []*sentence.Sentence{s}
+	}
+	return nil
+}
+
 func runGenerateThaiSentence(
 	ctx context.Context, auth *callable.Auth, params map[string]any, l lang.Lang,
 	logData map[string]any, start time.Time,
@@ -257,8 +314,16 @@ func runGenerateThaiSentence(
 	// premium（トライアル含む）は回数を消費しない。例文は静的コーパスから出す
 	// ようになり 1 本あたりの限界コストがほぼ 0 なので、残数を見る意味が無い。
 	// free だけが remaining_sentences（残りセット数）で絞られる。
+	if resent := committedFirstSet(ctx, userRef, params, userData); resent != nil {
+		logData["source"] = "first_set_resent"
+		logData["success"] = true
+		return resent, nil
+	}
+
+	// 初めて使う人の最初の1セット（1本）は、free の枠に数えない。
+	firstSet := isFirstSet(params, userData)
 	remaining := intValue(userData["remaining_sentences"])
-	if !usePremiumSpec && remaining <= 0 {
+	if !usePremiumSpec && !firstSet && remaining <= 0 {
 		logData["error"] = "QUOTA_EXCEEDED"
 		logData["remainingSentences"] = remaining
 		log.Printf("Quota exceeded: %s", logJSON(logData))
@@ -299,6 +364,9 @@ func runGenerateThaiSentence(
 
 	// free の枠はセット数で数えるので、本数は残りに関係なく1セットぶん作る。
 	count := requestedSetSize(params, userData)
+	if firstSet {
+		count = sentence.FirstSetSize
+	}
 
 	// free はテーマ指定を受けないので、ヒアリングの用途に合うテーマの在庫を先に出す。
 	var preferredTopics map[string]bool
@@ -334,6 +402,7 @@ func runGenerateThaiSentence(
 	}
 
 	logData["requestedCount"] = count
+	logData["firstSet"] = firstSet
 	logData["generatedCount"] = len(produced)
 	logData["uvmWords"] = len(produced[0].TargetWords)
 	logData["chosenTopic"] = produced[0].ChosenTopic
@@ -356,7 +425,7 @@ func runGenerateThaiSentence(
 	}()
 
 	if err := commitSentences(ctx, db, userRef, produced, usePremiumSpec, l,
-		sentence.SupportsViewTracking(userData)); err != nil {
+		sentence.SupportsViewTracking(userData), firstSet); err != nil {
 		log.Printf("Failed to save sentence to Firestore: %v", err)
 		wg.Wait()
 		return nil, err
@@ -402,7 +471,7 @@ func registerSentenceExposure(
 func commitSentences(
 	ctx context.Context, db *firestore.Client, userRef *firestore.DocumentRef,
 	produced []*sentence.Produced, usePremiumSpec bool, l lang.Lang,
-	trackViewed bool,
+	trackViewed, firstSet bool,
 ) error {
 	refs := make([]*firestore.DocumentRef, len(produced))
 	docs := make([]map[string]any, len(produced))
@@ -423,13 +492,18 @@ func commitSentences(
 		}
 	}
 
+	committedAsFirstSet := false
 	if err := db.RunTransaction(ctx, func(ctx context.Context, tx *firestore.Transaction) error {
 		snap, err := tx.Get(userRef)
 		userData := map[string]any{}
 		if err == nil && snap.Exists() {
 			userData = snap.Data()
 		}
-		if !usePremiumSpec && intValue(userData["remaining_sentences"]) < 1 {
+		// 最新の doc で確かめ直す。同時に2回頼まれても、枠に数えないのは1回だけ。
+		firstSet := firstSet && sentence.NeverGenerated(userData)
+		committedAsFirstSet = firstSet
+		consumeQuota := !usePremiumSpec && !firstSet
+		if consumeQuota && intValue(userData["remaining_sentences"]) < 1 {
 			return errQuotaExceeded
 		}
 		for i, ref := range refs {
@@ -437,7 +511,11 @@ func commitSentences(
 				return err
 			}
 		}
-		updates := sentenceCommitUpdate(userData, len(refs), !usePremiumSpec)
+		updates := sentenceCommitUpdate(userData, len(refs), consumeQuota)
+		if firstSet {
+			updates = append(updates, firestore.Update{
+				Path: sentence.FirstSetSizeField, Value: sentence.FirstSetSize})
+		}
 		if n := llmProducedCount(produced); usePremiumSpec && n > 0 {
 			updates = append(updates, firestore.Update{
 				Path: premiumLLMSentencesTodayField, Value: firestore.Increment(n)})
@@ -451,6 +529,7 @@ func commitSentences(
 	// 主キーにし、読んだ例文へ既読（viewed）を書き戻す宛先にする。
 	for i, p := range produced {
 		p.Sentence.ID = refs[i].ID
+		p.Sentence.FirstSet = committedAsFirstSet
 	}
 	queueSavedSentences(ctx, db, refs, docs)
 
@@ -510,7 +589,7 @@ func llmProducedCount(produced []*sentence.Produced) int {
 // sentenceCommitUpdate は例文コミット時の users ドキュメント更新内容
 // （sentence_handlers.py:_build_sentence_commit_update:277）。
 //
-// consumeQuota が false（premium・トライアル）のときは remaining_sentences を
+// consumeQuota が false（premium・トライアル・最初の1セット）のときは remaining_sentences を
 // 触らない。free は本数によらず1セットで1減らす（remaining_sentences はセット数）。
 // 生成本数の記録（sentence_generated_count）は tier によらず残す。
 func sentenceCommitUpdate(

@@ -167,6 +167,9 @@ func TestQuizSizeFor(t *testing.T) {
 		{"入門者でも本数の上限は超えない", map[string]any{"interview": interview, "estimated_vocab": int64(0), "app_version": newApp, LastSetSizeField: int64(5)}, 2},
 		{"本数が5に戻ったら連動しない", map[string]any{"interview": interview, "estimated_vocab": int64(50), "app_version": newApp, LastSetSizeField: int64(2)}, 5},
 		{"入門者以外は連動しない", map[string]any{"app_version": newApp, LastSetSizeField: int64(2)}, 5},
+		{"最初の1セットは1問", map[string]any{"app_version": newApp, FirstSetSizeField: int64(1), "sentence_generated_count": int64(1), LastSetSizeField: int64(1)}, 1},
+		{"最初のセット中に配信が届いても1問", map[string]any{"app_version": newApp, FirstSetSizeField: int64(1), "sentence_generated_count": int64(1), LastSetSizeField: int64(5)}, 1},
+		{"2セット目からは従来どおり", map[string]any{"interview": interview, "estimated_vocab": int64(2), "app_version": newApp, FirstSetSizeField: int64(1), "sentence_generated_count": int64(3), LastSetSizeField: int64(2)}, 2},
 		{"旧版は従来どおり", map[string]any{"interview": interview, "estimated_vocab": int64(34), "app_version": oldApp, LastSetSizeField: int64(2)}, 4},
 	} {
 		if got := QuizSizeFor(c.user); got != c.want {

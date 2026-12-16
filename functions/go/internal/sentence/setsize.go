@@ -76,11 +76,45 @@ func UsesUnseenOnly(userData map[string]any) bool {
 // LastSetSizeField は直近のセットの本数（users/{uid}）。
 const LastSetSizeField = "last_set_size"
 
+// FirstSetSize は初めて使う人の、最初の1セットの本数。
+//
+// 例文1つ → 確認クイズ → まとめクイズで流れを一度つかんでもらう（2026-12）。
+// 1本でもまとめクイズへ進めるアプリだけが目印（first_set）を送ってくる。
+// 旧アプリは送らないので、従来の本数のまま。
+const FirstSetSize = 1
+
+// FirstSetSizeField は最初の1セットを FirstSetSize 本で出した印（users/{uid}）。
+const FirstSetSizeField = "first_set_size"
+
+// NeverGenerated はまだ一度も例文を受け取っていないユーザーか。
+// 学習のリセットでは sentence_generated_count が 0 に戻るが、first_generated_at は
+// 残るので、リセットした人は当てはまらない。
+func NeverGenerated(userData map[string]any) bool {
+	if _, ok := userData["first_generated_at"]; ok {
+		return false
+	}
+	return numberToInt(userData["sentence_generated_count"]) == 0 &&
+		numberToInt(userData[LastSetSizeField]) == 0
+}
+
+// InFirstSet は最初の1セットを FirstSetSize 本で受け取り、次のセットをまだ
+// 作っていないユーザーか。配信は sentence_generated_count を動かさないので、
+// 翌日に配信が届いていても、読みかけの最初のセットとして扱える。
+func InFirstSet(userData map[string]any) bool {
+	return numberToInt(userData[FirstSetSizeField]) == FirstSetSize &&
+		numberToInt(userData["sentence_generated_count"]) == FirstSetSize
+}
+
 // QuizSizeFor はまとめクイズの問題数。
+//
+// 最初の1セットは読んだ1本だけを問う。
 //
 // 通常はセット本数（SetSizeFor）。入門者は本数が SetSize に戻るまで、未出語が
 // 尽きて縮んだ実際の本数に合わせる。戻ったあとは例文が2本でも SetSize 問出す。
 func QuizSizeFor(userData map[string]any) int {
+	if InFirstSet(userData) {
+		return FirstSetSize
+	}
 	size := SetSizeFor(userData)
 	if size >= SetSize || !UsesUnseenOnly(userData) {
 		return size
