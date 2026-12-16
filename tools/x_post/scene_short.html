@@ -1,0 +1,118 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:JA;src:url(fonts/NotoSansJP-Bold.otf)}
+@font-face{font-family:TH;src:url(../../google_fonts/NotoSansThai-Bold.ttf)}
+@font-face{font-family:LA;src:url(../../google_fonts/NotoSans-SemiBold.ttf)}
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;font-family:JA;text-align:center}
+/* 下の約400pxと右端はショートのボタンと題名に隠れるので、文字は上から中ほどに置く */
+.s{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:120px 90px 420px}
+#e{background:#012ce0;color:#fff}
+#q{background:#012ce0;color:#fff}
+#a,#w{background:#fff6dc;color:#10205c}
+#a,#w{padding-top:260px}
+.fit{white-space:nowrap;display:inline-block}
+#emoji{font-size:230px;line-height:1.2;margin-bottom:50px;font-family:"Apple Color Emoji","Noto Color Emoji"}
+#hook{font-size:92px;line-height:1.35}
+#ask{margin-top:70px;background:#ffd83d;color:#10205c;border-radius:44px;padding:34px 64px 42px;font-size:124px;line-height:1.25}
+#thai{font-family:TH,JA;font-size:170px;line-height:1.5;color:#012ce0}
+#thai span{display:inline-block;white-space:nowrap}
+/* wbr は nowrap でも改行するので、1行に収めるときは消す */
+#thai.one{white-space:nowrap}
+#thai.one wbr{display:none}
+#kana{font-size:56px;margin-top:34px}
+#roman{font-family:LA;font-size:48px;margin-top:14px;color:#5a678f}
+#ja{margin-top:80px;background:#012ce0;color:#fff;border-radius:44px;padding:38px 60px 46px;font-size:78px;line-height:1.35}
+#note{font-family:JA,TH;font-size:42px;margin-top:40px;color:#5a678f}
+#app{position:absolute;z-index:1;color:#10205c;top:130px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:20px;font-size:42px}
+#app img{width:72px;border-radius:16px}
+#rows{width:900px;display:flex;flex-direction:column;gap:20px}
+.row{display:flex;align-items:center;background:#fff;border:6px solid #fff;border-radius:36px;padding:6px 36px 16px;text-align:left}
+.row.key{border-color:#ffd83d}
+.row>div{flex:1.35}
+.row>div:first-child{flex:1}
+.row .n{font-size:36px;color:#5a678f}
+.row .t{font-family:TH;font-size:84px;line-height:1.4;color:#012ce0;white-space:nowrap}
+.row .r{font-family:LA,JA;font-size:36px;white-space:nowrap;color:#5a678f}
+.row .m{font-size:52px;line-height:1.35}
+.row .k{display:inline-block;background:#ffd83d;border-radius:14px;padding:2px 16px 6px;font-size:32px;margin-bottom:8px}
+#full{margin-top:40px;background:#012ce0;color:#fff;border-radius:44px;padding:20px 56px 40px}
+#full .t{font-family:TH;font-size:96px;line-height:1.5;white-space:nowrap}
+#full .j{font-size:50px}
+#icon{width:330px;border-radius:74px;border:8px solid #fff}
+#e1{font-size:84px;line-height:1.35;margin-top:60px}
+#search{display:flex;align-items:center;gap:26px;background:#fff;color:#10205c;border-radius:80px;padding:34px 56px 42px;margin-top:70px;font-size:80px;white-space:nowrap}
+#search svg{width:74px;height:74px;margin-top:8px}
+#e2{font-size:50px;margin-top:36px;color:#c8d4ff}
+#flash{position:absolute;inset:0;background:#fff}
+</style>
+<div class="s" id="q"><div id="emoji"></div><div id="hook"></div><div id="ask"></div></div>
+<div id="app"><img src="../../assets/appicon.png">まいにちタイ語</div>
+<div class="s" id="a"><div id="thai"></div><div id="kana"></div><div id="roman"></div><div id="ja"></div><div id="note"></div></div>
+<div class="s" id="w"><div id="rows"></div><div id="full"></div></div>
+<div class="s" id="e"><img id="icon" src="../../assets/appicon.png"><div id="e1">タイ語を毎日ひとこと</div>
+<div id="search"><svg viewBox="0 0 24 24" fill="none" stroke="#012ce0" stroke-width="3" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5 22 22"/></svg>まいにちタイ語</div>
+<div id="e2">App Store・Google Play で検索</div></div>
+<div id="flash"></div>
+<script>
+const $=id=>document.getElementById(id),clamp=x=>Math.max(0,Math.min(1,x));
+// 少し行き過ぎて戻る出方
+const pop=x=>{x=clamp(x);return 1+2.2*(x-1)**3+1.2*(x-1)**2};
+let T;
+async function setup(d,t){
+  T=t;
+  const lines=(id,a)=>a.forEach(s=>{const e=document.createElement('div');e.textContent=s;$(id).append(e)});
+  $('emoji').textContent=d.emoji; lines('hook',d.hook); lines('ask',d.ask); lines('ja',[d.ja]);
+  // 語の途中で改行しない
+  d.words.map(w=>w.word).forEach(w=>{const e=document.createElement('span');e.textContent=w;$('thai').append(e,document.createElement('wbr'))});
+  for(const k of ['kana','roman','note']) $(k).textContent=d[k]||'';
+  // 少し縮めれば1行に入るタイ語は1行にする
+  const th=$('thai');th.className='one';let z=170;
+  await Promise.all([...document.fonts].map(f=>f.load()));
+  while(th.offsetWidth>900&&z>120)th.style.fontSize=(z-=2)+'px';
+  if(th.offsetWidth>900){th.className='';th.style.fontSize='140px'}
+  const add=(p,c,s)=>{const e=document.createElement('div');e.className=c;e.textContent=s;p.append(e);return e};
+  d.words.forEach((w,i)=>{
+    const row=add($('rows'),'row'+(w.key?' key':''),'');row.id='row'+i;
+    const l=add(row,'',''),m=add(row,'','');
+    add(l,'t',w.word);add(l,'r',[w.kana,w.roman].filter(Boolean).join('　'));if(w.key)add(m,'k','きょうの単語');
+    // 「です・ます（男性用丁寧語）」は補足を小さく2行目に
+    const [,main,sub]=w.meaning.match(/^(.+?)(?:（(.+)）)?$/);
+    add(m,'m',main);if(sub)add(m,'n',sub);
+  });
+  add($('full'),'t',d.thai_text);add($('full'),'j',d.ja);
+  await Promise.all([...document.fonts].map(f=>f.load()));
+  for(const e of document.querySelectorAll('#full .t,#full .j')){let s=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>788&&s>30)e.style.fontSize=(s-=2)+'px'}
+  for(const id of ['hook','ask','kana','roman','ja','note']){
+    const e=$(id);e.style.whiteSpace='nowrap';let s=parseFloat(getComputedStyle(e).fontSize);
+    while(e.offsetWidth>900&&s>30)e.style.fontSize=(s-=2)+'px';
+  }
+  // 語が多いか意味が長いときは、単語の一覧を縮めてボタンに隠れない高さに収める
+  const high=()=>$('rows').offsetHeight+$('full').offsetHeight+40;
+  for(let z=1;z>.6&&high()*z>1240;){z-=.02;$('rows').style.zoom=$('full').style.zoom=z;$('rows').style.width=900/z+'px';
+    if($('rows').getBoundingClientRect().height+$('full').getBoundingClientRect().height+40<=1240)break}
+  await Promise.all([...document.images].map(i=>i.decode()));
+}
+function show(id,t,at,dur=.28){const x=(t-at)/dur,e=$(id);e.style.opacity=clamp(x*2.5);e.style.transform=`scale(${.7+.3*pop(x)})`}
+function seek(t){
+  const now=t<T.cut?'q':t<T.words[0].at?'a':t<T.end?'w':'e';
+  for(const id of ['q','a','w','e'])$(id).style.display=id===now?'flex':'none';
+  $('app').style.display=now==='q'||now==='e'?'none':'flex';
+  const cut=now==='a'?T.cut:now==='w'?T.words[0].at:T.end;
+  $('flash').style.opacity=now==='q'?0:clamp(1-(t-cut)/.18);
+  if(now==='q'){
+    // 1コマ目から書き出しを見せる（サムネイルになる）
+    $('hook').style.transform=`scale(${1+.02*t})`;
+    $('emoji').style.transform=`rotate(${5*Math.sin(t*5)}deg)`;
+    show('ask',t,T.ask);
+    if(t>T.ask+.4)$('ask').style.transform=`scale(${1+.025*Math.sin((t-T.ask-.4)*8)})`;
+  }else if(now==='a'){
+    show('thai',t,T.cut);show('kana',t,T.cut+.12);show('roman',t,T.cut+.2);
+    show('ja',t,T.ja);show('note',t,T.ja+.35);
+  }else if(now==='e'){
+    show('icon',t,T.end);show('e1',t,T.end+.15);show('search',t,T.end+.9);show('e2',t,T.end+1.1);
+  }else{
+    T.words.forEach((w,i)=>show('row'+i,t,w.at));show('full',t,T.again);
+  }
+}
+</script>
