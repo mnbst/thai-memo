@@ -233,3 +233,40 @@ func TestMaiYamokCompound(t *testing.T) {
 		}
 	}
 }
+
+// TestLoanClusterIsNotSplit は二重子音を割っていた外来語と、音節を切り違えていた語を見る
+// （2026-12-16 プール確認）。
+func TestLoanClusterIsNotSplit(t *testing.T) {
+	cases := []struct{ in, want string }{
+		// ๊ の付いた二重子音はつなぐ
+		{"กรุ๊ป", "krúp"},
+		{"กรุ๊ปทัวร์", "krúp-thuua"},
+		{"ปริ๊นซ์", "prín"},
+		// ๊ の無い語は割ったまま
+		{"กรินทร์", "kà-rin"},
+		{"ปริมาณ", "pà-rí-maan"},
+		{"ตลาด", "tà-làat"},
+		{"พลัง", "phá-lang"},
+		// 例外表
+		{"อาหารคลีน", "aa-hǎan-khliin"},
+		{"คลีนิก", "khlii-ník"},
+		{"แบรนด์", "brɛɛn"},
+		{"ดราม่า", "draa-mâa"},
+		{"แปรปรวน", "prɛɛ-pruuan"},
+		{"ทริค", "thrík"},
+		{"ทริป", "thríp"},
+		{"ไกด์", "kái"},
+		{"โฮสเทล", "hôot-theen"},
+		{"เรอะ", "rə́"},
+		{"ซีรีส์", "sii-rîi"},
+		{"ซีรีส์วาย", "sii-rîi-waai"},
+		{"คณินทร์", "khá-nin"},
+		{"SNS", "S-N-S"},
+	}
+	for _, c := range cases {
+		got, err := ThaiToPronunciation(c.in)
+		if err != nil || got != c.want {
+			t.Errorf("%s: got %q (%v), want %q", c.in, got, err, c.want)
+		}
+	}
+}
