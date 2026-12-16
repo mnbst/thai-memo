@@ -58,6 +58,11 @@ class ThaiSentence {
   @JsonKey(includeFromJson: false, includeToJson: false)
   final bool isFavorite;
 
+  /// サーバーが「初めて使う人の最初の1セット」として返した例文か。
+  /// 生成の応答でだけ立ち、保存はしない。
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final bool isFirstSet;
+
   bool get wasGeneratedWithPremiumSpec => generationTier == 'premium';
 
   ThaiSentence({
@@ -71,6 +76,7 @@ class ThaiSentence {
     this.generationTier,
     this.targetWords,
     this.isFavorite = false,
+    this.isFirstSet = false,
   }) : pronunciation = sanitizePronunciation(pronunciation);
 
   /// JSONからThaiSentenceを生成
@@ -150,6 +156,7 @@ class ThaiSentence {
       generationTier: generationTier ?? this.generationTier,
       targetWords: targetWords ?? this.targetWords,
       isFavorite: isFavorite ?? this.isFavorite,
+      isFirstSet: isFirstSet,
     );
   }
 

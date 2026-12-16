@@ -13,9 +13,9 @@ import '../providers/analytics_provider.dart';
 /// 案内（DetailGuideCard）の共通の状態。
 ///
 /// 1本目で止まる人が多い（prod 10月: 止まった人の6割）。読み物や暗幕の案内は
-/// 読まれても次の操作につながらなかったので、例文の上に手順を3つだけ並べ、
-/// 今やる1つを光らせる。暗幕は出さず、例文を読む邪魔をしない。
-enum FirstSetStep { listenSentence, openDetail, quiz }
+/// 読まれても次の操作につながらなかったので、例文の上に手順を2つだけ並べる。
+/// 確認クイズは例文の下の導線から始めるので、ここにボタンは置かない。
+enum FirstSetStep { openDetail, quiz }
 
 /// 最初の例文の ID を端末に1つだけ決めて持つ。
 ///
@@ -123,12 +123,9 @@ void markFirstStep(WidgetRef ref, String? sentenceId, FirstSetStep step) {
 }
 
 class FirstSetSteps extends ConsumerStatefulWidget {
-  const FirstSetSteps({super.key, required this.sentenceId, this.onStartQuiz});
+  const FirstSetSteps({super.key, required this.sentenceId});
 
   final String? sentenceId;
-
-  /// 3つ目の「解く」。押すとそのまま確認クイズを始める。
-  final VoidCallback? onStartQuiz;
 
   @override
   ConsumerState<FirstSetSteps> createState() => _FirstSetStepsState();
@@ -149,78 +146,35 @@ class _FirstSetStepsState extends ConsumerState<FirstSetSteps> {
           .logCoachMark(id: 'first_steps', action: 'shown'));
     }
     final done = ref.watch(firstStepsDoneProvider);
-    FirstSetStep? current;
-    for (final step in FirstSetStep.values) {
-      if (!done.contains(step)) {
-        current = step;
-        break;
-      }
-    }
-
     final l10n = L10n.of(context);
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
 
-    String label(FirstSetStep step) => switch (step) {
-          FirstSetStep.listenSentence => l10n.firstStepsListenSentence,
-          FirstSetStep.openDetail => l10n.firstStepsOpenDetail,
-          FirstSetStep.quiz => l10n.firstStepsQuiz,
-        };
-    String hint(FirstSetStep step) => switch (step) {
-          FirstSetStep.listenSentence => l10n.firstStepsListenSentenceHint,
-          FirstSetStep.openDetail => l10n.firstStepsOpenDetailHint,
-          FirstSetStep.quiz => l10n.firstStepsQuizHint,
+    (String, String) text(FirstSetStep step) => switch (step) {
+          FirstSetStep.openDetail => (
+              l10n.firstStepsOpenDetail,
+              l10n.firstStepsOpenDetailHint
+            ),
+          FirstSetStep.quiz => (l10n.firstStepsQuiz, l10n.firstStepsQuizHint),
         };
 
     return Card(
       margin: const EdgeInsets.only(bottom: 14),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppConfig.cardBorderRadius),
-        side: BorderSide(color: cs.outlineVariant),
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Text(
-                  l10n.firstStepsTitle,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: cs.onSurfaceVariant,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  '${done.length} / ${FirstSetStep.values.length}',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: cs.onSurface,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            for (final (i, step) in FirstSetStep.values.indexed)
+            for (final (i, step) in FirstSetStep.values.indexed) ...[
+              if (i > 0) const SizedBox(height: 6),
               _StepRow(
                 number: i + 1,
-                label: label(step),
-                hint: step == current ? hint(step) : null,
+                label: text(step).$1,
+                hint: text(step).$2,
                 done: done.contains(step),
-                active: step == current,
-                action: step == FirstSetStep.quiz && step == current
-                    ? FilledButton(
-                        onPressed: widget.onStartQuiz,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.jade,
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        child: Text(l10n.firstStepsQuizStart),
-                      )
-                    : null,
               ),
+            ],
           ],
         ),
       ),
@@ -232,86 +186,53 @@ class _StepRow extends StatelessWidget {
   const _StepRow({
     required this.number,
     required this.label,
+    required this.hint,
     required this.done,
-    required this.active,
-    this.hint,
-    this.action,
   });
 
   final int number;
   final String label;
-  final String? hint;
+  final String hint;
   final bool done;
-  final bool active;
-  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final color = done
-        ? cs.onSurfaceVariant
-        : active
-            ? AppColors.jade
-            : cs.onSurfaceVariant.withValues(alpha: 0.6);
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
-            width: 24,
-            height: 24,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: done
-                  ? AppColors.jade
-                  : active
-                      ? AppColors.jade.withValues(alpha: 0.12)
-                      : Colors.transparent,
-              border: Border.all(
-                color: done || active ? AppColors.jade : cs.outlineVariant,
-                width: active ? 2 : 1,
-              ),
-            ),
-            child: done
-                ? const Icon(Icons.check_rounded, size: 16, color: Colors.white)
-                : Text(
-                    '$number',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: color,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: active ? cs.onSurface : color,
-                    fontWeight: active ? FontWeight.w700 : FontWeight.w400,
-                    decoration: done ? TextDecoration.lineThrough : null,
-                    decorationColor: cs.onSurfaceVariant,
+    return Row(
+      children: [
+        CircleAvatar(
+          radius: 12,
+          backgroundColor:
+              done ? AppColors.jade : AppColors.jade.withValues(alpha: 0.12),
+          child: done
+              ? const Icon(Icons.check_rounded, size: 16, color: Colors.white)
+              : Text(
+                  '$number',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: AppColors.jade,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                if (hint != null)
-                  Text(
-                    hint!,
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: cs.onSurfaceVariant),
-                  ),
-              ],
-            ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              Text(
+                hint,
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ],
           ),
-          if (action != null) ...[const SizedBox(width: 8), action!],
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

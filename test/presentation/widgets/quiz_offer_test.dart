@@ -39,13 +39,13 @@ void main() {
     expect(find.byKey(const ValueKey('quiz_offer_control_v1')), findsOneWidget);
     expect(find.byKey(const ValueKey('quiz_offer_inline_v1')), findsNothing);
     expect(find.text('確認クイズへ'), findsOneWidget);
-    expect(find.text('覚えたか確認'), findsNothing);
+    expect(find.text('確認クイズを解く'), findsNothing);
 
     await tester.tap(find.text('確認クイズへ'));
     expect(taps, 1);
   });
 
-  testWidgets('inline群は低負荷を伝える1問導線を表示する', (tester) async {
+  testWidgets('inline群は見出しだけの1問導線を表示する', (tester) async {
     var taps = 0;
     await pumpOffer(
       tester,
@@ -55,12 +55,11 @@ void main() {
 
     expect(find.byKey(const ValueKey('quiz_offer_inline_v1')), findsOneWidget);
     expect(find.byKey(const ValueKey('quiz_offer_control_v1')), findsNothing);
-    expect(find.text('覚えたか確認'), findsOneWidget);
-    expect(find.text('単語を覚えたかクイズで確認。'), findsOneWidget);
+    expect(find.text('確認クイズを解く'), findsOneWidget);
     expect(find.text('確認クイズへ'), findsNothing);
 
     // 枠の中にボタンは置かず、カード全体が1つのタップ領域。
-    await tester.tap(find.text('覚えたか確認'));
+    await tester.tap(find.text('確認クイズを解く'));
     expect(taps, 1);
   });
 }

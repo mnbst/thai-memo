@@ -266,9 +266,8 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
               (false, _) => _IntroView(
                   key: const ValueKey('intro'),
                   onStart: () => setState(() => _started = true),
-                  onHaveAccount: widget.onExistingAccount == null
-                      ? null
-                      : _signInExisting,
+                  onHaveAccount:
+                      widget.onExistingAccount == null ? null : _signInExisting,
                 ),
               (_, true) => _PhilosophyView(
                   key: const ValueKey('philosophy'),
@@ -521,13 +520,6 @@ class _PhilosophyViewState extends State<_PhilosophyView>
         _ => l.philosophy2None,
       };
 
-  String _goalLine(L10n l) => switch (widget.answers['goal']) {
-        'work' => l.philosophy3Work,
-        'live' => l.philosophy3Live,
-        'culture' => l.philosophy3Culture,
-        _ => l.philosophy3Travel,
-      };
-
   String _timeLine(L10n l) => switch (widget.answers['time']) {
         'medium' => l.philosophy3TimeMedium,
         'long' => l.philosophy3TimeLong,
@@ -543,7 +535,7 @@ class _PhilosophyViewState extends State<_PhilosophyView>
     final bullets = <({IconData icon, String body})>[
       (icon: Icons.looks_one_outlined, body: _levelLine(l10n)),
       (icon: Icons.key_outlined, body: l10n.philosophyKeyWord),
-      (icon: Icons.palette_outlined, body: _goalLine(l10n)),
+      (icon: Icons.flag_outlined, body: l10n.philosophyFirstSet),
       (icon: Icons.auto_fix_high_outlined, body: _struggleLine(l10n)),
       (icon: Icons.schedule, body: _timeLine(l10n)),
     ];

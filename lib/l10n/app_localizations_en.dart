@@ -46,6 +46,9 @@ class L10nEn extends L10n {
   String get learnOpenDetail => 'Details';
 
   @override
+  String get learnSentenceTitle => 'Sentence';
+
+  @override
   String get learnQuizTitle => 'Check quiz';
 
   @override
@@ -181,7 +184,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get quizPrompt => 'Choose the missing word';
+  String get quizPrompt => 'Choose the missing Thai word';
 
   @override
   String get quizMeaningPrompt => 'Choose this word\'s meaning';
@@ -862,10 +865,10 @@ class L10nEn extends L10n {
   String get topicPickerTitle => 'Select topic';
 
   @override
-  String get nextTopicPrefix => 'Next topic: ';
+  String get nextTopicPrefix => 'Next topic';
 
   @override
-  String get topicPrefix => 'Topic: ';
+  String get nextTopicChoose => 'Choose';
 
   @override
   String get topicName_blDrama => 'Thai BL dramas';
@@ -1126,12 +1129,11 @@ class L10nEn extends L10n {
 
   @override
   String paywallLeadScoreUp(int diff) {
-    return '+$diff words!\nNo limits with Premium.';
+    return 'Vocabulary score: +$diff words!';
   }
 
   @override
-  String get paywallLeadFirstSet =>
-      'One more set is free today.\nNo limits with Premium.';
+  String get paywallLeadFirstSet => 'One more set is free today';
 
   @override
   String get paywallTrialBadge => 'First-time offer';
@@ -1282,10 +1284,10 @@ class L10nEn extends L10n {
   String get interviewTimeLong => '30 minutes or more';
 
   @override
-  String get interviewStruggleQuestion => 'What\'s hard about Thai?';
+  String get interviewStruggleQuestion => 'What feels hard about Thai?';
 
   @override
-  String get interviewStruggleNone => 'I just started';
+  String get interviewStruggleNone => 'Not sure yet';
 
   @override
   String get interviewStruggleScript => 'I can\'t read the letters';
@@ -1336,20 +1338,8 @@ class L10nEn extends L10n {
       '**Quizzes** track each word; words you haven\'t mastered return later.';
 
   @override
-  String get philosophy3Travel =>
-      '**With Premium**, choose “Traveling in Thailand” for sentences you can use on your trip — sightseeing, getting around, shopping and more.';
-
-  @override
-  String get philosophy3Work =>
-      '**With Premium**, choose “Work” for workplace sentences.';
-
-  @override
-  String get philosophy3Live =>
-      '**With Premium**, choose “Living in Thailand” for sentences you can use in daily life — shopping, transport, family and more.';
-
-  @override
-  String get philosophy3Culture =>
-      '**With Premium**, choose “Thai BL dramas” or “Fan life” to learn expressions from shows and fan activities.';
+  String get philosophyFirstSet =>
+      'Your first set is **just one sentence**. Read it, answer the quizzes, and the set is done.';
 
   @override
   String get philosophy3TimeShort =>
@@ -1437,10 +1427,7 @@ class L10nEn extends L10n {
   String get quizOfferToQuiz => 'Start quiz';
 
   @override
-  String get quizOfferOneQuestion => 'Quick check';
-
-  @override
-  String get quizOfferBody => 'Quiz yourself on the target word.';
+  String get quizOfferOneQuestion => 'Take the check quiz';
 
   @override
   String get quizOfferTryOne => 'Check';
@@ -3752,11 +3739,11 @@ class L10nEn extends L10n {
 
   @override
   String get vocabTestIntroBody =>
-      'Choose each Thai word\'s meaning from four options. The test ends after several misses in a row, starting at six questions and continuing if you know more. You can stop anytime and get a result from what you\'ve answered.';
+      'Choose the meaning of each Thai word to measure your vocabulary. It can take as few as 6 questions, and you can stop anytime.';
 
   @override
   String get vocabTestIntroNote =>
-      'Your result sets sentence and quiz difficulty. Retake it in Settings up to once a month.';
+      'Your result sets the difficulty of the example sentences and quizzes.';
 
   @override
   String get vocabTestStart => 'Start';
@@ -3872,7 +3859,25 @@ class L10nEn extends L10n {
   String get settingsRankingSubtitle => 'Compare vocabulary scores';
 
   @override
-  String get quickGuideTitle => 'How you\'ll learn';
+  String get quickGuideTitle => 'How learning works in this app';
+
+  @override
+  String get quickGuideLead =>
+      'Repeat sentences and quizzes to build up words you can use.';
+
+  @override
+  String get quickGuideCycleRead => 'Read a sentence';
+
+  @override
+  String get quickGuideCycleReadHint => 'With audio and a translation';
+
+  @override
+  String get quickGuideCycleCheckHint =>
+      '**Pick the word\'s English meaning**. Just one question';
+
+  @override
+  String get quickGuideCycleSummaryHint =>
+      '**Pick the missing Thai word**. Updates your score';
 
   @override
   String get quickGuideStepRead => 'Read sentences at your level';
@@ -3899,9 +3904,6 @@ class L10nEn extends L10n {
 
   @override
   String get quickGuideOptSummaryEvery => 'Pops up every few sentences';
-
-  @override
-  String get quickGuideMore => 'See the full App guide';
 
   @override
   String get guideTitle => 'App guide';
@@ -4116,7 +4118,7 @@ class L10nEn extends L10n {
 
   @override
   String get guideHowQuizStep1 =>
-      'Tap “Quick check” below the sentence to start.';
+      'Tap “Take the check quiz” below the sentence to start.';
 
   @override
   String get guideHowQuizStep2 => 'Choose the gold word\'s meaning.';
@@ -4859,9 +4861,6 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get streakChipStart => '0';
-
-  @override
   String streakTitle(int count) {
     return '$count-day sentence streak';
   }
@@ -4971,29 +4970,18 @@ class L10nEn extends L10n {
   String get streakWeekdayLetters => 'MTWTFSS';
 
   @override
-  String get firstStepsTitle => 'Study steps';
-
-  @override
-  String get firstStepsListenSentence => 'Listen to the sentence';
-
-  @override
-  String get firstStepsListenSentenceHint => 'Tap “Listen” below the sentence';
-
-  @override
-  String get firstStepsOpenDetail => 'Tap the sentence card for details';
+  String get firstStepsOpenDetail => 'Tap the sentence card';
 
   @override
   String get firstStepsOpenDetailHint =>
-      'Practice pronunciation and check word tones';
+      'Word meanings and pronunciation practice';
 
   @override
   String get firstStepsQuiz => 'Take the check quiz';
 
   @override
-  String get firstStepsQuizHint => 'Just one question to see if it stuck';
-
-  @override
-  String get firstStepsQuizStart => 'Start';
+  String get firstStepsQuizHint =>
+      'Just one question, from the button below the sentence';
 
   @override
   String get detailGuideTitle => 'What you can do here';

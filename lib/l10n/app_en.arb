@@ -17,6 +17,7 @@
   "navSettings": "Settings",
   "learnOpenDetail": "Details",
 
+  "learnSentenceTitle": "Sentence",
   "learnQuizTitle": "Check quiz",
   "learnSummaryQuizTitle": "Summary quiz",
   "learnNextSentence": "Next sentence",
@@ -94,7 +95,7 @@
       }
     }
   },
-  "quizPrompt": "Choose the missing word",
+  "quizPrompt": "Choose the missing Thai word",
   "quizMeaningPrompt": "Choose this word's meaning",
   "quizSpellingPrompt": "Choose the matching spelling",
   "quizWordOrderPrompt": "Put the words in order",
@@ -458,11 +459,8 @@
   "trialStartedStart": "Got it",
 
   "topicPickerTitle": "Select topic",
-  "nextTopicPrefix": "Next topic: ",
-  "topicPrefix": "Topic: ",
-  "@topicPrefix": {
-    "description": "Heading of the read-only topic banner on the sentence screen"
-  },
+  "nextTopicPrefix": "Next topic",
+  "nextTopicChoose": "Choose",
   "topicName_blDrama": "Thai BL dramas",
   "topicSub_blDrama": "confessions, misunderstandings, reunions, jealousy, betrayal, making up, pet names",
   "topicName_romance": "Dating and romance",
@@ -536,7 +534,7 @@
   "paywallLifetimeNote": "A one-time payment. No renewals.",
   "paywallMonthlyToLifetimeNote": "{store, select, android{Buying the lifetime plan does not automatically cancel your current subscription. Cancel it separately in your Google Play subscriptions.} other{Buying the lifetime plan does not automatically cancel your current subscription. Cancel it separately in your App Store account settings.}}",
   "paywallLegal": "{store, select, android{Your subscription renews automatically at the same price unless you cancel before the next renewal date. You can manage or cancel it in your Google Play subscriptions.} other{Your subscription renews automatically. You can cancel up to 24 hours before the period ends. Renewals are charged within 24 hours of the period ending, and you can manage or cancel from your App Store account settings.}}",
-  "paywallLeadScoreUp": "+{diff} words!\nNo limits with Premium.",
+  "paywallLeadScoreUp": "Vocabulary score: +{diff} words!",
   "@paywallLeadScoreUp": {
     "placeholders": {
       "diff": {
@@ -544,7 +542,7 @@
       }
     }
   },
-  "paywallLeadFirstSet": "One more set is free today.\nNo limits with Premium.",
+  "paywallLeadFirstSet": "One more set is free today",
   "paywallTrialBadge": "First-time offer",
   "paywallTrialHeadline": "{days}-day free Premium trial",
   "paywallTrialCta": "Start {days}-day free trial",
@@ -610,8 +608,8 @@
   "interviewTimeShort": "Just a few minutes",
   "interviewTimeMedium": "About 10 minutes",
   "interviewTimeLong": "30 minutes or more",
-  "interviewStruggleQuestion": "What's hard about Thai?",
-  "interviewStruggleNone": "I just started",
+  "interviewStruggleQuestion": "What feels hard about Thai?",
+  "interviewStruggleNone": "Not sure yet",
   "interviewStruggleScript": "I can't read the letters",
   "interviewStruggleTone": "Tones are hard",
   "interviewStruggleVocab": "I forget words",
@@ -630,10 +628,7 @@
   "philosophy2Tone": "Use **pronunciation practice** to compare your tones with the model. You can check the tone rules in the tone guide in Settings.",
   "philosophy2Vocab": "**Quizzes** track each word; words you haven't mastered return later.",
 
-  "philosophy3Travel": "**With Premium**, choose “Traveling in Thailand” for sentences you can use on your trip — sightseeing, getting around, shopping and more.",
-  "philosophy3Work": "**With Premium**, choose “Work” for workplace sentences.",
-  "philosophy3Live": "**With Premium**, choose “Living in Thailand” for sentences you can use in daily life — shopping, transport, family and more.",
-  "philosophy3Culture": "**With Premium**, choose “Thai BL dramas” or “Fan life” to learn expressions from shows and fan activities.",
+  "philosophyFirstSet": "Your first set is **just one sentence**. Read it, answer the quizzes, and the set is done.",
   "philosophy3TimeShort": "**In a few minutes**, read a sentence and take its quiz.",
   "philosophy3TimeMedium": "**In ten minutes**, add sentences, practice pronunciation, and review words.",
   "philosophy3TimeLong": "**In thirty minutes**, also review past sentences and tone rules.",
@@ -664,8 +659,7 @@
   "signInWithGoogle": "Sign in with Google",
 
   "quizOfferToQuiz": "Start quiz",
-  "quizOfferOneQuestion": "Quick check",
-  "quizOfferBody": "Quiz yourself on the target word.",
+  "quizOfferOneQuestion": "Take the check quiz",
   "quizOfferTryOne": "Check",
 
   "audioRepeat": "Repeat",
@@ -1555,8 +1549,8 @@
   },
   "settingsVocabTestPremium": "Premium only",
   "vocabTestTitle": "Vocabulary test",
-  "vocabTestIntroBody": "Choose each Thai word's meaning from four options. The test ends after several misses in a row, starting at six questions and continuing if you know more. You can stop anytime and get a result from what you've answered.",
-  "vocabTestIntroNote": "Your result sets sentence and quiz difficulty. Retake it in Settings up to once a month.",
+  "vocabTestIntroBody": "Choose the meaning of each Thai word to measure your vocabulary. It can take as few as 6 questions, and you can stop anytime.",
+  "vocabTestIntroNote": "Your result sets the difficulty of the example sentences and quizzes.",
   "vocabTestStart": "Start",
   "vocabTestQuestion": "What does this word mean?",
   "vocabTestDontKnow": "I don't know",
@@ -1616,7 +1610,12 @@
   "rankingFreeCapNote": "Free score limit: {limit} words",
   "settingsRanking": "Ranking",
   "settingsRankingSubtitle": "Compare vocabulary scores",
-  "quickGuideTitle": "How you'll learn",
+  "quickGuideTitle": "How learning works in this app",
+  "quickGuideLead": "Repeat sentences and quizzes to build up words you can use.",
+  "quickGuideCycleRead": "Read a sentence",
+  "quickGuideCycleReadHint": "With audio and a translation",
+  "quickGuideCycleCheckHint": "**Pick the word's English meaning**. Just one question",
+  "quickGuideCycleSummaryHint": "**Pick the missing Thai word**. Updates your score",
   "quickGuideStepRead": "Read sentences at your level",
   "quickGuideOptSpeak": "Say it aloud to check your tones",
   "quickGuideOptSpelling": "Tap a word to see its spelling",
@@ -1625,7 +1624,6 @@
   "quickGuideStepQuiz": "Summary quizzes update your score",
   "quickGuideNextSentences": "Raise your score to unlock new words",
   "quickGuideOptSummaryEvery": "Pops up every few sentences",
-  "quickGuideMore": "See the full App guide",
   "guideTitle": "App guide",
   "guideSettingsSubtitle": "Quick app tour",
   "guideSkip": "Skip",
@@ -1702,7 +1700,7 @@
   "guideHowSoundStep2": "In “Pronunciation practice,” hold “Hold to speak” and say the sentence aloud while following the pronunciation shown. You do not need to read Thai script yet. Your tones are checked instantly.",
   "guideHowSoundStep3": "Words turn green, amber, or red by tone accuracy. Tap one to compare your pitch with the model.",
   "guideHowQuizTitle": "Take the check quiz",
-  "guideHowQuizStep1": "Tap “Quick check” below the sentence to start.",
+  "guideHowQuizStep1": "Tap “Take the check quiz” below the sentence to start.",
   "guideHowQuizStep2": "Choose the gold word's meaning.",
   "guideHowQuizStep3": "Then review the word's meaning and use.",
   "guideHowQuizStep4": "Continue to the next sentence; the set ends with a summary quiz.",
@@ -1931,7 +1929,6 @@
     "description": "英語はヘッダーが詰まるので数字だけ。炎アイコンで連続日数と分かる。",
     "placeholders": { "count": { "type": "int" } }
   },
-  "streakChipStart": "0",
   "streakTitle": "{count}-day sentence streak",
   "@streakTitle": {
     "placeholders": { "count": { "type": "int" } }
@@ -1979,14 +1976,10 @@
   },
   "streakToday": "Today",
   "streakWeekdayLetters": "MTWTFSS",
-  "firstStepsTitle": "Study steps",
-  "firstStepsListenSentence": "Listen to the sentence",
-  "firstStepsListenSentenceHint": "Tap “Listen” below the sentence",
-  "firstStepsOpenDetail": "Tap the sentence card for details",
-  "firstStepsOpenDetailHint": "Practice pronunciation and check word tones",
+  "firstStepsOpenDetail": "Tap the sentence card",
+  "firstStepsOpenDetailHint": "Word meanings and pronunciation practice",
   "firstStepsQuiz": "Take the check quiz",
-  "firstStepsQuizHint": "Just one question to see if it stuck",
-  "firstStepsQuizStart": "Start",
+  "firstStepsQuizHint": "Just one question, from the button below the sentence",
   "detailGuideTitle": "What you can do here",
   "detailGuidePractice": "Practice pronunciation",
   "detailGuidePracticeHint": "Listen, record, and check your tones and sounds",

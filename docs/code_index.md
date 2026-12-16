@@ -187,7 +187,7 @@ lib/presentation/screens/learning_screen.dart
 学習タブの段（例文→確認クイズ→まとめクイズ）の進行。カーソルを進めてよいかの判定（shouldAdvanceDailySetCursor）はここ。
 
 lib/presentation/screens/today_screen.dart
-例文表示の本体（例文カード・クイズ導線・語彙スコアチップ・セットの進み具合 DailySetProgress）。
+例文表示の本体（例文カード・クイズ導線・セットの進み具合 DailySetProgress）。
 
 lib/presentation/screens/detail_screen.dart
 例文詳細表示（初回の案内カード・例文カード・聞く／話す・使い方・単語・語順ガイド導線）。
@@ -221,6 +221,12 @@ test/screenshots/pass_effect_mock_app.dart
 
 test/screenshots/first_set_steps_mock_app.dart
 学習の手順カードと詳細の案内カードを、本物の学習タブ・詳細画面に載せて Firebase なしでシミュレーターに出すモック（flutter run -t、下のボタンで場面切替）。
+
+test/screenshots/first_run_flow_mock_app.dart
+初回動線（ヒアリング → 1例文 → 確認クイズ → まとめクイズ → 2セット目 → ペイウォール → 通知の案内）を Firebase なしで通しで触れるモック（flutter run -t、START=learn / set2 で途中から）。
+
+test/screenshots/vocab_test_mock_items.dart
+初回動線モックの語彙テストに出す単語（順位・単語・訳）。scripts/bank_out の写し。
 
 test/screenshots/recognition_notice_mock_app.dart
 発音練習で子音・母音を判定できなかったときの案内（RecognitionNotice）を、本物の判定結果画面に載せてシミュレーターに出すモック（flutter run -t、端末・状態・ダウンロード結果・言語を切替）。
@@ -291,10 +297,10 @@ lib/presentation/screens/ranking_screen.dart
 語彙スコアの全期間ランキング。自分の順位カードを上に置き、その下に上位100人を張り出す。表示名はサーバー採番のタイ人名。
 
 lib/presentation/screens/guide_screen.dart
-アプリの使い方を1枚にまとめた説明書。並びは 概要 → 学習のコツ → 各機能の役割 → 操作のしかた。初回起動では出さず（簡易版 quick_guide_screen.dart から開ける）、設定「使い方ガイド」から読む。概要は learning_flow_steps.dart を簡易版と共用。画面に重ねるコーチマークは持たない。要所には guide_figures.dart の図を挟む。
+アプリの使い方を1枚にまとめた説明書。並びは 概要 → 学習のコツ → 各機能の役割 → 操作のしかた。初回起動では出さず（初回は簡易版 quick_guide_screen.dart）、設定「使い方ガイド」から読む。概要は learning_flow_steps.dart。画面に重ねるコーチマークは持たない。要所には guide_figures.dart の図を挟む。
 
 lib/presentation/screens/quick_guide_screen.dart
-初回起動の使い方の簡易版（1画面）。学習の流れ3段（learning_flow_steps.dart）を見せ、全文のガイドへ案内する。ヒアリングの後・語彙テストの前。
+初回起動の使い方の簡易版（1画面）。学習サイクル3段（例文→確認クイズ→まとめクイズ）と、各クイズで何を選ぶかを矢印でつないで見せる。ヒアリングの後・語彙テストの前。
 
 lib/presentation/screens/interview_screen.dart
 初回起動で最初に出すヒアリング4問（この後に使い方ガイド→語彙テスト）（スキップ不可）。前置きの1枚に既存アカウントのサインイン入口。応答は挟まず、最後に1画面だけ回答に寄せた考え方を出す。回答は端末保存＋users docで、level は語彙テストの開始段に使う。
@@ -368,7 +374,7 @@ lib/presentation/widgets/word_order_example.dart
 語順の例文を語ごとのチップ（タイ文字・読み・意味）で並べる表示。語順ガイドと使い方ガイドの図で使う。
 
 lib/presentation/widgets/learning_flow_steps.dart
-学習の流れ3段（例文を読む→確認クイズ→まとめクイズ）。初回の簡易ガイドと使い方ガイドの概要で共用。
+学習の流れ3段（例文を読む→確認クイズ→まとめクイズ）。使い方ガイドの概要で使う。
 
 lib/presentation/widgets/guide_figures.dart
 使い方ガイドに載せる模式図（例文カードの構成・発音判定の色・確認クイズの導線・語順）。画面写真は使わず、文言はl10nから引く。
@@ -392,7 +398,10 @@ lib/presentation/widgets/premium_trial_started_dialog.dart
 後から配られたプレミアム体験の開放を伝えるダイアログ（premium_trial_backfilled_at が目印）。課金は勧めない。
 
 lib/presentation/widgets/first_set_steps.dart
-最初の例文（端末で1つ決める）でだけ学習タブに出す「学習の手順」カード（聞く→詳細→確認クイズ）と、最初の例文IDと済んだ手順の保持。
+最初の例文（端末で1つ決める）でだけ学習タブに出す手順カード（例文カードをタップ→確認クイズ）と、最初の例文IDと済んだ手順の保持。
+
+lib/presentation/widgets/first_set_cycle_bar.dart
+最初の1セット（例文1つ）の間だけ学習タブの上に出す、例文→確認クイズ→まとめクイズの現在地。
 
 lib/presentation/widgets/detail_guide_card.dart
 最初の例文の詳細でだけ出す「この画面でできること」カード（発音・使い方・声調ルール、押すとその場所へ寄せる）。
@@ -441,7 +450,7 @@ lib/services/onboarding_progress_reporter.dart
 初回導線の各画面（ガイド・語彙テスト・生成開始・最初のまとめクイズ後のペイウォール）に入った／抜けた時刻を users doc の onboarding へ記録。生成前にどこで閉じたかを1人ずつ追う。
 
 lib/services/onboarding_paywall.dart
-初回のペイウォールを最初のまとめクイズの「次のセットへ」で一度だけ出す（初回導線の終わりに端末へ保留を立てる）。スコアの伸びで見出しの一言を変える。
+初回のペイウォールを2セット目（例文1つの最初のセットの次）のまとめクイズの「次のセットへ」で一度だけ出す（初回導線の終わりに端末へ保留を立てる）。スコアの伸びで見出しの一言を変える。
 
 lib/services/daily_sentence_service.dart
 users/{uid}/sentences を updated_at の差分同期でローカルSQLiteへ反映する（配信・自分で生成した例文の取り込み、ほかの端末でのお気に入り・削除）。まっさらな端末だけ全件読む。未取り込みの配信セット（DailySentenceSet）を古い順に返す。`last_opened_at` と配信バックオフの段階リセット（開いたら毎日に戻す）も更新する。アカウント切替時は自分で生成した例文を取り込み直す（restoreHistory）。ユーザーが消した例文（deleted_sentences）は取り込まない。
@@ -1025,7 +1034,7 @@ functions/go/internal/sentence/constants.go
 constants.py の Go 版。モデル設定・context英語化・レスポンススキーマ組み立て（クォータ定数は internal/quota に一本化）。
 
 functions/go/internal/sentence/setsize.go
-1セットの本数（SetSizeFor）。ヒアリング none は2本・words は3本から始め、語彙スコア50で5本に戻す。生成・配信・まとめクイズの問題数で共通。
+1セットの本数（SetSizeFor）。ヒアリング none は2本・words は3本から始め、語彙スコア50で5本に戻す。生成・配信・まとめクイズの問題数で共通。初めて使う人の最初の1セットは1本（FirstSetSize）で、free の枠に数えない。
 
 functions/go/internal/sentence/constants_data.go
 constants.py のデータ部分（STYLES/TOPICS/ラベル表/JSON Schema）の自動生成。手で編集しないこと。
@@ -1519,6 +1528,9 @@ prod GA4 の流入分析（日次新規・流入元・国・OS/バージョン�
 scripts/ga4_review_tab.py
 prod GA4 の復習タブ利用状況（タブ表示・語の詳細と review_tab イベントのユーザー数・回数）をバージョン別に出す。
 
+scripts/run_mock.sh
+モックをシミュレーターで起動し、.dart を保存するたびに自動でホットリロードする（アプリは再起動しない）。
+
 scripts/ga4_retention.py
 prod GA4 の first_open 起点コホートリテンション（weekly/daily）。既定で米国を除外、--all/--only/--exclude で範囲変更。
 
@@ -1743,6 +1755,9 @@ lib/presentation/widgets/vocab_gauge.dart
 
 lib/presentation/widgets/vocab_guide_card.dart
 復習タブの上に閉じるまで出す案内カード
+
+lib/presentation/widgets/learning_app_bar.dart
+例文と確認クイズで共通の上部（段の名前・連続日数・語彙スコア）。
 
 lib/presentation/widgets/learned_word_card.dart
 クイズで「覚えた」に入った語を知らせるカード

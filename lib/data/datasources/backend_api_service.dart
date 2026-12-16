@@ -195,6 +195,7 @@ class BackendApiService {
         createdAt: DateTime.now(),
         generationTier: json['generation_tier'] as String?,
         targetWords: targetWords,
+        isFirstSet: json['first_set'] == true,
       );
 
       return sentence;

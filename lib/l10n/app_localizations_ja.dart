@@ -45,6 +45,9 @@ class L10nJa extends L10n {
   String get learnOpenDetail => '詳細';
 
   @override
+  String get learnSentenceTitle => '例文';
+
+  @override
   String get learnQuizTitle => '確認クイズ';
 
   @override
@@ -172,7 +175,7 @@ class L10nJa extends L10n {
   }
 
   @override
-  String get quizPrompt => '下線部に入る単語を選んでください';
+  String get quizPrompt => '下線部に入るタイ語を選んでください';
 
   @override
   String get quizMeaningPrompt => 'この単語の意味を選んでください';
@@ -821,10 +824,10 @@ class L10nJa extends L10n {
   String get topicPickerTitle => 'テーマを選択';
 
   @override
-  String get nextTopicPrefix => '次のテーマ: ';
+  String get nextTopicPrefix => '次のテーマ';
 
   @override
-  String get topicPrefix => 'テーマ: ';
+  String get nextTopicChoose => '選ぶ';
 
   @override
   String get topicName_blDrama => 'タイBLドラマ';
@@ -1066,11 +1069,11 @@ class L10nJa extends L10n {
 
   @override
   String paywallLeadScoreUp(int diff) {
-    return '$diff語アップ！\nプレミアムなら制限なし';
+    return '語彙スコアが$diff語アップ！';
   }
 
   @override
-  String get paywallLeadFirstSet => '今日はあと1セット無料。\nプレミアムなら制限なし';
+  String get paywallLeadFirstSet => '今日はあと1セット無料';
 
   @override
   String get paywallTrialBadge => '初回限定';
@@ -1215,10 +1218,10 @@ class L10nJa extends L10n {
   String get interviewTimeLong => '30分以上';
 
   @override
-  String get interviewStruggleQuestion => 'タイ語でつまずいたことはありますか？';
+  String get interviewStruggleQuestion => 'タイ語で不安なことはありますか？';
 
   @override
-  String get interviewStruggleNone => 'まだ始めたばかり';
+  String get interviewStruggleNone => 'まだわからない';
 
   @override
   String get interviewStruggleScript => '文字が読めない';
@@ -1250,7 +1253,7 @@ class L10nJa extends L10n {
 
   @override
   String get philosophyKeyWord =>
-      '例文には毎回、**中心になる単語が1つ**あります。その単語が実際にどう使われるかを例文で覚えていきましょう。';
+      '例文には毎回、**学習単語が1つ**あります。その単語が実際にどう使われるかを例文で覚えていきましょう。';
 
   @override
   String get philosophy2None =>
@@ -1268,20 +1271,7 @@ class L10nJa extends L10n {
   String get philosophy2Vocab => '**クイズ**が単語ごとの覚え具合を測ります。あいまいな単語は後で再出題されます。';
 
   @override
-  String get philosophy3Travel =>
-      '**プレミアム**なら、例文のテーマを自分で選べます。「タイ旅行」を選べば、観光・移動・買い物など現地で使う場面の例文が届きます。';
-
-  @override
-  String get philosophy3Work =>
-      '**プレミアム**なら、例文のテーマを自分で選べます。「仕事」を選べば、職場で使う場面の例文が届きます。';
-
-  @override
-  String get philosophy3Live =>
-      '**プレミアム**なら、例文のテーマを自分で選べます。「タイ暮らし」を選べば、買い物・交通・家族など暮らしの中で使う例文が届きます。';
-
-  @override
-  String get philosophy3Culture =>
-      '**プレミアム**なら、例文のテーマを自分で選べます。「タイBLドラマ」や「推し活」を選べば、作品やファン活動で使う表現が届きます。';
+  String get philosophyFirstSet => '最初は**例文1つ**だけ。読んで、クイズに答えたら1セット終わりです。';
 
   @override
   String get philosophy3TimeShort => '**数分あれば**、例文を1つ読んで確認クイズまで進められます。';
@@ -1363,10 +1353,7 @@ class L10nJa extends L10n {
   String get quizOfferToQuiz => '確認クイズへ';
 
   @override
-  String get quizOfferOneQuestion => '覚えたか確認';
-
-  @override
-  String get quizOfferBody => '単語を覚えたかクイズで確認。';
+  String get quizOfferOneQuestion => '確認クイズを解く';
 
   @override
   String get quizOfferTryOne => '確認する';
@@ -3477,10 +3464,10 @@ class L10nJa extends L10n {
 
   @override
   String get vocabTestIntroBody =>
-      'タイ語の単語を4択で答えてもらい、いまの語彙量を測ります。わからない単語が続いたらそこで終わりです。早ければ6問、語彙が多い人ほど長くなります。途中で終えても、そこまでの結果で測れます。';
+      '単語の意味を4択で答えて、いまの語彙量を測ります。早ければ6問で終わり、途中でもやめられます。';
 
   @override
-  String get vocabTestIntroNote => '結果は例文とクイズの難易度に反映されます。設定画面から月1回まで受け直せます。';
+  String get vocabTestIntroNote => '結果は例文とクイズの難しさに反映されます。';
 
   @override
   String get vocabTestStart => 'はじめる';
@@ -3594,7 +3581,22 @@ class L10nJa extends L10n {
   String get settingsRankingSubtitle => '語彙スコアで他の学習者と比べる';
 
   @override
-  String get quickGuideTitle => 'こんなふうに学びます';
+  String get quickGuideTitle => 'このアプリの学習サイクル';
+
+  @override
+  String get quickGuideLead => '例文とクイズをくり返して、使える単語を増やしていきます。';
+
+  @override
+  String get quickGuideCycleRead => '例文を読む';
+
+  @override
+  String get quickGuideCycleReadHint => '音声と訳つき';
+
+  @override
+  String get quickGuideCycleCheckHint => '**単語の日本語訳を選ぶ**。1問だけ';
+
+  @override
+  String get quickGuideCycleSummaryHint => '**空欄のタイ語を選ぶ**。スコア更新';
 
   @override
   String get quickGuideStepRead => 'レベルに合った例文を読む';
@@ -3621,9 +3623,6 @@ class L10nJa extends L10n {
 
   @override
   String get quickGuideOptSummaryEvery => '数文読むごとに出てくる';
-
-  @override
-  String get quickGuideMore => '使い方ガイドを詳しく読む';
 
   @override
   String get guideTitle => '使い方ガイド';
@@ -3828,7 +3827,7 @@ class L10nJa extends L10n {
   String get guideHowQuizTitle => '確認クイズを解く';
 
   @override
-  String get guideHowQuizStep1 => '例文の下の「覚えたか確認」から確認クイズへ進みます。';
+  String get guideHowQuizStep1 => '例文の下の「確認クイズを解く」から進みます。';
 
   @override
   String get guideHowQuizStep2 => '直前の例文にある金色の語の意味を、4択で選びます。';
@@ -4543,9 +4542,6 @@ class L10nJa extends L10n {
   }
 
   @override
-  String get streakChipStart => '今日から';
-
-  @override
   String streakTitle(int count) {
     return '例文 $count日継続';
   }
@@ -4643,28 +4639,16 @@ class L10nJa extends L10n {
   String get streakWeekdayLetters => '月火水木金土日';
 
   @override
-  String get firstStepsTitle => '学習の手順';
+  String get firstStepsOpenDetail => '例文カードをタップ';
 
   @override
-  String get firstStepsListenSentence => '例文の音声を聞く';
-
-  @override
-  String get firstStepsListenSentenceHint => '例文の下の「お手本を聞く」を押す';
-
-  @override
-  String get firstStepsOpenDetail => '例文カードをタップして詳細を見る';
-
-  @override
-  String get firstStepsOpenDetailHint => '発音練習や、単語ごとの声調が見られる';
+  String get firstStepsOpenDetailHint => '単語ごとの意味と、発音練習';
 
   @override
   String get firstStepsQuiz => '確認クイズを解く';
 
   @override
-  String get firstStepsQuizHint => '1問だけ。覚えたか確かめる';
-
-  @override
-  String get firstStepsQuizStart => '解く';
+  String get firstStepsQuizHint => '例文の下のボタンから、1問だけ';
 
   @override
   String get detailGuideTitle => 'この画面でできること';

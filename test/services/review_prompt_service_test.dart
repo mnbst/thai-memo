@@ -25,6 +25,20 @@ void main() {
     );
   }
 
+  /// 2回目までは、回答数とスコアの伸びが足りていても頼まない。
+  Future<void> completeTwoSummaryQuizzes(ReviewPromptService service) async {
+    for (var i = 0; i < 2; i++) {
+      expect(
+        await service.maybeRequestAfterQuizCompleted(
+          vocabBefore: 40,
+          vocabAfter: 50,
+          totalAnswered: 20,
+        ),
+        ReviewPromptOutcome.skippedNotEnoughExperience,
+      );
+    }
+  }
+
   test('skips until enough quiz completions and total answers exist', () async {
     SharedPreferences.setMockInitialValues({});
     final calls = <String>[];
@@ -48,7 +62,7 @@ void main() {
     expect(calls, isEmpty);
   });
 
-  test('requests on iOS after the second summary quiz with a score rise',
+  test('requests on iOS after the third summary quiz with a score rise',
       () async {
     SharedPreferences.setMockInitialValues({});
     final calls = <String>[];
@@ -62,11 +76,7 @@ void main() {
     });
 
     final reviewPromptService = await service();
-    await reviewPromptService.maybeRequestAfterQuizCompleted(
-      vocabBefore: 40,
-      vocabAfter: 50,
-      totalAnswered: 5,
-    );
+    await completeTwoSummaryQuizzes(reviewPromptService);
 
     final outcome = await reviewPromptService.maybeRequestAfterQuizCompleted(
       vocabBefore: 40,
@@ -91,11 +101,7 @@ void main() {
     });
 
     final reviewPromptService = await service();
-    await reviewPromptService.maybeRequestAfterQuizCompleted(
-      vocabBefore: 40,
-      vocabAfter: 50,
-      totalAnswered: 5,
-    );
+    await completeTwoSummaryQuizzes(reviewPromptService);
     expect(
       await reviewPromptService.maybeRequestAfterQuizCompleted(
         vocabBefore: 40,
@@ -125,11 +131,7 @@ void main() {
     });
 
     final reviewPromptService = await service();
-    await reviewPromptService.maybeRequestAfterQuizCompleted(
-      vocabBefore: 40,
-      vocabAfter: 50,
-      totalAnswered: 5,
-    );
+    await completeTwoSummaryQuizzes(reviewPromptService);
 
     final outcome = await reviewPromptService.maybeRequestAfterQuizCompleted(
       vocabBefore: 40,
@@ -170,11 +172,7 @@ void main() {
     });
 
     final reviewPromptService = await service();
-    await reviewPromptService.maybeRequestAfterQuizCompleted(
-      vocabBefore: 100,
-      vocabAfter: 100,
-      totalAnswered: 5,
-    );
+    await completeTwoSummaryQuizzes(reviewPromptService);
     expect(
       await reviewPromptService.maybeRequestAfterQuizCompleted(
         vocabBefore: 100,
@@ -198,11 +196,7 @@ void main() {
     });
 
     final reviewPromptService = await service();
-    await reviewPromptService.maybeRequestAfterQuizCompleted(
-      vocabBefore: 40,
-      vocabAfter: 50,
-      totalAnswered: 5,
-    );
+    await completeTwoSummaryQuizzes(reviewPromptService);
     expect(
       await reviewPromptService.maybeRequestAfterQuizCompleted(
         vocabBefore: 40,
@@ -219,11 +213,7 @@ void main() {
     messenger.setMockMethodCallHandler(channel, (call) async => true);
 
     final reviewPromptService = await service();
-    await reviewPromptService.maybeRequestAfterQuizCompleted(
-      vocabBefore: 500,
-      vocabAfter: 503,
-      totalAnswered: 5,
-    );
+    await completeTwoSummaryQuizzes(reviewPromptService);
     expect(
       await reviewPromptService.maybeRequestAfterQuizCompleted(
         vocabBefore: 500,

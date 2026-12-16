@@ -585,6 +585,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       // 済ませている。続きはクラウドから戻す（_loadTodaySentence）。
       if (existingAccount) {
         ref.read(settingsControllerProvider.notifier).completeFirstLaunch();
+        // 2セット目を終える前に端末を替えた人は、初回のペイウォールをこちらで出す。
+        unawaited(_carryOverOnboardingPaywall());
       } else {
         // ガイド・語彙テストを進めている間に回答を送る。セット本数の判定にも
         // interview.level を使うため、初回生成の直前ではこの着地を待つ。
@@ -673,6 +675,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
     // 履歴を更新
     ref.invalidate(allSentencesProvider);
+  }
+
+  Future<void> _carryOverOnboardingPaywall() async {
+    try {
+      final data = (await ref.read(userDocSnapshotProvider.future)).data;
+      if (onboardingPaywallUnfinished(data)) {
+        await markOnboardingPaywallPending();
+      }
+    } catch (e) {
+      debugPrint('carryOverOnboardingPaywall failed: $e');
+    }
   }
 
   /// クローズドテストのテスター特典を受け取る。体験を持っていれば true。
@@ -771,7 +784,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     await ref.read(sentenceControllerProvider.notifier).loadOrGenerateToday(
           dailySentenceGenerated: isGenerated,
           generationParams: ref.read(generationParamsProvider),
+          resumeFirstSet: await _isOnlyFirstSet(data),
         );
+  }
+
+  /// 受け取った例文が最初の1セット（例文1つ）だけか。配信の例文が混ざると
+  /// どれが最初のセットか分からないので、端末に1本だけのときに限る。
+  Future<bool> _isOnlyFirstSet(Map<String, dynamic>? data) async {
+    if (data?['first_set_size'] != 1 ||
+        data?['sentence_generated_count'] != 1 ||
+        // まとめクイズまで進んだ人の、終えたセットは出し直さない。
+        (data?['quiz_generated_count'] ?? 0) != 0) {
+      return false;
+    }
+    try {
+      return await ref.refresh(sentenceCountProvider.future) == 1;
+    } catch (_) {
+      return false;
+    }
   }
 
   @override

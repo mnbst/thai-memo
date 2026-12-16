@@ -12,7 +12,8 @@ import '../../helpers/fake_firebase.dart';
 
 class _FakeSentenceRepository extends Fake implements SentenceRepository {}
 
-ThaiSentence _sentence() => ThaiSentence(
+ThaiSentence _sentence({bool isFirstSet = false}) => ThaiSentence(
+      isFirstSet: isFirstSet,
       id: 'sentence-1',
       thaiText: 'สวัสดี',
       pronunciation: 'sawatdi',
@@ -187,9 +188,73 @@ void main() {
   });
 
   // 当初のバグ（自動生成経路だけ tier フィルタを通らず topic が落ちる）の回帰テスト
+  group('最初の1セット', () {
+    test('端末に例文が無ければ目印を送り、1本返れば最初のセットとして載せる', () async {
+      final controller = createController(
+        generate: ({generationParams = const {}, count = 1}) async {
+          capturedParams = generationParams;
+          return [_sentence(isFirstSet: true)];
+        },
+      );
+
+      await controller.loadOrGenerateToday(dailySentenceGenerated: false);
+
+      expect(capturedParams, {'first_set': 'true'});
+      expect((controller.state as SentenceStateSuccess).firstSet, isTrue);
+    });
+
+    test('サーバーが普段の本数を返したら、ふつうのセットとして扱う', () async {
+      final controller = createController();
+
+      await controller.loadOrGenerateToday(dailySentenceGenerated: false);
+
+      expect((controller.state as SentenceStateSuccess).firstSet, isFalse);
+    });
+
+    test('目印の無い1本は、最初のセットとして扱わない', () async {
+      final controller = createController(
+        generate: ({generationParams = const {}, count = 1}) async =>
+            [_sentence()],
+      );
+
+      await controller.loadOrGenerateToday(dailySentenceGenerated: false);
+
+      expect((controller.state as SentenceStateSuccess).firstSet, isFalse);
+    });
+
+    test('応答が届かず同期で入った最初の1本は、最初のセットとして始める', () async {
+      final controller = createController(
+        getMostRecent: () async => _sentence(),
+      );
+
+      await controller.loadOrGenerateToday(
+        dailySentenceGenerated: true,
+        resumeFirstSet: true,
+      );
+
+      final state = controller.state as SentenceStateSuccess;
+      expect(state.firstSet, isTrue);
+      expect(state.generatedSet, hasLength(1));
+      expect(capturedParams, isNull);
+    });
+
+    test('例文を持っている人には目印を送らない', () async {
+      final controller = createController(
+        getMostRecent: () async => _sentence(),
+      );
+
+      await controller.generateSentence(count: learningSetSize);
+
+      expect(capturedParams, isEmpty);
+      expect((controller.state as SentenceStateSuccess).firstSet, isFalse);
+    });
+  });
+
   group('loadOrGenerateToday', () {
     test('未生成のfreeユーザーはtopicを送らずdaily_autoで記録する', () async {
-      final controller = createController();
+      final controller = createController(
+        getMostRecent: () async => _sentence(),
+      );
 
       await controller.loadOrGenerateToday(
         dailySentenceGenerated: false,
@@ -203,7 +268,9 @@ void main() {
 
     test('未生成のpremiumユーザーは設定のtopicを反映する', () async {
       tier = 'premium';
-      final controller = createController();
+      final controller = createController(
+        getMostRecent: () async => _sentence(),
+      );
 
       await controller.loadOrGenerateToday(
         dailySentenceGenerated: false,
@@ -215,7 +282,9 @@ void main() {
 
     test('未生成のトライアル中ユーザーはtopic維持＋premium_trialを送る', () async {
       trialActive = true;
-      final controller = createController();
+      final controller = createController(
+        getMostRecent: () async => _sentence(),
+      );
 
       await controller.loadOrGenerateToday(
         dailySentenceGenerated: false,

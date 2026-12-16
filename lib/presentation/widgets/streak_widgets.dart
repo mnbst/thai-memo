@@ -252,8 +252,7 @@ class _StreakChipState extends ConsumerState<StreakChip>
     final cs = theme.colorScheme;
     final look = _lookFor(streak, cs);
     const duration = Duration(milliseconds: 400);
-    final label =
-        streak > 0 ? l10n.streakChipDays(streak) : l10n.streakChipStart;
+    final label = l10n.streakChipDays(streak);
     return ScaleTransition(
       scale: _scale,
       child: AnimatedContainer(

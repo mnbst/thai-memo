@@ -5,11 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/app_localizations.dart';
 import '../../data/models/thai_sentence.dart';
 import '../providers/daily_set_provider.dart';
+import '../providers/loading_hold_provider.dart';
 import '../providers/sentence_provider.dart';
 import '../providers/quiz_provider.dart';
 import '../providers/settings_provider.dart';
 import '../../services/learning_progress_store.dart';
 import '../../services/onboarding_paywall.dart';
+import '../widgets/first_set_cycle_bar.dart';
+import '../widgets/learning_app_bar.dart';
 import '../widgets/notification_coach_dialog.dart';
 import '../widgets/streak_widgets.dart';
 import 'quiz_screen.dart';
@@ -262,25 +265,33 @@ class LearningScreenState extends ConsumerState<LearningScreen> {
           },
         ),
       LearningStage.confirmationQuiz => Scaffold(
-          appBar: AppBar(
-            title: Text(l10n.navLearn),
-            automaticallyImplyLeading: false,
-            actions: const [QuizProgressCounter()],
-          ),
-          body: QuizScreen(
-            showAppBar: false,
-            title: l10n.learnQuizTitle,
-            learningSentence: _quizSentence,
-            onBackToLearningStart: _returnToLearningTop,
-            // セットを消化しきったら、次は必ずまとめクイズ。以前は「挑戦する」
-            // という任意の導線で、通り過ぎると節目が来ないまま本数だけ伸びた。
-            // 5本＝1サイクルにした以上、締めを飛ばせる形にはしない。
-            nextButtonLabel: offerSummaryQuiz
-                ? l10n.learnGoToSummaryQuiz
-                : l10n.learnNextSentence,
-            onNextSentence:
-                offerSummaryQuiz ? _startSummaryQuiz : _proceedToNextSentence,
-            onReviewRange: offerSummaryQuiz ? widget.onOpenQuizRange : null,
+          appBar: LearningAppBar(title: l10n.learnQuizTitle),
+          // 例文と同じ進み具合を、確認クイズの間も出す（読み込み中は隠す）。
+          // まとめクイズはセットの到達点なので出さない。
+          body: Column(
+            children: [
+              if (ref.watch(quizControllerProvider) is! QuizGenerating)
+                const DailySetProgress(),
+              Expanded(
+                child: QuizScreen(
+                  showAppBar: false,
+                  title: l10n.learnQuizTitle,
+                  learningSentence: _quizSentence,
+                  onBackToLearningStart: _returnToLearningTop,
+                  // セットを消化しきったら、次は必ずまとめクイズ。以前は「挑戦する」
+                  // という任意の導線で、通り過ぎると節目が来ないまま本数だけ伸びた。
+                  // 5本＝1サイクルにした以上、締めを飛ばせる形にはしない。
+                  nextButtonLabel: offerSummaryQuiz
+                      ? l10n.learnGoToSummaryQuiz
+                      : l10n.learnNextSentence,
+                  onNextSentence: offerSummaryQuiz
+                      ? _startSummaryQuiz
+                      : _proceedToNextSentence,
+                  onReviewRange:
+                      offerSummaryQuiz ? widget.onOpenQuizRange : null,
+                ),
+              ),
+            ],
           ),
         ),
       LearningStage.summaryQuiz => Scaffold(
@@ -303,6 +314,11 @@ class LearningScreenState extends ConsumerState<LearningScreen> {
               if (_advancingToNextSet) return;
               _advancingToNextSet = true;
               try {
+                // 例文1つの最初のセットでは出さず、次のセットのあとに回す。
+                if (ref.read(dailySetProvider).isFirstSet) {
+                  await _proceedToNextSentence();
+                  return;
+                }
                 // 初回だけ、次のセットへ進む前にペイウォールを挟む。
                 final firstSet =
                     await maybeShowOnboardingPaywall(context, ref);
@@ -330,6 +346,41 @@ class LearningScreenState extends ConsumerState<LearningScreen> {
           ),
         ),
     };
-    return StreakCelebrator(child: page);
+    final cycleStep = _firstSetCycleStep();
+    return Column(
+      children: [
+        if (cycleStep != null)
+          SafeArea(bottom: false, child: FirstSetCycleBar(step: cycleStep)),
+        // 上の帯が出入りしても中の画面を作り直さないよう、key で同じものとして扱う。
+        Expanded(
+          key: const ValueKey('learning_page'),
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: cycleStep != null,
+            child: StreakCelebrator(child: page),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// 最初の1セットで、流れの帯に出す現在地。出さないときは null。
+  ///
+  /// 読み込み中（Tips を出している間）と、到達点のまとめクイズでは出さない。
+  int? _firstSetCycleStep() {
+    if (!ref.watch(dailySetProvider).isFirstSet) return null;
+    switch (_stage) {
+      case LearningStage.sentence:
+        final state = ref.watch(sentenceControllerProvider);
+        final hold = ref.watch(tipsHoldProvider);
+        final visible = state is SentenceStateSuccess &&
+            hold != null &&
+            !hold.holdsSentence(state.sentence.id);
+        return visible ? 0 : null;
+      case LearningStage.confirmationQuiz:
+        return ref.watch(quizControllerProvider) is QuizGenerating ? null : 1;
+      case LearningStage.summaryQuiz:
+        return null;
+    }
   }
 }

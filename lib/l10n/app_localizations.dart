@@ -171,6 +171,12 @@ abstract class L10n {
   /// **'詳細'**
   String get learnOpenDetail;
 
+  /// No description provided for @learnSentenceTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'例文'**
+  String get learnSentenceTitle;
+
   /// No description provided for @learnQuizTitle.
   ///
   /// In ja, this message translates to:
@@ -402,7 +408,7 @@ abstract class L10n {
   /// No description provided for @quizPrompt.
   ///
   /// In ja, this message translates to:
-  /// **'下線部に入る単語を選んでください'**
+  /// **'下線部に入るタイ語を選んでください'**
   String get quizPrompt;
 
   /// No description provided for @quizMeaningPrompt.
@@ -1554,14 +1560,14 @@ abstract class L10n {
   /// No description provided for @nextTopicPrefix.
   ///
   /// In ja, this message translates to:
-  /// **'次のテーマ: '**
+  /// **'次のテーマ'**
   String get nextTopicPrefix;
 
-  /// 例文画面の帯（表示のみ・変更不可）の見出し
+  /// No description provided for @nextTopicChoose.
   ///
   /// In ja, this message translates to:
-  /// **'テーマ: '**
-  String get topicPrefix;
+  /// **'選ぶ'**
+  String get nextTopicChoose;
 
   /// No description provided for @topicName_blDrama.
   ///
@@ -1986,13 +1992,13 @@ abstract class L10n {
   /// 初回のまとめクイズでスコアが上がった人に、ペイウォールの見出しの上に出す一言。
   ///
   /// In ja, this message translates to:
-  /// **'{diff}語アップ！\nプレミアムなら制限なし'**
+  /// **'語彙スコアが{diff}語アップ！'**
   String paywallLeadScoreUp(int diff);
 
   /// 初回のまとめクイズでスコアが上がらなかった人に、ペイウォールの見出しの上に出す一言。
   ///
   /// In ja, this message translates to:
-  /// **'今日はあと1セット無料。\nプレミアムなら制限なし'**
+  /// **'今日はあと1セット無料'**
   String get paywallLeadFirstSet;
 
   /// ストアの無料トライアル（初回特典）の対象者にだけ出すバッジ。特典は1アカウント1回なので事実として書ける。期限を偽る「今だけ」は使わない。
@@ -2214,13 +2220,13 @@ abstract class L10n {
   /// No description provided for @interviewStruggleQuestion.
   ///
   /// In ja, this message translates to:
-  /// **'タイ語でつまずいたことはありますか？'**
+  /// **'タイ語で不安なことはありますか？'**
   String get interviewStruggleQuestion;
 
   /// No description provided for @interviewStruggleNone.
   ///
   /// In ja, this message translates to:
-  /// **'まだ始めたばかり'**
+  /// **'まだわからない'**
   String get interviewStruggleNone;
 
   /// No description provided for @interviewStruggleScript.
@@ -2274,7 +2280,7 @@ abstract class L10n {
   /// No description provided for @philosophyKeyWord.
   ///
   /// In ja, this message translates to:
-  /// **'例文には毎回、**中心になる単語が1つ**あります。その単語が実際にどう使われるかを例文で覚えていきましょう。'**
+  /// **'例文には毎回、**学習単語が1つ**あります。その単語が実際にどう使われるかを例文で覚えていきましょう。'**
   String get philosophyKeyWord;
 
   /// No description provided for @philosophy2None.
@@ -2301,29 +2307,11 @@ abstract class L10n {
   /// **'**クイズ**が単語ごとの覚え具合を測ります。あいまいな単語は後で再出題されます。'**
   String get philosophy2Vocab;
 
-  /// No description provided for @philosophy3Travel.
+  /// No description provided for @philosophyFirstSet.
   ///
   /// In ja, this message translates to:
-  /// **'**プレミアム**なら、例文のテーマを自分で選べます。「タイ旅行」を選べば、観光・移動・買い物など現地で使う場面の例文が届きます。'**
-  String get philosophy3Travel;
-
-  /// No description provided for @philosophy3Work.
-  ///
-  /// In ja, this message translates to:
-  /// **'**プレミアム**なら、例文のテーマを自分で選べます。「仕事」を選べば、職場で使う場面の例文が届きます。'**
-  String get philosophy3Work;
-
-  /// No description provided for @philosophy3Live.
-  ///
-  /// In ja, this message translates to:
-  /// **'**プレミアム**なら、例文のテーマを自分で選べます。「タイ暮らし」を選べば、買い物・交通・家族など暮らしの中で使う例文が届きます。'**
-  String get philosophy3Live;
-
-  /// No description provided for @philosophy3Culture.
-  ///
-  /// In ja, this message translates to:
-  /// **'**プレミアム**なら、例文のテーマを自分で選べます。「タイBLドラマ」や「推し活」を選べば、作品やファン活動で使う表現が届きます。'**
-  String get philosophy3Culture;
+  /// **'最初は**例文1つ**だけ。読んで、クイズに答えたら1セット終わりです。'**
+  String get philosophyFirstSet;
 
   /// No description provided for @philosophy3TimeShort.
   ///
@@ -2478,14 +2466,8 @@ abstract class L10n {
   /// No description provided for @quizOfferOneQuestion.
   ///
   /// In ja, this message translates to:
-  /// **'覚えたか確認'**
+  /// **'確認クイズを解く'**
   String get quizOfferOneQuestion;
-
-  /// No description provided for @quizOfferBody.
-  ///
-  /// In ja, this message translates to:
-  /// **'単語を覚えたかクイズで確認。'**
-  String get quizOfferBody;
 
   /// No description provided for @quizOfferTryOne.
   ///
@@ -6127,13 +6109,13 @@ abstract class L10n {
   /// No description provided for @vocabTestIntroBody.
   ///
   /// In ja, this message translates to:
-  /// **'タイ語の単語を4択で答えてもらい、いまの語彙量を測ります。わからない単語が続いたらそこで終わりです。早ければ6問、語彙が多い人ほど長くなります。途中で終えても、そこまでの結果で測れます。'**
+  /// **'単語の意味を4択で答えて、いまの語彙量を測ります。早ければ6問で終わり、途中でもやめられます。'**
   String get vocabTestIntroBody;
 
   /// No description provided for @vocabTestIntroNote.
   ///
   /// In ja, this message translates to:
-  /// **'結果は例文とクイズの難易度に反映されます。設定画面から月1回まで受け直せます。'**
+  /// **'結果は例文とクイズの難しさに反映されます。'**
   String get vocabTestIntroNote;
 
   /// No description provided for @vocabTestStart.
@@ -6319,8 +6301,38 @@ abstract class L10n {
   /// No description provided for @quickGuideTitle.
   ///
   /// In ja, this message translates to:
-  /// **'こんなふうに学びます'**
+  /// **'このアプリの学習サイクル'**
   String get quickGuideTitle;
+
+  /// No description provided for @quickGuideLead.
+  ///
+  /// In ja, this message translates to:
+  /// **'例文とクイズをくり返して、使える単語を増やしていきます。'**
+  String get quickGuideLead;
+
+  /// No description provided for @quickGuideCycleRead.
+  ///
+  /// In ja, this message translates to:
+  /// **'例文を読む'**
+  String get quickGuideCycleRead;
+
+  /// No description provided for @quickGuideCycleReadHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'音声と訳つき'**
+  String get quickGuideCycleReadHint;
+
+  /// No description provided for @quickGuideCycleCheckHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'**単語の日本語訳を選ぶ**。1問だけ'**
+  String get quickGuideCycleCheckHint;
+
+  /// No description provided for @quickGuideCycleSummaryHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'**空欄のタイ語を選ぶ**。スコア更新'**
+  String get quickGuideCycleSummaryHint;
 
   /// No description provided for @quickGuideStepRead.
   ///
@@ -6369,12 +6381,6 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'数文読むごとに出てくる'**
   String get quickGuideOptSummaryEvery;
-
-  /// No description provided for @quickGuideMore.
-  ///
-  /// In ja, this message translates to:
-  /// **'使い方ガイドを詳しく読む'**
-  String get quickGuideMore;
 
   /// No description provided for @guideTitle.
   ///
@@ -6751,7 +6757,7 @@ abstract class L10n {
   /// No description provided for @guideHowQuizStep1.
   ///
   /// In ja, this message translates to:
-  /// **'例文の下の「覚えたか確認」から確認クイズへ進みます。'**
+  /// **'例文の下の「確認クイズを解く」から進みます。'**
   String get guideHowQuizStep1;
 
   /// No description provided for @guideHowQuizStep2.
@@ -8062,12 +8068,6 @@ abstract class L10n {
   /// **'{count}日'**
   String streakChipDays(int count);
 
-  /// No description provided for @streakChipStart.
-  ///
-  /// In ja, this message translates to:
-  /// **'今日から'**
-  String get streakChipStart;
-
   /// No description provided for @streakTitle.
   ///
   /// In ja, this message translates to:
@@ -8245,31 +8245,13 @@ abstract class L10n {
   /// 初級者の初回セット1本目の手順カード（FirstSetSteps）
   ///
   /// In ja, this message translates to:
-  /// **'学習の手順'**
-  String get firstStepsTitle;
-
-  /// 初級者の初回セット1本目の手順カード（FirstSetSteps）
-  ///
-  /// In ja, this message translates to:
-  /// **'例文の音声を聞く'**
-  String get firstStepsListenSentence;
-
-  /// 初級者の初回セット1本目の手順カード（FirstSetSteps）
-  ///
-  /// In ja, this message translates to:
-  /// **'例文の下の「お手本を聞く」を押す'**
-  String get firstStepsListenSentenceHint;
-
-  /// 初級者の初回セット1本目の手順カード（FirstSetSteps）
-  ///
-  /// In ja, this message translates to:
-  /// **'例文カードをタップして詳細を見る'**
+  /// **'例文カードをタップ'**
   String get firstStepsOpenDetail;
 
   /// No description provided for @firstStepsOpenDetailHint.
   ///
   /// In ja, this message translates to:
-  /// **'発音練習や、単語ごとの声調が見られる'**
+  /// **'単語ごとの意味と、発音練習'**
   String get firstStepsOpenDetailHint;
 
   /// 初級者の初回セット1本目の手順カード（FirstSetSteps）
@@ -8281,14 +8263,8 @@ abstract class L10n {
   /// 初級者の初回セット1本目の手順カード（FirstSetSteps）
   ///
   /// In ja, this message translates to:
-  /// **'1問だけ。覚えたか確かめる'**
+  /// **'例文の下のボタンから、1問だけ'**
   String get firstStepsQuizHint;
-
-  /// 初級者の初回セット1本目の手順カード（FirstSetSteps）
-  ///
-  /// In ja, this message translates to:
-  /// **'解く'**
-  String get firstStepsQuizStart;
 
   /// 例文詳細を初めて開いた人への案内カード（DetailGuideCard）
   ///
