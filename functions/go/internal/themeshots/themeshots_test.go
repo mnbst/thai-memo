@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"unicode"
 
 	"github.com/mnbst/thai-memo/functions/go/internal/embeddings"
 	"github.com/mnbst/thai-memo/functions/go/internal/sentence"
@@ -228,6 +229,19 @@ func TestBuildShotSectionWritten(t *testing.T) {
 		for medium := range byMedium {
 			if medium != written {
 				t.Errorf("%s: Media に無い媒体 %q", topic, medium)
+			}
+		}
+	}
+}
+
+// TestShotSituationHasNoThai は、日本語の「場面」の行にタイ語が混ざっていないかを見る
+// （2026-12-16、394件に พิธี・ศาลา 等が残っていた）。
+func TestShotSituationHasNoThai(t *testing.T) {
+	for id, s := range shotSituation {
+		for _, r := range s {
+			if unicode.Is(unicode.Thai, r) {
+				t.Errorf("%s: 場面の説明にタイ語が混ざっている: %s", id, s)
+				break
 			}
 		}
 	}
