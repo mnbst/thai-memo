@@ -20,7 +20,7 @@ import '../providers/settings_provider.dart';
 import '../providers/tts_provider.dart';
 import '../providers/remaining_quota_provider.dart';
 import '../providers/vocab_stats_provider.dart';
-import '../widgets/streak_widgets.dart';
+import '../widgets/learning_app_bar.dart';
 import '../widgets/first_set_steps.dart';
 import '../widgets/topic_picker.dart';
 import '../widgets/quiz_offer.dart';
@@ -248,78 +248,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final quizOfferVariant = ref.watch(quizOfferVariantProvider).valueOrNull;
 
     return Scaffold(
-      appBar: AppBar(
-        centerTitle: false,
-        titleSpacing: AppConfig.screenPadding,
-        // クイズ・まとめクイズの AppBar（navLearn）と同じ名前にする。
-        // 「今日の例文」だと1本で終わる画面に見えるうえ、すぐ下の
-        // 「今日のセット 1 / 5」と「今日の」が重なる。日付と本数は
-        // その行に持たせ、ここはタブの名前だけを名乗る。
-        title: Text(
-          L10n.of(context).navLearn,
-          style: Theme.of(context).appBarTheme.titleTextStyle?.copyWith(
-                fontSize: 21,
-                letterSpacing: 0.02 * 21,
-              ),
-        ),
-        actions: [
-          const StreakChip(),
-          const SizedBox(width: 8),
-          _buildVocabScoreChip(context),
-          const SizedBox(width: AppConfig.screenPadding),
-        ],
-      ),
+      appBar: LearningAppBar(title: L10n.of(context).learnSentenceTitle),
       body: _buildSentenceContent(
         context,
         sentenceState,
         quizOfferVariant,
-      ),
-    );
-  }
-
-  /// ヘッダー右の語彙スコア。学習の手応えを常に見える場所に置く。
-  /// 内訳は設定画面の語彙スコアカードで見せるので、ここは表示だけ。
-  Widget _buildVocabScoreChip(BuildContext context) {
-    final stats = ref.watch(vocabStatsProvider).valueOrNull;
-    if (stats == null) return const SizedBox.shrink();
-
-    final isPremium = ref.watch(effectivePremiumProvider);
-    final vocab = isPremium
-        ? stats.estimatedVocab
-        : stats.estimatedVocab.clamp(0, freeVocabScoreLimit).toInt();
-    final levelId = vocabLevel(vocab);
-    final level = vocabLevelLabel(L10n.of(context), levelId);
-    final cs = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Container(
-      height: 34,
-      padding: const EdgeInsets.symmetric(horizontal: 13),
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: cs.outlineVariant),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(vocabLevelIcon(levelId), size: 15, color: AppColors.gold),
-          const SizedBox(width: 7),
-          Text(
-            L10n.of(context).vocabWords(vocab),
-            style: textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: cs.onSurface,
-            ),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            level,
-            style: textTheme.labelSmall?.copyWith(
-              color: cs.onSurfaceVariant,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -422,24 +355,14 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SignInReminderBanner(),
-                // 並びはモックのとおり。次に届くテーマ → 例文 → 聞く/話す →
-                // 学習単語。例文を先に読ませ、そのあとで単語を確かめる。
-                const NextSentenceTopicLabel(
-                  paywallSource: 'learn_next_topic',
-                  banner: true,
-                  // テーマの変更はまとめクイズの後だけ。セットの途中で
-                  // 変えてもその5本には効かないので、ここは表示のみ。
-                  readOnly: true,
-                ),
-                const SizedBox(height: 14),
+                // 登録のお願いは、最初の1セットを終えてから。
+                if (!ref.watch(dailySetProvider.select((s) => s.isFirstSet)))
+                  const SignInReminderBanner(),
+                // 例文 → 聞く/話す → 学習単語 の順。例文を先に読ませ、そのあとで
+                // 単語を確かめる。テーマは例文カードのタグに出ているので、
+                // ここには重ねない（変更はまとめクイズの後だけ）。
                 // 初級者の初回セット1本目だけ、例文の上に手順を出す。
-                FirstSetSteps(
-                  sentenceId: sentence.id,
-                  onStartQuiz: quizOfferVariant == null
-                      ? null
-                      : () => _handleQuizOfferTap(sentence, quizOfferVariant),
-                ),
+                FirstSetSteps(sentenceId: sentence.id),
                 _buildSentenceCard(context, sentence),
                 // 聞くは例文の付属。ここだけ詰めて1組に見せる。
                 const SizedBox(height: 8),
@@ -447,10 +370,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                   sentence: sentence,
                   analyticsSource: 'today_sentence',
                   practiceScope: 'home_card',
-                  onListen: () => markFirstStep(
-                      ref, sentence.id, FirstSetStep.listenSentence),
                   // 発音練習は詳細画面だけに置く。学習タブは
-                  // 読む → 覚えたか確認 の一本道に保つ。
+                  // 読む → 確認クイズを解く の一本道に保つ。
                   showPractice: false,
                 ),
                 // ここで組が変わる（読む → 覚える）。上の間隔より広く取る。
@@ -699,37 +620,39 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
+                          // 長い語は読みを次の行へ送る。
+                          Wrap(
+                            spacing: 10,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               Text(
                                 word,
                                 // タイ文字は bold だと声調記号が潰れる。
                                 // 色は読みと揃える。例文カードの金と同じ語だと
-                                // 一目で結び付く。
+                                // 一目で結び付く。確認クイズで問う語なので、
+                                // すぐ下の緑のボタンに負けない大きさにする。
                                 style: theme.textTheme.titleMedium?.copyWith(
-                                  fontSize: 19,
+                                  fontSize: 28,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.goldInk,
                                 ),
                               ),
-                              if (wb != null) ...[
-                                const SizedBox(width: 9),
+                              if (wb != null)
                                 Text(
                                   wb.pronunciation,
-                                  style: theme.textTheme.bodySmall?.copyWith(
+                                  style: theme.textTheme.bodyLarge?.copyWith(
                                     color: AppColors.goldInk,
                                     fontStyle: FontStyle.italic,
                                   ),
                                 ),
-                              ],
                             ],
                           ),
                           if (wb != null) ...[
                             const SizedBox(height: 4),
                             Text(
                               wb.meaning,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: cs.onSurfaceVariant,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: cs.onSurface,
                               ),
                             ),
                           ],

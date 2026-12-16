@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/constants/generation_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/constants/generation_labels.dart';
@@ -21,25 +22,15 @@ class NextSentenceTopicLabel extends ConsumerWidget {
   /// ペイウォール計測用のソース名。
   final String paywallSource;
 
-  /// 学習タブの帯として出すか。false ならチップ（クイズ結果画面での従来表示）。
-  ///
-  /// 帯は例文カードのすぐ上に置き、「次はどのテーマが届くか」を
-  /// 例文を読む前に見せる。中身の出し分け（Free はおまかせ＋ペイウォール）は
-  /// チップと同じで、器だけが違う。
+  /// 横いっぱいの帯で出すか（まとめクイズの結果画面）。false ならチップ。
+  /// 中身の出し分けは同じで、器だけが違う。例文画面には出さない（テーマは
+  /// 例文カードのタグに出ている）。
   final bool banner;
-
-  /// 変更導線を出さず、表示だけにするか。
-  ///
-  /// テーマの選択はまとめクイズの後に一本化した。セットの途中で変えても
-  /// そのセットには効かない（5本は同じテーマで作られている）ので、
-  /// 例文画面では押せる形にしない。
-  final bool readOnly;
 
   const NextSentenceTopicLabel({
     super.key,
     this.paywallSource = 'next_topic',
     this.banner = false,
-    this.readOnly = false,
   });
 
   @override
@@ -53,11 +44,9 @@ class NextSentenceTopicLabel extends ConsumerWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
-    final onTap = readOnly
-        ? null
-        : canSelect
-            ? () => showTopicPicker(context, ref)
-            : () => PaywallScreen.show(context, source: paywallSource);
+    final onTap = canSelect
+        ? () => showTopicPicker(context, ref)
+        : () => PaywallScreen.show(context, source: paywallSource);
 
     if (banner) {
       return _buildBanner(context, l10n, label, canSelect, onTap);
@@ -76,7 +65,7 @@ class NextSentenceTopicLabel extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              l10n.nextTopicPrefix,
+              '${l10n.nextTopicPrefix}: ',
               style: theme.textTheme.bodyMedium
                   ?.copyWith(color: cs.onSurfaceVariant),
             ),
@@ -104,58 +93,60 @@ class NextSentenceTopicLabel extends ConsumerWidget {
     L10n l10n,
     String label,
     bool canSelect,
-    VoidCallback? onTap,
+    VoidCallback onTap,
   ) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    // 「次のセットへ」の手前で選べることに気づけるよう、白い面に金の枠と
+    // 「選ぶ」を置く。進むボタン（紺の塗り）よりは控えめにする。
     return Material(
-      color: AppColors.gold.withValues(alpha: 0.13),
-      borderRadius: BorderRadius.circular(12),
+      color: cs.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppConfig.cardBorderRadius),
+        side: const BorderSide(color: AppColors.gold, width: 1.5),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Ink(
-          // 帯は「毎回押す場所」ではないので、例文より先に大きな面積を取らない
-          // 高さに抑える。
-          height: 36,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.gold.withValues(alpha: 0.32)),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
-              // 鍵は「押せばペイウォール」の合図なので、押せないときは出さない。
-              if (!canSelect && onTap != null) ...[
-                const Icon(Icons.lock, size: 15, color: Color(0xFF8A6C2E)),
-                const SizedBox(width: 8),
+              // 英語や大きい文字では1行に入りきらないので、まとめて省略する。
+              Expanded(
+                child: Text.rich(
+                  TextSpan(children: [
+                    TextSpan(
+                      text: l10n.nextTopicPrefix,
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(color: cs.onSurfaceVariant),
+                    ),
+                    const WidgetSpan(child: SizedBox(width: 10)),
+                    TextSpan(
+                      text: label,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: cs.onSurface,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ]),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              // 鍵は「押せばペイウォール」の合図。
+              if (!canSelect) ...[
+                const Icon(Icons.lock, size: 15, color: AppColors.goldInk),
+                const SizedBox(width: 5),
               ],
               Text(
-                // 押せる帯は「次に届くテーマ」を予告する。押せない帯は
-                // いま学んでいるセットのテーマを名乗るだけ。
-                onTap == null ? l10n.topicPrefix : l10n.nextTopicPrefix,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: const Color(0xFF8A6C2E),
+                l10n.nextTopicChoose,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: AppColors.goldInk,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 0.06 * 12,
                 ),
               ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  label,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: const Color(0xFF6B5220),
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              if (onTap != null)
-                const Icon(
-                  Icons.chevron_right,
-                  size: 20,
-                  color: Color(0xFFA8823C),
-                ),
             ],
           ),
         ),

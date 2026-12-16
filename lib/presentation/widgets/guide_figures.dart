@@ -193,41 +193,29 @@ class GuideQuizOfferFigure extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
       decoration: BoxDecoration(
-        color: cs.surface,
+        color: AppColors.jade,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.jade),
       ),
       child: Row(
         children: [
-          const Icon(Icons.check_rounded, size: 20, color: AppColors.jade),
-          const SizedBox(width: 12),
+          // 右の › と同じ幅を空け、文字をカードの真ん中に置く。
+          const SizedBox(width: 28),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.quizOfferOneQuestion,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.jade,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  l10n.quizOfferBody,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: cs.onSurfaceVariant),
-                ),
-              ],
+            child: Text(
+              l10n.quizOfferOneQuestion,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
             ),
           ),
           const SizedBox(width: 8),
-          const Icon(Icons.chevron_right, size: 20, color: AppColors.jade),
+          const Icon(Icons.chevron_right, size: 20, color: Colors.white),
         ],
       ),
     );

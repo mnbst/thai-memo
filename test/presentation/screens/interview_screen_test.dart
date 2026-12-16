@@ -79,15 +79,14 @@ void main() {
 
     // 箇条書き4点。学習段階・例文の作り・つまずきの越え方・取れる時間。
     expect(find.textContaining('なんとなくの形から'), findsOneWidget);
-    expect(find.textContaining('中心になる単語が1つ'), findsOneWidget);
+    expect(find.textContaining('学習単語が1つ'), findsOneWidget);
+    expect(find.textContaining('最初は例文1つ'), findsOneWidget);
     expect(find.textContaining('つづりで声調が決まります'), findsOneWidget);
     // 「数分だけ」と答えたので、数分で何ができるかを返す。
     expect(find.textContaining('数分あれば'), findsOneWidget);
     // 見出しは置かない。要約だけ読んでも何も伝わらないため。
     expect(find.text('今日の1文から'), findsNothing);
     expect(find.text('つまずきは仕組みで越える'), findsNothing);
-    // 「旅行で使いたい」と答えたので、テーマ選択の案内を返す。
-    expect(find.textContaining('「タイ旅行」'), findsOneWidget);
     // 語彙推定の締め文はここに出さない（冗長になるため）。
     expect(find.textContaining('次の例文の難しさを調整'), findsNothing);
     // 強調マーカーは描画されない（パースされて色と太さになる）。

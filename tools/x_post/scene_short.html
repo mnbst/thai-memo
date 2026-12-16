@@ -75,7 +75,9 @@ async function setup(d,t){
   d.words.forEach((w,i)=>{
     const row=add($('rows'),'row'+(w.key?' key':''),'');row.id='row'+i;
     const l=add(row,'',''),m=add(row,'','');
-    add(l,'t',w.word);add(l,'r',[w.kana,w.roman].filter(Boolean).join('　'));if(w.key)add(m,'k','きょうの単語');
+    add(l,'t',w.word);const r=add(l,'r',[w.kana,w.roman].filter(Boolean).join('　'));
+    // 長い読みが意味の欄に重ならないように縮める
+    l.style.minWidth=0;r.style.display='table';for(let s=36;r.offsetWidth>l.clientWidth-16&&s>20;)r.style.fontSize=(s-=1)+'px';if(w.key)add(m,'k','きょうの単語');
     // 「です・ます（男性用丁寧語）」は補足を小さく2行目に
     const [,main,sub]=w.meaning.match(/^(.+?)(?:（(.+)）)?$/);
     add(m,'m',main);if(sub)add(m,'n',sub);

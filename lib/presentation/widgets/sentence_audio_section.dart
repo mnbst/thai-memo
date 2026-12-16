@@ -27,7 +27,6 @@ class SentenceAudioSection extends ConsumerStatefulWidget {
     required this.analyticsSource,
     required this.practiceScope,
     this.showPractice = true,
-    this.onListen,
   });
 
   final ThaiSentence sentence;
@@ -41,11 +40,8 @@ class SentenceAudioSection extends ConsumerStatefulWidget {
   /// 「発音練習」を出すか。学習タブでは出さない（false）。
   ///
   /// 録音は押しっぱなし・判定の読み込みまで含めて縦を大きく取る操作なので、
-  /// 詳細画面に一本化する。学習タブは 読む → 覚えたか確認 の一本道に保つ。
+  /// 詳細画面に一本化する。学習タブは 読む → 確認クイズを解く の一本道に保つ。
   final bool showPractice;
-
-  /// 「お手本を聞く」でプレイヤーを開いたとき。
-  final VoidCallback? onListen;
 
   @override
   ConsumerState<SentenceAudioSection> createState() =>
@@ -97,14 +93,13 @@ class SentenceAudioSectionState extends ConsumerState<SentenceAudioSection> {
       _playerOpen = true;
       _expanded = false;
     });
-    widget.onListen?.call();
   }
 
   /// 「お手本を聞く」。開いている間だけ金にする。金はアプリ全体で
   /// 「いま効いているもの」の色なので、状態の色として読める。
   ///
   /// 学習タブでは発音練習を並べないぶん全幅になる。そこで塗りのままだと
-  /// 面積が大きく、下の「覚えたか確認」（この画面の主導線）より重く見える。
+  /// 面積が大きく、下の「確認クイズを解く」（この画面の主導線）より重く見える。
   /// 単独で置く回は枠のボタンに落として、主役を譲る。
   Widget _listenButton(String label) {
     if (!widget.showPractice) return _blendedListenButton(label);
@@ -129,7 +124,7 @@ class SentenceAudioSectionState extends ConsumerState<SentenceAudioSection> {
   /// 学習タブ用の「お手本を聞く」。
   ///
   /// 面は持たせない。例文カードに付く操作であって、この画面の主導線
-  /// （覚えたか確認）ではない。箱を描くと主導線と同じ重さで並ぶ。
+  /// （確認クイズを解く）ではない。箱を描くと主導線と同じ重さで並ぶ。
   /// 開いている間は字だけ深藍から金へ替える。金はアプリ全体で「いま効いて
   /// いるもの」の色なので、字の色だけで状態が読める。
   Widget _blendedListenButton(String label) {

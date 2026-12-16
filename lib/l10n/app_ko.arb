@@ -18,6 +18,7 @@
   "navHistory": "복습",
   "navSettings": "설정",
   "learnOpenDetail": "상세",
+  "learnSentenceTitle": "예문",
   "learnQuizTitle": "확인 퀴즈",
   "learnSummaryQuizTitle": "종합 퀴즈",
   "learnNextSentence": "다음 예문",
@@ -108,7 +109,7 @@
       }
     }
   },
-  "quizPrompt": "밑줄에 들어갈 단어를 선택해 주세요",
+  "quizPrompt": "밑줄에 들어갈 태국어를 선택해 주세요",
   "quizMeaningPrompt": "이 단어의 뜻을 선택해 주세요",
   "quizSpellingPrompt": "이 발음에 맞는 철자를 선택해 주세요",
   "quizWordOrderPrompt": "올바른 순서로 배열해 주세요",
@@ -488,11 +489,8 @@
   "trialStartedChangeTopic": "예문 주제를 직접 선택할 수 있어요",
   "trialStartedStart": "확인",
   "topicPickerTitle": "주제 선택",
-  "nextTopicPrefix": "다음 주제: ",
-  "topicPrefix": "주제: ",
-  "@topicPrefix": {
-    "description": "例文画面の帯（表示のみ・変更不可）の見出し"
-  },
+  "nextTopicPrefix": "다음 주제",
+  "nextTopicChoose": "선택",
   "topicName_blDrama": "태국 BL 드라마",
   "topicSub_blDrama": "고백, 오해, 재회, 질투, 배신, 화해, 벽치기, 애칭 부르기",
   "topicName_romance": "연애·남녀 관계",
@@ -604,7 +602,7 @@
       }
     }
   },
-  "paywallLeadScoreUp": "{diff}단어 상승!\n프리미엄은 제한 없음",
+  "paywallLeadScoreUp": "어휘 점수 {diff}단어 상승!",
   "@paywallLeadScoreUp": {
     "placeholders": {
       "diff": {
@@ -612,7 +610,7 @@
       }
     }
   },
-  "paywallLeadFirstSet": "오늘은 1세트 더 무료.\n프리미엄은 제한 없음",
+  "paywallLeadFirstSet": "오늘은 1세트 더 무료",
   "paywallTrialBadge": "첫 이용 한정",
   "@paywallTrialBadge": {
     "description": "ストアの無料トライアル（初回特典）の対象者にだけ出すバッジ。特典は1アカウント1回なので事実として書ける。期限を偽る「今だけ」は使わない。"
@@ -727,8 +725,8 @@
   "interviewTimeShort": "몇 분만",
   "interviewTimeMedium": "약 10분",
   "interviewTimeLong": "30분 이상",
-  "interviewStruggleQuestion": "태국어를 배우며 어려웠던 점이 있나요?",
-  "interviewStruggleNone": "이제 막 시작했어요",
+  "interviewStruggleQuestion": "태국어에서 걱정되는 점이 있나요?",
+  "interviewStruggleNone": "아직 잘 모르겠어요",
   "interviewStruggleScript": "문자를 읽기 어려워요",
   "interviewStruggleTone": "성조가 어려워요",
   "interviewStruggleVocab": "단어가 잘 외워지지 않아요",
@@ -742,10 +740,7 @@
   "philosophy2Script": "태국어는 **철자에 따라 성조가 정해져요**. 이 앱에서 그 원리를 단어마다 확인할 수 있어요. 앱의 발음 표기와 구별하기 어려운 소리는 설정의 발음 가이드에서 확인할 수 있어요.",
   "philosophy2Tone": "**발음 연습 기능**을 활용해 보세요. 모범 발음과 내 목소리를 비교해 어느 단어의 성조가 어긋났는지 알 수 있어요. 성조 규칙은 설정의 성조 가이드에서 확인할 수 있어요.",
   "philosophy2Vocab": "**퀴즈**로 단어별 학습 정도를 확인해요. 확실히 익히지 못한 단어는 나중에 다시 출제돼요.",
-  "philosophy3Travel": "**Premium**에서는 예문 주제를 직접 선택할 수 있어요. ‘태국 여행’을 선택하면 관광, 이동, 쇼핑 등 현지에서 쓸 만한 예문이 도착해요.",
-  "philosophy3Work": "**Premium**에서는 예문 주제를 직접 선택할 수 있어요. ‘직장’을 선택하면 직장에서 쓸 만한 예문이 도착해요.",
-  "philosophy3Live": "**Premium**에서는 예문 주제를 직접 선택할 수 있어요. ‘태국 생활’을 선택하면 쇼핑, 교통, 가족 등 생활 속 예문이 도착해요.",
-  "philosophy3Culture": "**Premium**에서는 예문 주제를 직접 선택할 수 있어요. ‘태국 BL 드라마’나 ‘덕질’을 선택하면 작품이나 팬 활동에서 쓰는 표현이 도착해요.",
+  "philosophyFirstSet": "첫 세트는 **예문 하나**뿐이에요. 읽고 퀴즈에 답하면 한 세트가 끝나요.",
   "philosophy3TimeShort": "**몇 분이면** 예문 하나를 읽고 확인 퀴즈까지 풀 수 있어요.",
   "philosophy3TimeMedium": "**10분이면** 예문을 추가하면서 발음을 연습하고 이전 단어까지 복습할 수 있어요.",
   "philosophy3TimeLong": "**30분이면** 예문 추가와 발음 연습은 물론 지난 예문 복습과 성조 학습까지 할 수 있어요.",
@@ -771,8 +766,7 @@
   "signInWithApple": "Apple로 로그인",
   "signInWithGoogle": "Google로 로그인",
   "quizOfferToQuiz": "확인 퀴즈로",
-  "quizOfferOneQuestion": "외웠는지 확인",
-  "quizOfferBody": "단어를 외웠는지 퀴즈로 확인해요.",
+  "quizOfferOneQuestion": "확인 퀴즈 풀기",
   "quizOfferTryOne": "확인",
   "audioRepeat": "반복",
   "audioOnce": "한 번만",
@@ -1667,8 +1661,8 @@
   },
   "settingsVocabTestPremium": "Premium 전용",
   "vocabTestTitle": "어휘력 측정",
-  "vocabTestIntroBody": "태국어 단어의 뜻을 4지선다로 답해 현재 어휘량을 측정해요. 모르는 단어가 연이어 나오면 종료돼요. 빠르면 6문제로 끝나며, 어휘량이 많을수록 더 오래 걸려요. 중간에 끝내도 그때까지의 결과로 측정해요.",
-  "vocabTestIntroNote": "결과는 예문과 퀴즈 난이도에 반영돼요. 설정 화면에서 한 달에 한 번 다시 응시할 수 있어요.",
+  "vocabTestIntroBody": "단어의 뜻을 4지선다로 골라 현재 어휘량을 측정해요. 빠르면 6문제로 끝나고, 중간에 그만둘 수도 있어요.",
+  "vocabTestIntroNote": "결과는 예문과 퀴즈 난이도에 반영돼요.",
   "vocabTestStart": "시작",
   "vocabTestQuestion": "이 단어의 뜻은?",
   "vocabTestDontKnow": "모르겠어요",
@@ -1794,7 +1788,12 @@
   },
   "settingsRanking": "랭킹",
   "settingsRankingSubtitle": "어휘 점수로 다른 학습자와 비교",
-  "quickGuideTitle": "이렇게 배워요",
+  "quickGuideTitle": "이 앱의 학습 사이클",
+  "quickGuideLead": "예문과 퀴즈를 반복하며 쓸 수 있는 단어를 늘려 가요.",
+  "quickGuideCycleRead": "예문 읽기",
+  "quickGuideCycleReadHint": "음성과 번역 포함",
+  "quickGuideCycleCheckHint": "**단어의 한국어 뜻 고르기**. 딱 한 문제",
+  "quickGuideCycleSummaryHint": "**빈칸에 들어갈 태국어 고르기**. 점수 갱신",
   "quickGuideStepRead": "내 수준에 맞는 예문 읽기",
   "quickGuideOptSpeak": "소리 내어 성조 확인",
   "quickGuideOptSpelling": "단어를 눌러 철자 확인",
@@ -1803,7 +1802,6 @@
   "quickGuideStepQuiz": "종합 퀴즈로 점수 갱신",
   "quickGuideNextSentences": "점수가 오르면 새로운 단어를 만날 수 있어요",
   "quickGuideOptSummaryEvery": "몇 문장마다 나와요",
-  "quickGuideMore": "사용법 가이드 자세히 보기",
   "guideTitle": "사용법 가이드",
   "guideSettingsSubtitle": "앱 사용법 한눈에 보기",
   "guideSkip": "건너뛰기",
@@ -1883,7 +1881,7 @@
   "guideHowSoundStep2": "상세 화면의 ‘발음 연습’에서 ‘누른 채 말하기’를 길게 누르고, 표시된 발음을 보며 예문을 소리 내어 말해요. 태국 문자를 아직 읽지 못해도 괜찮아요. 그 자리에서 성조를 판정할 수 있어요.",
   "guideHowSoundStep3": "각 단어의 성조가 맞으면 초록색, 거의 맞으면 주황색, 다르면 빨간색으로 표시돼요. 단어를 누르면 모범 발음과의 음높이 차이와 교정 방법을 확인할 수 있어요.",
   "guideHowQuizTitle": "확인 퀴즈 풀기",
-  "guideHowQuizStep1": "예문 아래의 ‘외웠는지 확인’에서 확인 퀴즈로 이동해요.",
+  "guideHowQuizStep1": "예문 아래의 ‘확인 퀴즈 풀기’에서 시작해요.",
   "guideHowQuizStep2": "바로 앞 예문에 있는 금색 단어의 뜻을 4지선다로 선택해요.",
   "guideHowQuizStep3": "답변 후 단어의 뜻과 사용법을 확인할 수 있어요.",
   "guideHowQuizStep4": "결과 화면에서 다음 예문으로 이동해요. 세트의 마지막 예문 다음에는 ‘종합 퀴즈’가 나와요.",
@@ -2115,7 +2113,6 @@
       }
     }
   },
-  "streakChipStart": "오늘부터",
   "streakTitle": "예문 {count}일 연속",
   "@streakTitle": {
     "placeholders": {
@@ -2178,14 +2175,10 @@
   "@streakWeekdayLetters": {
     "description": "月曜始まりの曜日1文字×7。1文字ずつ切って使う。"
   },
-  "firstStepsTitle": "학습 순서",
-  "firstStepsListenSentence": "예문 음성 듣기",
-  "firstStepsListenSentenceHint": "예문 아래의 ‘모범 발음 듣기’를 눌러요",
-  "firstStepsOpenDetail": "예문 카드를 눌러 ‘상세’ 보기",
-  "firstStepsOpenDetailHint": "발음 연습과 단어별 성조를 볼 수 있어요",
+  "firstStepsOpenDetail": "예문 카드 누르기",
+  "firstStepsOpenDetailHint": "단어별 뜻과 발음 연습",
   "firstStepsQuiz": "확인 퀴즈 풀기",
-  "firstStepsQuizHint": "한 문제로 익혔는지 확인해요",
-  "firstStepsQuizStart": "풀기",
+  "firstStepsQuizHint": "예문 아래 버튼에서 딱 한 문제",
   "detailGuideTitle": "이 화면에서 할 수 있어요",
   "detailGuidePractice": "발음 연습하기",
   "detailGuidePracticeHint": "모범 발음을 듣고 녹음하면 성조와 발음이 맞는지 확인해요",

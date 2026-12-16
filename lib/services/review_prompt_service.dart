@@ -41,8 +41,10 @@ class ReviewPromptService {
   // まとめクイズのしきい値。実データではクイズ未解答のユーザーが4割強、
   // 解答済みでも平均14問だったため、旧値（4セッション / 20問）ではほぼ誰にも
   // 依頼が出ていなかった。評価母数が増えないと星1件の影響が薄まらない。
+  // 2回目のあとは初回のペイウォールと通知の案内を出す予定の場面なので、
+  // 続けて割り込まないよう3回目からにする。
   @visibleForTesting
-  static const minCompletedQuizSessions = 2;
+  static const minCompletedQuizSessions = 3;
 
   @visibleForTesting
   static const minTotalAnswered = 10;

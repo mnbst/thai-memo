@@ -53,6 +53,9 @@ type Sentence struct {
 	// "pool_review": 生成後の確認（cmd/poolreview）を通って足した文。
 	// "codex": 在庫の全文を Codex で見直し（2026-12）、OK だった文か直した文。
 	Reviewed string `json:"reviewed,omitempty"`
+	// FirstSet は初めて使う人の最初の1セットとして渡した例文か。ハンドラが保存後に
+	// 付ける。アプリはこの1本だけでまとめクイズへ進む。
+	FirstSet bool `json:"first_set,omitempty"`
 }
 
 // プールの文の Reviewed の値。

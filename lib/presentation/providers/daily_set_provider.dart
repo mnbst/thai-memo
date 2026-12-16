@@ -80,8 +80,17 @@ class DailySetState {
   /// セットの最後の1本か。ここの確認クイズの後は必ずまとめクイズへ進む。
   ///
   /// 1本だけのもの（旧形式の配信・クォータ残1）はセットの締めとして扱わない。
-  /// 1本読んだだけでまとめクイズへ送られてしまう。
-  bool get isLast => isActive && !hasNext && sentences.length > 1;
+  /// 1本読んだだけでまとめクイズへ送られてしまう。例外は [isFirstSet]。
+  bool get isLast =>
+      isActive && !hasNext && (sentences.length > 1 || isFirstSet);
+
+  /// 初めて使う人の最初の1セットか。例文1つで確認クイズとまとめクイズまで進む。
+  ///
+  /// 印はセットIDの末尾に持つ。IDは端末にも Firestore にも保存されるので、
+  /// 再起動や別端末でも同じ扱いになる。
+  bool get isFirstSet => setId?.endsWith(firstSetIdSuffix) ?? false;
+
+  static const firstSetIdSuffix = '~1';
 
   ThaiSentence? get current => isActive ? sentences[index] : null;
 }
@@ -279,10 +288,18 @@ class DailySetController extends StateNotifier<DailySetState> {
   /// 奪わず次のセットとして待たせる。表示を戻すのは呼び出し側。
   ///
   /// 戻り値は、その場で表示に切り替えてよいときだけ true。
-  Future<bool> acceptGeneratedSet(List<ThaiSentence> sentences) =>
-      _serialized(() => _acceptGeneratedSet(sentences));
+  ///
+  /// [firstSet] は初めて使う人の最初の1セット（例文1つ）。
+  Future<bool> acceptGeneratedSet(
+    List<ThaiSentence> sentences, {
+    bool firstSet = false,
+  }) =>
+      _serialized(() => _acceptGeneratedSet(sentences, firstSet: firstSet));
 
-  Future<bool> _acceptGeneratedSet(List<ThaiSentence> sentences) async {
+  Future<bool> _acceptGeneratedSet(
+    List<ThaiSentence> sentences, {
+    required bool firstSet,
+  }) async {
     if (sentences.isEmpty) return false;
     final setId = sentences.first.id;
     if (setId == null) {
@@ -290,7 +307,10 @@ class DailySetController extends StateNotifier<DailySetState> {
       await _start(sentences);
       return true;
     }
-    return _acceptDeliveredSet(setId: setId, sentences: sentences);
+    return _acceptDeliveredSet(
+      setId: firstSet ? '$setId${DailySetState.firstSetIdSuffix}' : setId,
+      sentences: sentences,
+    );
   }
 
   /// 縮める前のセットID。縮めたセットは同じセットの続きとして扱う
@@ -718,7 +738,9 @@ final dailySetProvider =
     // 消化中のセットは奪わない。日付が変わった朝の自動生成（クォータ復活・
     // daily_sentence_generated=false）はセットの途中でも走るので、ここで
     // start すると残りが履歴にしか残らず「飛ばされた」ように見える。
-    controller.acceptGeneratedSet(generated).then((accepted) {
+    controller
+        .acceptGeneratedSet(generated, firstSet: next.firstSet)
+        .then((accepted) {
       if (accepted) return;
       // 待機列へ回したぶんを表示したままにすると、進捗（2/5）と本文がずれる。
       // 消化中の1本へ戻す。
