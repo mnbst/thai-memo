@@ -309,7 +309,7 @@ URL で、開いた人の国のストアへ飛ぶ。英語アカウントの BIO
 - 例文は X と別の文にする（`pick_sentence.py --platform youtube` がほかの投稿先の投稿済みを外す）。
 - 19時は「こんな時なんて言う？」の動画だけ（2026-12-16 から）。場面の問いかけ → タイ語・読み・訳 → 単語ごとの意味 → 文をもう一度 → アプリの案内（ストアで検索）、の20〜25秒。
   読み上げ（Chirp3-HD）は1語だけだと約2割が無音で返るので、`build_scene_short.py` が長さを見て録り直す。
-  `pick_sentence.py --style scene` が、確認済みで学習単語が頻度順位の最初の100語に入る3〜6語の文（BLドラマは除く）から選び、
+  `pick_sentence.py --style scene` が、確認済みの3〜6語の文（BLドラマは除く）から選び、
   書き出し2行と絵文字を Gemini に考えさせて `scene.json` に書く。`build_scene_short.py` が `scene_short.html` を Chrome で1コマずつ撮る。
   カナは `kana.py` がローマ字から規則で作る。TikTok の例文も同じ形式（例文は別、BGM なし）。
 - 語の使い方のショート（`build_nuance_short.py`）は枠から外した。手で出すときは `kind=nuance`。

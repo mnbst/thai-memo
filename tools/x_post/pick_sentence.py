@@ -14,8 +14,8 @@ x_post/<lang>/ に分け、候補はその言語のコーパス。
 <out>/selection.json に書く。実際に投稿できたかは post_to_x.py が確かめてから
 posted.json を更新する。
 
---style scene は「こんな時なんて言う？」のショート（build_scene_short.py）用。学習単語が頻度順位の
-最初の SCENE_MAX_RANK 語に入る短い文だけから選び、動画の書き出し2行と絵文字を <out>/scene.json に書く。
+--style scene は「こんな時なんて言う？」のショート（build_scene_short.py）用。短い文（SCENE_WORDS）
+だけから選び、動画の書き出し2行と絵文字を <out>/scene.json に書く。
 """
 
 from __future__ import annotations
@@ -66,11 +66,9 @@ WEEKDAYS = "月火水木金土日"
 # 投稿に回す例文の語数。短すぎると学びが薄く、長すぎると詳細画面に収まらない。
 MIN_WORDS = 7
 MAX_WORDS = 11
-# 「こんな時なんて言う？」のショート。学習単語（key_word）の頻度順位の上限と語数。
+# 「こんな時なんて言う？」のショート。語数の下限と上限。
 # 単語ごとの意味を縦に並べるので、6語を超えると画面に収まらない。
-SCENE_MAX_RANK = 100
 SCENE_WORDS = (3, 6)
-FREQ_RANK_OBJECT = "freq_rank_top10000.json"
 
 # 投稿のテーマ。--themes で渡したものから毎日1つ抽選し、コーパスの
 # context.topic か subTheme が挙げた個別テーマで始まるものだけを候補にする。旅行・生活の
@@ -713,13 +711,6 @@ def reviewed_only(pool: list[dict]) -> list[dict]:
     return reviewed
 
 
-def basic_only(pool: list[dict], ranks: dict[str, int]) -> list[dict]:
-    """学習単語が頻度順位の最初の SCENE_MAX_RANK 語に入る文だけ残す。"""
-    picked = [s for s in pool if ranks.get(s.get("key_word"), SCENE_MAX_RANK + 1) <= SCENE_MAX_RANK]
-    print(f"最初の{SCENE_MAX_RANK}語に絞って {len(picked)}/{len(pool)} 件", file=sys.stderr)
-    return picked
-
-
 def theme_only(pool: list[dict], theme: str) -> list[dict]:
     """テーマに含まれる個別テーマだけ残す。トピックが無い例文は落とす。"""
     prefixes = THEMES[theme]
@@ -1077,8 +1068,7 @@ def main() -> int:
         if not any(s.get("reviewed") for s in corpus):
             print("確認済みの例文が無いので動画を作らない", file=sys.stderr)
             return 1
-        ranks = load_json(bucket, FREQ_RANK_OBJECT, {})
-        sound = basic_only(sound_only(reviewed_only(corpus), SCENE_WORDS), ranks)
+        sound = sound_only(reviewed_only(corpus), SCENE_WORDS)
     else:
         sound = sound_only(reviewed_only(corpus))
 
