@@ -1619,6 +1619,9 @@ tools/x_post/build_nuance_short.py
 tools/x_post/build_scene_short.py / scene_short.html
 「こんな時なんて言う？」の縦動画（YouTube の19時と TikTok の例文）。pick_sentence.py --style scene の例文（学習単語が頻度100位以内）から、問いかけ→タイ語・読み・訳→単語ごとの意味を Chrome でコマ撮りする。
 
+tools/x_post/slot_claim.py
+同じ日の同じ枠を1回しか出さないための印（YouTube と TikTok 用の Drive）。
+
 tools/x_post/kana.py
 アプリのローマ字読みを規則でカナにする（上の動画用）。
 

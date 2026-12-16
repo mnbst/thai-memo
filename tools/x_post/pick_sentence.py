@@ -406,7 +406,7 @@ SCENE_PROMPT = """あなたは日本語話者向けのタイ語学習ショー�
 
 決まり:
 - 2行をつなげて1つの短い文にする。例:「おいしすぎて」「おかわりしたい！」／「食べ方がわからない」「料理が出てきた！」／「タクシーが」「違う道に入った…」
-- 各行{line_max}字以内。行の切れ目は文節の切れ目にする
+- 2行あわせて16字以内が目安。各行{line_max}字以内。行の切れ目は文節の切れ目にする
 - 2行を続けて読んで、助詞や主語がねじれない自然な日本語にする（×「気に入った服が」「別の色がいいな」 ○「気に入った服の」「色ちがいが欲しい！」）
 - 見る人がその場にいると感じる、話し手の状況か気持ちを書く。答えのタイ語をそのまま言いたくなる場面にする
 - 使い方に書かれた「誰が・誰に言うか」を変えない
@@ -1073,6 +1073,10 @@ def main() -> int:
         )
         return 1
     if scene_style:
+        # 確認済みの印が無いときに reviewed_only は全件を通すので、ここで止める。
+        if not any(s.get("reviewed") for s in corpus):
+            print("確認済みの例文が無いので動画を作らない", file=sys.stderr)
+            return 1
         ranks = load_json(bucket, FREQ_RANK_OBJECT, {})
         sound = basic_only(sound_only(reviewed_only(corpus), SCENE_WORDS), ranks)
     else:
@@ -1085,19 +1089,20 @@ def main() -> int:
     rng = random.Random(args.seed or None)
     order, theme_reason = choose_theme(history, slot, weekday, themes, rng)
 
-    # 順位の高いテーマから、候補が残るものを使う。どれも残らなければ投稿を止める。
+    # 順位の高いテーマから、未投稿の候補が残るものを使う。
+    # どのテーマも出し切ったら、投稿済みも含めて最初から回す（止まるよりは繰り返す）。
+    unposted = [s for s in sound if sentence_key(s) not in posted]
     theme, candidates = "", []
-    for theme in order:
-        pool = theme_only(sound, theme)
-        candidates = [s for s in pool if sentence_key(s) not in posted]
-        if not candidates:
-            # 一巡したら投稿済みを無視して最初から回す。止まるよりは繰り返す。
-            candidates = pool
-        if theme == "BLドラマ":
-            candidates = bl_drama_only(candidates, rng)
+    for pool in (unposted, sound):
+        for theme in order:
+            candidates = theme_only(pool, theme)
+            if theme == "BLドラマ":
+                candidates = bl_drama_only(candidates, rng)
+            if candidates:
+                break
+            print(f"{theme}は候補が無いので次のテーマへ", file=sys.stderr)
         if candidates:
             break
-        print(f"{theme}は候補が無いので次のテーマへ", file=sys.stderr)
     if not candidates:
         print("条件に合う候補が無い", file=sys.stderr)
         return 1

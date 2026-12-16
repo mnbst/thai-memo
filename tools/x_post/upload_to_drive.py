@@ -7,7 +7,7 @@ issue_drive_token.py が作る）。ファイル名の頭に日付と枠を付�
   python tools/x_post/upload_to_drive.py --prefix 2026-11-16_0700_ja \\
     build/x_post/post.mp4 build/x_post/text.txt
 
---record <dir> を付けると、全部置けたときに <dir> の例文を TikTok の投稿済みとして
+--record <dir> を付けると、同じ --prefix の分は1回しか置かない（slot_claim.py）。また、全部置けたときに <dir> の例文を TikTok の投稿済みとして
 記録する（pick_sentence.py --platform tiktok で選んだ文。次から同じ文を選ばない）。
 
 置けなくても投稿（X）は止めない。失敗は終了コード 1 で知らせる。
@@ -82,6 +82,14 @@ def main() -> int:
     config = json.loads(raw)
     token = access_token(config)
 
+    # 記録する分（TikTok 用）は、同じ日の同じ枠を2回置かない。
+    slot = f"tiktok/{args.prefix}" if args.record else ""
+    if slot:
+        from slot_claim import claim, release
+
+        if not claim(args.project, slot):
+            return 0
+
     failed = False
     names = []
     for path in args.files:
@@ -105,6 +113,8 @@ def main() -> int:
         record_post(args.project, args.record, key, text,
                     {"drive_name": names[0]}, platform="tiktok", lang=args.lang)
         print(f"TikTok の投稿済みに記録した: {key}")
+    if slot and (failed or not names):
+        release(args.project, slot)
     return 1 if failed else 0
 
 

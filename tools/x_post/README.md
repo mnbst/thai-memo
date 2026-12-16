@@ -314,7 +314,8 @@ URL で、開いた人の国のストアへ飛ぶ。英語アカウントの BIO
   カナは `kana.py` がローマ字から規則で作る。TikTok の例文も同じ形式（例文は別、BGM なし）。
 - 語の使い方のショート（`build_nuance_short.py`）は枠から外した。手で出すときは `kind=nuance`。
 - 再生回数は、次に同じ種類を出すときに取り直して履歴（`x_post/youtube/posted.json`）に重ねる。Tips・ガイドのカード動画は `pick_study_post.py` が両方まとめて取る（2026-12-13 までは取っていなかった）。
-- タイトルは「書き出し｜タイ語 #タイ語 #Shorts」（100字を超えたらタイ語を落とす）。説明欄は X と同じ本文に、
+- 同じ日の同じ枠は1本だけ出す（`slot_claim.py` が投稿の直前に `x_post/claims/` に印を作る。TikTok 用の Drive も同じ）。Scheduler の二重起動や、記録に失敗したあとの再実行で重ならない。枠を空にした手動の実行は確かめない。
+- タイトルは「書き出し｜タイ語 #タイ語 #Shorts」（「こんな時なんて言う？」は外す。100字を超えたらタイ語を落とす）。説明欄は X と同じ本文に、
   アプリの案内と `app?c=youtube_shorts` のリンクを足す。カテゴリは教育。
 - 記録は `x_post/youtube/posted.json`。テーマの点数は YouTube の再生回数で付ける（`videos.list`、1回 1 ユニット）。
 - 投稿は `post_to_youtube.py`。`videos.insert` は1本 1600 ユニットで、既定の 1日 10,000 ユニットなら6本まで。
