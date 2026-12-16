@@ -159,7 +159,6 @@ var pronunciationOverrides = map[string]string{
 	"สปิลเบอร์ก":     "sà-pin-bə̂ək",
 	"แมชีนเนอรี่":    "mɛɛ-chiin-nə̂ə-rîi",
 	"อัป":            "àp",
-	"ซีรีส์":         "sii-rîi",
 	"ไดมอนด์":        "dai-mɔɔn",
 	"ไดรเวอร์":       "drai-wə̂ə",
 	"มิสเตอร์":       "mít-təə",
@@ -179,6 +178,10 @@ var pronunciationOverrides = map[string]string{
 	"สตรอว์เบอร์รี่": "sà-trɔɔ-bəə-rîi",
 	"สตรอเบอร์รี":    "sà-trɔɔ-bəə-rîi",
 	"สตรอเบอร์รี่":   "sà-trɔɔ-bəə-rîi",
+	// เรอะ は เปรอะ 等の中にも現れるので、語全体のときだけ。คลีนิก は下の คลีน に当てない。
+	"เรอะ":   "rə́",
+	"คลีนิก": "khlii-ník",
+	"SNS":    "S-N-S",
 }
 
 // pronunciationParts は語の一部として現れても読みが変わらない綴りの発音。
@@ -209,6 +212,16 @@ var pronunciationParts = map[string]string{
 	"ก็อป":  "kɔ́p",
 	"แก๊ง":  "kɛ́ng",
 	"แป๊บ":  "pɛ́p",
+	// 2026-12-16: 二重子音を割る（คลีน→khá-liin）・ทร を s と読む・音節を切り違える語。
+	"คลีน":    "khliin",
+	"แบรนด์":  "brɛɛn",
+	"ดราม่า":  "draa-mâa",
+	"ทริค":    "thrík",
+	"ไกด์":    "kái",
+	"โฮสเทล":  "hôot-theen",
+	"ซีรีส์":  "sii-rîi",
+	"แปรปรวน": "prɛɛ-pruuan",
+	"คณินทร์": "khá-nin",
 }
 
 // partKeys は pronunciationParts のキーを長い順に並べたもの（同じ位置で長い綴りを先に当てる）。
@@ -226,6 +239,28 @@ var partKeys = func() []string {
 // 外来語と สตรี だけで、どれも sà- で始まる（略語の สตอ. 等は除く）。
 // 2026-12-08: สกร・สคร も足した（สกรู→sòk-ruu・สคริปต์→sòk-ríp）。สปร は残りを別に読むと崩れる（ปริงค์→pà-ring）ので入れない。
 var reSaCluster = regexp.MustCompile(`^ส(?:ตร|[กค]ร|[กตป]อ)`)
+
+// reTriCluster は ๊ の付いた二重子音の音節（กรุ๊ป・ปริ๊นซ์）。๊ は外来語・擬音語の綴りで、
+// G2P はこれを kà-rúp・pà-rín と割ることがある。๊ の無い綴りは กรินทร์（kà-rin）のように
+// 割って読む語があるので対象にしない（外来語は pronunciationParts に足す）。
+var reTriCluster = regexp.MustCompile(`([กคปพตบดฟ])([รล])[ัิีึืุู]?๊`)
+
+var clusterRoman = map[string]string{
+	"ก": "k", "ค": "kh", "ป": "p", "พ": "ph", "ต": "t", "บ": "b", "ด": "d", "ฟ": "f", "ร": "r", "ล": "l",
+}
+
+// joinTriCluster は割られた二重子音（kà-rúp）をつなぐ（krúp）。
+// 同じ形が他にもある語は、どれが ๊ の音節か決められないので触らない。
+func joinTriCluster(thaiText, pron string) string {
+	for _, m := range reTriCluster.FindAllStringSubmatch(thaiText, -1) {
+		c, l := clusterRoman[m[1]], clusterRoman[m[2]]
+		re := regexp.MustCompile(`(^|[- ])` + c + `[àá]-` + l)
+		if len(re.FindAllStringIndex(pron, -1)) == 1 {
+			pron = re.ReplaceAllString(pron, "${1}"+c+l)
+		}
+	}
+	return pron
+}
 
 // reNumber は数字の並び（アラビア・タイ数字、桁区切りのカンマ、小数点）。
 // G2P は数字を読めず、空や崩れた発音を返す（50→"5"）。
@@ -376,7 +411,7 @@ func ThaiToPronunciation(thaiText string) (string, error) {
 	}
 
 	// Python は unicodedata.normalize("NFC", ...)
-	return norm.NFC.String(strings.Join(segments, " ")), nil
+	return joinTriCluster(normalizedText, norm.NFC.String(strings.Join(segments, " "))), nil
 }
 
 // joiner は分けて読んだ部分の間に置く記号。境目が空白なら空白、語の中ならハイフン。
