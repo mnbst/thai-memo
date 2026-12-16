@@ -29,12 +29,12 @@ from playwright.sync_api import sync_playwright
 
 from build_video import build
 from kana import to_kana
-from pick_sentence import GRAMMAR_MARKERS, join_scene
+from pick_sentence import GRAMMAR_MARKERS, SCENE_ASK, join_scene
 from synth_tts import choose_voice
 
 HERE = Path(__file__).resolve().parent
 JA_VOICE = "ja-JP-Chirp3-HD-Aoede"
-JA_RATE = 1.15
+JA_RATE = 1.25
 SYNTH_ATTEMPTS = 6
 SPARE_VOICE = "th-TH-Neural2-C"
 END_VOICE = "タイ語を毎日ひとこと。アプリ「まいにちタイ語」で検索してね。"
@@ -123,7 +123,7 @@ def load_item(out: Path) -> dict:
     ]
     return {
         "ask": ["こんな時", "なんて言う？"],
-        "voice": join_scene(scene["hook"]) + "こんな時、タイ語でなんて言う？",
+        "voice": join_scene(scene["hook"]) + SCENE_ASK,
         **scene,
         "sentence": sentence,
         "thai_text": sentence["thai_text"],
@@ -159,9 +159,10 @@ def main() -> int:
            "aevalsrc='0.25*exp(-9*t)*(sin(2*PI*1047*t)+0.6*sin(2*PI*1568*t))':d=0.6:s=44100",
            str(out / "pop.wav"))
 
-    ask = 0.1 + hook_len * 0.55  # 「こんな時」と言うあたり
-    cut = 0.1 + hook_len + 0.6  # 考える間
-    first = cut + 0.35
+    # 答えまでが長いと離れるので、間は詰める（問いかけ込みで4秒台）。
+    ask = hook_len * max(0.3, 1 - 1.2 * len(SCENE_ASK) / len(item["voice"]))  # 「こんな時」のあたり
+    cut = hook_len + 0.35  # 考える間
+    first = cut + 0.25
     ja = first + thai_len + 0.15
     words, t = [], ja + 1.5  # 訳を読む間
     for length in word_lens:
@@ -183,7 +184,7 @@ def main() -> int:
             page.screenshot(path=str(out / "frames" / f"frame_{i:04d}.png"))
         browser.close()
 
-    audio = [("hook.wav", 0.1), ("pop.wav", cut), ("thai.wav", first),
+    audio = [("hook.wav", 0), ("pop.wav", cut), ("thai.wav", first),
              ("thai.wav", again + 0.25), ("pop.wav", end), ("end.wav", end + 0.2)]
     audio += [(f"word{i}.wav", w["at"] + 0.15) for i, w in enumerate(words)]
     (out / "frames.json").write_text(json.dumps({

@@ -15,9 +15,13 @@ import argparse
 import json
 import os
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
+
+from pick_sentence import SCENE_ASK
+from slot_claim import claim, release
 
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 UPLOAD_URL = (
@@ -27,6 +31,7 @@ UPLOAD_URL = (
 VIDEOS_URL = "https://www.googleapis.com/youtube/v3/videos"
 APP_URL = "https://thai-memo-prod.web.app/app?c=youtube_shorts"
 TITLE_LIMIT = 100
+JST = timezone(timedelta(hours=9))
 # YouTube の「教育」カテゴリ。
 CATEGORY_EDUCATION = "27"
 TAGS = ["タイ語", "タイ語勉強", "タイ語学習", "タイ語会話", "タイ旅行", "Shorts"]
@@ -89,6 +94,8 @@ def build_title(text: str, thai: str) -> str:
     first = text.splitlines()[0] if text else ""
     # 書き出しが無い本文は1行目からタイ語になる。
     hook = first.rstrip("👇").strip() if first.endswith("👇") else ""
+    # 「こんな時なんて言う？」は動画の冒頭で言うので、題名では外してタイ語を前に出す。
+    hook = hook.removesuffix(SCENE_ASK).rstrip("。")
     tail = " #タイ語 #Shorts"
     candidates = [f"{hook}｜{thai}", hook] if hook else [thai]
     for head in candidates:
@@ -169,6 +176,7 @@ def main() -> int:
     parser.add_argument("--project", required=True)
     parser.add_argument("--out", default="build/x_post")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--slot", default="", help="投稿の枠（1900 など）。同じ日の同じ枠は1本だけ出す。空なら確かめない")
     args = parser.parse_args()
 
     out = Path(args.out)
@@ -203,7 +211,18 @@ def main() -> int:
     if not config:
         print("YOUTUBE_UPLOAD が無いので出さない", file=sys.stderr)
         return 1
-    video_id = upload(access_token(config), video, title, description)
+    token = access_token(config)
+    slot = f"youtube/{datetime.now(JST):%Y-%m-%d}_{args.slot}" if args.slot else ""
+    if slot and not claim(args.project, slot):
+        return 0
+    try:
+        video_id = upload(token, video, title, description)
+    except requests.HTTPError:
+        # 断られたときは出ていないので枠を戻す。応答が無いとき（時間切れなど）は出ているかも
+        # しれないので戻さない。YouTube Studio で確かめてから出し直す。
+        if slot:
+            release(args.project, slot)
+        raise
     print(f"YouTube に出した: https://youtube.com/shorts/{video_id}")
 
     # tweepy 等を読むので、記録するときだけ取り込む。
