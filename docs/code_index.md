@@ -757,6 +757,12 @@ functions/go/cmd/poolreview/native.go
 functions/go/cmd/poolreview/codex.go
 既存プールの未確認の文を、ネイティブ表を通さず Codex の判定どおりに反映する（codex。OK は確認の印だけ・FIX は置き換え・NG は外す）。
 
+functions/go/internal/poolreview/fixed.go
+確認待ちの記録から、直した後の本文を引く（既出例文の出し直しで使う）。
+
+functions/go/internal/poolreview/record.go
+poolpatch の直し・削除・追加を、確認と同じ形で pool_review に残す。
+
 functions/go/internal/poolreview/native.go
 ネイティブ確認の表（列・判定・直し案の欄）の書き出しと読み込み、FIX の文の組み立て、プール1本への置き換え・削除（EditPool）。
 
@@ -788,7 +794,7 @@ functions/go/internal/sentence/produce_poolonly_test.go
 在庫だけの語（王室の語、uvm.IsPoolOnlyTargetWord）を在庫切れで LLM に回さず、別の語を引き直してセットを埋めるテスト。
 
 functions/go/internal/sentence/reuse.go
-未出語だけで例文を作る版（UsesUnseenOnly）で、最低2本に足りないぶんを本人の既出例文（帯の既出語を P の小さい順）で埋める。LLM を呼ばない。出し直しは新しい doc を作り、同じ本文の元 doc に削除印を付けて置き換える（配信は読まれてから）。
+未出語だけで例文を作る版（UsesUnseenOnly）で、最低2本に足りないぶんを本人の既出例文（帯の既出語を P の小さい順）で埋める。LLM を呼ばない。出し直しは新しい doc を作り、同じ本文の元 doc に削除印を付けて置き換える（配信は読まれてから）。プールで直した文があれば最新版を出す（latestPooled）。
 
 functions/go/internal/sentence/corpusbank.go
 静的コーパス（GCS: corpus_sentences_<lang>.json）と運用中に貯めた例文プール（corpus_pool_<lang>.json）を key_word で索いて返す例文バンク（free・premium 共通）。premium は Pick、free は PickUnseen（用途テーマの未出から抽選）で引く。当たらない語と、ユーザー指定テーマの在庫が無い語が LLM 生成へ落ちる（おまかせは別テーマの在庫で埋める）。
@@ -1349,7 +1355,7 @@ functions/go/cmd/poolrecheck/main.go
 GCS の例文プールを今の判定（Aspects＋PoolAspects）でティア別（-tier premium / free）に洗い直すコマンド。既定は dry run、-write でバックアップを取ってから書き戻す。-in でローカルの JSON（上げる前のキャッシュ例文）を判定する。
 
 functions/go/cmd/poolpatch/main.go
-GCS の例文プールから指定の文（thai_text）を外し、直した文を足すコマンド。足す文は CheckFixed を通し品詞を揃える。既定は dry run、-write でバックアップを取ってから読んだ版のまま書き戻す。
+GCS の例文プールの文を直す（replace）・外す・足すコマンド。確認と同じ形で pool_review に記録を残す。直した文・足す文は CheckFixed を通し品詞を揃える。既定は dry run、-write でバックアップを取ってから読んだ版のまま書き戻す。
 
 functions/go/cmd/poolretag/main.go
 GCS の例文プールの品詞を今のタガーで付け直すコマンド。確度の高い語だけを変え、手で直した文は -skip で外す。既定は dry run、-write でバックアップを取ってから書き戻す。

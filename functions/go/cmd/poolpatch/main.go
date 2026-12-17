@@ -1,7 +1,15 @@
-// Command poolpatch は GCS の例文プールから指定の文を外し、直した文を足す。
+// Command poolpatch は GCS の例文プールの文を直す・外す・足す。
 //
-// patch.json は {"remove": [thai_text...], "add": [プールの1件...]}。
-// 足す文は poolreview と同じ検査（CheckFixed）を通し、品詞をタガーの品詞に揃える。
+// patch.json は
+//
+//	{"replace": {直す前の thai_text: プールの1件...}, "remove": [thai_text...], "add": [プールの1件...]}
+//
+// 直しは必ず replace に書く。直す前と後の対応を確認（poolreview）と同じ形で
+// pool_review に残し、直す前の文を持つ人への出し直しで直した文を出せるようにする。
+// remove と add に分けると対応が残らないので、同じ key_word の組はエラーにする。
+// 外した文は rejected、足した文は approved で残す。
+//
+// 直した文・足す文は poolreview と同じ検査（CheckFixed）を通し、品詞をタガーの品詞に揃える。
 // 既定は dry run。-write でバックアップを取ってから、読んだ版のまま書き戻す
 // （間に別の書き込みがあれば失敗する）。
 //
@@ -17,6 +25,7 @@ import (
 	"os"
 	"time"
 
+	"cloud.google.com/go/firestore"
 	"cloud.google.com/go/storage"
 
 	"github.com/mnbst/thai-memo/functions/go/internal/lang"
@@ -25,8 +34,9 @@ import (
 )
 
 type patch struct {
-	Remove []string            `json:"remove"`
-	Add    []sentence.Sentence `json:"add"`
+	Replace map[string]sentence.Sentence `json:"replace"`
+	Remove  []string                     `json:"remove"`
+	Add     []sentence.Sentence          `json:"add"`
 	// Mark は残す文に付ける確認の印（thai_text → Reviewed の値）。
 	Mark map[string]string `json:"mark"`
 }
@@ -55,13 +65,20 @@ func main() {
 		log.Fatalf("%s の JSON 解析に失敗: %v", *patchPath, err)
 	}
 	labels := poolreview.PoolLabels(*tier, l)
+	check := func(s *sentence.Sentence) {
+		if _, err := sentence.NormalizePOS(s, labels); err != nil {
+			log.Fatalf("%s: %v", s.ThaiText, err)
+		}
+		if err := poolreview.CheckFixed(*s); err != nil {
+			log.Fatalf("%s: %v", s.ThaiText, err)
+		}
+	}
 	for i := range p.Add {
-		if _, err := sentence.NormalizePOS(&p.Add[i], labels); err != nil {
-			log.Fatalf("add %s: %v", p.Add[i].ThaiText, err)
-		}
-		if err := poolreview.CheckFixed(p.Add[i]); err != nil {
-			log.Fatalf("add %s: %v", p.Add[i].ThaiText, err)
-		}
+		check(&p.Add[i])
+	}
+	for t, s := range p.Replace {
+		check(&s)
+		p.Replace[t] = s
 	}
 
 	ctx := context.Background()
@@ -88,24 +105,42 @@ func main() {
 		log.Fatalf("%s の JSON 解析に失敗: %v", name, err)
 	}
 
-	drop := map[string]bool{}
+	edit := poolreview.PoolEdit{Replace: p.Replace, Remove: map[string]bool{}}
 	for _, t := range p.Remove {
-		drop[t] = true
+		if _, ok := p.Replace[t]; ok {
+			log.Fatalf("replace と remove の両方にある: %s", t)
+		}
+		edit.Remove[t] = true
+	}
+	added := map[string]string{}
+	for _, s := range p.Add {
+		added[s.KeyWord] = s.ThaiText
 	}
 	found := map[string]bool{}
-	var kept []sentence.Sentence
 	marked := 0
-	for _, s := range pool {
-		if drop[s.ThaiText] {
-			found[s.ThaiText] = true
-			continue
+	for i := range pool {
+		s := &pool[i]
+		found[s.ThaiText] = true
+		if t, ok := added[s.KeyWord]; ok && edit.Remove[s.ThaiText] {
+			log.Fatalf("同じ key_word %q を外して足している。直しなら replace に書く（別の文なら2回に分ける）: %s / %s",
+				s.KeyWord, s.ThaiText, t)
 		}
 		if v, ok := p.Mark[s.ThaiText]; ok && s.Reviewed != v {
 			s.Reviewed = v
 			marked++
 		}
-		kept = append(kept, s)
+		if fixed, ok := edit.Replace[s.ThaiText]; ok {
+			if fixed.KeyWord != s.KeyWord {
+				log.Fatalf("replace で key_word が変わる（%s → %s）: %s", s.KeyWord, fixed.KeyWord, s.ThaiText)
+			}
+			if fixed.Reviewed == "" {
+				fixed.Reviewed = s.Reviewed
+				edit.Replace[s.ThaiText] = fixed
+			}
+		}
 	}
+	records := poolreview.PatchRecords(pool, edit, p.Add)
+	kept, replaced, removed, _ := poolreview.ApplyPoolEdit(pool, edit)
 	if len(p.Mark) > 0 {
 		fmt.Printf("印を付けた %d本（指定 %d）\n", marked, len(p.Mark))
 	}
@@ -114,11 +149,29 @@ func main() {
 			log.Printf("プールに無い（飛ばす）: %s", t)
 		}
 	}
-	merged, added := poolreview.MergePool(kept, p.Add)
-	fmt.Printf("%s: %d本 → %d本（外す %d・足す %d）\n", name, len(pool), len(merged), len(pool)-len(kept), added)
+	for t := range p.Replace {
+		if !found[t] {
+			log.Printf("プールに無い（飛ばす）: %s", t)
+		}
+	}
+	merged, nAdded := poolreview.MergePool(kept, p.Add)
+	fmt.Printf("%s: %d本 → %d本（直す %d・外す %d・足す %d・記録 %d）\n",
+		name, len(pool), len(merged), replaced, removed, nAdded, len(records))
 	if !*write {
 		fmt.Println("dry run（-write で書く）")
 		return
+	}
+
+	// 記録を先に書く。プールを先に書くと、記録で落ちたとき流し直しても直す前の文が
+	// もう無く、対応が残らない。記録だけ先にあっても、直した文がプールに無いあいだは
+	// 出し直しは変わらない。
+	db, err := firestore.NewClient(ctx, project)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.Close()
+	if err := poolreview.SaveRecords(ctx, db, *tier, l, name, records, time.Now()); err != nil {
+		log.Fatalf("記録に失敗（プールは書いていない。流し直す）: %v", err)
 	}
 
 	backup := fmt.Sprintf("%s.bak-%s-patch", name, time.Now().Format("20060102-150405"))

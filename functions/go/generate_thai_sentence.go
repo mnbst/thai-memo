@@ -21,6 +21,7 @@ import (
 	"github.com/mnbst/thai-memo/functions/go/internal/fbapp"
 	"github.com/mnbst/thai-memo/functions/go/internal/lang"
 	"github.com/mnbst/thai-memo/functions/go/internal/llm"
+	"github.com/mnbst/thai-memo/functions/go/internal/poolreview"
 	"github.com/mnbst/thai-memo/functions/go/internal/premium"
 	"github.com/mnbst/thai-memo/functions/go/internal/quota"
 	"github.com/mnbst/thai-memo/functions/go/internal/secrets"
@@ -903,6 +904,8 @@ func newProducer(ctx context.Context) (*sentence.Producer, error) {
 		Corpus: &sentence.CorpusBank{ProjectID: fbapp.ProjectID()},
 		// バンクの在庫が既出だった語も LLM 生成へ落とす（同じ文を二度出さない）。
 		History: &sentence.FirestoreHistory{},
+		// 既出例文の出し直しは、確認で直した文があればそちらを出す。
+		Fixes: poolreview.FixedTexts{},
 		Service: &sentence.Service{
 			Gen:      client,
 			Resolver: &sentence.Resolver{SubThemes: store},

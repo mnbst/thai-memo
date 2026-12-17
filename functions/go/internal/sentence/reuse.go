@@ -2,6 +2,7 @@ package sentence
 
 import (
 	"context"
+	"log"
 	"math/rand"
 	"strings"
 	"time"
@@ -170,6 +171,15 @@ func (s *TargetWordSelector) PickReused(
 		if cached == nil {
 			continue
 		}
+		if req.latest != nil {
+			if latest := req.latest(ctx, word, cached); latest != nil {
+				// 直した文を既に別の doc で受け取っていれば、それも置き換える。
+				if strings.TrimSpace(latest.ThaiText) != strings.TrimSpace(cached.ThaiText) {
+					reuse.addReplaced(docs, latest.ThaiText)
+				}
+				cached = latest
+			}
+		}
 		cached.KeyWord = word
 		cached.GenerationTier = GenerationTier(req.UsePremiumSpec)
 		out = append(out, &Produced{
@@ -270,9 +280,17 @@ func pickReusableDoc(
 	picked := ok[intn(len(ok))]
 	reuse.Appearances = 1
 	reuse.UsedScenes, reuse.UnknownScenes = usedScenes(docs)
+	reuse.addReplaced(docs, picked.ThaiText)
+	// 新しい doc として保存するので、元の ID は持ち越さない。
+	picked.ID = ""
+	return picked, reuse
+}
+
+// addReplaced は本文が thaiText の doc を、出し直しで置き換える対象に加える。
+func (reuse *Reuse) addReplaced(docs []sentenceDoc, thaiText string) {
 	for _, doc := range docs {
 		data := doc.Data
-		if text, _ := data["thai_text"].(string); strings.TrimSpace(text) != strings.TrimSpace(picked.ThaiText) {
+		if text, _ := data["thai_text"].(string); strings.TrimSpace(text) != strings.TrimSpace(thaiText) {
 			continue
 		}
 		// 回数は削除印つきの旧 doc も見る（出し直した直後の新 doc が未読のまま
@@ -289,9 +307,65 @@ func pickReusableDoc(
 			reuse.Favorite = true
 		}
 	}
-	// 新しい doc として保存するので、元の ID は持ち越さない。
-	picked.ID = ""
-	return picked, reuse
+}
+
+// FixedTexts は確認で直した文の記録。実装は poolreview.FixedTexts。
+type FixedTexts interface {
+	// FixedText は thaiText を直した後の本文を返す。直した記録が無ければ ""。
+	FixedText(ctx context.Context, db *firestore.Client, l lang.Lang, thaiText string) (string, error)
+}
+
+// pooledTexts は語と本文が一致する文を返す在庫（CorpusBank）。
+type pooledTexts interface {
+	FindText(ctx context.Context, word string, l lang.Lang, thaiText string) (*Sentence, error)
+}
+
+// maxFixHops は直した記録をたどる回数の上限（記録が輪になっても止まる）。
+const maxFixHops = 5
+
+// latestPooled は出し直す文 old の、プールにある最新版を返す。無ければ nil（old のまま出す）。
+//
+// 履歴の doc は生成時の写しなので、プールで直した文も直す前のまま出続ける。
+// 同じ本文の在庫（訳・語義だけ直した文）を見て、無ければ確認の記録から直した
+// 本文を引く。語・テーマ・場面の一致では探さない（同じ組に別の文があり、
+// 無関係の文に差し替わる。2026-12-17 に prod のプールで23組）。
+func (p *Producer) latestPooled(
+	ctx context.Context, db *firestore.Client, l lang.Lang, word string, old *Sentence,
+) *Sentence {
+	bank, ok := p.Corpus.(pooledTexts)
+	if !ok {
+		return nil
+	}
+	text := strings.TrimSpace(old.ThaiText)
+	latest, err := bank.FindText(ctx, word, l, text)
+	// 直した文がさらに直されていることがあるので、記録を順にたどる。
+	from := old.ThaiText
+	for hop := 0; hop < maxFixHops && err == nil && latest == nil && p.Fixes != nil; hop++ {
+		var fixed string
+		fixed, err = p.Fixes.FixedText(ctx, db, l, from)
+		if err != nil || strings.TrimSpace(fixed) == "" || fixed == from {
+			break
+		}
+		latest, err = bank.FindText(ctx, word, l, strings.TrimSpace(fixed))
+		from = fixed
+	}
+	if err != nil {
+		log.Printf("produce: 直した文の取得に失敗、履歴の文で出し直す key_word=%s: %v", word, err)
+		return nil
+	}
+	// 頼まれたテーマで選んだ文なので、テーマが変わる差し替えはしない。
+	if latest == nil || docTopic(map[string]any{"context": latest.Context}) !=
+		docTopic(map[string]any{"context": old.Context}) {
+		return nil
+	}
+	if latest.ShotID == "" {
+		// 場面の記録は作り直し（RegenerateAppearances）で使うので落とさない。
+		latest.Scene, latest.ShotID = old.Scene, old.ShotID
+	}
+	if strings.TrimSpace(latest.ThaiText) != text {
+		log.Printf("produce: reuse_fixed key_word=%s", word)
+	}
+	return latest
 }
 
 // isUnreadDelivery は配信したがまだ読まれていない doc か。viewed を持たない doc は
