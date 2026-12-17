@@ -140,13 +140,15 @@ print("\n=== Plan Breakdown (premium) ===")
 TRIAL_DAYS = timedelta(days=7)
 
 
-def looks_like_free_trial(sub: dict) -> bool:
-    """登録から7日以内（期限まで7日以内）で、今の期間が7日しかないか。
+def is_free_trial(sub: dict) -> bool:
+    """無料トライアル中か。free_trial の記録があればそれに従う。
 
-    free_trial が記録される前の購読向けの推定。期限は登録＋7日になり、
+    記録が無い古い購読だけ、期限まで7日以内かつ今の期間が7日以内かで推定する。期限は登録＋7日になり、
     購入時に書いた updated_at から期限までも7日以内になる。月額の最終週は
     updated_at が更新時（期限の約1か月前）なので外れる。
     """
+    if sub.get('free_trial') is not None:
+        return sub['free_trial'] is True
     exp, upd = sub.get('expires_at'), sub.get('updated_at')
     if not exp or not upd or sub.get('status') == 'expired':
         return False
@@ -172,7 +174,7 @@ for user_doc in user_docs:
         env = 'test' if sub.get('sandbox') is True else 'prod'
         name = {'premium_monthly': '月額', 'premium_annual': '年額'}.get(
             sub.get('product_id'), sub.get('product_id'))
-        if sub.get('free_trial') is True or looks_like_free_trial(sub):
+        if is_free_trial(sub):
             plan = f'{name}（無料トライアル中）'
         elif sub.get('status') == 'canceled':
             plan = f'{name}（解約済み・期限まで有効）'
