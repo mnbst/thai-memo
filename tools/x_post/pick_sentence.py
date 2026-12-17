@@ -421,6 +421,30 @@ SCENE_SCHEMA = {
 # 1行の上限。これより長いと文字が小さくなる。
 SCENE_LINE_MAX = 11
 SCENE_ASK = "こんな時なんて言う？"
+# 動画の最後に出す学習単語の解説。アプリの確認クイズの解説（functions/go/internal/quizgen/prompt.go の
+# meaningSystemPrompt）と同じ中身を、読み上げて5〜7秒の2文に縮めたもの。
+POINT_PROMPT = """あなたは日本語話者向けのタイ語学習ショート動画の作り手です。
+動画の最後に出す、学習単語そのものの解説を2文で書いてください。
+
+学習単語: {word}（この文での意味: {meaning}）
+例文: {thai}（{translation}）
+単語の並び: {words}
+
+決まり:
+- line1 は意味とニュアンス（どんな気持ち・働きの言葉か）、line2 は使い方（例文のほかに、どんな場面で使えるか。日本語で具体的に）
+- 例文での使い方に合うことだけを書く。確かでないこと、ほかの意味や品詞の一覧は書かない
+- 語順（前・後ろ・文末に置く など）は間違えやすいので書かない
+- 各行{line_max}字以内の、初心者にわかるやさしい話し言葉。「です・ます」で終える
+- 「重要」「頻繁に使われる」のような中身のない文にしない。文法用語（副詞・助動詞など）を使わない
+- 単語は「この言葉」とも書かず、主語を省く。タイ文字・ローマ字・カタカナ読み・絵文字・新しい例文は入れない
+
+出力は JSON で {{"line1": "1文目", "line2": "2文目"}}。"""
+POINT_SCHEMA = {
+    "type": "object",
+    "properties": {k: {"type": "string"} for k in ("line1", "line2")},
+    "required": ["line1", "line2"],
+}
+POINT_LINE_MAX = 26
 SCENE_EMOJI = "🇹🇭🤔"
 
 SELECT_SCHEMA = {
@@ -652,6 +676,44 @@ def generate_scene(key: str, sentence: dict) -> dict | None:
         print(f"書き出しを考え直させる: {lines} {emoji}（{problem}）", file=sys.stderr)
         note = RETRY_NOTE["ja"].format(hook="／".join(lines), problem=problem)
     return None
+
+
+def generate_point(key: str, sentence: dict) -> list[str]:
+    """動画の最後に出す学習単語の解説2文。作れなければ空（その画面を飛ばす）。"""
+    words = sentence.get("word_breakdown") or []
+    target = next((w for w in words if w["word"] == sentence.get("key_word")), None)
+    if not key or not target:
+        return []
+    prompt = POINT_PROMPT.format(
+        word=target["word"],
+        meaning=target["meaning"],
+        thai=sentence["thai_text"],
+        translation=sentence["japanese_translation"],
+        words=" / ".join(f"{w['word']}＝{w['meaning']}" for w in words),
+        line_max=POINT_LINE_MAX,
+    )
+    note = ""
+    for _ in range(HOOK_ATTEMPTS):
+        try:
+            answer = ask_gemini(key, prompt + note, POINT_SCHEMA)
+            lines = [str(answer[k]).strip() for k in ("line1", "line2")]
+        except (requests.RequestException, KeyError, IndexError, ValueError, TypeError) as error:
+            print(f"Gemini の解説に失敗: {error}", file=sys.stderr)
+            continue
+        if not all(lines):
+            problem = "空の行がある"
+        elif any(len(line) > POINT_LINE_MAX for line in lines):
+            problem = f"{POINT_LINE_MAX}字を超えた"
+        elif re.search(r"[A-Za-z]", "".join(lines)) or _THAI.search("".join(lines)):
+            problem = "タイ文字かローマ字が入った"
+        elif re.search(r"置[きくい]|[前後]に|後ろ|文末|直[前後]", "".join(lines)):
+            # 語順は、例文と逆の説明が出ることがあった（2026-12-17）。
+            problem = "語順の説明が入った。どんな場面で使えるかを書く"
+        else:
+            return lines
+        print(f"解説を考え直させる: {lines}（{problem}）", file=sys.stderr)
+        note = RETRY_NOTE["ja"].format(hook="／".join(lines), problem=problem)
+    return []
 
 
 # 発音表記に算用数字が残っていたら、数字が読みに変換されていない
@@ -1138,13 +1200,13 @@ def main() -> int:
         # 書き出しが作れなければ、訳を見せてタイ語を問う形にする。
         (out / "scene.json").write_text(
             json.dumps(
-                scene
-                or {
+                {"point": generate_point(key, picked)}
+                | (scene or {
                     "hook": ["タイ語でなんて言う？", f"「{picked['japanese_translation']}」"],
                     "ask": ["答えは…"],
                     "voice": f"{picked['japanese_translation']} タイ語でなんて言う？",
                     "emoji": SCENE_EMOJI,
-                },
+                }),
                 ensure_ascii=False,
             ),
             encoding="utf-8",

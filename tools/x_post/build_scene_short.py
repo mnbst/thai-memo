@@ -2,7 +2,8 @@
 
 pick_sentence.py --style scene が書いた <out>/sentence.json と <out>/scene.json から、
 場面の問いかけ → 画面を切り替えてタイ語・読み・訳 → 単語ごとの意味 → 文をもう一度
-→ アプリの案内、の縦動画（1080×1920、20〜25秒）を <out>/post.mp4 に作る。
+→ 学習単語の解説、の縦動画（1080×1920、20〜25秒）を <out>/post.mp4 に作る。広告に見えないよう、アプリの案内は
+入れず、最後の1秒だけ下に小さくアプリ名を出す（案内は説明欄に任せる）。
 絵は scene_short.html を Chrome で1コマずつ撮る（タイ文字の声調記号を正しく重ねるため。
 Chrome は GitHub のランナーに入っているものを使う）。カナはローマ字から kana.py で作る。
 音声は Google Cloud TTS、音の重ね方と BGM は build_video.py と同じ。
@@ -37,7 +38,7 @@ JA_VOICE = "ja-JP-Chirp3-HD-Aoede"
 JA_RATE = 1.25
 SYNTH_ATTEMPTS = 6
 SPARE_VOICE = "th-TH-Neural2-C"
-END_VOICE = "タイ語を毎日ひとこと。アプリ「まいにちタイ語」で検索してね。"
+SIGN_SECONDS = 1.2  # 最後にアプリ名を出す長さ
 FPS = 30
 # 疑問文の丁寧語は ค่ะ ではなく คะ になる。
 QUESTIONS = GRAMMAR_MARKERS["疑問"]
@@ -128,6 +129,7 @@ def load_item(out: Path) -> dict:
         "sentence": sentence,
         "thai_text": sentence["thai_text"],
         "words": words,
+        "key": next((w for w in words if w["key"]), None),
         "ja": sentence["japanese_translation"],
         "roman": sentence["pronunciation"],
         "kana": to_kana(sentence["pronunciation"]),
@@ -153,7 +155,6 @@ def main() -> int:
     thai_len = synth(client, out / "thai.wav", thai, voice, 1.0)
     word_lens = [synth(client, out / f"word{i}.wav", w["word"], voice, 1.0)
                  for i, w in enumerate(item["words"])]
-    end_len = synth(client, out / "end.wav", END_VOICE, JA_VOICE, JA_RATE)
     # 切り替わりの「ポン」
     ffmpeg("-f", "lavfi", "-i",
            "aevalsrc='0.25*exp(-9*t)*(sin(2*PI*1047*t)+0.6*sin(2*PI*1568*t))':d=0.6:s=44100",
@@ -169,10 +170,16 @@ def main() -> int:
         words.append({"at": t})
         t += max(length + 0.45, 1.0)  # 意味を読む間
     again = t + 0.1
-    end = again + 0.25 + thai_len + 0.6
-    times = {"ask": ask, "cut": cut, "ja": ja, "words": words, "again": again,
-             "end": end}
-    count = round((end + 0.2 + end_len + 0.9) * FPS)
+    sign = again + 0.25 + thai_len + 0.2
+    point = None
+    if item["key"] and item.get("point"):
+        # 「〜」は読み上げで余計な音になるので外す。
+        text = re.sub("[〜～]", "", "".join(item["point"]))
+        point = sign
+        sign = point + 0.3 + synth(client, out / "point.wav", text, JA_VOICE, JA_RATE) + 0.2
+    times = {"ask": ask, "cut": cut, "ja": ja, "words": words, "again": again, "point": point,
+             "sign": sign}
+    count = round((sign + SIGN_SECONDS) * FPS)
 
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome")
@@ -185,7 +192,9 @@ def main() -> int:
         browser.close()
 
     audio = [("hook.wav", 0), ("pop.wav", cut), ("thai.wav", first),
-             ("thai.wav", again + 0.25), ("pop.wav", end), ("end.wav", end + 0.2)]
+             ("thai.wav", again + 0.25)]
+    if point:
+        audio.append(("point.wav", point + 0.3))
     audio += [(f"word{i}.wav", w["at"] + 0.15) for i, w in enumerate(words)]
     (out / "frames.json").write_text(json.dumps({
         "fps": FPS, "count": count,
