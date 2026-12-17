@@ -13,11 +13,11 @@ import "github.com/mnbst/thai-memo/functions/go/internal/lang"
 // 構造・フィールド名は ja / en で同一。
 func responseSchema(l lang.Lang, isMeaningChoice, hasFixedDummies bool) map[string]any {
 	if isMeaningChoice {
-		explanation := "Concise Japanese explanation of the target word itself, at most 140 Japanese characters; do not explain the source sentence, discuss wrong choices, or add examples"
+		explanation := "Japanese, 1-2 sentences, 40-80 characters. Only the sense given in correct_meaning; no word order, part of speech, pronunciation, etymology, or other Thai words"
 		if l == lang.EN {
-			explanation = "Concise English explanation of the target word itself, at most 80 words; do not explain the source sentence, discuss wrong choices, or add examples"
+			explanation = "English, 1-2 sentences, 15-40 words. Only the sense given in correct_meaning; no word order, part of speech, pronunciation, etymology, or other Thai words"
 		} else if l == lang.KO {
-			explanation = "Concise Korean explanation of the target word itself, at most 100 Korean characters; do not explain the source sentence, discuss wrong choices, or add examples"
+			explanation = "Korean, 1-2 sentences, 30-70 characters. Only the sense given in correct_meaning; no word order, part of speech, pronunciation, etymology, or other Thai words"
 		}
 		return map[string]any{
 			"type": "object",

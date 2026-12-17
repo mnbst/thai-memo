@@ -195,37 +195,49 @@ explanation / dummy_reasons の2項目のみ。
 dummy_reasons 3件、dummies と同じ語・同じ順。`,
 }
 
+// 確認クイズの正解後に出す単語の解説。字数に余裕を持たせて「意味・ニュアンス・使い方」を
+// 書かせると、別の意味や語順で埋めて誤った（2026-12-17、頻度100位以内の1,098件中166件）。
+// 正解の意味だけに絞り、間違えやすい項目は書かせない。
 var meaningSystemPrompt = map[lang.Lang]string{
 	lang.JA: `確定済みのタイ語単語の意味4択問題1問について、対象単語そのものの解説だけを作成してください。
 正解と選択肢は変更しません。
 
-【出力】
-explanation のみ。
-- explanation: 対象単語の意味・ニュアンス・使い方を、日本語140文字以内で簡潔に説明する
-- 出題に使った例文の解説、不正解候補の理由、新しい例文は書かない
+【書く範囲】
+- correct_meaning の意味で使うときのことだけを書く。それ以外の意味・用法は、知っていても書かない
+- 書くのは「どんな意味・働きを表すか」と「どんな時に使うか」
+- 相手（親しい人・目下など）、丁寧さ、会話か書き言葉かは、その語に決まった制限があるときだけ書く。無ければ触れない
+- 次は書かない: 置く位置・語順（動詞の前／後ろ、文末など）、品詞名、発音・声調、語源・語の成り立ち、ほかのタイ語の語
+- 言い切れるほど確かでないことは書かず、短く終える
 
-【最終確認】
-explanation だけを返す。`,
+【出力】
+- explanation: 日本語で1〜2文、40〜80文字
+- 出題に使った例文の解説、不正解候補の理由、新しい例文は書かない`,
 	lang.EN: `For one finalized multiple-choice Thai word meaning question, explain only the target word itself.
 Do not change the correct answer or choices.
 
-【Output】
-Return only explanation.
-- explanation: briefly explain the target word's meaning, nuance, and usage in English, using at most 80 words
-- do not explain the source sentence, discuss wrong choices, or create a new example sentence
+【Scope】
+- Cover only the use that matches correct_meaning. Leave out every other sense or use, even if you know it
+- Write what meaning or function the word expresses and when it is used
+- Mention the listener (close friends, juniors), politeness, or spoken/written style only when the word itself has that restriction. Otherwise do not bring it up
+- Leave out: position and word order (before/after a verb, end of sentence), part of speech, pronunciation and tone, etymology, and any other Thai word
+- If you are not certain of a point, leave it out and keep the explanation short
 
-【Final check】
-Return only explanation.`,
+【Output】
+- explanation: 1-2 sentences in English, 15-40 words
+- do not explain the source sentence, discuss wrong choices, or create a new example sentence`,
 	lang.KO: `確定済みのタイ語単語の意味4択問題1問について、対象単語そのものの解説だけを作成してください。
 正解と選択肢は変更しません。
 
-【出力】
-explanation のみ。
-- explanation: 対象単語の意味・ニュアンス・使い方を、韓国語100字以内で簡潔に説明する
-- 出題に使った例文の解説、不正解候補の理由、新しい例文は書かない
+【書く範囲】
+- correct_meaning の意味で使うときのことだけを書く。それ以外の意味・用法は、知っていても書かない
+- 書くのは「どんな意味・働きを表すか」と「どんな時に使うか」
+- 相手（親しい人・目下など）、丁寧さ、会話か書き言葉かは、その語に決まった制限があるときだけ書く。無ければ触れない
+- 次は書かない: 置く位置・語順（動詞の前／後ろ、文末など）、品詞名、発音・声調、語源・語の成り立ち、ほかのタイ語の語
+- 言い切れるほど確かでないことは書かず、短く終える
 
-【最終確認】
-explanation だけを返す。`,
+【出力】
+- explanation: 韓国語で1〜2文、30〜70文字
+- 出題に使った例文の解説、不正解候補の理由、新しい例文は書かない`,
 }
 
 // supported はプロンプトを持たない言語を ja に倒す。

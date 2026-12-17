@@ -82,6 +82,7 @@ func (s *QuizService) GenerateQuizQuestions(
 		return nil
 	}
 	s.repairLanguage(ctx, sentences, draft)
+	s.recheckWordExplanation(ctx, sentences, draft)
 
 	merged := quizgen.ApplyRuleBasedFields([]quizgen.Draft{*draft}, sentences)
 	return s.sanitizer().Questions(merged)
