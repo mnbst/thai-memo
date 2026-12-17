@@ -158,6 +158,25 @@ def cohort_body(granularity: str, n: int, span: int) -> dict:
     return body
 
 
+def daily_new_users(days: int = 14, tok: str | None = None) -> dict[str, dict[str, int]]:
+    """直近 days 日（今日を含む）の日別・OS別 newUsers（インストール単位）。{YYYY-MM-DD: {"iOS": n, "Android": n}}。
+    匿名ユーザーが dailyBatch で消えて戻ると Auth では新しい uid になるが、GA4 では returning のまま。"""
+    start = (date.today() - timedelta(days=days - 1)).isoformat()
+    body = {"dateRanges": [{"startDate": start, "endDate": "today"}],
+            "dimensions": [{"name": "date"}, {"name": "platform"}], "metrics": [{"name": "newUsers"}],
+            "limit": 1000}
+    f = country_filter()
+    if f:
+        body["dimensionFilter"] = f
+    d = post(tok or token(), body)
+    out: dict[str, dict[str, int]] = {}
+    for r in d.get("rows", []):
+        v, plat = r["dimensionValues"][0]["value"], r["dimensionValues"][1]["value"]
+        day = out.setdefault(f"{v[:4]}-{v[4:6]}-{v[6:]}", {})
+        day[plat] = day.get(plat, 0) + int(r["metricValues"][0]["value"])
+    return out
+
+
 def main():
     tok = token()
     if MODE == "weekly":

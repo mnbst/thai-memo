@@ -1,12 +1,11 @@
-"""ja の例文バンク・プールから ko 版を作る（タイ語の文は ja と共通、訳だけ韓国語）。
+"""ja の例文プールから ko 版・en 版を作る（タイ語の文は ja と共通、訳だけ韓国語・英語）。
 
 韓国語版は ja と同じタイ語の文を出す（docs/design_korean_version.md §3.2）。
-訳は Codex に書かせ、ここでは切り出し・検査・組み立てだけをする。
+en も 2026-12-13 から同じにした（en で生成した既存のプールは未確認が多く、確認済みの ja の文を流用する）。
+訳は Codex に書かせ（2026-12-13 から。それまでに Gemini で訳した分は残して使う）、ここでは切り出し・検査・組み立てだけをする。--lang で ko / en を選ぶ（既定 ko）。
 
-対象は本番で読まれている3つ:
-  corpus_pool_ja.json   → corpus_pool_ko.json   （premium のプール）
-  free_pool_ja.json     → free_pool_ko.json     （free のプール）
-  free_sentences_ja.json → free_sentences_ko.json（free のバンク）
+対象は本番で読まれている corpus_pool_ja.json → corpus_pool_<lang>.json（premium のプール。free も読む）。
+free のプール・バンク（free_pool・free_sentences）は 2026-11-17 から読まれていないので外した。
 
 訳すのは japanese_translation、word_breakdown の meaning / notes、context の
 usage_scenarios / cultural_notes / emotion。topic・style・grammatical_role は日本語の
@@ -36,7 +35,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-FILES = ["corpus_pool", "free_pool", "free_sentences"]
+FILES = ["corpus_pool"]
+# 訳す言語（--lang）。main で差し替える。
+T = "ko"
 CTX_FIELDS = ["usage_scenarios", "cultural_notes", "emotion"]
 # 100 本だと Codex が1件ずつ訳さず、スクリプトの定型文で埋めた（2026-10-22）。
 BATCH = 40
@@ -69,6 +70,40 @@ ctx=日本語の使用場面・文化メモ・感情）を韓国語にして、{
 - 全件を出力する。書き終えたら JSON として読めること、件数、各要素の meanings/notes の数が words と一致することをスクリプトで確かめる
 """
 
+# en の訳の規則（Gemini 用）。functions/go/internal/sentence/prompts_data.go の英訳の規則に合わせる。
+EN_RULES = """- en はタイ語の文 thai の意味を、英語の母語話者が同じ場面で言う自然な一文にする。日本語訳の直訳にしない。thai に無い意味（理由・頻度・意志や勧誘の形など）を足さない
+- 時・完了・進行・予定の語は英語の時制と助動詞で表す。thai に無ければ現在形
+- thai で省いた主語・目的語は、場面から分かる人で補って完全な英文にする。分からなければ thai に出てこない人を持ち込まない
+- 丁寧の文末詞（ครับ/ค่ะ 等）・類別詞は訳さない。依頼・勧誘・確認の働きは英文の形（please, let's, right? 等）で表す
+- thai に性別を示す語が無い三人称は they/them/their。he/she/him/her・he/she のような併記を使わない
+- 相手に使う親族名称（พี่・น้อง 等）は関係を訳さない。主語・目的語なら you、呼びかけなら落とす
+- 話し手が自分を名前や พี่・หมอ・ลุง 等で呼ぶ文は I / me / my にする
+- 人名・あだ名はラテン文字。日本語・タイ文字・ローマ字の発音を en に残さない
+- en は「.」「?」「!」のどれかで終える
+- meanings はその文中での意味を1つだけ、短い英語で。「;」や「/」で複数の意味を並べない。文末詞は機能を書く（○ครับ=polite sentence-ending particle (male speaker)）
+- notes・ctx は日本語の内容を英語にする。日本語・日本人に向けた説明（日本語との比較、カタカナ表記など）は英語話者に通じる形に言い換える
+- 英語の欄に日本語・漢字・ハングルを入れない（タイ語の語を引用するときだけタイ文字可: notes・ctx）
+"""
+PROMPT_EN = """タイ語学習アプリ（英語話者向け）の例文データの訳を作る。
+{inp} の各文（ja=日本語訳、words=[タイ語, 日本語の意味, 日本語の補足]、
+ctx=日本語の使用場面・文化メモ・感情）を英語にして、{out} に JSON 配列で書く。
+入力ファイルは書き換えない。{out} 以外のファイルは作らない。
+
+出力の各要素: {{"id": 入力と同じ, "en": 例文の英訳, "meanings": [words と同じ数・同じ順の英語の意味],
+"notes": [words と同じ数。日本語の補足が空なら ""], "ctx": {{"usage_scenarios": ..., "cultural_notes": ..., "emotion": ...}}（入力にある項目だけ）}}
+
+進め方（最重要）:
+- 訳は1件ずつ自分で読んで書く。スクリプト・辞書・定型文・機械翻訳モデルで訳を作らない。スクリプトは JSON の書き出しと検査にだけ使う
+- 同じ型の文で埋めない。ctx は日本語の内容をそのまま英語にする
+
+規則:
+""" + EN_RULES + """- 全件を出力する。書き終えたら JSON として読めること、件数、各要素の meanings/notes の数が words と一致することをスクリプトで確かめる
+"""
+LATIN = re.compile(r"[A-Za-z]")
+# 英語の欄に混ざってはいけない文字（仮名・漢字・ハングル・タイ文字）。
+FOREIGN_EN = re.compile(r"[぀-ヿ一-鿿가-힣฀-๿]")
+GENDER_EN = re.compile(r"\b(he|she|him|her|his|hers|himself|herself)\b", re.I)
+
 
 def load(path):
     return json.loads(Path(path).read_text())
@@ -95,6 +130,20 @@ def cmd_fetch(a):
             print(f"{f}_{l}: {'ok' if r.returncode == 0 else 'なし'}")
 
 
+def check_work_lang(work):
+    """--work に別の言語の訳があれば止める（バッチと訳のファイル名が言語によらず同じで、上書きになるため）。"""
+    other = "ko" if T == "en" else "en"
+    for p in (Path(work) / "batches").glob("*.json"):
+        if p.name.endswith(".in.json"):
+            continue
+        try:
+            got = load(p)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(got, list) and any(isinstance(o, dict) and other in o and T not in o for o in got):
+            sys.exit(f"{work} には {other} の訳がある（{p.name}）。--lang {T} は別の --work を使う")
+
+
 def cmd_prepare(a):
     work = Path(a.work)
     (work / "batches").mkdir(exist_ok=True)
@@ -106,7 +155,7 @@ def cmd_prepare(a):
                 en_by_thai.setdefault(s["thai_text"], s["japanese_translation"])
     done = set()
     for f in FILES:
-        p = work / "src" / f"{f}_ko.json"
+        p = work / "src" / f"{f}_{T}.json"
         if p.exists():
             done |= {key(s) for s in load(p)}
     # 切り出し済みのバッチは訳し直しも translate が受け持つので、二重に切らない。
@@ -126,7 +175,7 @@ def cmd_prepare(a):
                 "words": [[w["word"], w.get("meaning", ""), w.get("notes", "")] for w in s["word_breakdown"]],
                 "ctx": {c: ctx[c] for c in CTX_FIELDS if ctx.get(c)},
             }
-            if s["thai_text"] in en_by_thai:
+            if T != "en" and s["thai_text"] in en_by_thai:
                 item["en"] = en_by_thai[s["thai_text"]]
             todo.append(item)
 
@@ -138,6 +187,8 @@ def cmd_prepare(a):
 
 def check(item, out):
     """訳1件を検査し、問題の一覧を返す（空なら合格）。"""
+    if T == "en":
+        return check_en(item, out)
     errs = []
     ko = out.get("ko", "")
     if not HANGUL.search(ko) or FOREIGN.search(ko):
@@ -173,19 +224,41 @@ def check(item, out):
     return errs
 
 
+def check_en(item, out):
+    """en の訳1件を検査する（check の en 版）。"""
+    errs = []
+    en = out.get("en", "").strip()
+    if not LATIN.search(en) or FOREIGN_EN.search(en):
+        errs.append("en")
+    if not re.search(r"[.?!]$", en):
+        errs.append("en の句点")
+    if GENDER_EN.search(en) and not (KIN_TH.search(item["thai"]) or GENDER_TH.search(item["thai"])):
+        errs.append("性別の決めつけ")
+    if any(";" in m for m in out.get("meanings", [])):
+        errs.append("meanings に複数の意味")
+    n = len(item["words"])
+    if len(out.get("meanings", [])) != n or len(out.get("notes", [])) != n:
+        errs.append("words の数")
+    else:
+        for (_, _ja_m, ja_n), m, note in zip(item["words"], out["meanings"], out["notes"]):
+            if not m.strip() or re.search(r"[぀-ヿ一-鿿가-힣]", m):
+                errs.append(f"meaning {m!r}")
+            if ja_n and re.search(r"[぀-ヿ一-鿿가-힣]", note):
+                errs.append(f"note {note[:20]!r}")
+    for c in item["ctx"]:
+        v = (out.get("ctx") or {}).get(c, "")
+        if not LATIN.search(v) or re.search(r"[぀-ヿ一-鿿가-힣]", v):
+            errs.append(f"ctx.{c}")
+    return errs
+
+
 def cmd_translate(a):
     work = Path(a.work)
     batches = sorted((work / "batches").glob("*.in.json"))
 
     def need(p):
-        out = p.with_name(p.name.replace(".in", ".out"))
-        if not out.exists():
-            return True
-        try:
-            got = {x["id"]: x for x in load(out)}
-        except (json.JSONDecodeError, KeyError, TypeError):
-            return True
-        return any(x["id"] not in got or check(x, got[x["id"]]) for x in load(p))
+        # 検査に通った訳（Codex・前に訳した Gemini のどちらでも）が全件そろっていれば訳さない。
+        return len(outputs(p)) < len(load(p))
 
     todo = [p for p in batches if need(p)][: a.limit or None]
     print(f"{len(todo)} / {len(batches)} バッチを訳す")
@@ -193,7 +266,7 @@ def cmd_translate(a):
     def run(p):
         out = p.with_name(p.name.replace(".in", ".out"))
         log = p.with_name(p.name.replace(".in.json", ".log"))
-        prompt = PROMPT.format(inp=p.name, out=out.name)
+        prompt = (PROMPT_EN if T == "en" else PROMPT).format(inp=p.name, out=out.name)
         with open(log, "w") as fh:
             r = subprocess.run(
                 ["codex", "exec", "--skip-git-repo-check", "--sandbox", "workspace-write", prompt],
@@ -229,6 +302,15 @@ GEMINI_SCHEMA = {
 }
 
 
+def gemini_schema():
+    """GEMINI_SCHEMA の訳の欄を --lang の言語名にしたもの。"""
+    s = json.loads(json.dumps(GEMINI_SCHEMA))
+    props = s["items"]["properties"]
+    props[T] = props.pop("ko")
+    s["items"]["required"] = [T if r == "ko" else r for r in s["items"]["required"]]
+    return s
+
+
 def _write_body(body):
     """リクエスト本文を一時ファイルに書いてパスを返す（curl に渡す）。"""
     import tempfile
@@ -240,17 +322,18 @@ def _write_body(body):
 
 def gemini_translate(items, model, api_key):
     """items を1リクエストで訳す。戻り値は (訳の配列, usageMetadata)。"""
+    who, name = ("英語話者", "英語") if T == "en" else ("韓国語話者", "韓国語")
     prompt = (
-        "タイ語学習アプリ（韓国語話者向け）の例文データの訳を作る。各文（thai=タイ語、ja=日本語訳、"
-        "en=英訳（あれば）、words=[タイ語, 日本語の意味, 日本語の補足]、ctx=日本語の使用場面・文化メモ・感情）を"
-        "韓国語にする。各要素の meanings・notes は words と同じ数・同じ順。日本語の補足が空なら notes は \"\"。"
-        "ctx は入力にある項目だけ。\n\n規則:\n" + GEMINI_RULES +
+        f"タイ語学習アプリ（{who}向け）の例文データの訳を作る。各文（thai=タイ語、ja=日本語訳、"
+        f"en=英訳（あれば）、words=[タイ語, 日本語の意味, 日本語の補足]、ctx=日本語の使用場面・文化メモ・感情）を"
+        f"{name}にする。例文の訳は {T} に書く。各要素の meanings・notes は words と同じ数・同じ順。日本語の補足が空なら notes は \"\"。"
+        "ctx は入力にある項目だけ。\n\n規則:\n" + (EN_RULES if T == "en" else GEMINI_RULES) +
         "\n入力:\n" + json.dumps([{k: v for k, v in x.items() if k != "key"} for x in items], ensure_ascii=False)
     )
     body = {
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         # 上限なしだと1リクエストの出力が暴走して $1 かかった（2026-10-22）。10本の訳は通常 8k トークン前後。
-        "generationConfig": {"responseMimeType": "application/json", "responseSchema": GEMINI_SCHEMA,
+        "generationConfig": {"responseMimeType": "application/json", "responseSchema": gemini_schema(),
                              "maxOutputTokens": 16000,
                              # 暴走は thinking 側で起きる（思考トークンは maxOutputTokens の外で課金される）。
                              "thinkingConfig": {"thinkingBudget": 0}},
@@ -277,7 +360,9 @@ def outputs(p):
     """バッチ p の訳を、検査に通ったものだけ id → 訳で返す。Codex の訳を優先し、無ければ Gemini。"""
     items = {x["id"]: x for x in load(p)}
     good = {}
-    for out in [p.with_name(p.name.replace(".in", ".out"))] + sorted(p.parent.glob(p.name.replace(".in.json", ".gemini-*.json"))):
+    # Codex（.out）→ Claude（.claude、Codex が上限で止まったときの代わり）→ Gemini の順。
+    others = [p.with_name(p.name.replace(".in", ".claude"))] + sorted(p.parent.glob(p.name.replace(".in.json", ".gemini-*.json")))
+    for out in [p.with_name(p.name.replace(".in", ".out"))] + others:
         if not out.exists():
             continue
         try:
@@ -369,7 +454,7 @@ def load_fixes(work):
 def apply_fix(o, part):
     """訳 o（ko の訳か ja の文）に部分の修正を当てたコピーを返す。"""
     o = json.loads(json.dumps(o))
-    for f in ("ko", "japanese_translation"):
+    for f in (T, "japanese_translation"):
         if f in part:
             o[f] = part[f]
     if "word_breakdown" in o:  # ja の文
@@ -436,11 +521,11 @@ def cmd_merge(a):
         if fix.get("drop"):
             good.pop(k, None)
         elif k in good:
-            good[k] = apply_fix(good[k], fix.get("ko", {}))
+            good[k] = apply_fix(good[k], fix.get(T, {}))
 
     (work / "out").mkdir(exist_ok=True)
     for f in FILES:
-        existing = load(work / "src" / f"{f}_ko.json") if (work / "src" / f"{f}_ko.json").exists() else []
+        existing = load(work / "src" / f"{f}_{T}.json") if (work / "src" / f"{f}_{T}.json").exists() else []
         have = {key(s) for s in existing}
         added = []
         for s in load(work / "src" / f"{f}_ja.json"):
@@ -449,7 +534,7 @@ def cmd_merge(a):
                 continue
             o = json.loads(normalize(json.dumps(good[k], ensure_ascii=False)))
             s = json.loads(json.dumps(s))
-            s["japanese_translation"] = o["ko"]
+            s["japanese_translation"] = o[T]
             for w, m, note in zip(s["word_breakdown"], o["meanings"], o["notes"]):
                 w["meaning"] = m
                 w["notes"] = note if w.get("notes") else ""
@@ -458,8 +543,8 @@ def cmd_merge(a):
                     s["context"][c] = v
             have.add(k)
             added.append(s)
-        dump(work / "out" / f"{f}_ko.json", existing + added)
-        print(f"{f}_ko.json: 既存 {len(existing)} + 追加 {len(added)}")
+        dump(work / "out" / f"{f}_{T}.json", existing + added)
+        print(f"{f}_{T}.json: 既存 {len(existing)} + 追加 {len(added)}")
     dump(work / "report.json", bad)
     print(f"不合格 {len(bad)} 本（report.json。translate / gemini を再実行すると訳し直す）")
 
@@ -472,6 +557,8 @@ POLITE_KO = re.compile(r"(요|니다|니까|세요|십시오|죠)[.?!…~]*$")
 # 형 は 인형・형태 などの一部と区別するため、単独の呼びかけ・名前の後ろだけ数える。
 KIN_KO = re.compile(r"오빠|누나|언니|그녀|(?<![가-힣])형(?=$|[\s,.!?]|님|이|아|은|도|한테|에게)")
 KIN_TH = re.compile(r"พี่ชาย|พี่สาว|น้องชาย|น้องสาว|ผู้หญิง|ผู้ชาย|ลูกสาว|ลูกชาย|สาว|หนุ่ม|เฮีย|เจ๊")
+# en の he / she を許す、KIN_TH 以外の性別を示す語。แม่น（正確）・แม่น้ำ（川）は除く。
+GENDER_TH = re.compile(r"แม่(?!น)|พ่อ|สามี|ภรรยา|เมีย|ผัว|ป้า|ลุง|ยาย|ปู่")
 JA_LEFT = re.compile(r"일본어|일본인|가타카나|히라가나|한자")
 
 
@@ -508,12 +595,13 @@ def cmd_upload(a):
     work = Path(a.work)
     bucket = f"gs://{a.project}-uvm-data"
     for f in FILES:
-        src = work / "out" / f"{f}_ko.json"
-        subprocess.run(["gcloud", "storage", "cp", str(src), f"{bucket}/{f}_ko.json"], check=True)
+        src = work / "out" / f"{f}_{T}.json"
+        subprocess.run(["gcloud", "storage", "cp", str(src), f"{bucket}/{f}_{T}.json"], check=True)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--lang", choices=["ko", "en"], default="ko", help="訳す言語（サブコマンドの前に置く）")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ["fetch", "prepare", "translate", "merge", "qa", "upload"]:
         p = sub.add_parser(name)
@@ -536,6 +624,11 @@ def main():
     g.add_argument("--per-request", type=int, default=10, help="1リクエストに入れる文の数")
     g.add_argument("-j", type=int, default=4)
     a = ap.parse_args()
+    global T
+    T = a.lang
+    if T == "en" and a.cmd == "qa":
+        sys.exit("qa は ko 用")
+    check_work_lang(a.work)
     globals()[f"cmd_{a.cmd}"](a)
 
 
