@@ -985,6 +985,9 @@ functions/go/quiz_word_order_test.go
 functions/go/quiz_beginner_test.go
 対象ユーザーの線引き、クライアント未対応なら差し替えないこと、出題できる語が全部差し替わること、通過済みの語は戻さないことのテスト。
 
+functions/go/internal/quizgen/explanation_check.go
+単語の解説（意味4択）に混ざった語順の説明・ラオ文字などを文字だけで見分ける。当たれば internal/gemini が1回作り直す。
+
 functions/go/internal/quizgen/drift.go
 クイズ出力（解説・ダミー理由）の言語ずれの検出と、書き直しプロンプト。
 
