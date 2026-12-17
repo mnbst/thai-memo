@@ -121,6 +121,8 @@ type Producer struct {
 	Corpus CachedSentences
 	// History は既出例文の取得。nil なら既出を見ない（同じ文が再び出うる）。
 	History History
+	// Fixes は確認で直した文の記録。出し直しで直した後の文を出すのに使う。nil なら見ない。
+	Fixes   FixedTexts
 	Service SentenceGenerator
 	// Checker は LLM 生成直後の判定。nil、または ProduceRequest.QualityCheck が
 	// 偽なら判定しない。バンク・コーパス由来の文は判定済みなので見ない。
@@ -156,6 +158,8 @@ type ProduceRequest struct {
 	UnseenOnly bool
 	// excludeWords はこの呼び出しで選ばない key_word（同じセットに既に入った語）。
 	excludeWords map[string]bool
+	// latest は出し直す文のプールにある最新版を返す（latestPooled）。ProduceBatch が入れる。
+	latest func(ctx context.Context, word string, old *Sentence) *Sentence
 	// LLMBudget はこの呼び出しで LLM に作らせてよい残りの本数（premium の1日上限の
 	// 残り）。nil なら数えない。今は作り直し（RegenerateAppearances）だけが見る。
 	LLMBudget *int
@@ -234,7 +238,11 @@ func (p *Producer) ProduceBatch(
 		for _, r := range results {
 			skip[r.TargetWords[0]] = true
 		}
-		reused, err := unseen.PickReused(ctx, db, freqRank, req, want-len(results), skip)
+		reuseReq := req
+		reuseReq.latest = func(ctx context.Context, word string, old *Sentence) *Sentence {
+			return p.latestPooled(ctx, db, req.Lang, word, old)
+		}
+		reused, err := unseen.PickReused(ctx, db, freqRank, reuseReq, want-len(results), skip)
 		if err != nil {
 			log.Printf("produce: 既出例文の取得に失敗 uid=%s: %v", req.UID, err)
 		}

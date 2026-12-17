@@ -1,6 +1,7 @@
 # 例文プール修正の記録
 
 prod の例文プール（`gs://thai-memo-prod-uvm-data/corpus_pool_<lang>.json`・`free_pool_<lang>.json`）を手で直した履歴。
+直しは `poolpatch` の `replace` で行う（直す前後の対応が Firestore の `pool_review` に残り、出し直しで直した文が出る）。
 直す前のファイルは同じ場所に `.bak-<日付>-<名前>` で残す。プロンプトを変えたか・変えなかった理由は `prompt-effect-ledger` に書く。
 
 | 日付 | 対象 | 種別 | タイ語 | 内容 | プロンプト |
