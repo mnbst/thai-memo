@@ -132,7 +132,7 @@ class _MascotState extends State<Mascot> with SingleTickerProviderStateMixin {
 
 /// スースーと吹き出しのセリフ。
 ///
-/// セリフは [MascotLines.speaks] の言語だけで、それ以外は絵だけ出す。
+/// セリフは表示中のロケール（＝アプリの言語）で出す。
 class MascotSpeech extends StatelessWidget {
   const MascotSpeech({
     super.key,
@@ -143,37 +143,34 @@ class MascotSpeech extends StatelessWidget {
   });
 
   final MascotMood mood;
-  final String line;
+  final MascotLine line;
   final double size;
   final Duration delay;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final speaks = MascotLines.speaks(Localizations.localeOf(context));
     return Row(
       children: [
         Mascot(mood: mood, size: size, delay: delay),
-        if (speaks) ...[
-          const SizedBox(width: 12),
-          Flexible(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Text(
-                line,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurface,
-                  fontWeight: FontWeight.w600,
-                  height: 1.5,
-                ),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerHigh,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Text(
+              line.of(Localizations.localeOf(context)),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
+                height: 1.5,
               ),
             ),
           ),
-        ],
+        ),
       ],
     );
   }

@@ -1,27 +1,76 @@
 import 'dart:ui' show Locale;
 
-/// マスコット「スースー」のセリフ。
+/// スースーのセリフ 1 本分。アプリの言語（ja / en / ko）ごとに持つ。
 ///
-/// いまは日本語だけ。英語・韓国語は作っていないので、アプリの言語が ja の
-/// ときだけ出し、それ以外は絵だけにする（ARB に入れると全言語が要るため定数で持つ）。
-abstract final class MascotLines {
-  /// セリフを出す言語か。UI の言語＝アプリの言語なので、表示中のロケールで決める。
-  static bool speaks(Locale locale) => locale.languageCode == 'ja';
+/// ARB に入れると全言語が要るので、マスコットのセリフだけ定数で持つ。
+/// タイ語の決まり文句（サワッディー・マイペンライ・ゲンマーク・スースー）は
+/// どの言語でもタイ語の音のまま言わせる。
+class MascotLine {
+  const MascotLine({required this.ja, required this.en, required this.ko});
 
-  static const interviewIntro = 'サワッディー！\nタイの闘魚、スースーだよ。\nいっしょにがんばろ！';
-  static const interviewOutro = 'スースー！\nここからが本番だよ';
+  final String ja;
+  final String en;
+  final String ko;
+
+  String of(Locale locale) => switch (locale.languageCode) {
+        'ja' => ja,
+        'ko' => ko,
+        _ => en,
+      };
+}
+
+/// マスコット「スースー」のセリフ。
+abstract final class MascotLines {
+  static const interviewIntro = MascotLine(
+    ja: 'サワッディー！\nタイの闘魚、スースーだよ。\nいっしょにがんばろ！',
+    en: "Sawasdee!\nI'm Su-Su, a Thai fighting fish.\nLet's do this together!",
+    ko: '싸왓디!\n난 태국의 베타, 쑤쑤야.\n같이 힘내자!',
+  );
+  static const interviewOutro = MascotLine(
+    ja: 'スースー！\nここからが本番だよ',
+    en: "Su-su!\nNow the real fun begins",
+    ko: '쑤쑤!\n이제부터가 진짜야',
+  );
 
   /// まとめクイズでスコアが [summaryBigGainAtLeast] 以上伸びたら大きく喜ぶ。
   /// 伸びた数は下のスコアの欄が出すので、セリフでは繰り返さない。
   static const summaryBigGainAtLeast = 10;
-  static const summaryBigGain = 'ぐんと伸びたね！\nゲンマーク！';
-  static const summaryGain = 'スコアが伸びたよ！\nいい調子';
+  static const summaryBigGain = MascotLine(
+    ja: 'ぐんと伸びたね！\nゲンマーク！',
+    en: 'That was a big jump!\nGeng mak!',
+    ko: '쑥 올랐네!\n껭막!',
+  );
+  static const summaryGain = MascotLine(
+    ja: 'スコアが伸びたよ！\nいい調子',
+    en: 'Your score went up!\nKeep it going',
+    ko: '점수가 올랐어!\n잘하고 있어!',
+  );
 
   /// まとめクイズの結果（スコアが伸びなかったとき）。全問正解・半分以上・それ未満。
-  static const summaryPerfect = '全問正解！\nゲンマーク！';
-  static const summaryGood = 'スースー！\nいい感じだよ';
-  static const summaryLow = 'マイペンライ！\n次はもっといけるよ';
+  static const summaryPerfect = MascotLine(
+    ja: '全問正解！\nゲンマーク！',
+    en: 'You got them all right!\nGeng mak!',
+    ko: '다 맞았어!\n껭막!',
+  );
+  static const summaryGood = MascotLine(
+    ja: 'スースー！\nいい感じだよ',
+    en: 'Su-su!\nLooking good',
+    ko: '쑤쑤!\n좋은데!',
+  );
+  static const summaryLow = MascotLine(
+    ja: 'マイペンライ！\n次はもっといけるよ',
+    en: "Mai pen rai!\nYou'll do even better next time",
+    ko: '마이뻰라이!\n다음엔 더 잘할 수 있어',
+  );
 
-  static const quizCorrect = 'スースー！\nこの調子でいこ';
-  static const quizIncorrect = 'マイペンライ！ 次いこ';
+  static const quizCorrect = MascotLine(
+    ja: 'スースー！\nこの調子でいこ',
+    en: 'Su-su!\nKeep it up',
+    ko: '쑤쑤!\n이대로 가자',
+  );
+  static const quizIncorrect = MascotLine(
+    ja: 'マイペンライ！ 次いこ',
+    en: 'Mai pen rai! On to the next',
+    ko: '마이뻰라이! 다음으로 가자',
+  );
 }
