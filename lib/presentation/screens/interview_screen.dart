@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/constants/mascot_lines.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/interview_reporter.dart';
 import '../providers/analytics_provider.dart';
+import '../widgets/mascot.dart';
 import '../widgets/sign_in_sheet.dart';
 
 /// 初回起動で最初に出す、タイ語との距離のヒアリング。
@@ -308,38 +310,33 @@ class _IntroView extends StatelessWidget {
         children: [
           Expanded(
             child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: cs.primaryContainer,
-                      shape: BoxShape.circle,
+              // 小さい画面・文字拡大でも収まるよう、溢れたらスクロールする。
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 最初の画面でスースーに名乗らせる（クイズの反応と同じ子だと分かるように）。
+                    const MascotSpeech(
+                      mood: MascotMood.happy,
+                      line: MascotLines.interviewIntro,
                     ),
-                    child: Icon(
-                      Icons.chat_bubble_outline,
-                      size: 28,
-                      color: cs.onPrimaryContainer,
+                    const SizedBox(height: 24),
+                    Text(
+                      l10n.interviewIntroTitle,
+                      style: theme.textTheme.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.bold),
                     ),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    l10n.interviewIntroTitle,
-                    style: theme.textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    l10n.interviewIntroBody,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: cs.onSurfaceVariant,
-                      height: 1.6,
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.interviewIntroBody,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: cs.onSurfaceVariant,
+                        height: 1.6,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -571,9 +568,22 @@ class _PhilosophyViewState extends State<_PhilosophyView>
           const SizedBox(height: 16),
           _staggered(
             _itemCount - 1,
-            FilledButton(
-              onPressed: widget.onStart,
-              child: Text(l10n.philosophyStart),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // 出てきてから跳ねるよう、フェードインが終わるまで待つ。
+                MascotSpeech(
+                  mood: MascotMood.cheer,
+                  line: MascotLines.interviewOutro,
+                  size: 72,
+                  delay: _controller.duration!,
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: widget.onStart,
+                  child: Text(l10n.philosophyStart),
+                ),
+              ],
             ),
           ),
         ],

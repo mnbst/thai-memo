@@ -61,6 +61,9 @@ lib/core/constants/loading_tips.dart
 lib/core/constants/word_order_rules.dart
 語順ガイドの項目データ（WordOrderRule・WordOrderExample）。
 
+lib/core/constants/mascot_lines.dart
+スースーのセリフ（日本語のみ。ja のときだけ出す）。
+
 lib/core/loading_tip_deck.dart
 次に出す読み込み中の Tips を語彙スコアの段階と未読から選ぶ。見た Tips は端末に残す。
 
@@ -273,6 +276,9 @@ iOS でタイ語の端末内認識データが無い人向けに、Apple のサ�
 test/screenshots/streak_burst_screenshot.dart
 連続日数が伸びたときの炎の演出を、日数（3/7/14/30/100）ごとに PNG に書き出す（見た目確認用）。
 
+test/screenshots/mascot_mock_app.dart
+マスコット「スースー」を本物の QuizScreen（まとめクイズ）で、正誤の欄・結果画面（正解数とスコアの伸び別）・表情5種の動きを切り替えて確かめるモック（flutter run -t、CASE=summary 等で開始画面）。
+
 test/screenshots/streak_burst_mock_app.dart
 連続日数の炎の演出を、日数ボタンで何度でも出してシミュレーターで確かめるモック（flutter run -t）。
 test/screenshots/loading_tips_levels_app.dart
@@ -324,6 +330,9 @@ lib/presentation/screens/word_order_guide_screen.dart
 
 lib/presentation/widgets/guide_section_anchor.dart
 ガイド画面の節を包み、指定された節なら開いた直後にそこまでスクロールする。
+
+lib/presentation/widgets/mascot.dart
+マスコット「スースー」（タイの闘魚ベタ）の絵。表情5種は assets/mascot/ の静止画で、出たときの動き（喜ぶと跳ねて泡、がっかりは沈んで波紋）を重ねる。
 
 lib/presentation/widgets/loading_tip_carousel.dart
 読み込み中の Tips（タップで次へ、3行をふわっと出す）と、それを載せる生成待ちのカード（LoadingCard。読み込み後は右矢印のボタンに替えられる）。例文・クイズの読み込みで共用。

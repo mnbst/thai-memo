@@ -11,6 +11,7 @@ import '../../core/quota_error.dart';
 import '../../core/spelling_breakdown.dart';
 import '../../core/constants/guide_sections.dart';
 import '../../core/constants/pronunciation_guide_sections.dart';
+import '../../core/constants/mascot_lines.dart';
 import '../../core/constants/tips_quiz.dart';
 import 'pronunciation_guide_screen.dart';
 import 'thai_script_guide_screen.dart';
@@ -23,6 +24,7 @@ import '../../data/models/thai_sentence.dart';
 import '../../services/analytics_service.dart';
 import '../../data/datasources/backend_api_service.dart';
 import '../widgets/learned_word_card.dart';
+import '../widgets/mascot.dart';
 import '../providers/analytics_provider.dart';
 import '../providers/loading_hold_provider.dart';
 import '../providers/quiz_provider.dart';
@@ -731,21 +733,33 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
     final isConfirmationQuiz =
         widget.learningSentence != null && state.questions.length == 1;
 
+    final isPerfect = state.totalCorrect == state.questions.length;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppConfig.defaultPadding * 2),
       child: Column(
         children: [
           const SizedBox(height: 32),
-          state.totalCorrect == state.questions.length
-              ? _CrackerCelebration(
-                  controller: _celebrationController,
-                  particles: _confettiParticles,
-                )
-              : Icon(
-                  Icons.celebration,
-                  size: 64,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+          if (isPerfect)
+            _CrackerCelebration(
+              controller: _celebrationController,
+              particles: _confettiParticles,
+            )
+          else if (isConfirmationQuiz)
+            Icon(
+              Icons.celebration,
+              size: 64,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          // まとめクイズの締めはスースーが出来に合わせてひとこと言う。
+          if (!isConfirmationQuiz) ...[
+            if (isPerfect) const SizedBox(height: 16),
+            _SummaryMascot(
+              correct: state.totalCorrect,
+              total: state.questions.length,
+              scoreGain: _summaryScoreGain(),
+            ),
+          ],
           const SizedBox(height: 24),
           if (widget.showVocabScoreTransition && _vocabBeforeQuiz != null) ...[
             _buildVocabTransitionCard(context, _vocabBeforeQuiz!),
@@ -994,6 +1008,21 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
         ],
       ],
     );
+  }
+
+  /// 結果画面のスコアの伸び（_buildVocabTransitionCard と同じ数え方）。
+  /// スコアの欄を出さない画面や、まだ値が無いときは null。
+  int? _summaryScoreGain() {
+    final before = _vocabBeforeQuiz;
+    if (!widget.showVocabScoreTransition || before == null) return null;
+    final vocab = ref.watch(vocabStatsProvider).valueOrNull;
+    if (vocab == null) return null;
+    final scores = summaryQuizVocabScores(
+      savedBefore: before,
+      vocab: vocab.estimatedVocab,
+      isPremium: ref.watch(effectivePremiumProvider),
+    );
+    return scores.after - scores.before;
   }
 
   Widget _buildVocabTransitionCard(BuildContext context, int before) {
@@ -1677,7 +1706,12 @@ class _QuizQuestionViewState extends ConsumerState<_QuizQuestionView>
       key: const ValueKey('quiz_inline_feedback'),
       container: true,
       liveRegion: true,
-      label: '$resultLabel $body',
+      // 中の表示は読ませず、ここで1文にまとめて読む。スースーのセリフも含める。
+      label: [
+        resultLabel,
+        _QuizMascotReaction.lineFor(context, isCorrect),
+        body
+      ].whereType<String>().join(' '),
       child: ExcludeSemantics(
         child: Container(
           width: double.infinity,
@@ -1705,6 +1739,8 @@ class _QuizQuestionViewState extends ConsumerState<_QuizQuestionView>
                           fontWeight: FontWeight.w700,
                         ),
                   ),
+                  const SizedBox(width: 12),
+                  Expanded(child: _QuizMascotReaction(isCorrect: isCorrect)),
                 ],
               ),
               const SizedBox(height: 8),
@@ -2511,6 +2547,78 @@ class _QuizExplanationSection extends StatelessWidget {
   }
 }
 
+/// 正誤の欄の右に置くスースー（正解は喜ぶ、不正解はがっかり）とセリフ。
+/// セリフは日本語しか無いので、ja 以外は絵だけ。
+class _QuizMascotReaction extends StatelessWidget {
+  const _QuizMascotReaction({required this.isCorrect});
+
+  final bool isCorrect;
+
+  /// 出すセリフ。セリフの無い言語では null。
+  static String? lineFor(BuildContext context, bool isCorrect) =>
+      MascotLines.speaks(Localizations.localeOf(context))
+          ? (isCorrect ? MascotLines.quizCorrect : MascotLines.quizIncorrect)
+          : null;
+
+  @override
+  Widget build(BuildContext context) {
+    final line = lineFor(context, isCorrect);
+    return Row(
+      children: [
+        Expanded(
+          child: line != null
+              ? Text(
+                  line,
+                  textAlign: TextAlign.right,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurface,
+                        fontWeight: FontWeight.w600,
+                      ),
+                )
+              : const SizedBox.shrink(),
+        ),
+        const SizedBox(width: 4),
+        Mascot(
+          mood: isCorrect ? MascotMood.happy : MascotMood.sad,
+          size: 56,
+        ),
+      ],
+    );
+  }
+}
+
+/// まとめクイズの結果の上に出すスースー。
+///
+/// スコアが伸びた回はその伸びで（大きく伸びたら応援、少しなら喜ぶ）、
+/// 伸びなかった回は正解数で（全問は応援、半分以上は喜ぶ、それ未満は
+/// 「マイペンライ」で次へ送り出す）言うことを変える。
+class _SummaryMascot extends StatelessWidget {
+  const _SummaryMascot({
+    required this.correct,
+    required this.total,
+    this.scoreGain,
+  });
+
+  final int correct;
+  final int total;
+  final int? scoreGain;
+
+  @override
+  Widget build(BuildContext context) {
+    final gain = scoreGain ?? 0;
+    final (mood, line) = gain >= MascotLines.summaryBigGainAtLeast
+        ? (MascotMood.cheer, MascotLines.summaryBigGain)
+        : gain > 0
+            ? (MascotMood.happy, MascotLines.summaryGain)
+            : correct >= total
+                ? (MascotMood.cheer, MascotLines.summaryPerfect)
+                : correct * 2 >= total
+                    ? (MascotMood.happy, MascotLines.summaryGood)
+                    : (MascotMood.normal, MascotLines.summaryLow);
+    return MascotSpeech(mood: mood, line: line);
+  }
+}
+
 class _QuizReasonHeader extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -2602,6 +2710,10 @@ class _QuizResultView extends StatelessWidget {
                                   color: accent,
                                   fontWeight: FontWeight.w700,
                                 ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _QuizMascotReaction(isCorrect: isCorrect),
                       ),
                     ],
                   ),
