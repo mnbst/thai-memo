@@ -1584,6 +1584,9 @@
   "vocabTestResultClose": "Close",
   "vocabTestError": "Couldn't start vocabulary test",
   "vocabTestRetry": "Start over",
+  "vocabTestPremiumOnly": "The vocabulary test is for Premium members",
+  "vocabTestLimitReached": "You've used up your vocabulary tests for now. Please try again in a few days.",
+  "vocabTestSessionExpired": "Couldn't find your test in progress. Please start again.",
 
   "rankingTitle": "Vocabulary ranking",
   "rankingSubtitle": "Compare vocabulary scores",

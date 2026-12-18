@@ -3513,6 +3513,15 @@ class L10nJa extends L10n {
   String get vocabTestRetry => 'やり直す';
 
   @override
+  String get vocabTestPremiumOnly => '語彙テストはプレミアム限定です';
+
+  @override
+  String get vocabTestLimitReached => '語彙テストを受けられる回数を使い切りました。日をおいてまたお試しください。';
+
+  @override
+  String get vocabTestSessionExpired => 'テストの途中の状態が見つかりません。もう一度はじめてください。';
+
+  @override
   String get rankingTitle => '語彙ランキング';
 
   @override

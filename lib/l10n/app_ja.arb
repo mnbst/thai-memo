@@ -1790,6 +1790,9 @@
   "vocabTestResultClose": "閉じる",
   "vocabTestError": "語彙テストを実行できませんでした",
   "vocabTestRetry": "やり直す",
+  "vocabTestPremiumOnly": "語彙テストはプレミアム限定です",
+  "vocabTestLimitReached": "語彙テストを受けられる回数を使い切りました。日をおいてまたお試しください。",
+  "vocabTestSessionExpired": "テストの途中の状態が見つかりません。もう一度はじめてください。",
 
   "rankingTitle": "語彙ランキング",
   "rankingSubtitle": "語彙スコアで他の学習者と比べる",

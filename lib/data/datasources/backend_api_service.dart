@@ -529,7 +529,7 @@ class BackendApiService {
       if (e.code == 'permission-denied' ||
           e.code == 'failed-precondition' ||
           e.code == 'resource-exhausted') {
-        throw VocabTestUnavailableException(e.message ?? '');
+        throw VocabTestUnavailableException(e.message ?? '', code: e.code);
       }
       throw _mapFirebaseFunctionsException(e);
     } on BackendApiException {
@@ -646,7 +646,12 @@ dynamic _deepCast(dynamic value) {
 }
 
 /// 語彙テストを受けられない（プレミアム限定 / 本日の回数上限）。
-/// [message] はサーバーが返した理由。そのまま画面に出す。
+/// [message] はサーバーが返した理由（日本語だけ）。ja のときはそのまま出し、
+/// それ以外は [code] から訳した文を出す。
 class VocabTestUnavailableException extends BackendApiException {
-  VocabTestUnavailableException(super.message);
+  VocabTestUnavailableException(super.message, {required this.code});
+
+  /// Functions のエラーコード（permission-denied / failed-precondition /
+  /// resource-exhausted）。
+  final String code;
 }

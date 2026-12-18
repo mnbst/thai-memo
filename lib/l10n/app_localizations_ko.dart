@@ -3407,6 +3407,15 @@ class L10nKo extends L10n {
   String get vocabTestRetry => '다시 하기';
 
   @override
+  String get vocabTestPremiumOnly => '어휘 테스트는 프리미엄 전용이에요';
+
+  @override
+  String get vocabTestLimitReached => '어휘 테스트 횟수를 다 썼어요. 며칠 뒤에 다시 해 주세요.';
+
+  @override
+  String get vocabTestSessionExpired => '진행 중인 테스트를 찾지 못했어요. 다시 시작해 주세요.';
+
+  @override
   String get rankingTitle => '어휘 랭킹';
 
   @override

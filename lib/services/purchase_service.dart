@@ -216,7 +216,7 @@ class PurchaseService {
 
     if (response.notFoundIDs.contains(kProductIdPremiumMonthly)) {
       throw PurchaseProductLoadException(
-        'ストアで課金商品 $kProductIdPremiumMonthly が見つかりませんでした',
+        l10n().errProductLoadFailed,
         reason: 'not_found',
       );
     }
