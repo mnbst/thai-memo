@@ -2,6 +2,8 @@
 
     uv run --no-project --with pillow python3 tools/store_screenshots/ab_mascot.py
 
+先に ab_first.py を回しておく（C の1枚目 build/store_shots/ab_script/ を使う）。
+
 案は X の20時の機能紹介で反応の良かった売りから選んだ（2026-12-18）。
   level_script: 1枚目 B（レベルに合う例文）、2枚目 C（タイ文字の読み方）、以降 発音・クイズ・テーマ
   breakdown:    1枚目 単語分解（どこで区切る？。アプリの例文カードと単語の一覧の切り抜き）、以降 B・C・発音・クイズ
