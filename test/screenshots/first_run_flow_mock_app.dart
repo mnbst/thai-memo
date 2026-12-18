@@ -368,8 +368,11 @@ class _FlowState extends ConsumerState<_Flow> {
         await _openSet(1);
         if (!mounted) return;
         _startConfirm();
+        // 問題の画面が出そろってから答える（すぐだと選択が捨てられることがある）。
+        await Future<void>.delayed(const Duration(milliseconds: 1200));
+        if (!mounted) return;
         final q = _confirmations[_current.id]!;
-        final right = q.choices.indexOf(q.correctAnswer);
+        final right = q.choices.indexOf(q.correctChoice);
         await _quiz.answerQuestion(start == 'confirm'
             ? right
             : (right + 1) % q.choices.length);
