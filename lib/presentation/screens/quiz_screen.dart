@@ -983,6 +983,8 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
                         fontWeight: FontWeight.bold,
                       ),
                 ),
+                const SizedBox(width: 12),
+                Expanded(child: _QuizMascotReaction(isCorrect: isCorrect)),
               ],
             ),
           ),
@@ -1706,12 +1708,7 @@ class _QuizQuestionViewState extends ConsumerState<_QuizQuestionView>
       key: const ValueKey('quiz_inline_feedback'),
       container: true,
       liveRegion: true,
-      // 中の表示は読ませず、ここで1文にまとめて読む。スースーのセリフも含める。
-      label: [
-        resultLabel,
-        _QuizMascotReaction.lineFor(context, isCorrect),
-        body
-      ].whereType<String>().join(' '),
+      label: '$resultLabel $body',
       child: ExcludeSemantics(
         child: Container(
           width: double.infinity,
@@ -1739,8 +1736,6 @@ class _QuizQuestionViewState extends ConsumerState<_QuizQuestionView>
                           fontWeight: FontWeight.w700,
                         ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(child: _QuizMascotReaction(isCorrect: isCorrect)),
                 ],
               ),
               const SizedBox(height: 8),
@@ -2710,10 +2705,6 @@ class _QuizResultView extends StatelessWidget {
                                   color: accent,
                                   fontWeight: FontWeight.w700,
                                 ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _QuizMascotReaction(isCorrect: isCorrect),
                       ),
                     ],
                   ),

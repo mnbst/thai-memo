@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
-import 'mascot.dart';
 import '../../l10n/app_localizations.dart';
 import '../providers/streak_provider.dart';
 
@@ -423,137 +422,102 @@ class _StreakBurstState extends State<_StreakBurst>
                 opacity: _opacity,
                 child: ScaleTransition(
                   scale: _scale,
-                  // 右下にはみ出すスースーが小さい画面・文字拡大でも画面内に収まるよう、
-                  // 周りに余白を取る（カードが小さいうちは中央寄せのまま変わらない）。
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 24, 56, 56),
-                    child: Stack(
-                      clipBehavior: Clip.none,
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(40, 32, 40, 28),
+                    decoration: BoxDecoration(
+                      color: cs.surface,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: const [
+                        BoxShadow(color: Colors.black26, blurRadius: 24),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          padding: const EdgeInsets.fromLTRB(40, 32, 40, 28),
+                          width: 88,
+                          height: 88,
                           decoration: BoxDecoration(
-                            color: cs.surface,
-                            borderRadius: BorderRadius.circular(24),
-                            boxShadow: const [
-                              BoxShadow(color: Colors.black26, blurRadius: 24),
-                            ],
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 88,
-                                height: 88,
-                                decoration: BoxDecoration(
-                                  color: look.bg,
-                                  shape: BoxShape.circle,
-                                  border:
-                                      Border.all(color: look.border, width: 2),
-                                  boxShadow: [
-                                    if (look.ring) ...[
-                                      const BoxShadow(
-                                          color: AppColors.gold,
-                                          spreadRadius: 7),
-                                      BoxShadow(
-                                          color: cs.surface, spreadRadius: 4.5),
-                                    ],
-                                    BoxShadow(
-                                      color: look.iconColor
-                                          .withValues(alpha: 0.35),
-                                      blurRadius: 24,
-                                    ),
-                                  ],
-                                ),
-                                child: Icon(look.icon,
-                                    size: 52 * look.scale,
-                                    color: look.iconColor),
-                              ),
-                              const SizedBox(height: 8),
-                              Material(
-                                color: Colors.transparent,
-                                child: Column(
-                                  children: [
-                                    // 主役は達成（「1週間 続きました！」）。ほめ言葉は添えるだけ。
-                                    // 数字だけ大きく、単位（日・週間・か月）は小さく軽くして重さを抜く。
-                                    // 数字は金のグラデーション（上が明るく下が深い）で、黒字の重さを抜く。
-                                    ShaderMask(
-                                      blendMode: BlendMode.srcIn,
-                                      shaderCallback: (r) =>
-                                          const LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: [Color(0xFFD8B46A), _flameDeep],
-                                      ).createShader(r),
-                                      child: Text.rich(
-                                        TextSpan(children: [
-                                          for (final m in RegExp(r'\d+|\D+')
-                                              .allMatches(widget.milestone))
-                                            TextSpan(
-                                              text: m[0],
-                                              style:
-                                                  RegExp(r'^\d').hasMatch(m[0]!)
-                                                      ? const TextStyle(
-                                                          fontSize: 52,
-                                                          fontWeight:
-                                                              FontWeight.w600,
-                                                          letterSpacing: -1,
-                                                        )
-                                                      : const TextStyle(
-                                                          fontSize: 22,
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                        ),
-                                            ),
-                                        ]),
-                                        style: theme.textTheme.displaySmall
-                                            ?.copyWith(height: 1.15),
-                                      ),
-                                    ),
-                                    Text(
-                                      widget.done,
-                                      style:
-                                          theme.textTheme.titleMedium?.copyWith(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w600,
-                                        color: cs.onSurface,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    Text(
-                                      widget.praise,
-                                      style:
-                                          theme.textTheme.titleLarge?.copyWith(
-                                        fontSize: 22,
-                                        fontWeight: FontWeight.w600,
-                                        color: cs.onSurface,
-                                      ),
-                                    ),
-                                    Text(
-                                      widget.praiseMeaning,
-                                      style:
-                                          theme.textTheme.bodySmall?.copyWith(
-                                        fontSize: 13,
-                                        color: cs.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                            color: look.bg,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: look.border, width: 2),
+                            boxShadow: [
+                              if (look.ring) ...[
+                                const BoxShadow(
+                                    color: AppColors.gold, spreadRadius: 7),
+                                BoxShadow(color: cs.surface, spreadRadius: 4.5),
+                              ],
+                              BoxShadow(
+                                color: look.iconColor.withValues(alpha: 0.35),
+                                blurRadius: 24,
                               ),
                             ],
                           ),
+                          child: Icon(look.icon,
+                              size: 52 * look.scale, color: look.iconColor),
                         ),
-                        // スースーがカードの右下から顔を出して一緒に祝う。節目は応援の顔。
-                        Positioned(
-                          right: -28,
-                          bottom: -34,
-                          child: Mascot(
-                            mood: widget.festive
-                                ? MascotMood.cheer
-                                : MascotMood.happy,
-                            size: 80,
-                            // カードが弾んで出てきてから跳ねる。
-                            delay: const Duration(milliseconds: 350),
+                        const SizedBox(height: 8),
+                        Material(
+                          color: Colors.transparent,
+                          child: Column(
+                            children: [
+                              // 主役は達成（「1週間 続きました！」）。ほめ言葉は添えるだけ。
+                              // 数字だけ大きく、単位（日・週間・か月）は小さく軽くして重さを抜く。
+                              // 数字は金のグラデーション（上が明るく下が深い）で、黒字の重さを抜く。
+                              ShaderMask(
+                                blendMode: BlendMode.srcIn,
+                                shaderCallback: (r) => const LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [Color(0xFFD8B46A), _flameDeep],
+                                ).createShader(r),
+                                child: Text.rich(
+                                  TextSpan(children: [
+                                    for (final m in RegExp(r'\d+|\D+')
+                                        .allMatches(widget.milestone))
+                                      TextSpan(
+                                        text: m[0],
+                                        style: RegExp(r'^\d').hasMatch(m[0]!)
+                                            ? const TextStyle(
+                                                fontSize: 52,
+                                                fontWeight: FontWeight.w600,
+                                                letterSpacing: -1,
+                                              )
+                                            : const TextStyle(
+                                                fontSize: 22,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                      ),
+                                  ]),
+                                  style: theme.textTheme.displaySmall
+                                      ?.copyWith(height: 1.15),
+                                ),
+                              ),
+                              Text(
+                                widget.done,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
+                                  color: cs.onSurface,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                widget.praise,
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w600,
+                                  color: cs.onSurface,
+                                ),
+                              ),
+                              Text(
+                                widget.praiseMeaning,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontSize: 13,
+                                  color: cs.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
