@@ -175,6 +175,12 @@ void main() {
           final zoomImage = zoomSrc != null && zoomFile.existsSync()
               ? (await tester.runAsync(() => _decode(zoomFile)))!
               : null;
+          // mascot（表情の名前）を書くと、端末の左下にスースーを重ねる。
+          final mascotName = shot['mascot'] as String?;
+          final mascot = mascotName == null
+              ? null
+              : (await tester.runAsync(
+                  () => _decode(File('assets/mascot/betta_$mascotName.png'))))!;
           await tester.pumpWidget(
             _StoreShot(
               device: device,
@@ -184,6 +190,7 @@ void main() {
               zoom: zoom == null ? null : _rect(zoom.cast<num>()),
               zoomImage: zoomImage,
               zoomTop: pick<num>('zoom_top')?.toDouble(),
+              mascot: mascot,
               tap: tap == null
                   ? null
                   : Offset(
@@ -197,6 +204,7 @@ void main() {
           final png = (await tester.runAsync(() => _capture(tester)))!;
           image.dispose();
           zoomImage?.dispose();
+          mascot?.dispose();
           composed.add(png);
           _write('$_outDir/${device.id}/$lang', composed.length, 'png', png);
           written++;
@@ -261,8 +269,12 @@ class _StoreShot extends StatelessWidget {
     this.zoom,
     this.zoomImage,
     this.zoomTop,
+    this.mascot,
     this.tap,
   });
+
+  /// 端末の左下に重ねるマスコット（スースー）。
+  final ui.Image? mascot;
 
   final _Device device;
   final String caption;
@@ -299,54 +311,65 @@ class _StoreShot extends StatelessWidget {
               colors: [_bgTop, _bgBottom],
             ),
           ),
-          child: Column(
+          child: Stack(
             children: [
-              SizedBox(height: device.captionTop),
-              // 見出しの高さは「小さい行＋大きい行」の2行ぶんで固定する。
-              // 字形によって行の高さがわずかに変わり、端末の枠の大きさが
-              // 1枚ずつずれるのを防ぐ。
-              SizedBox(
-                width: size.width * 0.9,
-                height: device.fontSize * 1.28 * (1 + _plainScale) * 1.08,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final line in caption.split('\n'))
-                        Text.rich(
-                          _captionSpan(line, fontSize),
-                          textAlign: TextAlign.center,
-                          softWrap: false,
-                          // 「&」などフォールバックに落ちる字があっても行の
-                          // 高さを変えない。高くなると見出しごと縮む。
-                          strutStyle: StrutStyle(
-                            fontFamily: _font,
-                            fontSize: line.contains('**')
-                                ? fontSize
-                                : fontSize * _plainScale,
-                            height: 1.28,
-                            forceStrutHeight: true,
-                          ),
-                        ),
-                    ],
+              Column(
+                children: [
+                  SizedBox(height: device.captionTop),
+                  // 見出しの高さは「小さい行＋大きい行」の2行ぶんで固定する。
+                  // 字形によって行の高さがわずかに変わり、端末の枠の大きさが
+                  // 1枚ずつずれるのを防ぐ。
+                  SizedBox(
+                    width: size.width * 0.9,
+                    height: device.fontSize * 1.28 * (1 + _plainScale) * 1.08,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final line in caption.split('\n'))
+                            Text.rich(
+                              _captionSpan(line, fontSize),
+                              textAlign: TextAlign.center,
+                              softWrap: false,
+                              // 「&」などフォールバックに落ちる字があっても行の
+                              // 高さを変えない。高くなると見出しごと縮む。
+                              strutStyle: StrutStyle(
+                                fontFamily: _font,
+                                fontSize: line.contains('**')
+                                    ? fontSize
+                                    : fontSize * _plainScale,
+                                height: 1.28,
+                                forceStrutHeight: true,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              SizedBox(height: device.captionGap),
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(bottom: device.bottomGap),
-                  child: _DeviceFrame(
-                    device: device,
-                    screen: screen,
-                    zoom: zoom,
-                    zoomImage: zoomImage,
-                    zoomTop: zoomTop,
-                    tap: tap,
+                  SizedBox(height: device.captionGap),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: device.bottomGap),
+                      child: _DeviceFrame(
+                        device: device,
+                        screen: screen,
+                        zoom: zoom,
+                        zoomImage: zoomImage,
+                        zoomTop: zoomTop,
+                        tap: tap,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
+              if (mascot != null)
+                Positioned(
+                  left: size.width * 0.02,
+                  bottom: device.bottomGap + size.height * 0.008,
+                  width: size.height * 0.125,
+                  child: RawImage(image: mascot, fit: BoxFit.contain),
+                ),
             ],
           ),
         ),

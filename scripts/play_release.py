@@ -12,7 +12,7 @@ usage:
   python3 scripts/play_release.py rollout <track> --complete     # 段階公開を100%にする
   python3 scripts/play_release.py rollout <track> --halt         # 段階公開を止める
   python3 scripts/play_release.py next-code                      # 次に使う versionCode を出す
-  共通: --notes "文言" で ja-JP のリリースノートを上書き、--dry-run で commit しない
+  共通: --notes "文言" で ja-JP のリリースノートを上書き、--name で表示名を変え、--dry-run で commit しない
 
 --fraction を省くと completed（全員に配信）。Play の審査は API でも通常どおり入る。
 
@@ -86,8 +86,11 @@ def latest(releases: list[dict], status: str | None = None) -> dict:
     return max(cands, key=lambda r: max(int(c) for c in r.get("versionCodes", ["0"])))
 
 
-def apply_target(r: dict, fraction: float | None, notes: str | None) -> dict:
+def apply_target(r: dict, fraction: float | None, notes: str | None,
+                 name: str | None = None) -> dict:
     r = {k: v for k, v in r.items() if k in ("name", "versionCodes", "releaseNotes")}
+    if name:
+        r["name"] = name
     if fraction is None or fraction >= 1:
         r["status"] = "completed"
     else:
@@ -106,6 +109,7 @@ def main() -> None:
     p.add_argument("--complete", action="store_true")
     p.add_argument("--halt", action="store_true")
     p.add_argument("--notes")
+    p.add_argument("--name", help="リリースの表示名（例: 1.4.46）。省くと元の名前のまま")
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args()
 
@@ -138,10 +142,10 @@ def main() -> None:
         if a.cmd == "publish":
             (track,) = a.args
             target = track
-            new = apply_target(latest(tracks.get(track, []), "draft"), a.fraction, a.notes)
+            new = apply_target(latest(tracks.get(track, []), "draft"), a.fraction, a.notes, a.name)
         elif a.cmd == "promote":
             src, target = a.args
-            new = apply_target(latest(tracks.get(src, [])), a.fraction, a.notes)
+            new = apply_target(latest(tracks.get(src, [])), a.fraction, a.notes, a.name)
         else:  # rollout
             (target,) = a.args
             cur = latest(tracks.get(target, []), "inProgress" if not a.halt else None)

@@ -1,6 +1,6 @@
 """note 記事の見出し画像（1280×670）を作る。
 
-アプリの青を背景に、代表のタイ語を大きく、その下に記事タイトル、右下にアプリ名を置く。
+アプリの青を背景に、代表のタイ語を大きく、その下に記事タイトル、右下にアプリ名、左下にスースーを置く。
 トップ画面では左右が切れるので、文字は中央の幅 900px に収める。
 フォントは macOS のヒラギノと google_fonts/ のタイ語フォントを使う（手元で回す前提）。
 
@@ -28,6 +28,7 @@ JA_BOLD = "/System/Library/Fonts/ヒラギノ角ゴシック W7.ttc"
 JA_MID = "/System/Library/Fonts/ヒラギノ角ゴシック W5.ttc"
 THAI = ROOT / "google_fonts" / "NotoSansThai-SemiBold.ttf"
 ICON = ROOT / "assets" / "appicon.png"
+MASCOT = ROOT / "assets" / "mascot" / "betta_happy.png"
 
 
 def wrap(draw: ImageDraw.ImageDraw, text: str, font, width: int) -> list[str]:
@@ -104,6 +105,11 @@ def main() -> int:
     x = int(right - text_w - 60)
     img.paste(icon, (x, H - 88), mask)
     draw.text((x + 60, H - 64), brand, font=brand_font, fill=SUB, anchor="lm")
+
+    # 左下にスースー（中央 900px の内側）。
+    su = Image.open(MASCOT).convert("RGBA")
+    su = su.resize((150, round(su.height * 150 / su.width)))
+    img.paste(su, ((W - SAFE_W) // 2 - 10, H - su.height - 14), su)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     img.save(args.out, optimize=True)

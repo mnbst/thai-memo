@@ -47,10 +47,16 @@ body{width:1080px;height:1920px;overflow:hidden;font-family:JA;text-align:center
 #pb{width:900px;margin-top:50px;background:#fff;border-radius:40px;padding:44px 50px 54px;text-align:left;font-size:56px;line-height:1.5;word-break:auto-phrase}
 #pb div+div{margin-top:28px}
 #flash{position:absolute;inset:0;background:#fff}
+/* マスコットのスースー。答えが出たら右上で喜び、最後はアプリ名の上で応援する */
+#su{position:absolute;z-index:1;top:110px;right:70px;width:230px}
+/* 最後のアプリ名の横。下の約400pxは隠れるので、縦に積まず横に並べる */
+#sign .su{width:120px;border-radius:0;margin:-20px 0}
+#sign .name{display:flex;align-items:center;gap:16px}
 </style>
 <div class="s" id="q"><div id="emoji"></div><div id="hook"></div><div id="ask"></div></div>
 <div id="app">まいにちタイ語</div>
-<div id="sign"><img src="../../assets/appicon.png">まいにちタイ語</div>
+<div id="sign"><img class="su" src="../../assets/mascot/betta_cheer.png"><div class="name"><img src="../../assets/appicon.png">まいにちタイ語</div></div>
+<img id="su" src="../../assets/mascot/betta_happy.png">
 <div class="s" id="a"><div id="thai"></div><div id="kana"></div><div id="roman"></div><div id="ja"></div><div id="note"></div></div>
 <div class="s" id="w"><div id="rows"></div><div id="full"></div></div>
 <div class="s" id="p" lang="ja"><div class="tag">きょうの単語</div><div id="pt"></div><div id="pr"></div><div id="pm"></div><div id="pb"></div></div>
@@ -103,6 +109,7 @@ function seek(t){
   const now=t<T.cut?'q':t<T.words[0].at?'a':T.point&&t>=T.point?'p':'w';
   for(const id of ['q','a','w','p'])$(id).style.display=id===now?'flex':'none';
   $('app').style.display=now==='q'||t>=T.sign?'none':'block';
+  $('su').style.display=now==='a'&&t<T.sign?'block':'none';
   const cut=now==='a'?T.cut:now==='p'?T.point:T.words[0].at;
   show('sign',t,T.sign);
   $('flash').style.opacity=now==='q'?0:clamp(1-(t-cut)/.18);
@@ -115,6 +122,9 @@ function seek(t){
   }else if(now==='a'){
     show('thai',t,T.cut);show('kana',t,T.cut+.12);show('roman',t,T.cut+.2);
     show('ja',t,T.ja);show('note',t,T.ja+.35);
+    // 訳が出たらスースーが跳ねて喜ぶ
+    show('su',t,T.ja+.1,.35);
+    const j=t-T.ja-.1;if(j>0&&j<1)$('su').style.transform+=` translateY(${-60*Math.abs(Math.sin(j*Math.PI*2))*(1-j)}px)`;
   }else if(now==='p'){
     show('pb',t,T.point+.15);
   }else{
