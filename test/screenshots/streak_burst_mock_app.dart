@@ -5,6 +5,7 @@
 //   flutter run -t test/screenshots/streak_burst_mock_app.dart
 //
 // 下のボタンで「◯日目になった」演出を出す。右上のチップも本物と同じく切り替わる。
+// --dart-define=DAYS=7 を付けると、起動してすぐその日数の演出を出す。
 // =============================================================================
 
 import 'package:flutter/material.dart';
@@ -17,10 +18,24 @@ import 'package:thai_memo/presentation/widgets/streak_widgets.dart';
 
 const _days = [1, 2, 3, 6, 7, 13, 14, 29, 30, 50, 100, 200];
 
-void main() => runApp(ProviderScope(
-      overrides: [streakProvider.overrideWith((ref) => _Streak())],
-      child: const _MockApp(),
-    ));
+/// --dart-define=DAYS=7 で、起動してすぐその日数の演出を出す（スクショ確認用）。
+const _autoDays = int.fromEnvironment('DAYS');
+
+void main() {
+  final container = ProviderContainer(
+    overrides: [streakProvider.overrideWith((ref) => _Streak())],
+  );
+  if (_autoDays > 0) {
+    Future<void>.delayed(const Duration(milliseconds: 800), () {
+      (container.read(streakProvider.notifier) as _Streak).set(_autoDays);
+      container.read(streakCelebrationProvider.notifier).state++;
+    });
+  }
+  runApp(UncontrolledProviderScope(
+    container: container,
+    child: const _MockApp(),
+  ));
+}
 
 class _MockApp extends StatelessWidget {
   const _MockApp();

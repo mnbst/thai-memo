@@ -11,6 +11,7 @@ import '../../core/quota_error.dart';
 import '../../core/spelling_breakdown.dart';
 import '../../core/constants/guide_sections.dart';
 import '../../core/constants/pronunciation_guide_sections.dart';
+import '../../core/constants/mascot_lines.dart';
 import '../../core/constants/tips_quiz.dart';
 import 'pronunciation_guide_screen.dart';
 import 'thai_script_guide_screen.dart';
@@ -23,6 +24,7 @@ import '../../data/models/thai_sentence.dart';
 import '../../services/analytics_service.dart';
 import '../../data/datasources/backend_api_service.dart';
 import '../widgets/learned_word_card.dart';
+import '../widgets/mascot.dart';
 import '../providers/analytics_provider.dart';
 import '../providers/loading_hold_provider.dart';
 import '../providers/quiz_provider.dart';
@@ -233,13 +235,7 @@ class QuizScreen extends ConsumerStatefulWidget {
   ConsumerState<QuizScreen> createState() => _QuizScreenState();
 }
 
-/// 全問正解時のクラッカー演出の長さ。
-const Duration _celebrationDuration = Duration(milliseconds: 1400);
-
-class _QuizScreenState extends ConsumerState<QuizScreen>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _celebrationController;
-  late final List<_ConfettiParticle> _confettiParticles;
+class _QuizScreenState extends ConsumerState<QuizScreen> {
   late final AnalyticsService _analytics;
   int? _vocabBeforeQuiz;
 
@@ -271,34 +267,11 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
     super.initState();
     _learnedWords = BackendApiService.learnedWords.listen(_onWordLearned);
     _analytics = ref.read(analyticsServiceProvider);
-    final rng = math.Random(7);
-    _celebrationController = AnimationController(
-      vsync: this,
-      duration: _celebrationDuration,
-    );
-    _confettiParticles = List.generate(18, (index) {
-      final angle = math.pi * (1.08 + rng.nextDouble() * 0.84);
-      final distance = 44.0 + rng.nextDouble() * 58;
-      return _ConfettiParticle(
-        dx: math.cos(angle) * distance,
-        dy: math.sin(angle) * distance,
-        color: [
-          const Color(0xFF4F63A0),
-          const Color(0xFF7DA7E8),
-          const Color(0xFFFFC857),
-          const Color(0xFFE76F51),
-          const Color(0xFF6BCB77),
-        ][index % 5],
-        size: 4.0 + rng.nextDouble() * 5,
-        rotation: rng.nextDouble() * math.pi,
-      );
-    });
     ref.listenManual(quizControllerProvider, (prev, next) {
       // クイズ完了時にstatsを再取得
       if (next is QuizSummary) {
         if (next.totalCorrect == next.questions.length) {
           unawaited(SystemSound.play(SystemSoundType.alert));
-          _celebrationController.forward(from: 0);
         }
         ref.invalidate(quizStatsProvider);
         // 評価の依頼はまとめクイズの結果だけ。確認クイズは1問なので、
@@ -442,7 +415,6 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
   void dispose() {
     unawaited(_learnedWords?.cancel());
     _logConfirmationQuestionAbandoned(exitReason: 'screen_disposed');
-    _celebrationController.dispose();
     super.dispose();
   }
 
@@ -736,16 +708,24 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
       child: Column(
         children: [
           const SizedBox(height: 32),
-          state.totalCorrect == state.questions.length
-              ? _CrackerCelebration(
-                  controller: _celebrationController,
-                  particles: _confettiParticles,
-                )
-              : Icon(
-                  Icons.celebration,
-                  size: 64,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+          // 締めはスースーがひとこと言う（以前のクラッカーの代わり）。
+          // 確認クイズは正誤に、まとめクイズは出来とスコアの伸びに合わせる。
+          if (isConfirmationQuiz)
+            state.answers.first
+                ? const MascotSpeech(
+                    mood: MascotMood.happy,
+                    line: MascotLines.quizCorrect,
+                  )
+                : const MascotSpeech(
+                    mood: MascotMood.sad,
+                    line: MascotLines.quizIncorrect,
+                  )
+          else
+            _SummaryMascot(
+              correct: state.totalCorrect,
+              total: state.questions.length,
+              scoreGain: _summaryScoreGain(),
+            ),
           const SizedBox(height: 24),
           if (widget.showVocabScoreTransition && _vocabBeforeQuiz != null) ...[
             _buildVocabTransitionCard(context, _vocabBeforeQuiz!),
@@ -994,6 +974,21 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
         ],
       ],
     );
+  }
+
+  /// 結果画面のスコアの伸び（_buildVocabTransitionCard と同じ数え方）。
+  /// スコアの欄を出さない画面や、まだ値が無いときは null。
+  int? _summaryScoreGain() {
+    final before = _vocabBeforeQuiz;
+    if (!widget.showVocabScoreTransition || before == null) return null;
+    final vocab = ref.watch(vocabStatsProvider).valueOrNull;
+    if (vocab == null) return null;
+    final scores = summaryQuizVocabScores(
+      savedBefore: before,
+      vocab: vocab.estimatedVocab,
+      isPremium: ref.watch(effectivePremiumProvider),
+    );
+    return scores.after - scores.before;
   }
 
   Widget _buildVocabTransitionCard(BuildContext context, int before) {
@@ -1341,123 +1336,6 @@ class _VocabSparklePainter extends CustomPainter {
   bool shouldRepaint(_VocabSparklePainter oldDelegate) =>
       oldDelegate.progress != progress || oldDelegate.color != color;
 }
-
-class _CrackerCelebration extends StatelessWidget {
-  final AnimationController controller;
-  final List<_ConfettiParticle> particles;
-
-  const _CrackerCelebration({
-    required this.controller,
-    required this.particles,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return SizedBox(
-      width: 132,
-      height: 112,
-      child: AnimatedBuilder(
-        animation: controller,
-        builder: (context, child) {
-          final burst = Curves.easeOutCubic.transform(controller.value);
-          final pop = Curves.elasticOut.transform(
-            controller.value.clamp(0.0, 0.72) / 0.72,
-          );
-
-          return Stack(
-            alignment: Alignment.center,
-            children: [
-              CustomPaint(
-                size: const Size(132, 112),
-                painter: _ConfettiPainter(
-                  particles: particles,
-                  progress: burst,
-                ),
-              ),
-              Transform.rotate(
-                angle: -0.45 + math.sin(controller.value * math.pi * 2) * 0.06,
-                child: Transform.scale(
-                  scale: 0.72 + pop * 0.28,
-                  child: Icon(
-                    Icons.celebration,
-                    size: 64,
-                    color: colorScheme.primary,
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _ConfettiParticle {
-  final double dx;
-  final double dy;
-  final Color color;
-  final double size;
-  final double rotation;
-
-  const _ConfettiParticle({
-    required this.dx,
-    required this.dy,
-    required this.color,
-    required this.size,
-    required this.rotation,
-  });
-}
-
-class _ConfettiPainter extends CustomPainter {
-  final List<_ConfettiParticle> particles;
-  final double progress;
-
-  const _ConfettiPainter({
-    required this.particles,
-    required this.progress,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final origin = Offset(size.width / 2 - 10, size.height / 2 + 12);
-    final opacity = (1.0 - progress).clamp(0.0, 1.0);
-
-    for (final particle in particles) {
-      final fall = 26 * progress * progress;
-      final offset = origin +
-          Offset(
-            particle.dx * progress,
-            particle.dy * progress + fall,
-          );
-      final paint = Paint()
-        ..color = particle.color.withValues(alpha: opacity)
-        ..style = PaintingStyle.fill;
-
-      canvas.save();
-      canvas.translate(offset.dx, offset.dy);
-      canvas.rotate(particle.rotation + progress * math.pi * 1.8);
-      final rect = Rect.fromCenter(
-        center: Offset.zero,
-        width: particle.size * 0.8,
-        height: particle.size * 1.8,
-      );
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(rect, const Radius.circular(1)),
-        paint,
-      );
-      canvas.restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(_ConfettiPainter oldDelegate) =>
-      oldDelegate.progress != progress;
-}
-
-// ==================== 出題ビュー ====================
 
 class _QuizQuestionView extends ConsumerStatefulWidget {
   final QuizQuestion question;
@@ -2508,6 +2386,38 @@ class _QuizExplanationSection extends StatelessWidget {
     }
 
     return rows;
+  }
+}
+
+/// まとめクイズの結果の上に出すスースー。
+///
+/// スコアが伸びた回はその伸びで（大きく伸びたら応援、少しなら喜ぶ）、
+/// 伸びなかった回は正解数で（全問は応援、半分以上は喜ぶ、それ未満は
+/// 「マイペンライ」で次へ送り出す）言うことを変える。
+class _SummaryMascot extends StatelessWidget {
+  const _SummaryMascot({
+    required this.correct,
+    required this.total,
+    this.scoreGain,
+  });
+
+  final int correct;
+  final int total;
+  final int? scoreGain;
+
+  @override
+  Widget build(BuildContext context) {
+    final gain = scoreGain ?? 0;
+    final (mood, line) = gain >= MascotLines.summaryBigGainAtLeast
+        ? (MascotMood.cheer, MascotLines.summaryBigGain)
+        : gain > 0
+            ? (MascotMood.happy, MascotLines.summaryGain)
+            : correct >= total
+                ? (MascotMood.cheer, MascotLines.summaryPerfect)
+                : correct * 2 >= total
+                    ? (MascotMood.happy, MascotLines.summaryGood)
+                    : (MascotMood.normal, MascotLines.summaryLow);
+    return MascotSpeech(mood: mood, line: line);
   }
 }
 

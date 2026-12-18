@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/constants/mascot_lines.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/interview_reporter.dart';
 import '../providers/analytics_provider.dart';
+import '../widgets/mascot.dart';
 import '../widgets/sign_in_sheet.dart';
 
 /// 初回起動で最初に出す、タイ語との距離のヒアリング。
@@ -308,38 +310,33 @@ class _IntroView extends StatelessWidget {
         children: [
           Expanded(
             child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: cs.primaryContainer,
-                      shape: BoxShape.circle,
+              // 小さい画面・文字拡大でも収まるよう、溢れたらスクロールする。
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 最初の画面でスースーに名乗らせる（クイズの反応と同じ子だと分かるように）。
+                    const MascotSpeech(
+                      mood: MascotMood.happy,
+                      line: MascotLines.interviewIntro,
                     ),
-                    child: Icon(
-                      Icons.chat_bubble_outline,
-                      size: 28,
-                      color: cs.onPrimaryContainer,
+                    const SizedBox(height: 24),
+                    Text(
+                      l10n.interviewIntroTitle,
+                      style: theme.textTheme.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.bold),
                     ),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    l10n.interviewIntroTitle,
-                    style: theme.textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    l10n.interviewIntroBody,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: cs.onSurfaceVariant,
-                      height: 1.6,
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.interviewIntroBody,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: cs.onSurfaceVariant,
+                        height: 1.6,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -483,7 +480,8 @@ class _PhilosophyViewState extends State<_PhilosophyView>
   }
 
   /// [index] 番目の項目を、順番が来たらフェードインさせる。
-  Widget _staggered(int index, Widget child) {
+  /// [tag] は同じ順番で出す部品が2つあるときに key を分けるためのもの。
+  Widget _staggered(int index, Widget child, {String tag = ''}) {
     final total = _controller.duration!.inMilliseconds;
     final begin = (_stagger.inMilliseconds * index) / total;
     final end =
@@ -494,7 +492,7 @@ class _PhilosophyViewState extends State<_PhilosophyView>
       curve: Interval(begin, end, curve: Curves.easeOut),
     );
     return FadeTransition(
-      key: ValueKey('philosophy_stagger_$index'),
+      key: ValueKey('philosophy_stagger_$index$tag'),
       opacity: animation,
       child: SlideTransition(
         position: Tween<Offset>(
@@ -565,6 +563,19 @@ class _PhilosophyViewState extends State<_PhilosophyView>
                     _PhilosophyItem(icon: bullet.icon, body: bullet.body),
                   ),
                 ],
+                // スースーは箇条書きの続きに置き、小さい画面・文字拡大では一緒にスクロールさせる。
+                const SizedBox(height: 32),
+                _staggered(
+                  _itemCount - 1,
+                  tag: '_mascot',
+                  // 出てきてから跳ねるよう、フェードインが終わるまで待つ。
+                  MascotSpeech(
+                    mood: MascotMood.cheer,
+                    line: MascotLines.interviewOutro,
+                    size: 72,
+                    delay: _controller.duration!,
+                  ),
+                ),
               ],
             ),
           ),

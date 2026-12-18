@@ -12,7 +12,8 @@
 //   scripts/run_mock.sh test/screenshots/first_run_flow_mock_app.dart
 //   （保存するたびにホットリロードされる）
 //   START= で途中から始める: guide（使い方）/ vocab（語彙テスト）/ learn（例文）/
-//   set2（2セット目）/ paywall（--dart-define）。
+//   set2（2セット目）/ confirm・confirm-wrong（確認クイズに正解・不正解した結果）/
+//   paywall（--dart-define）。
 //   「最初からもう一度」はいつもヒアリングへ戻る。
 // =============================================================================
 
@@ -360,6 +361,22 @@ class _FlowState extends ConsumerState<_Flow> {
       _stage = _Stage.sentence;
       WidgetsBinding.instance
           .addPostFrameCallback((_) => _openSet(start == 'set2' ? 2 : 1));
+    } else if (start == 'confirm' || start == 'confirm-wrong') {
+      // 1例文目の確認クイズに答えたところ（結果画面）から始める。
+      _stage = _Stage.sentence;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await _openSet(1);
+        if (!mounted) return;
+        _startConfirm();
+        // 問題の画面が出そろってから答える（すぐだと選択が捨てられることがある）。
+        await Future<void>.delayed(const Duration(milliseconds: 1200));
+        if (!mounted) return;
+        final q = _confirmations[_current.id]!;
+        final right = q.choices.indexOf(q.correctChoice);
+        await _quiz.answerQuestion(start == 'confirm'
+            ? right
+            : (right + 1) % q.choices.length);
+      });
     } else if (start == 'guide') {
       _stage = _Stage.guide;
     } else if (start == 'vocab') {
