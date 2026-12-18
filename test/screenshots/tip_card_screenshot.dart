@@ -32,6 +32,9 @@ const String _label = String.fromEnvironment('TIP_LABEL', defaultValue: 'Tips');
 const Size _size = Size(393, 698.7);
 const _key = ValueKey('tip-card');
 
+/// 右上に置くマスコットのスースー。
+const _mascot = AssetImage('assets/mascot/betta_happy.png');
+
 void main() {
   const textPath = String.fromEnvironment(
     'TIP_TEXT',
@@ -68,6 +71,11 @@ void main() {
         ),
       ),
     );
+    // テストの描画では画像の読み込みを待たないと空のまま写る。
+    await tester.runAsync(() => precacheImage(
+          _mascot,
+          tester.element(find.byKey(_key)),
+        ));
     await tester.pumpAndSettle();
 
     final png = (await tester.runAsync(() => capturePost(tester, _key)))!;
@@ -117,6 +125,8 @@ class _TipCard extends StatelessWidget {
                     letterSpacing: 1.2,
                   ),
                 ),
+                const Spacer(),
+                const Image(image: _mascot, width: 84),
               ],
             ),
             const Spacer(),
