@@ -35,4 +35,15 @@ class ServerRecognitionConsent {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(AppConfig.prefKeyServerRecognition, allowed);
   }
+
+  /// 同意を消して「一度も同意していない」に戻す。
+  ///
+  /// 同意は端末に1つなので、アカウントが替わったら消す。残すと、同意していない
+  /// 次の人の声まで Apple へ送ってしまう。
+  static Future<void> clear() async {
+    _value = null;
+    _loaded = true;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(AppConfig.prefKeyServerRecognition);
+  }
 }

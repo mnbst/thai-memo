@@ -6,11 +6,13 @@ import '../../data/datasources/local/database_helper.dart';
 import '../../services/quiz_stats_sync.dart';
 import '../../services/firebase_auth_service.dart';
 import '../../services/sentence_view_marker.dart';
+import '../../services/server_recognition_consent.dart';
 import '../../services/uvm_update_queue.dart';
 import '../../services/vocab_progress_sync.dart';
 import 'daily_set_provider.dart';
 import 'leaderboard_provider.dart';
 import 'quiz_provider.dart';
+import 'server_recognition_provider.dart';
 import 'streak_provider.dart';
 import 'sentence_provider.dart';
 import 'vocab_stats_provider.dart';
@@ -81,6 +83,12 @@ class LearningDataReset {
         await prefs.clear();
       } else {
         await _clearUserCaches(prefs, uid);
+      }
+      // アカウントの切り替え・削除では、前の人の同意を次の人に持ち越さない。
+      // 学習リセットは同じ人なので残す。
+      if (!resetRemote) {
+        await ServerRecognitionConsent.clear();
+        _ref.invalidate(serverRecognitionProvider);
       }
       sentences.reset();
       _ref.invalidate(allSentencesProvider);
