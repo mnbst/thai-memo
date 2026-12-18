@@ -125,15 +125,31 @@ class _VocabTestScreenState extends ConsumerState<VocabTestScreen> {
       }
     } on VocabTestUnavailableException catch (e) {
       // プレミアム限定・月1回・セッション切れ。送り直しても同じ結果にしか
-      // ならないので再試行は出さない。
-      _fail(e.message, retry: null);
-    } on BackendApiException catch (e) {
-      _fail(e.message, retry: request);
+      // ならないので再試行は出さない。サーバーの理由は日本語だけなので、
+      // ほかの言語ではコードから訳す。
+      _fail(_unavailableMessage(e), retry: null);
     } catch (e) {
-      _fail('$e', retry: request);
+      debugPrint('語彙テストのエラー: $e');
+      _fail('', retry: request);
     }
   }
 
+  String _unavailableMessage(VocabTestUnavailableException e) {
+    if (!mounted) return '';
+    final l10n = L10n.of(context);
+    if (Localizations.localeOf(context).languageCode == 'ja' &&
+        e.message.isNotEmpty) {
+      return e.message;
+    }
+    return switch (e.code) {
+      'permission-denied' => l10n.vocabTestPremiumOnly,
+      'resource-exhausted' => l10n.vocabTestLimitReached,
+      'failed-precondition' => l10n.vocabTestSessionExpired,
+      _ => '',
+    };
+  }
+
+  /// [message] が空なら [L10n.vocabTestError] を出す。
   void _fail(String message,
       {required Future<VocabTestStep> Function()? retry}) {
     if (!mounted) return;

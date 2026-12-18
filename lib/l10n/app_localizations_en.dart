@@ -3789,6 +3789,18 @@ class L10nEn extends L10n {
   String get vocabTestRetry => 'Start over';
 
   @override
+  String get vocabTestPremiumOnly =>
+      'The vocabulary test is for Premium members';
+
+  @override
+  String get vocabTestLimitReached =>
+      'You\'ve used up your vocabulary tests for now. Please try again in a few days.';
+
+  @override
+  String get vocabTestSessionExpired =>
+      'Couldn\'t find your test in progress. Please start again.';
+
+  @override
   String get rankingTitle => 'Vocabulary ranking';
 
   @override

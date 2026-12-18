@@ -6190,6 +6190,24 @@ abstract class L10n {
   /// **'やり直す'**
   String get vocabTestRetry;
 
+  /// No description provided for @vocabTestPremiumOnly.
+  ///
+  /// In ja, this message translates to:
+  /// **'語彙テストはプレミアム限定です'**
+  String get vocabTestPremiumOnly;
+
+  /// No description provided for @vocabTestLimitReached.
+  ///
+  /// In ja, this message translates to:
+  /// **'語彙テストを受けられる回数を使い切りました。日をおいてまたお試しください。'**
+  String get vocabTestLimitReached;
+
+  /// No description provided for @vocabTestSessionExpired.
+  ///
+  /// In ja, this message translates to:
+  /// **'テストの途中の状態が見つかりません。もう一度はじめてください。'**
+  String get vocabTestSessionExpired;
+
   /// No description provided for @rankingTitle.
   ///
   /// In ja, this message translates to:

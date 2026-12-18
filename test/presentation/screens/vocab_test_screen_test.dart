@@ -164,7 +164,10 @@ void main() {
   testWidgets('受けられない理由はそのまま出し、再試行は出さない', (tester) async {
     final api = _FakeApi(
       const [],
-      error: VocabTestUnavailableException('語彙テストはプレミアム限定です'),
+      error: VocabTestUnavailableException(
+        '語彙テストはプレミアム限定です',
+        code: 'permission-denied',
+      ),
     );
     await tester.pumpWidget(_app(api));
     await _start(tester);
