@@ -103,5 +103,8 @@ kèp ngoen dûai khráp / khâ
 
 https://thai-memo-prod.web.app/app?c=note_food_order
 
+ほかのタイ語アプリも含めて、無料で使える範囲を比べた記事はこちらです。
+https://note.com/mainichi_thai/n/n25a3fd6c11f5
+
 YouTube でも毎日1文、発音付きの動画を出しています。
 https://www.youtube.com/@mainichi_thai

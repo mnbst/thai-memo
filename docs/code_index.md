@@ -61,6 +61,9 @@ lib/core/constants/loading_tips.dart
 lib/core/constants/word_order_rules.dart
 語順ガイドの項目データ（WordOrderRule・WordOrderExample）。
 
+lib/core/constants/mascot_lines.dart
+スースーのセリフ（日本語のみ。ja のときだけ出す）。
+
 lib/core/loading_tip_deck.dart
 次に出す読み込み中の Tips を語彙スコアの段階と未読から選ぶ。見た Tips は端末に残す。
 
@@ -273,6 +276,9 @@ iOS でタイ語の端末内認識データが無い人向けに、Apple のサ�
 test/screenshots/streak_burst_screenshot.dart
 連続日数が伸びたときの炎の演出を、日数（3/7/14/30/100）ごとに PNG に書き出す（見た目確認用）。
 
+test/screenshots/mascot_mock_app.dart
+マスコット「スースー」を本物の QuizScreen（まとめクイズ）で、正誤の欄・結果画面（正解数とスコアの伸び別）・表情5種の動きを切り替えて確かめるモック（flutter run -t、CASE=summary 等で開始画面）。
+
 test/screenshots/streak_burst_mock_app.dart
 連続日数の炎の演出を、日数ボタンで何度でも出してシミュレーターで確かめるモック（flutter run -t）。
 test/screenshots/loading_tips_levels_app.dart
@@ -324,6 +330,9 @@ lib/presentation/screens/word_order_guide_screen.dart
 
 lib/presentation/widgets/guide_section_anchor.dart
 ガイド画面の節を包み、指定された節なら開いた直後にそこまでスクロールする。
+
+lib/presentation/widgets/mascot.dart
+マスコット「スースー」（タイの闘魚ベタ）の絵。表情5種は assets/mascot/ の静止画で、出たときの動き（喜ぶと跳ねて泡、がっかりは沈んで波紋）を重ねる。
 
 lib/presentation/widgets/loading_tip_carousel.dart
 読み込み中の Tips（タップで次へ、3行をふわっと出す）と、それを載せる生成待ちのカード（LoadingCard。読み込み後は右矢印のボタンに替えられる）。例文・クイズの読み込みで共用。
@@ -757,6 +766,12 @@ functions/go/cmd/poolreview/native.go
 functions/go/cmd/poolreview/codex.go
 既存プールの未確認の文を、ネイティブ表を通さず Codex の判定どおりに反映する（codex。OK は確認の印だけ・FIX は置き換え・NG は外す）。
 
+functions/go/internal/poolreview/fixed.go
+確認待ちの記録から、直した後の本文を引く（既出例文の出し直しで使う）。
+
+functions/go/internal/poolreview/record.go
+poolpatch の直し・削除・追加を、確認と同じ形で pool_review に残す。
+
 functions/go/internal/poolreview/native.go
 ネイティブ確認の表（列・判定・直し案の欄）の書き出しと読み込み、FIX の文の組み立て、プール1本への置き換え・削除（EditPool）。
 
@@ -788,7 +803,7 @@ functions/go/internal/sentence/produce_poolonly_test.go
 在庫だけの語（王室の語、uvm.IsPoolOnlyTargetWord）を在庫切れで LLM に回さず、別の語を引き直してセットを埋めるテスト。
 
 functions/go/internal/sentence/reuse.go
-未出語だけで例文を作る版（UsesUnseenOnly）で、最低2本に足りないぶんを本人の既出例文（帯の既出語を P の小さい順）で埋める。LLM を呼ばない。出し直しは新しい doc を作り、同じ本文の元 doc に削除印を付けて置き換える（配信は読まれてから）。
+未出語だけで例文を作る版（UsesUnseenOnly）で、最低2本に足りないぶんを本人の既出例文（帯の既出語を P の小さい順）で埋める。LLM を呼ばない。出し直しは新しい doc を作り、同じ本文の元 doc に削除印を付けて置き換える（配信は読まれてから）。プールで直した文があれば最新版を出す（latestPooled）。
 
 functions/go/internal/sentence/corpusbank.go
 静的コーパス（GCS: corpus_sentences_<lang>.json）と運用中に貯めた例文プール（corpus_pool_<lang>.json）を key_word で索いて返す例文バンク（free・premium 共通）。premium は Pick、free は PickUnseen（用途テーマの未出から抽選）で引く。当たらない語と、ユーザー指定テーマの在庫が無い語が LLM 生成へ落ちる（おまかせは別テーマの在庫で埋める）。
@@ -984,6 +999,9 @@ functions/go/quiz_word_order_test.go
 
 functions/go/quiz_beginner_test.go
 対象ユーザーの線引き、クライアント未対応なら差し替えないこと、出題できる語が全部差し替わること、通過済みの語は戻さないことのテスト。
+
+functions/go/internal/quizgen/explanation_check.go
+単語の解説（意味4択）に混ざった語順の説明・ラオ文字などを文字だけで見分ける。当たれば internal/gemini が1回作り直す。
 
 functions/go/internal/quizgen/drift.go
 クイズ出力（解説・ダミー理由）の言語ずれの検出と、書き直しプロンプト。
@@ -1217,7 +1235,7 @@ functions/go/internal/sentence/theme_keep_test.go
 テーマ指定の回にテーマに合わない語を外す・まとめたテーマの付け替え・おまかせでテーマを外すテスト。
 
 functions/go/internal/themeshots/data.go
-BL以外15テーマの参考例文22699件（正本。タイ暮らし・タイ旅行の7テーマと恋愛はエピソードを時系列で書かせた行を含み（旅行は旅の雑談・旅先の交流・旅のトラブルも、恋愛・趣味・推し活・仕事・伝統・あいさつ・礼儀作法・宗教・学校は12章の物語も、推し活は出演作・推しの素顔・ロケ地巡りの会話も、タイ暮らし・タイ旅行の7テーマと恋愛・仕事・趣味・伝統・宗教・礼儀作法はテーマの中心から少し外れた会話も）、その行は具体的な状況 shotSituation をプロンプトの場面の行に使う。Thai PBS [CC] の Foodwork・シットコム・Dohiru 等、短編映画 The Ghost Studio の字幕、Thai PBS ドラマ抜粋の自動字幕から採取。文のみで人名・注釈なし）。
+BL以外15テーマの参考例文23342件（正本。タイ暮らし・タイ旅行の7テーマと恋愛はエピソードを時系列で書かせた行を含み（旅行は旅の雑談・旅先の交流・旅のトラブルも、恋愛・趣味・推し活・仕事・伝統・あいさつ・礼儀作法・宗教・学校は12章の物語も、推し活は出演作・推しの素顔・ロケ地巡りの会話も、タイ暮らし・タイ旅行の7テーマと恋愛・仕事・趣味・伝統・宗教・礼儀作法はテーマの中心から少し外れた会話も）、その行は具体的な状況 shotSituation をプロンプトの場面の行に使う。Thai PBS [CC] の Foodwork・シットコム・Dohiru 等、短編映画 The Ghost Studio の字幕、Thai PBS ドラマ抜粋の自動字幕から採取。文のみで人名・注釈なし）。
 
 functions/go/internal/themeshots/relation_data.go
 場面の行が付くショット13462件の話し手から見た関係（地位・親しさ・性別）と話し手・聞き手の役（生成コード）。抽選の関係の代わりに使う。
@@ -1346,7 +1364,7 @@ functions/go/cmd/poolrecheck/main.go
 GCS の例文プールを今の判定（Aspects＋PoolAspects）でティア別（-tier premium / free）に洗い直すコマンド。既定は dry run、-write でバックアップを取ってから書き戻す。-in でローカルの JSON（上げる前のキャッシュ例文）を判定する。
 
 functions/go/cmd/poolpatch/main.go
-GCS の例文プールから指定の文（thai_text）を外し、直した文を足すコマンド。足す文は CheckFixed を通し品詞を揃える。既定は dry run、-write でバックアップを取ってから読んだ版のまま書き戻す。
+GCS の例文プールの文を直す（replace）・外す・足すコマンド。確認と同じ形で pool_review に記録を残す。直した文・足す文は CheckFixed を通し品詞を揃える。既定は dry run、-write でバックアップを取ってから読んだ版のまま書き戻す。
 
 functions/go/cmd/poolretag/main.go
 GCS の例文プールの品詞を今のタガーで付け直すコマンド。確度の高い語だけを変え、手で直した文は -skip で外す。既定は dry run、-write でバックアップを取ってから書き戻す。
@@ -1629,7 +1647,7 @@ tools/x_post/build_nuance_short.py
 語の使い方（study_posts.json の short）から YouTube ショートを作る（問いかけ→✕→○ネイティブ音声→使い分け→アプリの5場面、TTS は Chirp3-HD）。
 
 tools/x_post/build_scene_short.py / scene_short.html
-「こんな時なんて言う？」の縦動画（YouTube の19時と TikTok の例文）。pick_sentence.py --style scene の例文（3〜6語）から、問いかけ→タイ語・読み・訳→単語ごとの意味を Chrome でコマ撮りする。
+「こんな時なんて言う？」の縦動画（YouTube の19時と TikTok の例文）。pick_sentence.py --style scene の例文（3〜6語）から、問いかけ→タイ語・読み・訳→単語ごとの意味→学習単語の解説を Chrome でコマ撮りする。
 
 tools/x_post/slot_claim.py
 同じ日の同じ枠を1回しか出さないための印（YouTube と TikTok 用の Drive）。

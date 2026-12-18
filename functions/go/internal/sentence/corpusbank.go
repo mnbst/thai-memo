@@ -7,6 +7,7 @@ import (
 	"io"
 	"log"
 	"math/rand"
+	"strings"
 	"sync"
 
 	"cloud.google.com/go/storage"
@@ -192,6 +193,23 @@ func (b *CorpusBank) PickUnseen(
 	topic, _ := picked.Context["topic"].(string)
 	localizeBanked(&picked, l)
 	return &picked, topic, nil
+}
+
+// FindText は word の在庫から本文が thaiText の文を返す。無ければ nil。
+func (b *CorpusBank) FindText(
+	ctx context.Context, word string, l lang.Lang, thaiText string,
+) (*Sentence, error) {
+	index, err := b.Load(ctx, l)
+	if err != nil {
+		return nil, err
+	}
+	for _, s := range index[word] {
+		if strings.TrimSpace(s.ThaiText) == thaiText {
+			localizeBanked(&s, l)
+			return &s, nil
+		}
+	}
+	return nil, nil
 }
 
 // localizeBanked はバンクから引いた文をコピーし、軸ラベルと品詞を訳文の言語に合わせる。

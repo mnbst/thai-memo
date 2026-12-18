@@ -5110,8 +5110,14 @@ class L10nEn extends L10n {
   String get pronLearnMore => 'More about pronunciation';
 
   @override
+  String get tipQuizCompareQuestion => 'What distinguishes these two words?';
+
+  @override
   String get tipQuizP1Question =>
       '“Chicken” and “egg”: what distinguishes the two words?';
+
+  @override
+  String get tipQuizP1Meanings => 'chicken|egg';
 
   @override
   String get tipQuizP1Choices =>
@@ -5127,6 +5133,9 @@ class L10nEn extends L10n {
   @override
   String get tipQuizP3Question =>
       '“Enter” and “rice”: what distinguishes the two words?';
+
+  @override
+  String get tipQuizP3Meanings => 'enter|rice';
 
   @override
   String get tipQuizP3Choices =>
@@ -5164,6 +5173,9 @@ class L10nEn extends L10n {
   @override
   String get tipQuizP8Question =>
       '“Plate” and “pale”: what distinguishes the two words?';
+
+  @override
+  String get tipQuizP8Meanings => 'plate|pale';
 
   @override
   String get tipQuizP8Choices =>

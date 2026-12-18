@@ -52,6 +52,35 @@ func (s *QuizService) repairLanguage(
 	}
 }
 
+// recheckWordExplanation は意味4択の解説に語順の説明や別の文字が混ざっていたら、
+// 1回だけ作り直す。それでも残れば解説を空にする（空ならキャッシュにも貯まらない）。
+func (s *QuizService) recheckWordExplanation(
+	ctx context.Context, sentences []quizgen.QuizSentenceSeed,
+	draft *quizgen.Draft,
+) {
+	if len(sentences) != 1 || sentences[0].QuizFormat != quizgen.FormatMeaningChoice {
+		return
+	}
+	problem := quizgen.WordExplanationProblem(draft.Explanation, s.Lang)
+	if problem == "" {
+		return
+	}
+	log.Printf("word_explanation_rejected word=%q lang=%s problem=%s",
+		sentences[0].KeyWord, s.Lang, problem)
+
+	draft.Explanation = ""
+	retry := s.fetchStructuredResponse(ctx, sentences)
+	if retry == nil || len(quizgen.DriftedFields(*retry, s.Lang)) > 0 {
+		return
+	}
+	if problem := quizgen.WordExplanationProblem(retry.Explanation, s.Lang); problem != "" {
+		log.Printf("word_explanation_gave_up word=%q lang=%s problem=%s",
+			sentences[0].KeyWord, s.Lang, problem)
+		return
+	}
+	draft.Explanation = retry.Explanation
+}
+
 // applyRepaired は書き直しを求めたフィールドだけ差し替える。
 // dummy_reasons は行数が変わると選択肢と対応しなくなるので、揃うときだけ採る。
 func applyRepaired(draft *quizgen.Draft, repaired quizgen.Draft, fields []string) {

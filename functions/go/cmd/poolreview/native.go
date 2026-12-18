@@ -206,7 +206,7 @@ func runSample(ctx context.Context, project string, args []string) error {
 			nNative++
 			continue
 		}
-		m, err := sentenceMap(e.s)
+		m, err := poolreview.SentenceMap(e.s)
 		if err != nil {
 			return err
 		}
@@ -324,15 +324,6 @@ func codexOf(d *firestore.DocumentSnapshot) poolreview.Judged {
 	return j
 }
 
-func sentenceMap(s sentence.Sentence) (map[string]any, error) {
-	b, err := json.Marshal(s)
-	if err != nil {
-		return nil, err
-	}
-	var m map[string]any
-	return m, json.Unmarshal(b, &m)
-}
-
 // need は FIX の行で、直しがまだ無いもの（-needs の出力）。Claude が直したタイ語かコメントから直しを作る。
 type need struct {
 	ID        string         `json:"id"`
@@ -438,7 +429,7 @@ func runNative(ctx context.Context, project string, args []string) error {
 			if _, err := sentence.NormalizePOS(&fixed, poolreview.PoolLabels(it.Tier, l)); err != nil {
 				return fmt.Errorf("%s: %w", row.ID, err)
 			}
-			m, err := sentenceMap(fixed)
+			m, err := poolreview.SentenceMap(fixed)
 			if err != nil {
 				return err
 			}

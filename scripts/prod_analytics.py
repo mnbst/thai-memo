@@ -140,13 +140,15 @@ print("\n=== Plan Breakdown (premium) ===")
 TRIAL_DAYS = timedelta(days=7)
 
 
-def looks_like_free_trial(sub: dict) -> bool:
-    """登録から7日以内（期限まで7日以内）で、今の期間が7日しかないか。
+def is_free_trial(sub: dict) -> bool:
+    """無料トライアル中か。free_trial の記録があればそれに従う。
 
-    free_trial が記録される前の購読向けの推定。期限は登録＋7日になり、
+    記録が無い古い購読だけ、期限まで7日以内かつ今の期間が7日以内かで推定する。期限は登録＋7日になり、
     購入時に書いた updated_at から期限までも7日以内になる。月額の最終週は
     updated_at が更新時（期限の約1か月前）なので外れる。
     """
+    if sub.get('free_trial') is not None:
+        return sub['free_trial'] is True
     exp, upd = sub.get('expires_at'), sub.get('updated_at')
     if not exp or not upd or sub.get('status') == 'expired':
         return False
@@ -172,7 +174,7 @@ for user_doc in user_docs:
         env = 'test' if sub.get('sandbox') is True else 'prod'
         name = {'premium_monthly': '月額', 'premium_annual': '年額'}.get(
             sub.get('product_id'), sub.get('product_id'))
-        if sub.get('free_trial') is True or looks_like_free_trial(sub):
+        if is_free_trial(sub):
             plan = f'{name}（無料トライアル中）'
         elif sub.get('status') == 'canceled':
             plan = f'{name}（解約済み・期限まで有効）'
@@ -287,7 +289,7 @@ if uvm_totals:
 #   到達: users ドキュメントに first_generated_at がある = 一度でも生成した
 # users doc には signup 日時が無いため Auth 側を起点にする。
 # -------------------------
-print("\n=== Signup→First-Generation Conversion (by signup week) ===")
+print("\n=== Signup→First-Generation Conversion (by signup week, Auth 起点＝復帰者込み) ===")
 
 # uid -> first_generated_at (JST)
 first_gen_by_uid: dict[str, datetime] = {}
@@ -351,6 +353,26 @@ print()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ga4_retention
 ga4_retention.main()
+
+# -------------------------
+# 日別の新規数。Auth の uid 作成数は、7日で消された匿名ユーザーが戻ると
+# 新しい uid になるため復帰者を含む。本当の新規は GA4 newUsers（インストール単位）で見る。
+# -------------------------
+print("\n=== Daily New Users (GA4 newUsers vs Auth signups) ===")
+ga4_new = ga4_retention.daily_new_users(14)
+auth_by_day = Counter()
+for u in auth_users:
+    if u.uid in excluded_uids or (EXCLUDE_ANONYMOUS and not u.provider_data):
+        continue
+    if u.user_metadata.creation_timestamp:
+        auth_by_day[datetime.fromtimestamp(u.user_metadata.creation_timestamp / 1000, JST).strftime('%Y-%m-%d')] += 1
+print(f"  {'Date':>10s}  {'GA4 new':>7s}  {'iOS':>4s}  {'And':>4s}  {'Auth':>4s}")
+for i in range(13, -1, -1):
+    day = (NOW - timedelta(days=i)).strftime('%Y-%m-%d')
+    mark = '  (未確定)' if i <= 1 else ''
+    g = ga4_new.get(day, {})
+    print(f"  {day:>10s}  {sum(g.values()):7d}  {g.get('iOS', 0):4d}  {g.get('Android', 0):4d}  {auth_by_day[day]:4d}{mark}")
+print(f"  GA4 は {ga4_retention.scope_label()}。Auth は復帰者（消えた匿名の再作成）込み。GA4 は直近1〜2日が後から増える。")
 
 firebase_admin.delete_app(app)
 print("\nDone.")

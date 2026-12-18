@@ -8494,11 +8494,23 @@ abstract class L10n {
   /// **'発音について詳しく学ぶ'**
   String get pronLearnMore;
 
+  /// No description provided for @tipQuizCompareQuestion.
+  ///
+  /// In ja, this message translates to:
+  /// **'2つの語の違いは？'**
+  String get tipQuizCompareQuestion;
+
   /// No description provided for @tipQuizP1Question.
   ///
   /// In ja, this message translates to:
   /// **'「鶏」と「卵」。2つの語の違いは？'**
   String get tipQuizP1Question;
+
+  /// No description provided for @tipQuizP1Meanings.
+  ///
+  /// In ja, this message translates to:
+  /// **'鶏|卵'**
+  String get tipQuizP1Meanings;
 
   /// No description provided for @tipQuizP1Choices.
   ///
@@ -8523,6 +8535,12 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'「入る」と「ご飯」。2つの語の違いは？'**
   String get tipQuizP3Question;
+
+  /// No description provided for @tipQuizP3Meanings.
+  ///
+  /// In ja, this message translates to:
+  /// **'入る|ご飯'**
+  String get tipQuizP3Meanings;
 
   /// No description provided for @tipQuizP3Choices.
   ///
@@ -8575,7 +8593,7 @@ abstract class L10n {
   /// No description provided for @tipQuizP7Choices.
   ///
   /// In ja, this message translates to:
-  /// **'閉じて止める。「ク」「ト」と母音を足さない|「ク」「ト」とはっきり言う|「グ」「ド」と濁らせる|長くのばす'**
+  /// **'口の形だけ作って止め、「ク」「ト」とは言わない|「ク」「ト」とはっきり言う|「グ」「ド」と濁らせる|長くのばす'**
   String get tipQuizP7Choices;
 
   /// No description provided for @tipQuizP8Question.
@@ -8583,6 +8601,12 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'「皿」と「薄い」。2つの語の違いは？'**
   String get tipQuizP8Question;
+
+  /// No description provided for @tipQuizP8Meanings.
+  ///
+  /// In ja, this message translates to:
+  /// **'皿|薄い'**
+  String get tipQuizP8Meanings;
 
   /// No description provided for @tipQuizP8Choices.
   ///

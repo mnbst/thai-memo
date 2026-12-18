@@ -119,7 +119,7 @@ func runCodex(ctx context.Context, project string, args []string) error {
 				nBroken++
 				continue
 			}
-			m, err := sentenceMap(fixed)
+			m, err := poolreview.SentenceMap(fixed)
 			if err != nil {
 				return err
 			}
@@ -167,7 +167,7 @@ func runCodex(ctx context.Context, project string, args []string) error {
 	}
 	jobs := make([]job, 0, len(marks))
 	for _, m := range marks {
-		sm, err := sentenceMap(m.orig)
+		sm, err := poolreview.SentenceMap(m.orig)
 		if err != nil {
 			return err
 		}

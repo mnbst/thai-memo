@@ -131,3 +131,38 @@ func TestRepairLanguageSkipsWhenClean(t *testing.T) {
 		t.Fatalf("ずれていないのに %d 回投げた", len(requests))
 	}
 }
+
+// 語順の説明が混ざった解説は1回だけ作り直し、直らなければ空にする。
+func TestRecheckWordExplanation(t *testing.T) {
+	seeds := []quizgen.QuizSentenceSeed{{
+		QuizFormat: quizgen.FormatMeaningChoice, KeyWord: "ได้", KeyWordMeaning: "～できる",
+	}}
+	const bad = "動詞の前に置いて「～できる」と可能を表します。"
+	const good = "能力や状況から、その動作が可能なことを表します。"
+
+	for _, c := range []struct {
+		name, first, reply, want string
+		requests                 int
+	}{
+		{"問題なし", good, "呼ばれないはず", good, 0},
+		{"作り直して直る", bad, good, good, 1},
+		{"作り直しても残る", bad, bad, "", 1},
+		{"作り直しが別の言語", bad, "동작이 가능함을 나타냅니다", "", 1},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			var requests []map[string]any
+			server := replyWith(t, map[string]any{"explanation": c.reply}, &requests)
+			defer server.Close()
+
+			service := &QuizService{BaseURL: server.URL, Lang: lang.JA}
+			draft := quizgen.Draft{Explanation: c.first}
+			service.recheckWordExplanation(context.Background(), seeds, &draft)
+			if draft.Explanation != c.want {
+				t.Errorf("explanation = %q, want %q", draft.Explanation, c.want)
+			}
+			if len(requests) != c.requests {
+				t.Errorf("リクエスト %d 回, want %d", len(requests), c.requests)
+			}
+		})
+	}
+}
