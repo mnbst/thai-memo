@@ -107,6 +107,7 @@ var demonstratives = map[string]bool{"นี้": true, "นั้น": true, "�
 //   - ให้: 名詞・動詞の後で「代名詞＋節の終わり」が続くなら「〜のために」（前置詞）。
 //     使役（สอนให้เรารู้จัก）は代名詞の後に動詞が来るので接続詞のまま
 //   - ถึง: 文頭で後ろに แต่ があれば譲歩「たとえ〜でも」（接続詞）
+//     จะ・เพิ่ง・มา・ไป 等の後は「着く」（動詞）。動詞が続く形（มาถึงกลับมาช้า「だから」）は除く（2026-12-20）
 //   - ก่อน: 節の終わりなら「先に」（副詞）、名詞の前なら「〜より前に」（前置詞）。動詞の前は接続詞のまま
 //   - รอบ: 指示語の前は「回」（名詞）。unigram は前置詞にする
 //   - ได้: 動詞の後でなく名詞の前なら「得る」（動詞）
@@ -145,8 +146,11 @@ func tagByNeighbors(words []string, result map[int]string) {
 				result[i] = "前置詞"
 			}
 		case "ถึง":
-			if i == 0 && slices.Contains(words[1:], "แต่") {
+			switch {
+			case i == 0 && slices.Contains(words[1:], "แต่"):
 				result[i] = "接続詞"
+			case i > 0 && arriveBefore[words[i-1]] && next != "動詞" && next != "助動詞":
+				result[i] = "動詞"
 			}
 		case "ก่อน":
 			switch {
@@ -188,6 +192,9 @@ func tagByNeighbors(words []string, result map[int]string) {
 	}
 }
 
+// arriveBefore は直後の ถึง が「着く」（動詞）になる語。
+var arriveBefore = map[string]bool{"จะ": true, "ใกล้": true, "ใกล้จะ": true, "เพิ่ง": true, "มา": true, "ไป": true}
+
 // reportMakers は直後の รายงาน が「レポート」（名詞）になる語。
 var reportMakers = map[string]bool{
 	"ทำ": true, "เขียน": true, "ส่ง": true, "อ่าน": true, "เตรียม": true, "แก้": true, "สรุป": true,
@@ -218,11 +225,22 @@ var nightAfter = map[string]bool{"นี้": true, "นั้น": true, "ว�
 var mannerWords = map[string]bool{"แบบนี้": true, "แบบนั้น": true, "อย่างนี้": true, "อย่างนั้น": true}
 
 // HomographWords は tagHomographs が前後で品詞を分ける語。
-var HomographWords = map[string]bool{"หก": true, "คืน": true, "แบบนี้": true, "แบบนั้น": true, "อย่างนี้": true, "อย่างนั้น": true}
+var HomographWords = map[string]bool{"หก": true, "คืน": true, "แบบนี้": true, "แบบนั้น": true, "อย่างนี้": true, "อย่างนั้น": true, "จูบ": true, "ห้าม": true}
+
+// kissNounBefore は直後の จูบ が名詞「キス」になる語（ฉากจูบ・รอยจูบ）。
+var kissNounBefore = map[string]bool{"ฉาก": true, "รอย": true, "รส": true}
+
+// kissNounAfter は直前の จูบ が名詞「キス」になる語（จูบนี้・จูบแรก）。
+var kissNounAfter = map[string]bool{"นี้": true, "นั้น": true, "แรก": true, "ของ": true}
+
+// forbidBefore は直後の ห้าม が「〜を禁じる」（動詞）になる語（ไม่ได้ห้าม・โดนห้าม）。
+var forbidBefore = map[string]bool{"ไม่": true, "ไม่ได้": true, "ไม่เคย": true, "อย่า": true, "โดน": true, "ถูก": true}
 
 // tagHomographs は辞書が1つの品詞に決めている語を前後で分ける。
 // หก は数詞「6」と動詞「こぼれる」、คืน は動詞「返す」と名詞「夜」。
 // แบบนี้ 等は名詞の後ろなら限定詞（งานเลี้ยงแบบนี้）、それ以外は副詞（เล่นแบบนี้）。
+// จูบ は動詞「キスする」と名詞「キス」。文頭の จูบมัน…（キスってものは）も名詞。
+// ห้าม は「〜するな」（否定詞）と、人を目的語に取る「禁じる」（動詞）。ห้ามใครเข้า は「誰も〜するな」なので否定詞のまま。
 func tagHomographs(words []string, result map[int]string) {
 	for i, w := range words {
 		prev, next := "", ""
@@ -250,6 +268,14 @@ func tagHomographs(words []string, result map[int]string) {
 			if numberUnits[next] || numberMarkers[prev] || (i > 0 && result[i-1] == "数詞") || result[i+1] == "数詞" || result[i+1] == "類別詞" {
 				result[i] = "数詞"
 			} else {
+				result[i] = "動詞"
+			}
+		case "จูบ":
+			if kissNounBefore[prev] || kissNounAfter[next] || (i == 0 && next == "มัน") {
+				result[i] = "名詞"
+			}
+		case "ห้าม":
+			if forbidBefore[prev] || (result[i+1] == "代名詞" && next != "ใคร") {
 				result[i] = "動詞"
 			}
 		case "คืน":
@@ -284,7 +310,7 @@ var classifierFollowers = map[string]bool{
 }
 
 // tagClassifiers は classifierWords の語を、数詞・หลาย 等の後ろ（สองตัว・หลายต้น）か、
-// 名詞の後ろで指示語・形容詞が続くとき（ถังใบนี้・บ้านหลังใหญ่）に類別詞にする。
+// 名詞の後ろで指示語・หนึ่ง・形容詞が続くとき（ถังใบนี้・กวางตัวหนึ่ง・บ้านหลังใหญ่）に類別詞にする。
 func tagClassifiers(words []string, result map[int]string) {
 	for i, w := range words {
 		if !classifierWords[w] || i == 0 {
@@ -293,7 +319,7 @@ func tagClassifiers(words []string, result map[int]string) {
 		prev := result[i-1]
 		// หลัง は数詞の後ろでも「〜の後で」になる（ชั้นสามหลังเลิกเรียน）ので、指示語が続くときだけ。
 		afterNum := (prev == "数詞" || quantifiers[words[i-1]]) && w != "หลัง"
-		nounThenDemo := isNominal(prev) && i+1 < len(words) && classifierFollowers[words[i+1]]
+		nounThenDemo := isNominal(prev) && i+1 < len(words) && (classifierFollowers[words[i+1]] || words[i+1] == "หนึ่ง")
 		nounThenAdj := isNominal(prev) && result[i+1] == "形容詞"
 		if afterNum || nounThenDemo || nounThenAdj {
 			result[i] = "類別詞"
@@ -339,6 +365,9 @@ func tagKhong(words []string, result map[int]string) {
 			// เดินทางของฉัน: 動詞の直後でも代名詞が続けば持ち主。
 			result[i] = "前置詞"
 		case isNominal(nextTag) && !afterVerb:
+			result[i] = "前置詞"
+		case next == "แต่ละ" && !afterVerb:
+			// โครงสร้างของแต่ละเผ่า: 後ろは限定詞だが持ち主が続く。
 			result[i] = "前置詞"
 		default:
 			result[i] = "名詞"
