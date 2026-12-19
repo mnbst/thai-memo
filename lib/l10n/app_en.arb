@@ -271,14 +271,7 @@
   "historyEmptyFavoritesHint": "Tap a sentence's heart to add it here",
   "historyEmptySearchHint": "Try another keyword",
   "historyEmptyHint": "Create a new sentence",
-  "historyDeleteFailed": "Couldn't delete: {error}",
-  "@historyDeleteFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "historyDeleteFailed": "Couldn't delete",
   "historyDeleteConfirmTitle": "Confirm deletion",
   "historyDeleteConfirm": "Delete this sentence?",
   "historyDeletedOne": "Sentence deleted",

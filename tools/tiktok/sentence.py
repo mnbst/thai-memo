@@ -73,7 +73,6 @@ def main() -> int:
 
     # アプリ画面の操作（元動画の音声ごと）。上に見出し、下は TikTok の説明文に被るので空ける。
     overlay = c.base()
-    od = ImageDraw.Draw(overlay)
     for i, line in enumerate(["アプリでは単語の分解と", "お手本の音声も使えます"]):
         c.draw_line(overlay, c.SAFE_TOP - 40 + i * 84, line, c.font(c.JP_BOLD, 60), c.INDIGO)
     overlay.save(out / "s4.png")

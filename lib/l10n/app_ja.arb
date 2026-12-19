@@ -292,14 +292,7 @@
   "historyEmptyFavoritesHint": "例文のハートアイコンをタップしてお気に入りに追加できます",
   "historyEmptySearchHint": "別のキーワードで検索してみてください",
   "historyEmptyHint": "新しい例文を生成してみましょう",
-  "historyDeleteFailed": "削除に失敗しました: {error}",
-  "@historyDeleteFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "historyDeleteFailed": "削除に失敗しました",
   "historyDeleteConfirmTitle": "削除の確認",
   "historyDeleteConfirm": "この例文を削除しますか？",
   "historyDeletedOne": "例文を削除しました",

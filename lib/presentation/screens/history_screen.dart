@@ -353,7 +353,10 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, stack) => _buildErrorState(error.toString()),
+      error: (error, stack) {
+        debugPrint('history load failed: $error');
+        return _buildErrorState();
+      },
     );
   }
 
@@ -405,7 +408,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   }
 
   /// エラー状態の表示を構築する。
-  Widget _buildErrorState(String error) {
+  Widget _buildErrorState() {
     final theme = Theme.of(context);
     return Center(
       child: Padding(
@@ -420,7 +423,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     ?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             Text(
-              error,
+              L10n.of(context).errLoadFailedRetry,
               style: theme.textTheme.bodyMedium
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               textAlign: TextAlign.center,
@@ -469,7 +472,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       }
     } catch (e) {
       ref.invalidate(allSentencesProvider);
-      if (mounted) _showSnack(l10n.historyDeleteFailed('$e'), isError: true);
+      debugPrint('history delete failed: $e');
+      if (mounted) _showSnack(l10n.historyDeleteFailed, isError: true);
     }
   }
 
@@ -719,7 +723,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       if (mounted) _showSnack(l10n.historyDeletedOne);
       return true;
     } catch (e) {
-      if (mounted) _showSnack(l10n.historyDeleteFailed('$e'), isError: true);
+      debugPrint('history delete failed: $e');
+      if (mounted) _showSnack(l10n.historyDeleteFailed, isError: true);
       return false;
     }
   }

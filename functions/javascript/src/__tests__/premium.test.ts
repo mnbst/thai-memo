@@ -1,6 +1,6 @@
-import {isEffectivePremium} from '../utils/premium';
+import { isEffectivePremium } from '../utils/premium';
 
-const timestamp = (ms: number) => ({toMillis: () => ms});
+const timestamp = (ms: number) => ({ toMillis: () => ms });
 
 describe('isEffectivePremium', () => {
   const now = Date.UTC(2026, 8, 13);
@@ -28,14 +28,14 @@ describe('isEffectivePremium', () => {
   test('tier反映待ちでも買い切りはpremiumとして扱う', () => {
     expect(isEffectivePremium({
       tier: 'free',
-      subscription: {lifetime: true, status: 'active'},
+      subscription: { lifetime: true, status: 'active' },
     }, now)).toBe(true);
   });
 
   test('取消済み買い切りをpremiumへ復活させない', () => {
     expect(isEffectivePremium({
       tier: 'free',
-      subscription: {lifetime: true, status: 'expired'},
+      subscription: { lifetime: true, status: 'expired' },
     }, now)).toBe(false);
   });
 

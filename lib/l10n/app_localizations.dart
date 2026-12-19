@@ -840,8 +840,8 @@ abstract class L10n {
   /// No description provided for @historyDeleteFailed.
   ///
   /// In ja, this message translates to:
-  /// **'削除に失敗しました: {error}'**
-  String historyDeleteFailed(String error);
+  /// **'削除に失敗しました'**
+  String get historyDeleteFailed;
 
   /// No description provided for @historyDeleteConfirmTitle.
   ///

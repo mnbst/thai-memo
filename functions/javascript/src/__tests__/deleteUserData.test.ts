@@ -2,7 +2,7 @@ const mockDocuments = new Map<string, Record<string, unknown>>();
 const mockCommit = jest.fn();
 const mockDoc = (path: string) => ({
   path,
-  get: async () => ({data: () => mockDocuments.get(path)}),
+  get: async () => ({ data: () => mockDocuments.get(path) }),
 });
 const mockDb = {
   doc: mockDoc,
@@ -11,9 +11,9 @@ const mockDb = {
       .filter((key) => key.startsWith(`${path}/`) && key.split('/').length === path.split('/').length + 1)
       .map(mockDoc),
     where: (field: string, _op: string, value: unknown) => ({
-      get: async () => ({docs: [...mockDocuments.entries()]
+      get: async () => ({ docs: [...mockDocuments.entries()]
         .filter(([key, data]) => key.startsWith(`${path}/`) && data[field] === value)
-        .map(([key]) => ({ref: mockDoc(key)}))}),
+        .map(([key]) => ({ ref: mockDoc(key) })) }),
     }),
   }),
   batch: () => {
@@ -28,12 +28,12 @@ const mockDb = {
   },
 };
 
-jest.mock('firebase-admin', () => ({firestore: () => mockDb}));
+jest.mock('firebase-admin', () => ({ firestore: () => mockDb }));
 jest.mock('firebase-functions/v1', () => ({
-  region: () => ({runWith: () => ({auth: {user: () => ({onDelete: (fn: unknown) => fn})}})}),
+  region: () => ({ runWith: () => ({ auth: { user: () => ({ onDelete: (fn: unknown) => fn }) } }) }),
 }));
 
-import {deleteUserFirestoreData} from '../deleteUserData';
+import { deleteUserFirestoreData } from '../deleteUserData';
 
 beforeEach(() => {
   mockDocuments.clear();
@@ -46,11 +46,11 @@ test('関連データを全削除し、他ユーザーは保持する。再実�
     'users/u/learning_state/daily_sets', 'users/u/generation_locks/generate',
     'contact_rate_limits/u', 'quiz_queue/q', 'subscription_owners/purchase',
   ];
-  owned.forEach((path) => mockDocuments.set(path, {uid: 'u'}));
-  mockDocuments.set('leaderboard/u', {nickname: 'TestName'});
-  mockDocuments.set('nicknames/testname', {uid: 'u'});
-  mockDocuments.set('users/other', {uid: 'other'});
-  mockDocuments.set('subscription_owners/other', {uid: 'other'});
+  owned.forEach((path) => mockDocuments.set(path, { uid: 'u' }));
+  mockDocuments.set('leaderboard/u', { nickname: 'TestName' });
+  mockDocuments.set('nicknames/testname', { uid: 'u' });
+  mockDocuments.set('users/other', { uid: 'other' });
+  mockDocuments.set('subscription_owners/other', { uid: 'other' });
   await deleteUserFirestoreData('u');
   expect([...mockDocuments.keys()].sort()).toEqual(['subscription_owners/other', 'users/other']);
   await expect(deleteUserFirestoreData('u')).resolves.toBeGreaterThan(0);
