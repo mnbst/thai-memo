@@ -63,12 +63,6 @@ func CosineSimilarity(a, b []float32) float64 {
 	return dot / norm
 }
 
-// scored は類似度つきの候補。
-type scored[T any] struct {
-	Sim  float64
-	Item T
-}
-
 // PickWeights は _weighted_pick の重みを計算する。
 //
 // 類似度を min-max 正規化し、下駄 0.1 を足す。

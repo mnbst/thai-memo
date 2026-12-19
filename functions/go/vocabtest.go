@@ -637,7 +637,7 @@ func historyOf(v any) []uvm.StageResult {
 // vocabTestStartCount は開始時の制限判定（IO なし）。
 //
 //   - inWindow: 直前の開始から vocabTestInterval が経っていない
-//   - measured: その期間に測り終えている（vocabTestMeasured を参照）
+//   - measured: その期間に測り終えている
 //   - count:    その期間で開始した回数
 //
 // 返す count はこの開始を数えた後の値。newWindow なら起点を now に置き直す
@@ -658,28 +658,6 @@ func vocabTestStartCount(
 			vocabTestStartsPerWindow, vocabTestNextAt(now, windowAt))
 	}
 	return count + 1, false, nil
-}
-
-// vocabTestMeasured はその期間に測り終えているか。
-//
-// 締めた回はセッション doc に done の印が残る。セッションが残っていなければ
-// 測った扱いにする（消えた・回数制限より前の実装で測った）。測ったのに
-// 測っていない扱いにするほうが緩いので、そちらへは倒さない。
-func vocabTestMeasured(ctx context.Context, db *firestore.Client, uid string) (bool, error) {
-	snap, err := vocabTestSessionDoc(db, uid).Get(ctx)
-	if isNotFoundErr(err) {
-		return true, nil
-	}
-	if err != nil {
-		// 読めないだけで受験権を消費させない（通信エラーで月1回が飛ぶ）。
-		log.Printf("startVocabTest: セッションを読めない: uid=%s error=%v", uid, err)
-		return false, callable.Errorf(callable.Internal, "語彙テストを開始できませんでした")
-	}
-	if !snap.Exists() {
-		return true, nil
-	}
-	done, _ := snap.Data()["done"].(bool)
-	return done, nil
 }
 
 // vocabTestNextAt は次に受けられるまでの案内文。

@@ -1409,7 +1409,7 @@ scripts/ga4_quiz_offer_experiment.py
 1問確認クイズ導線A/BテストのGA4ファネルを実験群別に集計する。
 
 scripts/deploy_go_functions.sh
-Go の Cloud Functions を origin/main の worktree からデプロイする（dev/tester/prod。dev だけ --local で作業ツリーから）。
+Go の Cloud Functions を origin/main の worktree からデプロイする（tester/prod。tester だけ --local で作業ツリーから）。
 
 scripts/yt_th_subs.sh
 YouTube 動画のタイ語字幕の有無を1本ずつ待機を入れて確かめ、vtt を落とす（並列禁止、429 で止まる）。
@@ -1699,6 +1699,12 @@ SNS 投稿用の画面書き出し（例文の動画・Tips のカード）で�
 
 test/screenshots/tiktok_video_screenshot.dart
 例文の縦動画（9:16）。例文詳細でお手本を聞く→各欄をスクロール→学習単語の詳細→確認クイズに迷って正解、までの連番フレームを書き出す。
+
+.github/workflows/check.yml
+PR と main への push で、アプリ・Go・JS・Python の解析とテストを並列に回すワークフロー。
+
+scripts/tests/test_study_posts.py
+X の投稿文の検査（文字数など）と、アプリの Tips（arb）が X の文言と揃っているかのテスト。
 
 .github/workflows/post-daily-x.yml
 X / Threads / YouTube Shorts 投稿と TikTok 素材（platform=tiktok は日本語の例文動画を Drive に置く別ジョブ）のワークフロー。platform で投稿先、lang でアカウントの言語、kind で例文 / Tips / ガイドを切り替え、Cloud Scheduler が枠ごとに起動する。dry_run で投稿せず確認できる。

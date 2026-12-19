@@ -419,9 +419,7 @@ class L10nKo extends L10n {
   String get historyEmptyHint => '새 예문을 만들어 보세요';
 
   @override
-  String historyDeleteFailed(String error) {
-    return '삭제하지 못했어요: $error';
-  }
+  String get historyDeleteFailed => '삭제하지 못했어요';
 
   @override
   String get historyDeleteConfirmTitle => '삭제 확인';

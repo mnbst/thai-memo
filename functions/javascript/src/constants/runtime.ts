@@ -5,4 +5,4 @@
  * 専用 SA（terraform/main.tf の functions_runtime）で動かす。
  * "name@" はデプロイ先プロジェクトの SA として解決される。
  */
-export const RUNTIME_SERVICE_ACCOUNT = "functions-runtime@";
+export const RUNTIME_SERVICE_ACCOUNT = 'functions-runtime@';

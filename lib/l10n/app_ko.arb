@@ -292,14 +292,7 @@
   "historyEmptyFavoritesHint": "예문의 하트 아이콘을 눌러 즐겨찾기에 추가할 수 있어요",
   "historyEmptySearchHint": "다른 검색어로 검색해 보세요",
   "historyEmptyHint": "새 예문을 만들어 보세요",
-  "historyDeleteFailed": "삭제하지 못했어요: {error}",
-  "@historyDeleteFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "historyDeleteFailed": "삭제하지 못했어요",
   "historyDeleteConfirmTitle": "삭제 확인",
   "historyDeleteConfirm": "이 예문을 삭제할까요?",
   "historyDeletedOne": "예문을 삭제했어요",

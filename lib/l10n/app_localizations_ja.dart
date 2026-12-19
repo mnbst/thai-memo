@@ -417,9 +417,7 @@ class L10nJa extends L10n {
   String get historyEmptyHint => '新しい例文を生成してみましょう';
 
   @override
-  String historyDeleteFailed(String error) {
-    return '削除に失敗しました: $error';
-  }
+  String get historyDeleteFailed => '削除に失敗しました';
 
   @override
   String get historyDeleteConfirmTitle => '削除の確認';

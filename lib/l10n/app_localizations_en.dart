@@ -436,9 +436,7 @@ class L10nEn extends L10n {
   String get historyEmptyHint => 'Create a new sentence';
 
   @override
-  String historyDeleteFailed(String error) {
-    return 'Couldn\'t delete: $error';
-  }
+  String get historyDeleteFailed => 'Couldn\'t delete';
 
   @override
   String get historyDeleteConfirmTitle => 'Confirm deletion';
