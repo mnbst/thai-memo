@@ -1,10 +1,10 @@
 name: Check
 
-# PR と main への push で、解析とテストを回す。シークレットは使わない。
+# 解析とテスト。自動では起動しない。ふだんは手元で scripts/check.sh を回し、
+# GitHub で回したいときだけ手動で起動する（gh workflow run check.yml --ref <ブランチ>）。
+# シークレットは使わない。
 on:
-  pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -25,49 +25,32 @@ jobs:
           flutter-version: "3.47.8"
           channel: stable
           cache: true
-      - run: flutter pub get
-      - run: flutter analyze
-      - run: flutter test
+      - run: scripts/check.sh app
 
   go:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: functions/go
     env:
       # go.mod の版をランナーの go に取らせる。
       GOTOOLCHAIN: auto
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: go vet ./...
-      - run: go test ./...
+      - run: scripts/check.sh go
 
   js:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: functions/javascript
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # Cloud Functions の実行環境（package.json の engines）に揃える。
           node-version: 22
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run build
-      - run: npm test
+      - run: scripts/check.sh js
 
   tools:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Python の構文
-        run: python3 -m compileall -q scripts tools
-      - name: Python のテスト
-        run: python3 -m unittest scripts.tests.test_ga4_schema scripts.tests.test_study_posts
-      - name: シェルの構文
-        run: git ls-files '*.sh' | xargs -n1 bash -n
+      - run: scripts/check.sh tools
