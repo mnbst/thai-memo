@@ -40,7 +40,7 @@ td.thai { font-size:18px; }
 .steps { grid-template-columns:repeat(4,1fr); margin-bottom:20px; }
 .steps img { border:1px solid var(--line); }
 .steps span { display:block; margin-top:8px; font-size:14px; line-height:1.6; }
-.icon { width:30px; height:30px; border-radius:7px; vertical-align:middle; margin-right:8px; }
+.icon { width:30px; height:30px; border-radius:7px; box-shadow:0 0 0 1px var(--line); vertical-align:middle; margin-right:8px; }
 @media (min-width:481px) { td:has(.icon) { white-space:nowrap; } }
 h3 .icon { width:40px; height:40px; border-radius:9px; margin-right:10px; }
 @media (max-width:480px) {
