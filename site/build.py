@@ -12,6 +12,7 @@
       layout: cards を足すと、冒頭の囲み・目次・再生ボタン付きのフレーズカード・途中のアプリ案内が付く
       （再生する音声は site/make_audio.py で先に作る）。
 使える記法: ## ### 段落 - 箇条書き 表 **太字** [文字](URL) <br> ![説明](画像 幅x高さ)
+      ![…](…) を2行以上続けると、説明付きで横に並ぶ。{icon:名前} は static/img/apps/ のアプリのアイコン
 """
 import hashlib
 import html
@@ -62,9 +63,20 @@ LANGS = {
 }
 
 
+IMG = r"!\[([^\]]+)\]\((\S+) (\d+)x(\d+)\)"
+
+
+def icon(m):
+    src = f"/img/apps/{m[1]}.webp"
+    if not (DIST / src[1:]).exists():
+        raise FileNotFoundError(f"アイコンが無い: site/static{src}")
+    return f'<img class="icon" src="{src}" width="128" height="128" alt="" loading="lazy">'
+
+
 def inline(s):
     s = html.escape(s, quote=True).replace("&lt;br&gt;", "<br>")
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
+    s = re.sub(r"\{icon:([a-z-]+)\}\s*", icon, s)
     return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', s)
 
 
@@ -177,7 +189,8 @@ def body_html(text, L, cards=False):
     for block in re.split(r"\n\s*\n", text.strip()):
         lines = block.strip().split("\n")
         head = re.match(r"(#{2,3}) (.+)", lines[0])
-        img = re.fullmatch(r"!\[([^\]]+)\]\((\S+) (\d+)x(\d+)\)", block.strip())
+        img = re.fullmatch(IMG, block.strip())
+        shots = [re.fullmatch(IMG, l.strip()) for l in lines]
         if head:
             if len(lines) > 1:
                 raise ValueError(f"見出しの後に空行が要る: {lines[0]}")
@@ -186,6 +199,11 @@ def body_html(text, L, cards=False):
         elif img:
             alt = html.escape(img[1], quote=True)
             out.append(f'<img class="figure" src="{img[2]}" width="{img[3]}" height="{img[4]}" alt="{alt}" loading="lazy">')
+        elif all(shots):
+            out.append('<ul class="shots steps">' + "".join(
+                f'<li><img src="{m[2]}" width="{m[3]}" height="{m[4]}" alt="" loading="lazy"><span>{inline(m[1])}</span></li>'
+                for m in shots
+            ) + "</ul>")
         elif lines[0].startswith("|"):
             rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in lines]
             if len({len(r) for r in rows}) != 1:
