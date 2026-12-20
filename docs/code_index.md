@@ -838,6 +838,9 @@ functions/go/internal/quality/rules.go
 functions/go/internal/quality/testdata/judge_eval.json
 judge の評価セット。prod 監査・罠・過去の誤検出から作った欠陥/正常のラベル付き例文。
 
+functions/go/internal/quality/testdata/review_eval.json
+判定モデルを比べる評価セット（ja 664文）。プール確認の結果（そのまま＝正常、修正・NG＝欠陥）がラベル。質問文・閾値は split=dev で決め、split=test で1回だけ測る。
+
 functions/go/internal/quality/judge_test.go
 Jevスタブでの合否振り分け・観点別閾値・英訳で訳の観点を外すこと・失敗時の扱い・再試行のテスト。
 
