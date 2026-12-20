@@ -208,7 +208,7 @@ TikTok（@daily_thai4）は日本語だけ（2026-11-29 に英語から切り替
 
 | 枠 | 置くもの |
 | --- | --- |
-| 例文（1日1回、Terraform の `tiktok_daily_schedule`） | `<日付>_<枠>_ja_post.mp4`（「こんな時なんて言う？」の動画、9:16）。ワークフローの `platform=tiktok`（tiktok ジョブ）が日本語のコーパスから選び、置けたら `x_post/tiktok/posted.json` に記録して重ねない（日本語の X・YouTube とも重ねない） |
+| 例文（1日1回、Terraform の `tiktok_daily_schedule`） | `<日付>_<枠>_ja_post.mp4`（X と同じアプリ画面の動画、9:16）。ワークフローの `platform=tiktok`（tiktok ジョブ）が日本語のコーパスから選び、置けたら `x_post/tiktok/posted.json` に記録して重ねない（日本語の X・YouTube とも重ねない） |
 | Tips かガイド（同じ tiktok ジョブ、1日おきに交互） | `<日付>_<tip|guide>_*`: 日本語の文字カード画像（`tip_card_screenshot.dart`。見出しは Tips / Guide）と説明文。置けたら同じ記録に積む |
 
 例文の動画は X・Threads とも 9:16。
@@ -311,7 +311,7 @@ URL で、開いた人の国のストアへ飛ぶ。英語アカウントの BIO
   読み上げ（Chirp3-HD）は1語だけだと約2割が無音で返るので、`build_scene_short.py` が長さを見て録り直す。
   `pick_sentence.py --style scene` が、確認済みの3〜6語の文（BLドラマは除く）から選び、
   書き出し2行と絵文字を Gemini に考えさせて `scene.json` に書く。`build_scene_short.py` が `scene_short.html` を Chrome で1コマずつ撮る。
-  カナは `kana.py` がローマ字から規則で作る。TikTok の例文も同じ形式（例文は別、BGM なし）。
+  カナは `kana.py` がローマ字から規則で作る。この形式は YouTube だけ（TikTok は 2026-12-20 にアプリ画面の動画へ戻した）。
 - 語の使い方のショート（`build_nuance_short.py`）は枠から外した。手で出すときは `kind=nuance`。
 - 再生回数は、次に同じ種類を出すときに取り直して履歴（`x_post/youtube/posted.json`）に重ねる。Tips・ガイドのカード動画は `pick_study_post.py` が両方まとめて取る（2026-12-13 までは取っていなかった）。
 - 同じ日の同じ枠は1本だけ出す（`slot_claim.py` が投稿の直前に `x_post/claims/` に印を作る。TikTok 用の Drive も同じ）。Scheduler の二重起動や、記録に失敗したあとの再実行で重ならない。枠を空にした手動の実行は確かめない。
