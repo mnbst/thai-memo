@@ -9,8 +9,11 @@
 公開: main にマージしてから、main の内容で build し、site/ で
       firebase deploy --only hosting --project thai-memo-prod --config firebase.json
 原稿: 先頭に title / description / date（更新時は updated も）、空行のあと本文。
+      layout: cards を足すと、冒頭の囲み・目次・再生ボタン付きのフレーズカード・途中のアプリ案内が付く
+      （再生する音声は site/make_audio.py で先に作る）。
 使える記法: ## ### 段落 - 箇条書き 表 **太字** [文字](URL) <br> ![説明](画像 幅x高さ)
 """
+import hashlib
 import html
 import json
 import re
@@ -31,6 +34,8 @@ LANGS = {
         "app_title": "毎日1文ずつ、タイ語を覚えるなら",
         "app_body": "アプリ「まいにちタイ語」は、毎日の例文を単語に分けて届けます。発音を聞いて、自分の発音の採点やクイズもできます。タイ文字が読めなくても始められます。",
         "app_button": "アプリを見る",
+        "answer": "まず結論", "toc": "目次", "play": "{}の発音を聞く",
+        "mid": "聞いたあとは、自分の発音も確かめられます。アプリなら声の高さのずれが線で見えます。",
         "shots": [
             ("read", "タイ文字が読めなくても、読み方と訳付きの例文で学べる画面"),
             ("pronounce", "自分の発音を採点し、声調のずれを線で見られる画面"),
@@ -46,6 +51,8 @@ LANGS = {
         "app_title": "Learn Thai one sentence at a time",
         "app_body": "The Daily Thai app sends you Thai sentences matched to your level and breaks each one down word by word. Listen, get your pronunciation scored, and take quick quizzes. You don’t need to read Thai script to start.",
         "app_button": "Get the app",
+        "answer": "Quick answer", "toc": "On this page", "play": "Listen to {}",
+        "mid": "Heard it? Now try saying it. The app scores your pronunciation and shows where your tones drift.",
         "shots": [
             ("read", "Daily Thai showing a Thai sentence with romanization and an English translation"),
             ("pronounce", "Daily Thai scoring pronunciation and plotting the learner’s tones against the model"),
@@ -67,7 +74,80 @@ def cell(c):
     return f"<td{cls}>{inline(c)}</td>"
 
 
-def body_html(text):
+def thai_only(c):
+    """表のタイ語セルから、読み上げる文だけを取り出す（〜 や記号を除く）。"""
+    return " ".join(re.sub(r"[^\u0e00-\u0e7f ]", " ", c).split())
+
+
+def audio_path(thai):
+    return f"/audio/{hashlib.sha256(thai.encode()).hexdigest()[:12]}.mp3"
+
+
+def is_phrases(rows):
+    """「意味・タイ語・読み」の3列の表か。"""
+    return len(rows[0]) == 3 and all(re.search(r"[ก-ฮ]", r[1]) for r in rows[2:])
+
+
+def phrase_cards(L, rows):
+    items = ""
+    for meaning, thai, reading in rows[2:]:
+        say = thai_only(thai)
+        src = audio_path(say)
+        if not (DIST / src[1:]).exists():
+            raise FileNotFoundError(f"音声が無い: {say}（python3 site/make_audio.py で作る）")
+        label = html.escape(LANGS[L]["play"].format(say), quote=True)
+        items += (
+            f'<li><div><p class="mean">{inline(meaning)}</p><p class="th" lang="th">{inline(thai)}</p>'
+            f'<p class="read">{"".join(f"<span>{inline(x)}</span> " for x in reading.split("<br>"))}</p></div>'
+            f'<button class="play" type="button" data-src="{src}" aria-label="{label}">'
+            '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>'
+            "</button></li>"
+        )
+    return f'<ul class="phrases">{items}</ul>'
+
+
+PLAYER = """<script>
+(() => {
+  const audio = new Audio();
+  let now = null;
+  const stop = () => { if (now) now.classList.remove("on"); now = null; };
+  audio.addEventListener("ended", stop);
+  audio.addEventListener("error", stop);
+  document.querySelectorAll(".play").forEach((b) => b.addEventListener("click", () => {
+    const again = now === b;
+    audio.pause();
+    stop();
+    if (again) return;
+    now = b;
+    b.classList.add("on");
+    audio.src = b.dataset.src;
+    audio.play().catch(() => { if (now === b) stop(); });
+  }));
+})();
+</script>"""
+
+
+def cards_layout(L, slug, body):
+    """冒頭（最初の見出しより前）を囲み、目次と途中のアプリ案内を差し込む。"""
+    t = LANGS[L]
+    lead, *secs = re.split(r"(?=<h2>)", body)
+    toc = ""
+    for i, sec in enumerate(secs):
+        toc += f'<li><a href="#s{i + 1}">{re.match(r"<h2>(.*?)</h2>", sec)[1]}</a></li>'
+        secs[i] = sec.replace("<h2>", f'<h2 id="s{i + 1}">', 1)
+    mid = (
+        f'<aside class="mid"><img src="/img/betta_happy.webp" width="320" height="320" alt="" loading="lazy">'
+        f'<p>{t["mid"]}<br><a href="{APP}/app?c={t["campaign"]}{slug.replace("-", "_")}_mid">{t["app_button"]}</a></p></aside>\n'
+    )
+    secs.insert(min(3, len(secs)), mid)
+    return (
+        f'<div class="answer"><p class="label">{t["answer"]}</p>\n{lead.strip()}</div>\n'
+        f'<nav class="toc" aria-label="{t["toc"]}"><p class="label">{t["toc"]}</p><ol>{toc}</ol></nav>\n'
+        + "".join(secs) + PLAYER
+    )
+
+
+def body_html(text, L, cards=False):
     out = []
     for block in re.split(r"\n\s*\n", text.strip()):
         lines = block.strip().split("\n")
@@ -85,6 +165,9 @@ def body_html(text):
             rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in lines]
             if len({len(r) for r in rows}) != 1:
                 raise ValueError(f"表の列数が揃っていない: {lines[0]}")
+            if cards and is_phrases(rows):
+                out.append(phrase_cards(L, rows))
+                continue
             th = "".join(f"<th>{inline(c)}</th>" for c in rows[0])
             trs = "".join(
                 "<tr>" + "".join(cell(c) for c in r) + "</tr>" for r in rows[2:]
@@ -182,7 +265,13 @@ def load(L, path):
     image = f"{t['img']}/{slug}.png"
     if not (DIST / image[1:]).exists():
         raise FileNotFoundError(f"見出し画像が無い: site/static{image}")
-    return {**meta, "slug": slug, "path": f"{t['prefix']}/{slug}", "image": image, "body": body_html(text)}
+    layout = meta.get("layout")
+    if layout not in (None, "cards"):
+        raise ValueError(f"{path}: layout は cards だけ")
+    body = body_html(text, L, cards=layout == "cards")
+    if layout:
+        body = cards_layout(L, slug, body)
+    return {**meta, "slug": slug, "path": f"{t['prefix']}/{slug}", "image": image, "body": body}
 
 
 def write(path, text):
