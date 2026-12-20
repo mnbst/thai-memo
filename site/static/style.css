@@ -37,8 +37,16 @@ td.thai { font-size:18px; }
 .cards span { display:block; padding:14px; font-weight:700; line-height:1.6; }
 .shots { list-style:none; padding:0; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
 .shots img { display:block; width:100%; height:auto; border-radius:10px; }
+.steps { grid-template-columns:repeat(4,1fr); margin-bottom:20px; }
+.steps img { border:1px solid var(--line); }
+.steps span { display:block; margin-top:8px; font-size:14px; line-height:1.6; }
+.icon { width:30px; height:30px; border-radius:7px; vertical-align:middle; margin-right:8px; }
+@media (min-width:481px) { td:has(.icon) { white-space:nowrap; } }
+h3 .icon { width:40px; height:40px; border-radius:9px; margin-right:10px; }
 @media (max-width:480px) {
   .intro { padding:22px 18px; } .intro img { width:116px; margin-right:-8px; } .lead { display:block; } .lead img { display:block; width:120px; margin:0 auto 8px; } .intro h1 { font-size:22px; }
+  td .icon { display:block; margin-bottom:4px; }
+  .steps { grid-template-columns:repeat(4,62%) !important; }
   .shots { grid-template-columns:repeat(3,68%); overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:8px; }
   .shots li { scroll-snap-align:start; }
 }
