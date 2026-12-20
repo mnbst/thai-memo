@@ -270,8 +270,8 @@ func BuildPrompt(
 	if promptIsPremium {
 		sections = append(sections,
 			buildRegisterConstraint(topic, targetWords, l, medium.Addressed))
-	} else {
-		sections = append(sections, BuildFreeConstraint(targetWords, l))
+	} else if block := BuildFreeConstraint(targetWords, l); block != "" {
+		sections = append(sections, block)
 	}
 
 	// 話し手と聞き手の関係は premium のみ（free は入門帯で文が短く、
@@ -297,7 +297,11 @@ func BuildPrompt(
 		sections = append(sections, block)
 	}
 
-	return strings.Join(sections, "\n\n"), context
+	prompt := strings.Join(sections, "\n\n")
+	if separateTranslation(l) {
+		prompt = dropTranslationLines(prompt)
+	}
+	return prompt, context
 }
 
 // findMedium は名前から媒体を引く。未知・空なら対面の会話。

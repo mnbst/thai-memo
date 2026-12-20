@@ -248,6 +248,7 @@ func generate(
 		TargetWords:     words,
 		ResolvedContext: rc,
 		Lang:            l,
+		Names:           drama.Names,
 	}
 	s, err := sentence.GenerateSingle(ctx, svc.Gen, req)
 	if err == nil || !strings.Contains(err.Error(), "target words missing") {

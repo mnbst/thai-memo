@@ -370,6 +370,7 @@ func regenerate(
 		Lang:            l,
 		NameKana:        drama.NameKana,
 		NameHangul:      drama.NameHangul,
+		Names:           drama.Names,
 	})
 }
 

@@ -118,6 +118,22 @@ resource "google_secret_manager_secret_iam_member" "typesafe_api_key_accessor" {
   member    = "serviceAccount:${var.project_number}-compute@developer.gserviceaccount.com"
 }
 
+# 英語・韓国語の訳（gpt-6-luna）専用の OpenAI キー。権限は Responses の Write だけ。
+# 判定用の openai-api-key（Decisions だけ）とは分ける。
+# 値は terraform 管理外: gcloud secrets versions add openai-translation-api-key --data-file=- で手動設定
+resource "google_secret_manager_secret" "openai_translation_api_key" {
+  secret_id = "openai-translation-api-key"
+  project   = var.project_id
+
+  replication {
+    auto {}
+  }
+
+  lifecycle {
+    ignore_changes = [labels]
+  }
+}
+
 # --- CI/CD secrets (GitHub Actions 用) ---
 # 値は terraform 管理外: gcloud secrets versions add <name> --data-file=- で手動設定
 
@@ -188,6 +204,7 @@ locals {
   # Cloud Functions ランタイム SA（functions-runtime）が読む secret。
   runtime_secrets = [
     "openai-api-key",
+    "openai-translation-api-key",
     "gemini-api-key",
     "appstore-connect-key",
     "appstore-key-id",
@@ -209,6 +226,7 @@ resource "google_secret_manager_secret_iam_member" "runtime_accessor" {
 
   depends_on = [
     google_secret_manager_secret.openai_api_key,
+    google_secret_manager_secret.openai_translation_api_key,
     google_secret_manager_secret.gemini_api_key,
     google_secret_manager_secret.appstore_secrets,
     google_secret_manager_secret.gmail_app_password,

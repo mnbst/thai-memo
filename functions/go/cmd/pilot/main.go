@@ -192,6 +192,7 @@ func generate(
 		TargetWords:     words,
 		ResolvedContext: rc,
 		Lang:            l,
+		Names:           drama.Names,
 	})
 }
 

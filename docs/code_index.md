@@ -1141,6 +1141,12 @@ functions/go/internal/sentence/types.go
 functions/go/internal/sentence/generate.go
 例文生成のフロー。target_notesの展開・NLP後処理・欠落補完・言語ずれの書き直し・やり直しの制御。
 
+functions/go/internal/sentence/translate.go
+英語・韓国語の訳だけをタイ語の確定後に別の呼び出しで作る（指示はその言語だけ。gpt-6-luna、失敗時は例文と同じ LLM）。生成側から訳の指示と欄を外す処理も持つ。
+
+functions/go/internal/sentence/translate_test.go
+英語・韓国語の訳の2段階（呼び出し順・渡す中身・作り直し・担当の切り替え・ja は1段のまま）のテスト。
+
 functions/go/internal/sentence/drift.go
 訳文・語義・使い方の言語ずれを検出し、ずれた項目だけ1回書き直させる。使い方が直らなければ空にし、訳文・語義が直らなければ文ごと作り直す。
 
