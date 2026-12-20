@@ -2,8 +2,10 @@
 """mainichi-thai.com の静的ページを articles/*.md から dist/ に作る（標準ライブラリのみ）。
 
 使い方: python3 site/build.py
+公開: main にマージしてから、main の内容で build し、site/ で
+      firebase deploy --only hosting --project thai-memo-prod --config firebase.json
 原稿: 先頭に title / description / date（更新時は updated も）、空行のあと本文。
-使える記法: ## ### 段落 - 箇条書き 表 **太字** [文字](URL) <br>
+使える記法: ## ### 段落 - 箇条書き 表 **太字** [文字](URL) <br> ![説明](画像 幅x高さ)
 """
 import html
 import json
@@ -25,23 +27,33 @@ def inline(s):
     return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', s)
 
 
+def cell(c):
+    # タイ文字のセルだけ大きくする
+    cls = ' class="thai"' if re.search(r"[ก-ฮ]", c) else ""
+    return f"<td{cls}>{inline(c)}</td>"
+
+
 def body_html(text):
     out = []
     for block in re.split(r"\n\s*\n", text.strip()):
         lines = block.strip().split("\n")
         head = re.match(r"(#{2,3}) (.+)", lines[0])
+        img = re.fullmatch(r"!\[([^\]]+)\]\((\S+) (\d+)x(\d+)\)", block.strip())
         if head:
             if len(lines) > 1:
                 raise ValueError(f"見出しの後に空行が要る: {lines[0]}")
             n = len(head[1])
             out.append(f"<h{n}>{inline(head[2])}</h{n}>")
+        elif img:
+            alt = html.escape(img[1], quote=True)
+            out.append(f'<img class="figure" src="{img[2]}" width="{img[3]}" height="{img[4]}" alt="{alt}" loading="lazy">')
         elif lines[0].startswith("|"):
             rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in lines]
             if len({len(r) for r in rows}) != 1:
                 raise ValueError(f"表の列数が揃っていない: {lines[0]}")
             th = "".join(f"<th>{inline(c)}</th>" for c in rows[0])
             trs = "".join(
-                "<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in rows[2:]
+                "<tr>" + "".join(cell(c) for c in r) + "</tr>" for r in rows[2:]
             )
             out.append(f"<table><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table>")
         elif all(l.startswith("- ") for l in lines):
@@ -90,12 +102,33 @@ def page(title, desc, path, content, image="/appicon.png", kind="website", ld=No
 """
 
 
+SHOTS = [
+    ("read", "タイ文字が読めなくても、読み方と訳付きの例文で学べる画面"),
+    ("pronounce", "自分の発音を採点し、声調のずれを線で見られる画面"),
+    ("breakdown", "例文を場面や使い方、単語ごとに分けて説明する画面"),
+]
+
+
 def app_box(campaign):
+    shots = "".join(
+        f'<li><img src="/img/app/{n}.webp" width="600" height="1304" alt="{alt}" loading="lazy"></li>' for n, alt in SHOTS
+    )
     return f"""<section class="app">
-<h2>毎日1文ずつ、タイ語を覚えるなら</h2>
-<p>アプリ「{NAME}」は、毎日の例文を単語に分けて届けます。発音を聞いて、自分の発音の採点やクイズもできます。タイ文字が読めなくても始められます。</p>
+<div class="lead"><img src="/img/betta_cheer.webp" width="320" height="320" alt="" loading="lazy">
+<div><h2>毎日1文ずつ、タイ語を覚えるなら</h2>
+<p>アプリ「{NAME}」は、毎日の例文を単語に分けて届けます。発音を聞いて、自分の発音の採点やクイズもできます。タイ文字が読めなくても始められます。</p></div></div>
+<ul class="shots">{shots}</ul>
 <a class="btn" href="{APP}/app?c={campaign}">アプリを見る</a>
 </section>"""
+
+
+def cards(arts):
+    items = "".join(
+        f'<li><a href="/{a["slug"]}"><img src="/img/{a["slug"]}.png" width="1280" height="670" alt="" loading="lazy">'
+        f'<span>{html.escape(a["title"])}</span></a></li>'
+        for a in arts
+    )
+    return f'<ul class="cards">{items}</ul>'
 
 
 def load(path):
@@ -130,17 +163,23 @@ def main():
 {a['body']}
 </article>
 {app_box('site_' + a['slug'].replace('-', '_'))}"""
+        others = [o for o in arts if o is not a][:4]
+        if others:
+            content += f"\n<h2>ほかの記事</h2>\n{cards(others)}"
         out = page(a["title"] + "｜" + NAME, a["description"], path, content, image, "article", ld)
         (DIST / f"{a['slug']}.html").write_text(out, encoding="utf-8")
 
-    items = "".join(
-        f'<li><a href="/{a["slug"]}">{html.escape(a["title"])}</a><p>{html.escape(a["description"])}</p></li>'
-        for a in arts
-    )
-    top = f'<h1>旅行と会話で使えるタイ語</h1>\n<p>{TOP_DESC}</p>\n<ul class="list">{items}</ul>\n{app_box("site_top")}'
+    top = f"""<section class="intro">
+<div><h1>旅行と会話で使えるタイ語</h1>
+<p>{TOP_DESC}</p></div>
+<img src="/img/betta_happy.webp" width="320" height="320" alt="">
+</section>
+<h2>記事</h2>
+{cards(arts)}
+{app_box("site_top")}"""
     ld = {"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": BASE + "/"}
     (DIST / "index.html").write_text(page(f"{NAME}｜旅行と会話で使えるタイ語", TOP_DESC, "/", top, ld=ld), encoding="utf-8")
-    nf = '<h1>ページが見つかりません</h1>\n<p><a href="/">記事の一覧へ</a></p>'
+    nf = '<img class="lost" src="/img/betta_surprised.webp" width="320" height="320" alt="">\n<h1>ページが見つかりません</h1>\n<p><a href="/">記事の一覧へ</a></p>'
     (DIST / "404.html").write_text(page("ページが見つかりません", "", "/404", nf, index=False), encoding="utf-8")
 
     urls = f"<url><loc>{BASE}/</loc></url>" + "".join(
