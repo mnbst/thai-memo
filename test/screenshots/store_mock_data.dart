@@ -79,7 +79,7 @@ Map<String, dynamic> storeSentenceJson(String lang) {
     'thai_text': storeThaiText,
     'pronunciation': 'ráan níi à-rɔ̀i mâak ləəi ná',
     'japanese_translation':
-        t('このお店、本当においしいね。', 'This place is really delicious!', '이 가게 정말 맛있네.'),
+        t('このお店、本当においしいね。', 'The food here is so good!', '이 가게 정말 맛있네.'),
     'word_breakdown': [
       word('ร้าน', 'ráan', ['ร้าน'], ['店', 'shop, restaurant', '가게'],
           ['名詞', 'noun', '명사']),
@@ -147,7 +147,7 @@ Map<String, dynamic> storeQuizJson(String lang) {
       '빈칸에는 มาก(아주) 앞에서 가게 음식을 칭찬하는 말이 들어가야 해요. สวย(예쁘다)・ไกล(멀다)・แพง(비싸다)는 "정말 ~네"라며 기뻐하는 문맥에 맞지 않아요.',
     ),
     'japanese_translation':
-        t('このお店、本当においしいね。', 'This place is really delicious!', '이 가게 정말 맛있네.'),
+        t('このお店、本当においしいね。', 'The food here is so good!', '이 가게 정말 맛있네.'),
     'sentence_pronunciation': 'ráan níi à-rɔ̀i mâak ləəi ná',
     'blank_sentence_pronunciation': 'ráan níi ___ mâak ləəi ná',
     'quiz_format': 'cloze_choice',

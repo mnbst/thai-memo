@@ -1749,6 +1749,9 @@ Tips・機能紹介の台本と、ひとことの文面（日本語・韓国語�
 tools/tiktok/shots/
 機能紹介で使うアプリ画面のスクショ（en / ko）。
 
+tools/tiktok/shot_captions.json
+shots/en を store_screenshots.dart で作り直すときの見出しと切り抜き位置。
+
 ## App Store スクリーンショット
 
 tools/store_screenshots/captions.json

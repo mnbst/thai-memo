@@ -1,0 +1,60 @@
+{
+  "_comment": "tools/tiktok/shots/en（記事サイトの英語版 site/static/img/en/app でも使う）の見出しと切り抜き位置。store_mock_screens.dart で素材を描き、store_screenshots.dart に CAPTIONS で渡す。",
+  "shots": [
+    {
+      "id": "01_today",
+      "screen": "学習タブ（今日の例文）。例文カードと学習単語が見える状態",
+      "en": "Thai sentences\n**at your level**",
+      "zoom": {
+        "iphone": [
+          0.03,
+          0.186,
+          0.94,
+          0.276
+        ]
+      }
+    },
+    {
+      "id": "03_pronunciation",
+      "screen": "発音練習の結果（スコアと音の高さのグラフ）",
+      "en": "Get a tone score\n**Fix your tones**",
+      "zoom": {
+        "iphone": [
+          0.03,
+          0.395,
+          0.94,
+          0.17
+        ]
+      }
+    },
+    {
+      "id": "02_detail",
+      "screen": "例文の詳細。単語の分解が見える位置までスクロール",
+      "en": "Words, tones & real usage\n**See every word**",
+      "zoom": {
+        "iphone": [
+          0.03,
+          0.45,
+          0.94,
+          0.29
+        ],
+        "iphone/en": [
+          0.03,
+          0.45,
+          0.94,
+          0.37
+        ]
+      }
+    },
+    {
+      "id": "04_quiz",
+      "screen": "クイズで正解した直後（解説が出ている状態）",
+      "en": "Think you know it?\n**Quiz yourself**"
+    },
+    {
+      "id": "05_topics",
+      "screen": "設定 → テーマ選択の一覧",
+      "en": "From daily life to travel\n**Learn by topic**"
+    }
+  ]
+}
