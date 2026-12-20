@@ -1623,6 +1623,17 @@ note 記事の見出し画像（1280×670、アプリの青に代表のタイ語
 tools/note/articles/
 公開した note 記事の原稿（1本1ファイル、1行目がタイトル）。
 
+## 検索向けサイト（mainichi-thai.com）
+
+site/build.py
+articles/*.md から記事・トップ・sitemap・robots を site/dist/ に作る。
+
+site/articles/
+記事の原稿（ファイル名が URL）。見出し画像は site/static/img/ に同じ名前で置く。
+
+site/firebase.json
+記事サイト専用の Hosting 設定。アプリの規約・ダウンロードページ（public/）とは別サイト。
+
 ## X 自動投稿
 
 tools/x_post/README.md

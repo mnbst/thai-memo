@@ -1,0 +1,9 @@
+{
+  "hosting": {
+    "site": "mainichi-thai",
+    "public": "dist",
+    "cleanUrls": true,
+    "trailingSlash": false,
+    "ignore": ["**/.*"]
+  }
+}

@@ -94,3 +94,6 @@ functions/go/usagefill
 
 # ストア用スクショの見出しフォント（fetch_fonts.sh が取得）
 tools/store_screenshots/fonts/
+
+# mainichi-thai.com の生成物（site/build.py）
+/site/dist/
