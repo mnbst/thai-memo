@@ -26,14 +26,14 @@ func TestKoreanPromptsDoNotFallBackToJA(t *testing.T) {
 			t.Errorf("premium=%v: ko のシステムプロンプトが無い", premium)
 		}
 	}
-	if !strings.Contains(translationSystem(lang.KO), "한국어") {
+	if !strings.Contains(translationTextFor(lang.KO).system, "한국어") {
 		t.Error("ko の訳文の手順が無い")
 	}
 	schema := BuildResponseSchema([]string{"style", "emotion"}, lang.KO)
 	props := schema["properties"].(map[string]any)
-	desc := props["japanese_translation"].(map[string]any)["description"].(string)
+	desc := props["word_breakdown"].(map[string]any)["description"].(string)
 	if !strings.Contains(desc, "한국어") {
-		t.Errorf("japanese_translation の description が韓国語指定でない: %s", desc)
+		t.Errorf("word_breakdown の description が韓国語指定でない: %s", desc)
 	}
 	style := props["context"].(map[string]any)["properties"].(map[string]any)["style"].(map[string]any)
 	if !strings.Contains(style["description"].(string), "한국어") {

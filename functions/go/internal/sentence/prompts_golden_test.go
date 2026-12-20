@@ -156,13 +156,11 @@ func TestConstraintBlocksGolden(t *testing.T) {
 
 	var romance, dropped, wordClass int
 	for i, c := range golden.ConstraintCases {
-		l := lang.Lang(c.Lang)
-
-		if got := BuildRegisterConstraint(c.Topic, c.TargetWords, l); got != c.Register {
+		if got := BuildRegisterConstraint(c.Topic, c.TargetWords); got != c.Register {
 			t.Errorf("case %d register (topic=%q words=%v lang=%s):\n%s",
 				i, c.Topic, c.TargetWords, c.Lang, firstDiff(c.Register, got))
 		}
-		if got := BuildFreeConstraint(c.TargetWords, l); got != c.Free {
+		if got := BuildFreeConstraint(c.TargetWords); got != c.Free {
 			t.Errorf("case %d free:\n%s", i, firstDiff(c.Free, got))
 		}
 		if got := BuildWordClassConstraint(c.TargetWords); got != c.WordClass {

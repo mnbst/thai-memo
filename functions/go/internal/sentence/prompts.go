@@ -151,33 +151,21 @@ func numberedRules(rules []string) string {
 	return strings.Join(lines, "\n")
 }
 
-// stepsFor は訳の手順。訳を別に作る言語では付けない（translate.go）。
-func stepsFor(l lang.Lang) string {
-	if separateTranslation(l) {
-		return ""
-	}
-	if s, ok := translationSteps[string(l)]; ok {
-		return s
-	}
-	return translationSteps[string(lang.JA)]
-}
-
 // BuildRegisterConstraint はテーマで出し分けた【最後に確認】ブロックを返す。
 //
 // 残る条件分岐はテーマ由来の1つと、ターゲット語がルールの禁止語と衝突する場合の
 // 除去（ruleBannedWords）だけ。
-func BuildRegisterConstraint(topic string, targetWords []string, l lang.Lang) string {
-	return buildRegisterConstraint(topic, targetWords, l, true)
+func BuildRegisterConstraint(topic string, targetWords []string) string {
+	return buildRegisterConstraint(topic, targetWords, true)
 }
 
 // buildRegisterConstraint は spoken=false（相手が特定されない媒体）のとき、
 // 話し言葉に限るルール（書き言葉の禁止・改まった敬称の禁止）を外す。
-func buildRegisterConstraint(topic string, targetWords []string, l lang.Lang, spoken bool) string {
+func buildRegisterConstraint(topic string, targetWords []string, spoken bool) string {
 	var rules []string
 	if spoken {
 		rules = append(rules, spokenRegisterRules...)
 	}
-	rules = append(rules, translationRegisterRules[string(l)]...)
 	rules = append(rules, alwaysRules...)
 
 	// 恋愛 / タイBLドラマ
@@ -192,29 +180,21 @@ func buildRegisterConstraint(topic string, targetWords []string, l lang.Lang, sp
 	}
 	rules = dropRulesBanningTargets(rules, targetWords)
 
-	return finalCheckBlock(rules, stepsFor(l))
+	return finalCheckBlock(rules)
 }
 
 // BuildFreeConstraint は free 用の【最後に確認】ブロックを返す。
-//
-// free は BuildRegisterConstraint を通らないため、末尾配置で効くと実証済みの
-// 訳文の手順が丸ごと欠けていた（2026-08-21 に追加）。
-func BuildFreeConstraint(targetWords []string, l lang.Lang) string {
+func BuildFreeConstraint(targetWords []string) string {
 	rules := dropRulesBanningTargets(
 		append([]string(nil), freeAlwaysRules...), targetWords)
-	steps := stepsFor(l)
 	if len(rules) == 0 {
-		return steps
+		return ""
 	}
-	return finalCheckBlock(rules, steps)
+	return finalCheckBlock(rules)
 }
 
-func finalCheckBlock(rules []string, steps string) string {
-	block := "【最後に確認】\n" + numberedRules(rules)
-	if steps != "" {
-		block += "\n\n" + steps
-	}
-	return block
+func finalCheckBlock(rules []string) string {
+	return "【最後に確認】\n" + numberedRules(rules)
 }
 
 // BuildRelationConstraint は話し手と聞き手の関係ブロックを返す。

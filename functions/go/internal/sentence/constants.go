@@ -214,7 +214,6 @@ func applyLangDescriptions(schema map[string]any, descs map[string]string) {
 		m["description"] = descs[key]
 	}
 
-	setDesc(props["japanese_translation"].(map[string]any), "japanese_translation")
 	setDesc(props["word_breakdown"].(map[string]any), "word_breakdown")
 	setDesc(
 		props["word_breakdown"].(map[string]any)["items"].(map[string]any)["properties"].(map[string]any)["meaning"].(map[string]any),
