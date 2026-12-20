@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/mnbst/thai-memo/functions/go/internal/lang"
@@ -141,6 +142,10 @@ func (g *scriptedGenerator) GenerateSentence(
 	_ context.Context, _, prompt string, isPremium bool,
 	tierLabel string, _ map[string]any,
 ) (map[string]any, error) {
+	// 訳の呼び出しは Python の記録に無いので数えない。
+	if strings.HasSuffix(tierLabel, "-trans") {
+		return map[string]any{"translation": "ご飯を食べます。"}, nil
+	}
 	g.calls = append(g.calls, struct {
 		prompt    string
 		tierLabel string

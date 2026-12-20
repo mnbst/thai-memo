@@ -269,8 +269,8 @@ func BuildPrompt(
 	// 語彙レジスタ制約は末尾に置く（system prompt では守られなかったため）。
 	if promptIsPremium {
 		sections = append(sections,
-			buildRegisterConstraint(topic, targetWords, l, medium.Addressed))
-	} else if block := BuildFreeConstraint(targetWords, l); block != "" {
+			buildRegisterConstraint(topic, targetWords, medium.Addressed))
+	} else if block := BuildFreeConstraint(targetWords); block != "" {
 		sections = append(sections, block)
 	}
 
@@ -297,11 +297,7 @@ func BuildPrompt(
 		sections = append(sections, block)
 	}
 
-	prompt := strings.Join(sections, "\n\n")
-	if separateTranslation(l) {
-		prompt = dropTranslationLines(prompt)
-	}
-	return prompt, context
+	return strings.Join(sections, "\n\n"), context
 }
 
 // findMedium は名前から媒体を引く。未知・空なら対面の会話。
@@ -330,8 +326,8 @@ type DramaName struct {
 
 // dramaNamesLine は登場人物の名前を、訳の言語の表記とタイ文字の対応で1行にする。
 // 対応を渡さないと、カタカナが揺れる（トト／トートー）、名前を普通の語として訳す
-// （ซีอิ๊ว→醤油、เค้ก→ケーキ）。「本文に無い名前は訳に書かない」と禁止で書くと、
-// 人称・呼称を名前に置き換える訳が増えた（2026-11-01）ので、訳し方だけを渡す。
+// （ซีอิ๊ว→醤油、เค้ก→ケーキ）。使い方・文化メモの表記をそろえるために渡す
+// （訳へは buildTranslationPrompt が渡す）。
 func dramaNamesLine(names []DramaName, l lang.Lang) string {
 	if len(names) == 0 {
 		return ""
@@ -354,6 +350,5 @@ func dramaNamesLine(names []DramaName, l lang.Lang) string {
 		}
 		pairs[i] = n.Thai + "：" + v
 	}
-	return "\n- 登場人物の名前は次のように訳す（タイ文字：" + label + "）: " + strings.Join(pairs, "、") +
-		"\n- japanese_translationはthai_textの文だけを訳す（場面の説明を書かない）。thai_textの人称代名詞・呼称を登場人物の名前に置き換えない"
+	return "\n- 登場人物の名前は次のように訳す（タイ文字：" + label + "）: " + strings.Join(pairs, "、")
 }

@@ -374,7 +374,6 @@ var classes = map[string]Class{
 	"modality": {
 		Label:        "推量の助動詞",
 		FunctionWord: true,
-		Rule:         "japanese_translation でも推量のまま訳す。断定・完了に変えない",
 		Words: []string{
 			"อาจจะ",
 			"อาจ",

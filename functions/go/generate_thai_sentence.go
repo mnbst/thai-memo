@@ -857,7 +857,7 @@ func generationTopicAllowed(topic string) bool {
 // Decisions に絞ったまま使うので分ける。
 const translationAPIKeySecret = "openai-translation-api-key"
 
-// newTranslator は英語・韓国語の訳を作るクライアント（gpt-6-luna、推論なし）。
+// newTranslator は訳を作るクライアント（gpt-6-luna、推論なし）。
 // キーが無い環境では nil を返し、訳も例文と同じ Gemini で作る。
 func newTranslator(ctx context.Context) sentence.Generator {
 	key, err := secrets.Get(ctx, translationAPIKeySecret)

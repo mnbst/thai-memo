@@ -12,19 +12,25 @@ import (
 	"github.com/mnbst/thai-memo/functions/go/internal/wordclass"
 )
 
-// 英語・韓国語の訳はタイ語と別の呼び出しで作る。
+// 訳はどの言語もタイ語と別の呼び出しで作る。
 //
 // 1回でタイ語・訳・語義・場面をまとめて作らせると、訳がタイ語の語順や場面の説明に
-// 引きずられる（直訳、thai_text に無い内容の付け足し）。生成の指示文は日本語なので、
-// 訳の指示だけを英語で書けるようにする狙いもある。20文の盲検で英訳の問題が 10 → 5
-// （2026-10-19）。ja は1回で作る。
+// 引きずられる（直訳、thai_text に無い内容の付け足し）。指示もその言語だけで書ける。
 //
 // 訳は Request.Translator（gpt-6-luna、推論なし）で作り、使えなければ例文と同じ LLM で作る。
-// 同じタイ語の比較（各10文、Codex 盲検、2026-12-20）で問題のあった訳は、
-// luna / flash-lite（推論あり）が en 1 / 1、ko 2 / 6、ja 4 / 3。ja は差が無いので変えない。
+// 同じタイ語の比較（Codex 盲検、2026-12-20）で問題のあった訳は、luna / 1回で作る訳が
+// ja 5 / 15（各20文）。en・ko（各10文）は luna / flash-lite（推論あり）で 1 / 1、2 / 6。
 
-// separateTranslation は訳を別の呼び出しで作る言語か。
-func separateTranslation(l lang.Lang) bool { return l == lang.EN || l == lang.KO }
+// translationSystemJA は日本語訳だけを作る呼び出しの固定の指示。
+const translationSystemJA = `translation の作り方（日本語で書く）
+1. thai_text 全体の意味をつかみ、同じ場面で日本語の母語話者が言う自然な一文に訳す。語を1つずつ置き換えない。複数語で1つの意味になる句は、句の意味で訳す。意味が複数ある語は、場面に合う意味で訳す
+2. thai_text に対応する語が無い要素を translation に入れない。過去・完了の形、節と節を結ぶ理由・逆接、意志や勧誘の語尾、主語、頻度や習慣（いつも・毎回）、場所や所属の限定、推論（〜ということは）、thai_text に同意・念押しの文末詞が無いのに付ける終助詞（ね・よ）がこれに当たる。thai_text に時を表す語（今朝・昨日・さっき・明日 等）があれば、その時制で訳す。否定の範囲を thai_text と揃える
+3. context.usage_scenarios と話し手と聞き手に書いてあっても、thai_text に無いものは足さない
+4. 丁寧さは translation の文末で表す。thai_text に丁寧な文末詞（ครับ/ค่ะ/คะ 等）か丁寧な依頼・敬語があればです・ます体、無ければ常体で書く。話し手と聞き手の関係からは決めない。やわらげ・念押しの文末詞（นะ 等）があれば、その働きを「よ」「ね」など場面に合う日本語の文末で表し、言い切りにしない
+5. translation にタイ文字とローマ字を残さない。人名・あだ名はカタカナで書く
+6. thai_text に明示されていない性別・血縁を translation で確定しない。聞き手の呼称は、年齢差・親族を表す呼称も含めてカタカナで音を写さない。名前に付いた呼称は「〜先輩」「〜さん」のような日本語の呼び方にし、それ以外は省略する。第三者は中立表現にする
+7. 日本語では大人が自分を名前で呼ぶと不自然になる。thai_text で話者が自分を指す名前・呼称（context.usage_scenarios に書いた話し手の名前、พี่・หมอ・ลุง 等）は、translation では「僕・私・俺」にする。名前のまま訳すのは誤訳。context.speaker_self_words に書いた語がこれに当たる
+8. 「。」「？」「！」のどれかで終える`
 
 // translationSystemEN は英訳だけを作る呼び出しの固定の指示。日本語を混ぜない。
 const translationSystemEN = `How to write translation (write it in English)
@@ -53,39 +59,6 @@ const translationSystemKO = `translation 작성법 (한국어로 쓴다)
 9. 청자에 대한 관계 호칭은 성별·혈연을 확정하는 호칭(형·오빠·누나·언니)으로 번역하지 않는다. 이름에 붙은 호칭은 '~ 씨', '~ 선배' 같은 한국어 호칭으로 하고, 그 밖에는 생략한다
 10. 한국어에서 어른이 자신을 이름으로 부르면 부자연스럽다. thai_text에서 화자가 자신을 가리키는 이름·호칭(context.usage_scenarios에 쓴 화자의 이름, พี่, หมอ, ลุง 등)은 translation에서 나·저로 번역한다. 이름 그대로 번역하면 오역이다. context.speaker_self_words에 쓴 말이 이에 해당한다
 11. ".", "?", "!" 중 하나로 끝낸다`
-
-// conjectureClass は推量の助動詞の語クラス（wordclass）。
-const conjectureClass = "modality"
-
-// conjectureRuleEN は推量の語がターゲットの回だけ足す（wordclass の同じクラスの Rule の英訳）。
-const conjectureRuleKO = "학습 단어는 추측을 나타낸다. translation에서도 추측으로 옮기고, 단정이나 완료로 바꾸지 않는다"
-
-const conjectureRuleEN = "The target word expresses conjecture. Keep it as conjecture in translation. Do not turn it into an assertion or a completed event"
-
-// dropTranslationLines は訳の欄に触れる行を落とす（訳を別に作る言語の1段目で使う）。
-func dropTranslationLines(prompt string) string {
-	lines := strings.Split(prompt, "\n")
-	out := lines[:0]
-	for _, line := range lines {
-		if !strings.Contains(line, "japanese_translation") {
-			out = append(out, line)
-		}
-	}
-	return strings.Join(out, "\n")
-}
-
-// dropTranslationField は応答の形式から訳の欄を外す。
-func dropTranslationField(schema map[string]any) {
-	delete(schema["properties"].(map[string]any), "japanese_translation")
-	required := schema["required"].([]any)
-	out := make([]any, 0, len(required))
-	for _, name := range required {
-		if name != "japanese_translation" {
-			out = append(out, name)
-		}
-	}
-	schema["required"] = out
-}
 
 var translationSchema = map[string]any{
 	"type":                 "object",
@@ -117,57 +90,102 @@ func koreanRelation(relation string) string {
 	return strings.Join(parts, ", ")
 }
 
-// translationSystem は訳の呼び出しの固定の指示。separateTranslation の言語だけ。
-func translationSystem(l lang.Lang) string {
-	if l == lang.KO {
-		return translationSystemKO
+// conjectureClass は推量の助動詞の語クラス（wordclass）。
+const conjectureClass = "modality"
+
+// translationText は訳の呼び出しに使う、その言語だけで書いた文言。
+type translationText struct {
+	system string
+	// relation は話し手と聞き手の関係の行。空を返せば渡さない。
+	relation func(string) string
+	// name は登場人物の名前のその言語の表記。
+	name       func(DramaName) string
+	namesLabel string
+	namesNote  string
+	// conjecture は推量の語がターゲットの回だけ足す。
+	conjecture string
+}
+
+var translationTexts = map[lang.Lang]translationText{
+	lang.JA: {
+		system: translationSystemJA,
+		relation: func(r string) string {
+			if r == "" {
+				return ""
+			}
+			return "話し手と聞き手: 聞き手は" + r + "（末尾は話し手の性別）"
+		},
+		name:       func(n DramaName) string { return n.Ja },
+		namesLabel: "登場人物の名前（タイ語 = 日本語）",
+		namesNote:  "thai_text の人称代名詞・呼称をこの名前に置き換えない",
+		conjecture: "学習語は推量を表す。translation でも推量のまま訳し、断定や完了にしない",
+	},
+	lang.EN: {
+		system: translationSystemEN,
+		// 英語は関係で訳が変わらないので渡さない。
+		relation:   func(string) string { return "" },
+		name:       func(n DramaName) string { return n.En },
+		namesLabel: "Character names (Thai = English)",
+		namesNote:  "Do not replace pronouns or forms of address in thai_text with these names",
+		conjecture: "The target word expresses conjecture. Keep it as conjecture in translation. Do not turn it into an assertion or a completed event",
+	},
+	lang.KO: {
+		system: translationSystemKO,
+		// 敬語とタメ口の選択に使う。
+		relation: func(r string) string {
+			if r = koreanRelation(r); r == "" {
+				return ""
+			}
+			return "화자와 청자: " + r
+		},
+		name: func(n DramaName) string {
+			if n.Ko != "" {
+				return n.Ko
+			}
+			return n.En
+		},
+		namesLabel: "등장인물 이름 (태국어 = 한국어)",
+		namesNote:  "thai_text의 인칭대명사·호칭을 이 이름으로 바꾸지 않는다",
+		conjecture: "학습 단어는 추측을 나타낸다. translation에서도 추측으로 옮기고, 단정이나 완료로 바꾸지 않는다",
+	},
+}
+
+// translationTextFor は l の文言を返す。未対応の言語は既定の言語。
+func translationTextFor(l lang.Lang) translationText {
+	if t, ok := translationTexts[l]; ok {
+		return t
 	}
-	return translationSystemEN
+	return translationTexts[lang.Default]
 }
 
 // buildTranslationPrompt は確定したタイ語と、誰が誰に言う文かを渡す。
 func buildTranslationPrompt(s *Sentence, selfWords string, req *Request) string {
-	ko := req.Lang == lang.KO
-	var b strings.Builder
-	fmt.Fprintf(&b, "thai_text: %s", s.ThaiText)
+	text := translationTextFor(req.Lang)
+	lines := []string{"thai_text: " + s.ThaiText}
 	if usage, _ := s.Context["usage_scenarios"].(string); strings.TrimSpace(usage) != "" {
-		fmt.Fprintf(&b, "\ncontext.usage_scenarios: %s", usage)
+		lines = append(lines, "context.usage_scenarios: "+usage)
 	}
 	if strings.TrimSpace(selfWords) != "" {
-		fmt.Fprintf(&b, "\ncontext.speaker_self_words: %s", selfWords)
+		lines = append(lines, "context.speaker_self_words: "+selfWords)
 	}
-	// 敬語とタメ口の選択に使う。英語は関係で訳が変わらないので渡さない。
-	if relation, _ := s.Context["relation"].(string); ko && koreanRelation(relation) != "" {
-		b.WriteString("\n화자와 청자: " + koreanRelation(relation))
+	relation, _ := s.Context["relation"].(string)
+	if line := text.relation(relation); line != "" {
+		lines = append(lines, line)
 	}
 	if len(req.Names) > 0 {
 		pairs := make([]string, len(req.Names))
 		for i, n := range req.Names {
-			name := n.En
-			if ko && n.Ko != "" {
-				name = n.Ko
-			}
-			pairs[i] = n.Thai + " = " + name
+			pairs[i] = n.Thai + " = " + text.name(n)
 		}
-		if ko {
-			b.WriteString("\n등장인물 이름 (태국어 = 한국어): " + strings.Join(pairs, ", "))
-			b.WriteString("\nthai_text의 인칭대명사·호칭을 이 이름으로 바꾸지 않는다")
-		} else {
-			b.WriteString("\nCharacter names (Thai = English): " + strings.Join(pairs, ", "))
-			b.WriteString("\nDo not replace pronouns or forms of address in thai_text with these names")
-		}
+		lines = append(lines, text.namesLabel+": "+strings.Join(pairs, ", "), text.namesNote)
 	}
 	for _, w := range req.TargetWords {
 		if wordclass.Classify(w) == conjectureClass {
-			if ko {
-				b.WriteString("\n" + conjectureRuleKO)
-			} else {
-				b.WriteString("\n" + conjectureRuleEN)
-			}
+			lines = append(lines, text.conjecture)
 			break
 		}
 	}
-	return b.String()
+	return strings.Join(lines, "\n")
 }
 
 // translatorTimeout を過ぎたら例文と同じ LLM へ切り替える（実測の中央値は約1.2秒）。
@@ -180,7 +198,7 @@ var translatorTimeout = 10 * time.Second
 func translateSentence(
 	ctx context.Context, gen Generator, s *Sentence, selfWords string, req *Request,
 ) error {
-	system, prompt := translationSystem(req.Lang), buildTranslationPrompt(s, selfWords, req)
+	system, prompt := translationTextFor(req.Lang).system, buildTranslationPrompt(s, selfWords, req)
 	if req.Translator != nil {
 		tctx, cancel := context.WithTimeout(ctx, translatorTimeout)
 		text, err := requestTranslation(tctx, req.Translator, system, prompt, true, req)

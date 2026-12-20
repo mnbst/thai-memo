@@ -2,7 +2,6 @@ package sentence
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"log"
 	"regexp"
@@ -241,9 +240,9 @@ type Request struct {
 	NameKana map[string]string
 	// NameHangul は韓国語の使い方・文化メモで置き換える名前（DramaSection.NameHangul）。
 	NameHangul map[string]string
-	// Names は登場人物の名前。訳を別に作る言語で、訳の呼び出しへ渡す（DramaSection.Names）。
+	// Names は登場人物の名前。訳の呼び出しへ渡す（DramaSection.Names）。
 	Names []DramaName
-	// Translator は訳を別に作る言語の訳の担当。nil なら例文と同じ LLM で訳す。
+	// Translator は訳の担当。nil なら例文と同じ LLM で訳す。
 	Translator Generator
 }
 
@@ -266,18 +265,11 @@ func GenerateSingle(ctx context.Context, gen Generator, req Request) (*Sentence,
 	var missing []string
 
 	for attempt := 0; attempt <= MaxRetry; attempt++ {
-		sys, prompt, schema := req.SystemPrompt, currentPrompt, SchemaFor(req.ResolvedContext, req.Lang)
-		if separateTranslation(req.Lang) {
-			dropTranslationField(schema)
-		}
-		if req.Lang != lang.JA {
-			sys, prompt, schema = neutralTranslationField(sys), neutralTranslationField(prompt), neutralSchema(schema)
-		}
-		raw, err := gen.GenerateSentence(ctx, sys, prompt, req.IsPremium, req.TierLabel, schema)
+		raw, err := gen.GenerateSentence(ctx, req.SystemPrompt, currentPrompt,
+			req.IsPremium, req.TierLabel, SchemaFor(req.ResolvedContext, req.Lang))
 		if err != nil {
 			return nil, err
 		}
-		restoreTranslationField(raw)
 		s, err := FromMap(raw)
 		if err != nil {
 			return nil, fmt.Errorf("LLM_API_ERROR: unexpected structured output: %w", err)
@@ -327,7 +319,7 @@ func GenerateSingle(ctx context.Context, gen Generator, req Request) (*Sentence,
 
 		RepairWordBreakdown(ctx, gen, s, &req)
 
-		// 訳文・語義の言語が直らなければ文ごと作り直す。やり直しの枠が
+		// 語義の言語が直らなければ文ごと作り直す。やり直しの枠が
 		// 残っていなければ、生成を落とすよりは出す（ログには残る）。
 		if !RepairLanguage(ctx, gen, s, &req) && attempt < MaxRetry {
 			currentPrompt = req.Prompt
@@ -348,10 +340,8 @@ func GenerateSingle(ctx context.Context, gen Generator, req Request) (*Sentence,
 			continue
 		}
 		// タイ語が確定してから訳す。作り直しになる文の訳に費用をかけない。
-		if separateTranslation(req.Lang) {
-			if err := translateSentence(ctx, gen, s, selfWords, &req); err != nil {
-				return nil, err
-			}
+		if err := translateSentence(ctx, gen, s, selfWords, &req); err != nil {
+			return nil, err
 		}
 		return s, nil
 	}
@@ -420,7 +410,7 @@ type dramaMooder interface {
 // Service は例文生成の入口。
 type Service struct {
 	Gen Generator
-	// Translator は英語・韓国語の訳の担当（nil なら Gen）。translate.go を参照。
+	// Translator は訳の担当（nil なら Gen）。translate.go を参照。
 	Translator Generator
 	Resolver   *Resolver
 	Drama      DramaBuilder
@@ -579,35 +569,4 @@ func replaceNames(ctx map[string]any, names map[string]string) {
 		}
 		ctx[field] = text
 	}
-}
-
-// neutralTranslationField は LLM に見せる訳の欄の名前を translation にする（ja 以外）。
-// 英訳・韓国語訳に japanese という名前の欄を書かせない（以前は「フィールド名は japanese
-// だが英語で書く」と断り書きを付けていた）。保存・アプリの名前（japanese_translation）は
-// 変えず、応答を受けたら restoreTranslationField で戻す。
-// 2026-11-20 に英訳の手順を英語にしたのと合わせて測り、英訳の意味のずれ 11→7/50（Codex の
-// 判定の揺れ ±3 の内側）。悪化した指標は無い。
-func neutralTranslationField(s string) string {
-	return strings.ReplaceAll(s, "japanese_translation", "translation")
-}
-
-// restoreTranslationField は応答の translation を保存用の japanese_translation へ戻す。
-func restoreTranslationField(raw map[string]any) {
-	if v, ok := raw["translation"]; ok {
-		raw["japanese_translation"] = v
-		delete(raw, "translation")
-	}
-}
-
-// neutralSchema は応答の形式の japanese_translation を translation にした写しを返す。
-func neutralSchema(schema map[string]any) map[string]any {
-	b, err := json.Marshal(schema)
-	if err != nil {
-		return schema
-	}
-	var out map[string]any
-	if err := json.Unmarshal([]byte(neutralTranslationField(string(b))), &out); err != nil {
-		return schema
-	}
-	return out
 }

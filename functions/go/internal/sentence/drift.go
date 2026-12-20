@@ -12,22 +12,21 @@ import (
 // モデルは稀に指定と違う言語で書く。クイズ側（internal/gemini/repair.go）と
 // 同じく、ずれたフィールドだけ書き直させる。文全体は作り直さない。
 //
-// 見るのは訳文・語義・使い方の3つ。thai_text と発音は言語指定の対象外。
+// 見るのは語義・使い方の2つ。訳は translateSentence が確かめる。
 
 // Drift はどのフィールドがずれているか。Index は word_breakdown の位置。
 type Drift struct {
-	Translation bool
-	Meanings    []int
-	Notes       []int
+	Meanings []int
+	Notes    []int
 }
 
 // Any はずれが1つでもあるか。
 func (d Drift) Any() bool {
-	return d.Translation || len(d.Meanings) > 0 || len(d.Notes) > 0
+	return len(d.Meanings) > 0 || len(d.Notes) > 0
 }
 
-// essential は訳文・語義のずれ。空にして出すわけにいかないフィールド。
-func (d Drift) essential() bool { return d.Translation || len(d.Meanings) > 0 }
+// essential は語義のずれ。空にして出すわけにいかないフィールド。
+func (d Drift) essential() bool { return len(d.Meanings) > 0 }
 
 // wordIndexes は書き直しを求める語の位置（語義・使い方をまとめたもの）。
 func (d Drift) wordIndexes() []int {
@@ -46,7 +45,7 @@ func (d Drift) wordIndexes() []int {
 
 // LanguageDrift は言語がずれているフィールドを返す。
 func LanguageDrift(s *Sentence, l lang.Lang) Drift {
-	drift := Drift{Translation: lang.IsWrongLanguage(s.JapaneseTranslation, l)}
+	var drift Drift
 	for i, w := range s.WordBreakdown {
 		if lang.IsWrongLanguage(w.Meaning, l) {
 			drift.Meanings = append(drift.Meanings, i)
@@ -63,7 +62,7 @@ var driftLanguageName = map[lang.Lang]string{lang.JA: "日本語", lang.EN: "英
 // RepairLanguage は言語がずれたフィールドだけ書き直させる。
 //
 // 直らなかった使い方は空にする（アプリはこの欄が空でも例文を出せる）。
-// 訳文・語義が直らなければ ok=false を返し、呼び出し側で文ごと作り直す。
+// 語義が直らなければ ok=false を返し、呼び出し側で文ごと作り直す。
 func RepairLanguage(
 	ctx context.Context, gen Generator, s *Sentence, req *Request,
 ) (ok bool) {
@@ -71,8 +70,8 @@ func RepairLanguage(
 	if !drift.Any() {
 		return true
 	}
-	log.Printf("language drift detected: translation=%v meanings=%v notes=%v in %s",
-		drift.Translation, drift.Meanings, drift.Notes, s.ThaiText)
+	log.Printf("language drift detected: meanings=%v notes=%v in %s",
+		drift.Meanings, drift.Notes, s.ThaiText)
 
 	if err := fillLanguageRepair(ctx, gen, s, drift, req); err != nil {
 		// 書き直しの失敗で生成全体を落とさない。残りは下の判定で扱う。
@@ -84,8 +83,8 @@ func RepairLanguage(
 		s.WordBreakdown[i].Notes = ""
 	}
 	if remaining.essential() {
-		log.Printf("language repair gave up: translation=%v meanings=%v in %s",
-			remaining.Translation, remaining.Meanings, s.ThaiText)
+		log.Printf("language repair gave up: meanings=%v in %s",
+			remaining.Meanings, s.ThaiText)
 		return false
 	}
 	return true
@@ -106,25 +105,20 @@ func fillLanguageRepair(
 	}
 
 	var repaired struct {
-		JapaneseTranslation string `json:"japanese_translation"`
-		Words               []Word `json:"words"`
+		Words []Word `json:"words"`
 	}
 	if err := remarshal(raw, &repaired); err != nil {
 		return err
 	}
-	applyLanguageRepair(s, drift, repaired.JapaneseTranslation, repaired.Words)
+	applyLanguageRepair(s, drift, repaired.Words)
 	return nil
 }
 
 // applyLanguageRepair は書き直しを求めたフィールドだけ差し替える。
 // 語は綴りで突き合わせる（位置を返し間違えても別の語を壊さない）。
 func applyLanguageRepair(
-	s *Sentence, drift Drift, translation string, words []Word,
+	s *Sentence, drift Drift, words []Word,
 ) {
-	if drift.Translation && strings.TrimSpace(translation) != "" {
-		s.JapaneseTranslation = translation
-	}
-
 	byWord := make(map[string]Word, len(words))
 	for _, w := range words {
 		byWord[strings.TrimSpace(w.Word)] = w
@@ -160,9 +154,6 @@ func BuildLanguageRepairPrompt(s *Sentence, drift Drift) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "タイ語文:\n<thai_text>\n%s\n</thai_text>\n", s.ThaiText)
 
-	if drift.Translation {
-		fmt.Fprintf(&b, "\njapanese_translation: %s\n", s.JapaneseTranslation)
-	}
 	if indexes := drift.wordIndexes(); len(indexes) > 0 {
 		b.WriteString("\nwords:\n")
 		for _, i := range indexes {
@@ -182,10 +173,6 @@ func LanguageRepairSchema(drift Drift) map[string]any {
 	properties := map[string]any{}
 	required := make([]any, 0, 2)
 
-	if drift.Translation {
-		properties["japanese_translation"] = map[string]any{"type": "string"}
-		required = append(required, "japanese_translation")
-	}
 	if len(drift.wordIndexes()) > 0 {
 		properties["words"] = map[string]any{
 			"type": "array",

@@ -24,8 +24,7 @@ func (g *repairGenerator) GenerateSentence(
 
 func driftedSentence() *Sentence {
 	return &Sentence{
-		ThaiText:            "นี่คือเวลาคุยของเรา",
-		JapaneseTranslation: "이것은 우리가 이야기하는 시간입니다",
+		ThaiText: "นี่คือเวลาคุยของเรา",
 		WordBreakdown: []Word{
 			{Word: "นี่", Meaning: "これ", Notes: "주어 자리에 오는 지시 대명사"},
 			{Word: "เวลา", Meaning: "時間", Notes: "時を表す名詞"},
@@ -35,7 +34,6 @@ func driftedSentence() *Sentence {
 
 func TestRepairLanguageRewritesOnlyDriftedFields(t *testing.T) {
 	gen := &repairGenerator{response: map[string]any{
-		"japanese_translation": "これは私たちが話す時間です",
 		"words": []any{map[string]any{
 			"word": "นี่", "meaning": "これ", "notes": "主語の位置に置く指示代名詞",
 		}},
@@ -45,9 +43,6 @@ func TestRepairLanguageRewritesOnlyDriftedFields(t *testing.T) {
 
 	if ok := RepairLanguage(context.Background(), gen, s, req); !ok {
 		t.Fatal("RepairLanguage = false, want true")
-	}
-	if lang.IsWrongLanguage(s.JapaneseTranslation, lang.JA) {
-		t.Errorf("訳文が直っていない: %q", s.JapaneseTranslation)
 	}
 	if lang.IsWrongLanguage(s.WordBreakdown[0].Notes, lang.JA) {
 		t.Errorf("使い方が直っていない: %q", s.WordBreakdown[0].Notes)
@@ -59,17 +54,15 @@ func TestRepairLanguageRewritesOnlyDriftedFields(t *testing.T) {
 		t.Fatalf("LLM %d 回, want 1", gen.calls)
 	}
 
-	// 語義はずれていないので、書き直しは訳文と語だけを求める。
 	properties := gen.schemas[0]["properties"].(map[string]any)
-	if len(properties) != 2 {
+	if len(properties) != 1 {
 		t.Fatalf("schema の項目 = %v", properties)
 	}
 }
 
 func TestRepairLanguageBlanksNotesWhenStillDrifted(t *testing.T) {
-	// 書き直しても使い方が韓国語のまま。訳文は直る。
+	// 書き直しても使い方が韓国語のまま。語義は正しい。
 	gen := &repairGenerator{response: map[string]any{
-		"japanese_translation": "これは私たちが話す時間です",
 		"words": []any{map[string]any{
 			"word": "นี่", "meaning": "これ", "notes": "지시 대명사입니다",
 		}},
@@ -78,23 +71,23 @@ func TestRepairLanguageBlanksNotesWhenStillDrifted(t *testing.T) {
 
 	if ok := RepairLanguage(context.Background(), gen, s,
 		&Request{Lang: lang.JA}); !ok {
-		t.Fatal("RepairLanguage = false, want true（訳文が直っていれば出す）")
+		t.Fatal("RepairLanguage = false, want true（語義が正しければ出す）")
 	}
 	if s.WordBreakdown[0].Notes != "" {
 		t.Errorf("直らない使い方を空にしていない: %q", s.WordBreakdown[0].Notes)
 	}
 }
 
-func TestRepairLanguageFailsWhenTranslationStillDrifted(t *testing.T) {
+func TestRepairLanguageFailsWhenMeaningStillDrifted(t *testing.T) {
 	gen := &repairGenerator{response: map[string]any{
-		"japanese_translation": "이것은 우리의 시간입니다",
-		"words":                []any{},
+		"words": []any{},
 	}}
 	s := driftedSentence()
+	s.WordBreakdown[0].Meaning = "이것"
 
 	if ok := RepairLanguage(context.Background(), gen, s,
 		&Request{Lang: lang.JA}); ok {
-		t.Fatal("RepairLanguage = true, want false（訳文が直っていない）")
+		t.Fatal("RepairLanguage = true, want false（語義が直っていない）")
 	}
 	if gen.calls != 1 {
 		t.Fatalf("LLM %d 回, want 1", gen.calls)
@@ -104,8 +97,7 @@ func TestRepairLanguageFailsWhenTranslationStillDrifted(t *testing.T) {
 func TestRepairLanguageSkipsWhenClean(t *testing.T) {
 	gen := &repairGenerator{}
 	s := &Sentence{
-		ThaiText:            "นี่คือเวลาคุยของเรา",
-		JapaneseTranslation: "これは私たちが話す時間です",
+		ThaiText: "นี่คือเวลาคุยของเรา",
 		WordBreakdown: []Word{
 			{Word: "นี่", Meaning: "これ", Notes: "主語の位置に置く指示代名詞"},
 		},
@@ -122,7 +114,6 @@ func TestRepairLanguageSkipsWhenClean(t *testing.T) {
 
 func TestLanguageDriftEN(t *testing.T) {
 	s := &Sentence{
-		JapaneseTranslation: "This is our time to talk.",
 		WordBreakdown: []Word{
 			{Word: "นี่", Meaning: "this", Notes: "a demonstrative in the subject slot"},
 			// 語義の補完（wordgap）は日本語で返るため en ではずれる。
@@ -130,9 +121,6 @@ func TestLanguageDriftEN(t *testing.T) {
 		},
 	}
 	drift := LanguageDrift(s, lang.EN)
-	if drift.Translation {
-		t.Error("英訳を誤って弾いた")
-	}
 	if len(drift.Meanings) != 1 || drift.Meanings[0] != 1 {
 		t.Errorf("drift.Meanings = %v, want [1]", drift.Meanings)
 	}

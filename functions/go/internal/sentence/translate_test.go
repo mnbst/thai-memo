@@ -47,11 +47,6 @@ func (g *twoStageGenerator) GenerateSentence(
 			"usage_scenarios": "Cake tells Phop.", SpeakerSelfWordsField: "เค้ก",
 		},
 	}
-	if _, ok := schema["properties"].(map[string]any)["translation"]; ok {
-		out["translation"] = "밥을 먹어요."
-	} else if _, ok := schema["properties"].(map[string]any)["japanese_translation"]; ok {
-		out["japanese_translation"] = "ご飯を食べます。"
-	}
 	return out, nil
 }
 
@@ -130,26 +125,35 @@ func TestEnglishTranslationRetry(t *testing.T) {
 	}
 }
 
-func TestJapaneseStaysOneCall(t *testing.T) {
-	for _, l := range []lang.Lang{lang.JA} {
-		gen := &twoStageGenerator{}
-		s, err := runTwoStage(gen, l)
-		if err != nil {
-			t.Fatalf("%s: %v", l, err)
-		}
-		if len(gen.calls) != 1 || s.JapaneseTranslation == "" {
-			t.Errorf("%s: 呼び出し %d 回、訳 %q", l, len(gen.calls), s.JapaneseTranslation)
+func TestJapaneseTranslatedSeparately(t *testing.T) {
+	gen := &twoStageGenerator{translations: []string{"ご飯を食べます。"}}
+	s, err := runTwoStage(gen, lang.JA)
+	if err != nil || s.JapaneseTranslation != "ご飯を食べます。" || len(gen.calls) != 2 {
+		t.Fatalf("err=%v 呼び出し=%d", err, len(gen.calls))
+	}
+	if first := gen.calls[0]; strings.Contains(first.system+first.prompt, "translation") {
+		t.Error("1段目の指示に訳の指示が残っている")
+	}
+	for _, want := range []string{
+		"thai_text: เค้กกินข้าว", "context.speaker_self_words: เค้ก",
+		"話し手と聞き手: 聞き手は自分と対等／顔見知り程度", "เค้ก = ケーク",
+	} {
+		if !strings.Contains(gen.calls[1].prompt, want) {
+			t.Errorf("訳の呼び出しに %q が無い:\n%s", want, gen.calls[1].prompt)
 		}
 	}
 }
 
 func TestConjectureRulePassedToTranslation(t *testing.T) {
 	s := &Sentence{ThaiText: "ฝนคงตก"}
-	if got := buildTranslationPrompt(s, "", &Request{TargetWords: []string{"คง"}}); !strings.Contains(got, conjectureRuleEN) {
-		t.Error("推量の語の注意が無い")
-	}
-	if got := buildTranslationPrompt(s, "", &Request{TargetWords: []string{"ฝน"}}); strings.Contains(got, conjectureRuleEN) {
-		t.Error("推量の語でないのに注意が付いた")
+	for _, l := range []lang.Lang{lang.JA, lang.EN, lang.KO} {
+		rule := translationTextFor(l).conjecture
+		if got := buildTranslationPrompt(s, "", &Request{Lang: l, TargetWords: []string{"คง"}}); !strings.Contains(got, rule) {
+			t.Errorf("%s: 推量の語の注意が無い", l)
+		}
+		if got := buildTranslationPrompt(s, "", &Request{Lang: l, TargetWords: []string{"ฝน"}}); strings.Contains(got, rule) {
+			t.Errorf("%s: 推量の語でないのに注意が付いた", l)
+		}
 	}
 }
 
