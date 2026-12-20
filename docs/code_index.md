@@ -1411,6 +1411,9 @@ sentence_handlers.py のクォータ・トライアル・生成条件と突き�
 scripts/ga4_quiz_offer_experiment.py
 1問確認クイズ導線A/BテストのGA4ファネルを実験群別に集計する。
 
+scripts/check.sh
+アプリ・Go・JS・Python の解析とテストを手元で並列に回す。引数（app / go / js / tools）で絞れる。
+
 scripts/deploy_go_functions.sh
 Go の Cloud Functions を origin/main の worktree からデプロイする（tester/prod。tester だけ --local で作業ツリーから）。
 
@@ -1704,7 +1707,7 @@ test/screenshots/tiktok_video_screenshot.dart
 例文の縦動画（9:16）。例文詳細でお手本を聞く→各欄をスクロール→学習単語の詳細→確認クイズに迷って正解、までの連番フレームを書き出す。
 
 .github/workflows/check.yml
-PR と main への push で、アプリ・Go・JS・Python の解析とテストを並列に回すワークフロー。
+scripts/check.sh を GitHub で回すワークフロー。自動では起動せず、手動（workflow_dispatch）だけ。
 
 scripts/tests/test_study_posts.py
 X の投稿文の検査（文字数など）と、アプリの Tips（arb）が X の文言と揃っているかのテスト。
