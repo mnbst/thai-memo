@@ -76,7 +76,7 @@ def icon(m):
 def inline(s):
     s = html.escape(s, quote=True).replace("&lt;br&gt;", "<br>")
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
-    s = re.sub(r"\{icon:([a-z-]+)\}\s*", icon, s)
+    s = re.sub(r"\{icon:([^}]+)\}\s*", icon, s)
     return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', s)
 
 
