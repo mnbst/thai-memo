@@ -83,27 +83,49 @@ def audio_path(thai):
     return f"/audio/{hashlib.sha256(thai.encode()).hexdigest()[:12]}.mp3"
 
 
-def is_phrases(rows):
-    """「意味・タイ語・読み」の3列の表か。"""
-    return len(rows[0]) == 3 and all(re.search(r"[ก-ฮ]", r[1]) for r in rows[2:])
+# 1列目の見出しがこれなら、短い語の表として2列の小さなカードにする
+COMPACT = {"数字", "数え方", "Number", "Counting word"}
+GLOSS = r"\s*[（(]([^）)]+)[）)]"
+
+
+def phrase_rows(rows):
+    """表からフレーズ（意味, タイ語, 読み）を取り出す。フレーズの表でなければ None。
+
+    「意味・タイ語・読み」の3列が基本。1・2列目とも「タイ語（意味）」なら、2語の聞き比べとして左右に分ける。
+    """
+    thai = lambda c: re.search(r"[ก-ฮ]", c)
+    if len(rows[0]) != 3 or not all(thai(r[1]) for r in rows[2:]):
+        return None
+    if not all(thai(r[0]) for r in rows[2:]):
+        return [tuple(r) for r in rows[2:]]
+    out = []
+    for r in rows[2:]:
+        for word, reading in zip(r[:2], r[2].split("<br>"), strict=True):
+            out.append((re.search(GLOSS, word)[1], re.sub(GLOSS, "", word), reading))
+    return out
 
 
 def phrase_cards(L, rows):
+    phrases = phrase_rows(rows)
     items = ""
-    for meaning, thai, reading in rows[2:]:
+    for meaning, thai, reading in phrases:
         say = thai_only(thai)
         src = audio_path(say)
         if not (DIST / src[1:]).exists():
             raise FileNotFoundError(f"音声が無い: {say}（python3 site/make_audio.py で作る）")
         label = html.escape(LANGS[L]["play"].format(say), quote=True)
+        word = re.sub(GLOSS, r' <small>\1</small>', inline(thai))
+        read = "".join(f"<span>{inline(x)}</span> " for x in reading.split("<br>"))
         items += (
-            f'<li><div><p class="mean">{inline(meaning)}</p><p class="th" lang="th">{inline(thai)}</p>'
-            f'<p class="read">{"".join(f"<span>{inline(x)}</span> " for x in reading.split("<br>"))}</p></div>'
+            f'<li><div><p class="mean">{inline(meaning)}</p><p class="th" lang="th">{word}</p>'
+            f'<p class="read">{read}</p></div>'
             f'<button class="play" type="button" data-src="{src}" aria-label="{label}">'
             '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>'
             "</button></li>"
         )
-    return f'<ul class="phrases">{items}</ul>'
+    pair = len(phrases) > len(rows) - 2
+    small = " compact pair" if pair else " compact" if rows[0][0] in COMPACT else ""
+    return f'<ul class="phrases{small}">{items}</ul>'
 
 
 PLAYER = """<script>
@@ -139,11 +161,14 @@ def cards_layout(L, slug, body):
         f'<aside class="mid"><img src="/img/betta_happy.webp" width="320" height="320" alt="" loading="lazy">'
         f'<p>{t["mid"]}<br><a href="{APP}/app?c={t["campaign"]}{slug.replace("-", "_")}_mid">{t["app_button"]}</a></p></aside>\n'
     )
-    secs.insert(min(3, len(secs)), mid)
+    # 発音の無い記事（アプリ比較など）には、発音を誘う案内も再生の仕組みも入れない
+    audio = 'class="play"' in body
+    if audio:
+        secs.insert(min(3, len(secs)), mid)
     return (
         f'<div class="answer"><p class="label">{t["answer"]}</p>\n{lead.strip()}</div>\n'
         f'<nav class="toc" aria-label="{t["toc"]}"><p class="label">{t["toc"]}</p><ol>{toc}</ol></nav>\n'
-        + "".join(secs) + PLAYER
+        + "".join(secs) + (PLAYER if audio else "")
     )
 
 
@@ -165,7 +190,7 @@ def body_html(text, L, cards=False):
             rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in lines]
             if len({len(r) for r in rows}) != 1:
                 raise ValueError(f"表の列数が揃っていない: {lines[0]}")
-            if cards and is_phrases(rows):
+            if cards and phrase_rows(rows):
                 out.append(phrase_cards(L, rows))
                 continue
             th = "".join(f"<th>{inline(c)}</th>" for c in rows[0])

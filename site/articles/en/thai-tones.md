@@ -1,6 +1,7 @@
 title: The 5 Thai Tones Explained, with a Chart and Examples
-description: Learn the five Thai tones (mid, low, falling, high and rising) with a pitch chart, example words, pairs that differ only by tone, and a simple table of Thai tone marks.
+description: Learn the five Thai tones (mid, low, falling, high and rising) with a pitch chart, example words with audio, pairs that differ only by tone, and a simple table of Thai tone marks.
 date: 2026-12-20
+layout: cards
 
 Thai has **five tones**: mid, low, falling, high and rising. The tone is part of the word, so changing it can change the meaning. Say “maa” with a mid tone and it means “come.” With a rising tone it’s “dog,” and with a high tone it’s “horse.”
 
