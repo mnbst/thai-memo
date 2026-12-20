@@ -10,6 +10,9 @@
 //     --dart-define=TIKTOK_OUT=build/tiktok \
 //     --dart-define=X_POST_AUDIO_MS=4200
 //
+// X 用は --dart-define=X_POST_SHORT=true を足す。例文・読み・訳だけの画面で
+// お手本を2回聞いて終わる（使い方・単語・クイズは映さない）。
+//
 // 出力:
 //   frames/frame_0001.png ...  連番フレーム
 //   frames.json                フレームレートと音声を差し込む位置
@@ -23,6 +26,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:thai_memo/core/config/app_config.dart';
+import 'package:thai_memo/core/theme/app_colors.dart';
 import 'package:thai_memo/core/theme/app_theme.dart';
 import 'package:thai_memo/data/models/quiz_question.dart';
 import 'package:thai_memo/data/models/thai_sentence.dart';
@@ -33,6 +38,8 @@ import 'package:thai_memo/presentation/providers/settings_provider.dart';
 import 'package:thai_memo/presentation/providers/tts_provider.dart';
 import 'package:thai_memo/presentation/screens/detail_screen.dart';
 import 'package:thai_memo/presentation/screens/quiz_screen.dart';
+import 'package:thai_memo/presentation/widgets/sentence_audio_section.dart';
+import 'package:thai_memo/presentation/widgets/thai_highlight.dart';
 
 import 'x_post_common.dart';
 
@@ -48,8 +55,14 @@ final _l10n = lookupL10n(const Locale(_lang));
 /// 画面の比率は 9:16（1080x1920）。X・Threads・TikTok で共通。
 const double _viewHeight = postLogicalWidth * 16 / 9;
 
+/// X 用の短い動画（例文・読み・訳だけ）。TikTok は付けず、全部の場面を映す。
+const bool _short = bool.fromEnvironment('X_POST_SHORT');
+
+/// 短い動画で訳の代わりに出す文。空なら訳を出す（問いかけの型は訳をリプライで明かす）。
+const String _hiddenText = String.fromEnvironment('X_POST_HIDDEN_TEXT');
+
 /// お手本を読み上げる回数（リピート再生のまま流す）。
-const int _plays = 3;
+const int _plays = _short ? 2 : 3;
 
 /// 使い方の欄を見せる秒数と、単語の欄全体に使う秒数。全体で約1分にする。
 /// 英語は訳が長くなりがちなので使い方を長めに取る。
@@ -112,7 +125,9 @@ void main() {
     );
     await tester.pumpWidget(
       _host(
-        DetailScreen(sentence: sentence, source: 'tiktok'),
+        _short
+            ? _SentenceOnlyScreen(sentence)
+            : DetailScreen(sentence: sentence, source: 'tiktok'),
         finger: finger,
         overrides: [ttsServiceProvider.overrideWithValue(tts)],
       ),
@@ -144,6 +159,25 @@ void main() {
     }
     tts.silenced = true;
     final audioEnd = rec.ms;
+    void writeMeta() {
+      File('$outDir/frames.json').writeAsStringSync(
+        json.encode({
+          'fps': _fps,
+          'count': rec.count,
+          'audio': [
+            for (final at in speaks)
+              {'file': 'audio.mp3', 'at_ms': at, 'end_ms': audioEnd},
+          ],
+        }),
+      );
+    }
+
+    if (_short) {
+      // 訳を読み終える間を少し置いて終わる。
+      await rec.hold(_f(0.8));
+      writeMeta();
+      return;
+    }
     await rec.hold(_f(0.5));
 
     // ---- 2. 各項目を画面の中央に送って見せる ----
@@ -179,8 +213,8 @@ void main() {
       final reserve = (quiz != null ? _quizReserveMs : 1000) +
           (detailDone ? 0 : _detailReserveMs) +
           _scrollReserveMs * (left - 1);
-      final wordMs = ((_maxTotalMs - reserve - rec.ms) / left)
-          .clamp(1500.0, maxWordMs);
+      final wordMs =
+          ((_maxTotalMs - reserve - rec.ms) / left).clamp(1500.0, maxWordMs);
       await rec.hold((wordMs / _frameGap.inMilliseconds).round());
       if (word.wordText == keyWordText && !detailDone) {
         await _openWordDetail(rec, finger, row);
@@ -192,16 +226,7 @@ void main() {
     if (quiz != null) await _answerQuiz(rec, finger, sentence, quiz);
     if (quiz == null) await rec.hold(_f(1.0));
 
-    File('$outDir/frames.json').writeAsStringSync(
-      json.encode({
-        'fps': _fps,
-        'count': rec.count,
-        'audio': [
-          for (final at in speaks)
-            {'file': 'audio.mp3', 'at_ms': at, 'end_ms': audioEnd},
-        ],
-      }),
-    );
+    writeMeta();
   });
 }
 
@@ -324,6 +349,106 @@ double _centerOffset(WidgetTester tester, ScrollPosition position, Rect rect) {
   return (position.pixels + target)
       .clamp(0.0, position.maxScrollExtent)
       .toDouble();
+}
+
+/// X 用の画面。例文・読み・訳のカードとお手本のボタンだけを、縦の中央に大きく置く。
+/// 見た目は例文詳細のカードに合わせる。
+class _SentenceOnlyScreen extends StatelessWidget {
+  const _SentenceOnlyScreen(this.sentence);
+
+  final ThaiSentence sentence;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    const cs = AppColors.onIndigo;
+    return Scaffold(
+      body: Center(
+        // 長い例文は、はみ出さないよう全体を縮める。
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: SizedBox(
+            width: postLogicalWidth,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Card(
+                    color: AppColors.indigo,
+                    shape: RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.circular(AppConfig.heroBorderRadius),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text.rich(
+                            buildHighlightedThaiText(
+                              sentence.thaiText,
+                              sentence.targetWords ?? const [],
+                              text.headlineMedium!.copyWith(
+                                color: cs.onSurface,
+                                fontWeight: FontWeight.w500,
+                                height: 1.5,
+                                fontSize: 42,
+                              ),
+                              cs.primary,
+                              words: sentence.wordBreakdowns,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text.rich(
+                            buildHighlightedPronunciation(
+                              sentence,
+                              text.bodyLarge!.copyWith(
+                                color: cs.onSurfaceVariant,
+                                fontStyle: FontStyle.italic,
+                                fontSize: 21,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          Container(
+                            height: 1,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  AppColors.gold,
+                                  AppColors.gold.withValues(alpha: 0),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            _hiddenText.isEmpty
+                                ? sentence.japaneseTranslation
+                                : _hiddenText,
+                            style: text.bodyLarge!
+                                .copyWith(color: cs.onSurface, fontSize: 23),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  SentenceAudioSection(
+                    sentence: sentence,
+                    analyticsSource: 'x_post',
+                    practiceScope: 'detail',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// フレームを撮りながら時間を進める。

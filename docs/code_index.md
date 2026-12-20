@@ -1724,7 +1724,7 @@ test/screenshots/x_post_common.dart
 SNS 投稿用の画面書き出し（例文の動画・Tips のカード）で共有する部品（フォント・テーマのフォールバック・描画の取り出し・指マーク・TTS 差し替え）。
 
 test/screenshots/tiktok_video_screenshot.dart
-例文の縦動画（9:16）。例文詳細でお手本を聞く→各欄をスクロール→学習単語の詳細→確認クイズに迷って正解、までの連番フレームを書き出す。
+例文の縦動画（9:16）。TikTok は例文詳細でお手本を聞く→各欄をスクロール→学習単語の詳細→確認クイズに迷って正解、X（X_POST_SHORT）は例文・読み・訳だけでお手本を2回、の連番フレームを書き出す。
 
 .github/workflows/check.yml
 scripts/check.sh を GitHub で回すワークフロー。自動では起動せず、手動（workflow_dispatch）だけ。

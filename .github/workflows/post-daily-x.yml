@@ -3,12 +3,12 @@ name: Post Daily Sentence to X
 # platform=x は X、threads は Threads に出す。枠の時刻は同じで、例文は別の文を選ぶ
 # （pick_sentence.py が両方の投稿済みを外す）。同じ枠の2本は concurrency で順番に走らせ、
 # 後に走る方が先の投稿を見て選べるようにする。
-# kind=sentence は例文（例文→各欄→単語の詳細→確認クイズの縦動画。9:16）、tip / guide / feature は tools/x_post/study_posts.json の
+# kind=sentence は例文（例文・読み・訳だけの約10秒の縦動画。9:16。単語の意味は自分へのリプライに書く）、tip / guide / feature は tools/x_post/study_posts.json の
 # 投稿文（ガイドはガイド画面の該当欄、機能紹介はストア用スクショの画像付き）。枠ごとの kind は Terraform の
 # x_post_extra_slots で決める。
 # lang は投稿するアカウントの言語（ja: @everydaythai775 / en: @daily_thai11）。en は
 # 例文の X 投稿だけ（Tips・ガイド・機能紹介と Threads は日本語だけ）。枠は Terraform の x_post_en_slots。
-# platform=tiktok は投稿せず、日本語の例文の縦動画（X と同じアプリ画面の作り。9:16）を1本作って Google Drive に置く（tiktok ジョブ。
+# platform=tiktok は投稿せず、日本語の例文の縦動画（例文→各欄→単語の詳細→確認クイズの約1分。9:16）を1本作って Google Drive に置く（tiktok ジョブ。
 # 枠は Terraform の tiktok_daily）。WIF がこのファイルに限られるので、ワークフローは分けずにジョブで分ける。
 # platform=youtube の例文は「こんな時なんて言う？」の縦動画（build_scene_short.py。X と別の文。枠は Terraform の youtube_post_slots）。
 # kind=study は Tips かガイド（日替わり）。YouTube は Tips・ガイドのカード画像を数秒の静止画動画にして出す。
@@ -174,12 +174,6 @@ jobs:
             --platform "$PLATFORM" --lang "$LANG_CODE" --tz "$POST_TZ" \
             ${{ env.PLATFORM == 'youtube' && '--style scene' || '' }}
 
-      # 動画の確認クイズ（単語→意味の4択）を単語分解から作る。作れない例文は
-      # クイズの場面を飛ばして動画を作るので、ここでは止めない。
-      - name: Build quiz
-        if: env.KIND == 'sentence' && env.PLATFORM != 'youtube'
-        run: python tools/x_post/build_quiz.py --out "$OUT_DIR" || true
-
       - name: Pick tip or guide
         id: study
         if: env.KIND != 'sentence'
@@ -243,8 +237,8 @@ jobs:
           python tools/x_post/build_scene_short.py --out "$OUT_DIR" --bgm "$OUT_DIR/bgm.mp3"
 
       # 画面の録画は読み上げの尺に合わせるので、音声を先に作る。
-      # 例文→各欄→学習単語の詳細→確認クイズの縦動画1本。
-      # X・Threads とも 9:16。
+      # 例文・読み・訳だけの画面でお手本を2回聞く縦動画（9:16）。約1分は
+      # 長すぎるとみて短くした（2026-12-20。TikTok は約1分のまま）。
       - name: Render video
         if: env.KIND == 'sentence' && env.PLATFORM != 'youtube'
         run: |
@@ -252,9 +246,12 @@ jobs:
             -of csv=p=0 "$OUT_DIR/audio.mp3" | awk '{printf "%d", $1 * 1000}')
           echo "読み上げ ${AUDIO_MS}ms"
           FORMAT=tiktok
+          # 問いかけの型（reply.txt がある）は、動画でも訳を伏せる。
+          HIDDEN_TEXT=; [ -f "$OUT_DIR/reply.txt" ] && HIDDEN_TEXT=意味はリプで
           flutter test test/screenshots/tiktok_video_screenshot.dart \
             --dart-define=X_POST_SENTENCE=$OUT_DIR/sentence.json \
-            --dart-define=TIKTOK_QUIZ=$OUT_DIR/quiz.json \
+            --dart-define=X_POST_SHORT=true \
+            --dart-define=X_POST_HIDDEN_TEXT=$HIDDEN_TEXT \
             --dart-define=TIKTOK_OUT=$OUT_DIR/video_$FORMAT \
             --dart-define=X_POST_AUDIO_MS=$AUDIO_MS \
             --dart-define=X_POST_LANG=$LANG_CODE
@@ -328,7 +325,7 @@ jobs:
 
 
   # TikTok 用（@daily_thai4、日本語。投稿はしない）。Drive に置くもの:
-  #  - 例文: アプリ画面の 9:16 の縦動画（X と同じ作りで、例文は別。BGM なし）
+  #  - 例文: アプリ画面の 9:16 の縦動画（例文→各欄→単語の詳細→確認クイズ。例文は X と別。BGM なし）
   #  - Tips かガイド（1日おきに交互）: 日本語の文字カード画像と説明文
   # 置けたら x_post/tiktok/posted.json に記録して、同じものを重ねない（例文は日本語の X・YouTube とも重ねない）。
   # 言語は TIKTOK_LANG で切り替える（en に戻すときは TIKTOK_TZ も America/Los_Angeles に）。

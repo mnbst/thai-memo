@@ -2,7 +2,7 @@
 
 `@everydaythai775` に毎日の例文を自動投稿する。手で出していた
 「今日のタイ語＋アプリ画面のスクショ」を、アプリを操作する縦動画1本にして出す。
-同じ動画を TikTok（@daily_thai4）にも使うので、Google Drive に置く（下記「TikTok 用の素材」）。
+TikTok（@daily_thai4）用は別の例文で長い版を作り、Google Drive に置く（下記「TikTok 用の素材」）。
 
 ## 流れ
 
@@ -10,8 +10,8 @@
 | --- | --- |
 | `pick_sentence.py` | 枠のテーマを決め、テーマと語数で絞った候補から8件を抽選し、Gemini に品質がよく目を引く1件を選ばせる |
 | `synth_tts.py` | Google Cloud TTS（th-TH）で読み上げ音声を作る（通常速度で1回） |
-| `build_quiz.py` | 動画の確認クイズ（単語→意味の4択）を単語分解から作る |
-| `test/screenshots/tiktok_video_screenshot.dart` | 例文詳細と確認クイズを描画し、操作の連番フレームを書き出す |
+| `build_quiz.py` | 動画の確認クイズ（単語→意味の4択）を単語分解から作る（TikTok だけ） |
+| `test/screenshots/tiktok_video_screenshot.dart` | 動画の連番フレームを書き出す（X は例文・読み・訳だけ、TikTok は例文詳細と確認クイズ） |
 | `build_video.py` | 連番フレームに音声を重ねて mp4 にする |
 | `post_to_x.py` | X に投稿し、投稿済みを GCS に記録する |
 | `upload_to_drive.py` | 動画（Tips・ガイドの枠は日英の画像と説明文）を Google Drive に置く |
@@ -70,8 +70,9 @@ Scheduler は枠の名前（`slot`: 0700 / 1200 / 1700）をワークフロー�
 1行目からタイ語だと読み飛ばされるので、日本語の書き出しから始める。訳を最後に置き、先にタイ語を読ませる。ハッシュタグは付けない。
 
 日本語アカウントの例文の枠（kind=sentence）は、投稿のあとアプリへのリンクを自分へのリプライで付ける（`--link-reply`）。
-本文にリンクを入れると表示が落ちるという話があるので本文には入れない。文は `LINK_REPLY_TEXTS` から例文のキーで替え、
-文は2つの型を投稿ごとに交互に出し、計測名を分ける：例文の単語に触れる型が `app?c=x_reply_word`、アプリでできることを書く型が `app?c=x_reply_feature`（単語が取れない例文もこちら）。2026-11-29〜30 は `x_reply` だった。付けた投稿は履歴に `link_reply_id` と `link_reply_campaign` が残るので、付ける前の投稿や型どうしで表示回数を比べられる。
+本文にリンクを入れると表示が落ちるという話があるので本文には入れない。
+リプライは「単語ごとの意味（1行1語）→ アプリの一言 → リンク」。280字に入るまで、単語の読み → 意味の括弧書きの順に省く（読みは本文に文全体の分がある）。
+計測名は `app?c=x_reply_words`。2026-12-20 までは単語に触れる型 `x_reply_word` とアプリの機能の型 `x_reply_feature` を交互に出していた（2026-11-29〜30 は `x_reply`）。付けた投稿は履歴に `link_reply_id` と `link_reply_campaign` が残る。
 書き出し（👇まで）は Gemini（gemini-3.1-flash-lite）に型を決めずに考えさせ、1行に収まる字数（日本語20字・英語45字。280字の残りが少なければそちら）を上限として渡す。決まりに合わなければ理由を添えて3回まで考え直させ、それでも駄目なとき・Gemini が使えないときだけテーマの決まり文句（`FALLBACK_HOOKS`）に替える。
 
 日本語の X では、2026-12-13 から書き出しの型を2つ回す（`HOOK_TYPES`。直近の例文で一番少ない型を選び、履歴の `hook_type` に残す。型の無い過去の投稿は `scene`）。
@@ -80,7 +81,7 @@ Scheduler は枠の名前（`slot`: 0700 / 1200 / 1700）をワークフロー�
 | 型 | 中身 |
 | --- | --- |
 | `scene` | 使う場面から入る（それまでの型） |
-| `hidden` | 意味を「？」で終わる問いにし（作れなければ `scene` で書き直す）、本文の訳を「意味はリプで💬」に替える。訳はリンクのリプライに書く（`reply.txt`、計測名 `x_reply_hidden`）。動画には訳が映る |
+| `hidden` | 意味を「？」で終わる問いにし（作れなければ `scene` で書き直す）、本文の訳を「意味はリプで💬」に替える。訳はリンクのリプライの先頭に書く（`reply.txt`、計測名 `x_reply_hidden`）。動画の訳も「意味はリプで」に替える（`X_POST_HIDDEN_TEXT`） |
 
 直訳の型も試したが、単語分解は語全体の意味しか持たず部品の直訳が作れないため、崩れた直訳や誤りが出て入れていない。
 
@@ -121,7 +122,7 @@ X の読み取りは PPU のクレジットを消費する。クレジットが�
 
 タイ語の単語・文には、2回目以降に出てくる所も含めて、すぐ後ろにローマ字の読み（声調記号つき）を添える
 （例: 「ขอให้ khɔ̌ɔ hâi を付ければ」）。読みは同じ投稿の中で揃える。文字そのものを説明する所
-（เ・ไ・ห などの文字、子音の一覧、数字）は付けない。リンクのリプライの単語も単語分解の `pronunciation` を添える。
+（เ・ไ・ห などの文字、子音の一覧、数字）は付けない。リンクのリプライの単語も、字数に入れば単語分解の `pronunciation` を添える。
 
 - 同じ kind の中から抽選する。一巡するまで同じ文は出さず、全部出したら最初から繰り返す
   （投稿済みキー `study:<id>:<巡目>` を posted.json に積み、巡目が一番若いものから選ぶ）。
@@ -183,7 +184,12 @@ MaterialIcons を明示的に読み込んでいる。
 
 ## 添付するもの
 
-縦動画1本（約1分、幅1080）。X・Threads・TikTok で共通。
+縦動画1本（幅1080、9:16）。
+
+X は例文・読み・訳だけの画面で、お手本を2回聞いて終わる（約10秒。`--dart-define=X_POST_SHORT=true`）。
+約1分は長すぎるとみて 2026-12-20 に短くした。前後の表示回数と反応で比べる。単語の意味はリプライに書く。
+
+TikTok は約1分の次の流れ（X も 2026-12-20 まではこれ）。
 
 1. 例文詳細で「お手本を聞く」を押し、読み上げを繰り返しながら例文を読む間を置く
    （英語版は長め）。読み上げが言い終わったところで止める
@@ -208,10 +214,8 @@ TikTok（@daily_thai4）は日本語だけ（2026-11-29 に英語から切り替
 
 | 枠 | 置くもの |
 | --- | --- |
-| 例文（1日1回、Terraform の `tiktok_daily_schedule`） | `<日付>_<枠>_ja_post.mp4`（X と同じアプリ画面の動画、9:16）。ワークフローの `platform=tiktok`（tiktok ジョブ）が日本語のコーパスから選び、置けたら `x_post/tiktok/posted.json` に記録して重ねない（日本語の X・YouTube とも重ねない） |
+| 例文（1日1回、Terraform の `tiktok_daily_schedule`） | `<日付>_<枠>_ja_post.mp4`（アプリ画面の約1分の動画、9:16）。ワークフローの `platform=tiktok`（tiktok ジョブ）が日本語のコーパスから選び、置けたら `x_post/tiktok/posted.json` に記録して重ねない（日本語の X・YouTube とも重ねない） |
 | Tips かガイド（同じ tiktok ジョブ、1日おきに交互） | `<日付>_<tip|guide>_*`: 日本語の文字カード画像（`tip_card_screenshot.dart`。見出しは Tips / Guide）と説明文。置けたら同じ記録に積む |
-
-例文の動画は X・Threads とも 9:16。
 
 Tips・ガイドの英語の文は `study_posts.json` の `text_en`（Codex が書いた）。
 カード画像には絵文字のフォントが無いので、絵文字は落とす（説明文には残る）。
@@ -235,11 +239,10 @@ pip install -r tools/x_post/requirements.txt
 tools/x_post/fetch_fonts.sh
 
 python tools/x_post/pick_sentence.py --project thai-memo-prod --out build/x_post
-python tools/x_post/build_quiz.py --out build/x_post
 python tools/x_post/synth_tts.py --sentence build/x_post/sentence.json --out build/x_post
 flutter test test/screenshots/tiktok_video_screenshot.dart \
   --dart-define=X_POST_SENTENCE=build/x_post/sentence.json \
-  --dart-define=TIKTOK_QUIZ=build/x_post/quiz.json \
+  --dart-define=X_POST_SHORT=true \
   --dart-define=TIKTOK_OUT=build/x_post \
   --dart-define=X_POST_AUDIO_MS=4000 --dart-define=X_POST_LANG=ja
 python tools/x_post/build_video.py --out build/x_post
