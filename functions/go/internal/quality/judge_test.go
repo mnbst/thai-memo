@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -247,7 +248,7 @@ func TestRequestBodyState(t *testing.T) {
 // 差し戻しの指摘にタイ語を入れない（生成側が写す）。Note を持つ観点は Note を使う。
 func TestRetryNotesHaveNoThai(t *testing.T) {
 	var ids []string
-	for _, a := range Aspects {
+	for _, a := range slices.Concat(Aspects, PoolAspects) {
 		ids = append(ids, a.ID)
 	}
 	for _, n := range (Verdict{Hits: ids}).RetryNotes() {
@@ -256,6 +257,15 @@ func TestRetryNotesHaveNoThai(t *testing.T) {
 				t.Errorf("差し戻しの指摘にタイ文字がある: %s", n)
 				break
 			}
+		}
+	}
+}
+
+// どの観点で落ちても指摘が1つ付く。指摘が空だと不合格の文が合格扱いで出る。
+func TestRetryNotesCoverAllAspects(t *testing.T) {
+	for _, a := range slices.Concat(Aspects, PoolAspects) {
+		if n := (Verdict{Hits: []string{a.ID}}).RetryNotes(); len(n) != 1 {
+			t.Errorf("%s（%s）: 指摘が %d 件", a.ID, a.Label, len(n))
 		}
 	}
 }

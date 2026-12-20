@@ -162,6 +162,7 @@ func TestPronunciationOverrides(t *testing.T) {
 		{"สตอรี่", "sà-tɔɔ-rîi"},
 		{"สกอร์", "sà-kɔɔ"},
 		{"สปอนเซอร์", "sà-pɔɔn-sə̂ə"},
+		{"เหอะน่า", "hə̀-nâa"},
 		{"พีช", "phíit"},
 		{"ทริป", "thríp"},
 		// 短母音の開音節＋「子音＋前置母音」は子音を末子音にする（strandedConsonant）
