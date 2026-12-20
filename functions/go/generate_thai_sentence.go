@@ -853,6 +853,26 @@ func generationTopicAllowed(topic string) bool {
 	return false
 }
 
+// translationAPIKeySecret は訳の専用キー。判定用の openai-api-key は権限を
+// Decisions に絞ったまま使うので分ける。
+const translationAPIKeySecret = "openai-translation-api-key"
+
+// newTranslator は英語・韓国語の訳を作るクライアント（gpt-6-luna、推論なし）。
+// キーが無い環境では nil を返し、訳も例文と同じ Gemini で作る。
+func newTranslator(ctx context.Context) sentence.Generator {
+	key, err := secrets.Get(ctx, translationAPIKeySecret)
+	if err != nil {
+		log.Printf("訳の専用キーが無いので Gemini で訳す: %v", err)
+		return nil
+	}
+	return &llm.Client{
+		OpenAIKey:          strings.TrimSpace(key),
+		Provider:           "openai",
+		MaxTokens:          1024,
+		OpenAIModelPremium: envOr("TRANSLATION_MODEL", "gpt-6-luna"),
+	}
+}
+
 // newProducer は生成コアに必要な依存を組み立てる。
 func newProducer(ctx context.Context) (*sentence.Producer, error) {
 	provider := strings.ToLower(envOr("SENTENCE_PROVIDER", "gemini"))
@@ -907,10 +927,11 @@ func newProducer(ctx context.Context) (*sentence.Producer, error) {
 		// 既出例文の出し直しは、確認で直した文があればそちらを出す。
 		Fixes: poolreview.FixedTexts{},
 		Service: &sentence.Service{
-			Gen:      client,
-			Resolver: &sentence.Resolver{SubThemes: store},
-			Drama:    &bldrama.Builder{Ctx: ctx, Shots: store, Fit: asker, Ranker: store},
-			Shots:    shots,
+			Gen:        client,
+			Translator: newTranslator(ctx),
+			Resolver:   &sentence.Resolver{SubThemes: store},
+			Drama:      &bldrama.Builder{Ctx: ctx, Shots: store, Fit: asker, Ranker: store},
+			Shots:      shots,
 		},
 	}, nil
 }

@@ -18,6 +18,7 @@ type Pricing struct {
 
 // OpenAIPricing はモデルごとの単価。
 var OpenAIPricing = map[string]Pricing{
+	"gpt-6-luna":   {Input: 0.10, CachedInput: 0.01, Output: 0.50},
 	"gpt-5.6-luna": {Input: 0.20, CachedInput: 0.02, Output: 1.20},
 	"gpt-5.4-mini": {Input: 0.75, CachedInput: 0.075, Output: 4.50},
 	"gpt-5.4-nano": {Input: 0.20, CachedInput: 0.02, Output: 1.25},

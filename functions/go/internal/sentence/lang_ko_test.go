@@ -26,7 +26,7 @@ func TestKoreanPromptsDoNotFallBackToJA(t *testing.T) {
 			t.Errorf("premium=%v: ko のシステムプロンプトが無い", premium)
 		}
 	}
-	if !strings.Contains(stepsFor(lang.KO), "한국어") {
+	if !strings.Contains(translationSystem(lang.KO), "한국어") {
 		t.Error("ko の訳文の手順が無い")
 	}
 	schema := BuildResponseSchema([]string{"style", "emotion"}, lang.KO)

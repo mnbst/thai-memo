@@ -151,7 +151,11 @@ func numberedRules(rules []string) string {
 	return strings.Join(lines, "\n")
 }
 
+// stepsFor は訳の手順。訳を別に作る言語では付けない（translate.go）。
 func stepsFor(l lang.Lang) string {
+	if separateTranslation(l) {
+		return ""
+	}
 	if s, ok := translationSteps[string(l)]; ok {
 		return s
 	}
@@ -188,7 +192,7 @@ func buildRegisterConstraint(topic string, targetWords []string, l lang.Lang, sp
 	}
 	rules = dropRulesBanningTargets(rules, targetWords)
 
-	return "【最後に確認】\n" + numberedRules(rules) + "\n\n" + stepsFor(l)
+	return finalCheckBlock(rules, stepsFor(l))
 }
 
 // BuildFreeConstraint は free 用の【最後に確認】ブロックを返す。
@@ -202,7 +206,15 @@ func BuildFreeConstraint(targetWords []string, l lang.Lang) string {
 	if len(rules) == 0 {
 		return steps
 	}
-	return "【最後に確認】\n" + numberedRules(rules) + "\n\n" + steps
+	return finalCheckBlock(rules, steps)
+}
+
+func finalCheckBlock(rules []string, steps string) string {
+	block := "【最後に確認】\n" + numberedRules(rules)
+	if steps != "" {
+		block += "\n\n" + steps
+	}
+	return block
 }
 
 // BuildRelationConstraint は話し手と聞き手の関係ブロックを返す。

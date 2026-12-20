@@ -241,6 +241,10 @@ type Request struct {
 	NameKana map[string]string
 	// NameHangul は韓国語の使い方・文化メモで置き換える名前（DramaSection.NameHangul）。
 	NameHangul map[string]string
+	// Names は登場人物の名前。訳を別に作る言語で、訳の呼び出しへ渡す（DramaSection.Names）。
+	Names []DramaName
+	// Translator は訳を別に作る言語の訳の担当。nil なら例文と同じ LLM で訳す。
+	Translator Generator
 }
 
 func (r *Request) enrich(s *Sentence) {
@@ -263,6 +267,9 @@ func GenerateSingle(ctx context.Context, gen Generator, req Request) (*Sentence,
 
 	for attempt := 0; attempt <= MaxRetry; attempt++ {
 		sys, prompt, schema := req.SystemPrompt, currentPrompt, SchemaFor(req.ResolvedContext, req.Lang)
+		if separateTranslation(req.Lang) {
+			dropTranslationField(schema)
+		}
 		if req.Lang != lang.JA {
 			sys, prompt, schema = neutralTranslationField(sys), neutralTranslationField(prompt), neutralSchema(schema)
 		}
@@ -277,6 +284,7 @@ func GenerateSingle(ctx context.Context, gen Generator, req Request) (*Sentence,
 		}
 
 		// 自称の欄は訳を一人称にするための下書き。保存しない。
+		selfWords, _ := s.Context[SpeakerSelfWordsField].(string)
 		delete(s.Context, SpeakerSelfWordsField)
 		ApplyResponseCompat(s, req.ResolvedContext)
 		canonicalizeTopic(s, req.ResolvedContext)
@@ -338,6 +346,12 @@ func GenerateSingle(ctx context.Context, gen Generator, req Request) (*Sentence,
 			missing = []string{kw}
 			currentPrompt = BuildRetryPrompt(req.Prompt, missing)
 			continue
+		}
+		// タイ語が確定してから訳す。作り直しになる文の訳に費用をかけない。
+		if separateTranslation(req.Lang) {
+			if err := translateSentence(ctx, gen, s, selfWords, &req); err != nil {
+				return nil, err
+			}
 		}
 		return s, nil
 	}
@@ -405,9 +419,11 @@ type dramaMooder interface {
 
 // Service は例文生成の入口。
 type Service struct {
-	Gen      Generator
-	Resolver *Resolver
-	Drama    DramaBuilder
+	Gen Generator
+	// Translator は英語・韓国語の訳の担当（nil なら Gen）。translate.go を参照。
+	Translator Generator
+	Resolver   *Resolver
+	Drama      DramaBuilder
 	// Shots は nil ならテーマ回の参考例文を付けない。
 	Shots ShotBuilder
 }
@@ -528,6 +544,8 @@ func (s *Service) GenerateSentenceWithNotes(
 		Lang:            l,
 		NameKana:        drama.NameKana,
 		NameHangul:      drama.NameHangul,
+		Names:           drama.Names,
+		Translator:      s.Translator,
 	})
 	if out != nil {
 		out.Scene, out.ShotID = drama.Scene, drama.ShotID
