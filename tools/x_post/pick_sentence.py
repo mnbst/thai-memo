@@ -422,29 +422,32 @@ SCENE_SCHEMA = {
 SCENE_LINE_MAX = 11
 SCENE_ASK = "こんな時なんて言う？"
 # 動画の最後に出す学習単語の解説。アプリの確認クイズの解説（functions/go/internal/quizgen/prompt.go の
-# meaningSystemPrompt）と同じ中身を、読み上げて5〜7秒の2文に縮めたもの。
+# meaningSystemPrompt）と同じ中身を、読み上げて3〜5秒の1文に縮めたもの。例文の中での使い方ではなく、単語の一般的な解説にする。
+# 使う場面の文も付けていたが、場面を限定しすぎるのでやめた（2026-12-20）。
 POINT_PROMPT = """あなたは日本語話者向けのタイ語学習ショート動画の作り手です。
-動画の最後に出す、学習単語そのものの解説を2文で書いてください。
+動画の最後に出す、学習単語そのものの解説を1文で書いてください。
 
 学習単語: {word}（この文での意味: {meaning}）
-例文: {thai}（{translation}）
-単語の並び: {words}
+例文（どの意味の語かを見分けるためだけに使う）: {thai}（{translation}）
 
 決まり:
-- line1 は意味とニュアンス（どんな気持ち・働きの言葉か）、line2 は使い方（例文のほかに、どんな場面で使えるか。日本語で具体的に）
-- 例文での使い方に合うことだけを書く。確かでないこと、ほかの意味や品詞の一覧は書かない
+- 例文を見ていない人にも通じる、その単語の一般的な意味とニュアンスを書く。例文の中での役割や状況の説明にしない
+- 1つの意味だけを短く言い切る。ほかの使い方や語源（〜から転じて・もともとは）を付け足さない
+- 例外: この文での意味がふだんの意味と違う比喩や強調のときだけ、ふだんの意味 → この文での意味の順に1文でつなぐ（例: 「寒い」という意味で、態度が冷たいことも表します。）
+- 使う場面の例（お店で・旅行で・〜する時に など）は、使い方を狭く見せるので書かない
+- 確かでないこと、例文と関係のない別の意味や品詞の一覧は書かない
 - 語順（前・後ろ・文末に置く など）は間違えやすいので書かない
-- 各行{line_max}字以内の、初心者にわかるやさしい話し言葉。「です・ます」で終える
+- 20〜30字（最大{line_max}字）の、初心者にわかるやさしい話し言葉。「です・ます」で終える
 - 「重要」「頻繁に使われる」のような中身のない文にしない。文法用語（副詞・助動詞など）を使わない
 - 単語は「この言葉」とも書かず、主語を省く。タイ文字・ローマ字・カタカナ読み・絵文字・新しい例文は入れない
 
-出力は JSON で {{"line1": "1文目", "line2": "2文目"}}。"""
+出力は JSON で {{"point": "解説"}}。"""
 POINT_SCHEMA = {
     "type": "object",
-    "properties": {k: {"type": "string"} for k in ("line1", "line2")},
-    "required": ["line1", "line2"],
+    "properties": {"point": {"type": "string"}},
+    "required": ["point"],
 }
-POINT_LINE_MAX = 26
+POINT_LINE_MAX = 36
 SCENE_EMOJI = "🇹🇭🤔"
 
 SELECT_SCHEMA = {
@@ -679,7 +682,7 @@ def generate_scene(key: str, sentence: dict) -> dict | None:
 
 
 def generate_point(key: str, sentence: dict) -> list[str]:
-    """動画の最後に出す学習単語の解説2文。作れなければ空（その画面を飛ばす）。"""
+    """動画の最後に出す学習単語の解説1文。作れなければ空（その画面を飛ばす）。"""
     words = sentence.get("word_breakdown") or []
     target = next((w for w in words if w["word"] == sentence.get("key_word")), None)
     if not key or not target:
@@ -689,30 +692,28 @@ def generate_point(key: str, sentence: dict) -> list[str]:
         meaning=target["meaning"],
         thai=sentence["thai_text"],
         translation=sentence["japanese_translation"],
-        words=" / ".join(f"{w['word']}＝{w['meaning']}" for w in words),
         line_max=POINT_LINE_MAX,
     )
     note = ""
     for _ in range(HOOK_ATTEMPTS):
         try:
-            answer = ask_gemini(key, prompt + note, POINT_SCHEMA)
-            lines = [str(answer[k]).strip() for k in ("line1", "line2")]
+            point = str(ask_gemini(key, prompt + note, POINT_SCHEMA)["point"]).strip()
         except (requests.RequestException, KeyError, IndexError, ValueError, TypeError) as error:
             print(f"Gemini の解説に失敗: {error}", file=sys.stderr)
             continue
-        if not all(lines):
-            problem = "空の行がある"
-        elif any(len(line) > POINT_LINE_MAX for line in lines):
+        if not point:
+            problem = "空"
+        elif len(point) > POINT_LINE_MAX:
             problem = f"{POINT_LINE_MAX}字を超えた"
-        elif re.search(r"[A-Za-z]", "".join(lines)) or _THAI.search("".join(lines)):
+        elif re.search(r"[A-Za-z]", point) or _THAI.search(point):
             problem = "タイ文字かローマ字が入った"
-        elif re.search(r"置[きくい]|[前後]に|後ろ|文末|直[前後]", "".join(lines)):
+        elif re.search(r"置[きくい]|[前後]に|後ろ|文末|直[前後]", point):
             # 語順は、例文と逆の説明が出ることがあった（2026-12-17）。
-            problem = "語順の説明が入った。どんな場面で使えるかを書く"
+            problem = "語順の説明が入った。意味とニュアンスだけを書く"
         else:
-            return lines
-        print(f"解説を考え直させる: {lines}（{problem}）", file=sys.stderr)
-        note = RETRY_NOTE["ja"].format(hook="／".join(lines), problem=problem)
+            return [point]
+        print(f"解説を考え直させる: {point}（{problem}）", file=sys.stderr)
+        note = RETRY_NOTE["ja"].format(hook=point, problem=problem)
     return []
 
 
