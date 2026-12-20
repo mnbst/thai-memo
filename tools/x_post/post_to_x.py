@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -24,6 +25,7 @@ from pathlib import Path
 import tweepy
 from google.cloud import storage
 
+from pick_study_post import TWEET_LIMIT, weighted_length
 from platforms import LANGS, post_id, posted_object
 
 # 投稿済みキーの保持数。バンクの規模より十分大きければ一巡を検知できる。
@@ -41,23 +43,17 @@ IMAGE_LIMIT = 3
 # 本文にリンクを入れると表示が落ちるという話があるので、リンクは自分へのリプライに置く。
 # 同じ文の繰り返しは機械的な重複と見なされうるので、文は投稿ごとに替える。
 # 流入は app.html の ?c=<名前>（iOS は App Analytics の Campaigns、Android は GA4）で数える。
-# 文の型ごとに名前を分け、どちらの型が人を呼べたかを比べる。
 LINK_REPLY_URL = "https://thai-memo-prod.web.app/app?c="
-# 例文の中の単語に触れる型。投稿を読んで「この単語どう読むの？」と思った人に答える。
-LINK_REPLY_WORD = (
-    "x_reply_word",
+# X は URL を長さによらず23字と数える。
+URL_WEIGHT = 23
+# 例文のリプライ。動画は例文・読み・訳だけなので、単語ごとの意味をここに書き、
+# そのあとにこの一言とリンクを付ける（2026-12-20 から。それまでは x_reply_word / x_reply_feature）。
+LINK_REPLY_WORDS = (
+    "x_reply_words",
     [
-        "「{word}（{meaning}）」の発音と、ほかの単語の意味はアプリで👇",
-        "「{word}」＝{meaning}。発音と単語ごとの意味は、アプリで確かめられます👇",
-    ],
-)
-# アプリでできることを書く型。単語が取れない例文もこちらにする。
-LINK_REPLY_FEATURE = (
-    "x_reply_feature",
-    [
-        "この例文の単語ごとの意味と発音は、アプリで確かめられます👇",
-        "単語の分解と発音つきの例文が、毎日アプリに届きます👇",
-        "単語ごとの意味と発音つきで、ほかの例文もアプリで読めます👇",
+        "単語ごとの発音はアプリで聞けます👇",
+        "発音の練習はアプリでできます👇",
+        "こんな例文が毎日アプリに届きます👇",
     ],
 )
 # 例文の問いかけの型（訳をリプライで明かす）の計測名。
@@ -233,18 +229,28 @@ def _read_json(path: Path, fallback):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else fallback
 
 
-def _key_word(sentence: dict) -> dict | None:
-    """リプライで触れる単語（key_word、無ければそれを含む分解の語）。意味の無い語は使わない。"""
-    key_word = sentence.get("key_word") or ""
-    words = [w for w in sentence.get("word_breakdown") or [] if w and w.get("meaning")]
-    for match in (
-        lambda w: w.get("word") == key_word,
-        lambda w: key_word and key_word in (w.get("word") or ""),
-    ):
-        for word in words:
-            if match(word):
-                return word
-    return None
+def word_lines(sentence: dict, limit: int) -> str:
+    """単語ごとの意味（1行1語）。limit（X の数え方）に入るまで、読み → 意味の括弧書きの順に省く。
+
+    読みは投稿の本文に文全体の分があるので、先に省く。それでも入らなければ空。
+    """
+    words = [w for w in sentence.get("word_breakdown") or []
+             if w and w.get("word") and w.get("meaning")]
+
+    def line(word: dict, pron: bool, notes: bool) -> str:
+        meaning = word["meaning"].strip()
+        if not notes:
+            # 意味が括弧書きだけの語は、そのまま残す。
+            meaning = re.sub(r"（[^（）]*）", "", meaning).strip() or meaning
+        reading = (word.get("pronunciation") or "").strip() if pron else ""
+        return f"{word['word']} {reading}".strip() + f"＝{meaning}"
+
+    for pron, notes in ((True, True), (False, True), (False, False)):
+        # 同じ語が2回出る文は1行にまとめる。
+        text = "\n".join(dict.fromkeys(line(w, pron, notes) for w in words))
+        if weighted_length(text) <= limit:
+            return text
+    return ""
 
 
 def link_reply(
@@ -252,31 +258,31 @@ def link_reply(
 ) -> tuple[str, str]:
     """リンクのリプライの本文と計測名。例文のキーで決める（再実行しても同じになる）。
 
-    型は投稿ごとに交互にし、同じ型の中でも文を替える（同じ文の繰り返しは
-    機械的な重複と見なされうる）。語の使い方は、クイズなら答え、それ以外は
-    LINK_REPLY_NUANCE の文にリンクを付ける。例文の問いかけの型は、答え（訳）の下に
-    アプリの一言とリンクを付ける。
+    例文は「（問いかけの型なら訳）→ 単語ごとの意味 → アプリの一言とリンク」。一言は
+    投稿ごとに替える（同じ文の繰り返しは機械的な重複と見なされうる）。語の使い方は、
+    クイズなら答え、それ以外は LINK_REPLY_NUANCE の文にリンクを付ける。
     """
     digest = int(hashlib.sha256(key.encode()).hexdigest(), 16)
     if nuance:
         campaign, texts = LINK_REPLY_NUANCE
         text = answer or texts[digest % len(texts)]
         return f"{text}\n{LINK_REPLY_URL}{campaign}", campaign
+    campaign, texts = LINK_REPLY_WORDS
     if answer:
         # 例文の問いかけの型（hook_type=hidden）。本文で伏せた訳を答えとして書く。
-        text = f"{answer}\n{LINK_REPLY_FEATURE[1][digest % len(LINK_REPLY_FEATURE[1])]}"
-        return f"{text}\n{LINK_REPLY_URL}{LINK_REPLY_HIDDEN}", LINK_REPLY_HIDDEN
-    word = _key_word(sentence)
-    campaign, texts = (
-        LINK_REPLY_WORD if word and digest % 2 == 0 else LINK_REPLY_FEATURE
-    )
-    text = texts[(digest // 2) % len(texts)]
-    if word:
-        # X に出すタイ語にはローマ字の読みを添える（読めない人が多い）。
-        pron = (word.get("pronunciation") or "").strip()
-        thai = f"{word['word']} {pron}" if pron else word["word"]
-        text = text.format(word=thai, meaning=word["meaning"])
-    return f"{text}\n{LINK_REPLY_URL}{campaign}", campaign
+        campaign = LINK_REPLY_HIDDEN
+    closing = texts[digest % len(texts)]
+    words = ""
+    # 一言を入れると単語が入りきらないときは、一言の方を省く。
+    for tail in (closing, ""):
+        # 段落の間の空行と、リンクの前の改行の分も引く。
+        used = URL_WEIGHT + 1 + sum(weighted_length(p) + 2 for p in (answer, tail) if p)
+        words = word_lines(sentence, TWEET_LIMIT - used)
+        if words:
+            closing = tail
+            break
+    body = "\n\n".join(part for part in (answer, words, closing) if part)
+    return f"{body}\n{LINK_REPLY_URL}{campaign}", campaign
 
 
 def post_link_reply(
