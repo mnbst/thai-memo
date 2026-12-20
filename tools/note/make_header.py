@@ -54,11 +54,29 @@ def fit_font(draw, text: str, path, size: int, width: int):
     return ImageFont.truetype(str(path), size)
 
 
+UPPER_VOWELS = "\u0e31\u0e34\u0e35\u0e36\u0e37"
+TONE_MARKS = "\u0e48\u0e49\u0e4a\u0e4b"
+
+
+def draw_thai(draw, xy, text: str, font) -> None:
+    """上の母音記号に付く声調記号を、重ならないよう1段上に描く（raqm 無しの Pillow は重ねてしまう）。"""
+    base, raised = "", []
+    for ch in text:
+        if ch in TONE_MARKS and base and base[-1] in UPPER_VOWELS:
+            raised.append((draw.textlength(base, font=font), ch))
+        else:
+            base += ch
+    draw.text(xy, base, font=font, fill=WHITE)
+    for dx, ch in raised:
+        draw.text((xy[0] + dx, xy[1] - font.size * 0.2), ch, font=font, fill=WHITE)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--thai", required=True)
     parser.add_argument("--reading", default="", help="タイ語のカタカナ読み")
     parser.add_argument("--title", required=True)
+    parser.add_argument("--brand", default="まいにちタイ語", help="右下のアプリ名")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
@@ -79,8 +97,8 @@ def main() -> int:
     block_h = thai_h + reading_h + gap + line_h * len(title_lines)
     top = (H - block_h) // 2 - 24
 
-    draw.text(((W - (thai_box[2] - thai_box[0])) // 2 - thai_box[0], top - thai_box[1]),
-              args.thai, font=thai_font, fill=WHITE)
+    draw_thai(draw, ((W - (thai_box[2] - thai_box[0])) // 2 - thai_box[0], top - thai_box[1]),
+              args.thai, thai_font)
     y = top + thai_h
     if args.reading:
         draw.text((W // 2, y + 18), args.reading, font=reading_font, fill=SUB, anchor="mt")
@@ -99,7 +117,7 @@ def main() -> int:
     icon = Image.open(ICON).convert("RGBA").resize((48, 48))
     mask = Image.new("L", icon.size, 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, 47, 47), radius=11, fill=255)
-    brand = "まいにちタイ語"
+    brand = args.brand
     text_w = draw.textlength(brand, font=brand_font)
     right = (W + SAFE_W) // 2
     x = int(right - text_w - 60)

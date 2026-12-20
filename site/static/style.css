@@ -8,7 +8,9 @@ body { font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Yu Gothic U
 a { color:var(--blue); }
 header, main, footer { width:100%; max-width:720px; margin:0 auto; padding:16px; }
 header a { display:inline-flex; align-items:center; gap:10px; color:var(--text); font-weight:700; text-decoration:none; }
+header { display:flex; align-items:center; justify-content:space-between; }
 header img { border-radius:8px; }
+header .lang { font-size:14px; font-weight:400; color:var(--blue); text-decoration:underline; }
 h1 { font-size:26px; line-height:1.45; margin:8px 0; text-wrap:balance; }
 h2 { font-size:21px; line-height:1.5; margin:44px 0 12px; }
 h3 { font-size:17px; margin:24px 0 6px; }
@@ -43,26 +45,5 @@ td.thai { font-size:18px; }
   .shots { grid-template-columns:repeat(3,68%); overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:8px; }
   .shots li { scroll-snap-align:start; }
 }
-footer { width:100%; max-width:720px; margin:0 auto; padding:16px; }
-header a { display:inline-flex; align-items:center; gap:10px; color:var(--text); font-weight:700; text-decoration:none; }
-header img { border-radius:8px; }
-h1 { font-size:26px; line-height:1.45; margin:8px 0; text-wrap:balance; }
-h2 { font-size:21px; line-height:1.5; margin:44px 0 12px; }
-h3 { font-size:17px; margin:24px 0 6px; }
-p, ul { margin-bottom:16px; }
-ul { padding-left:1.4em; }
-.date { color:var(--muted); font-size:14px; }
-.hero { display:block; width:100%; height:auto; border-radius:12px; margin-bottom:24px; }
-table { width:100%; border-collapse:collapse; background:var(--card); margin-bottom:20px; font-size:15px; line-height:1.6; }
-th, td { text-align:left; vertical-align:top; padding:10px; border:1px solid var(--line); }
-th { color:var(--muted); font-size:13px; }
-td.thai { font-size:18px; }
-.app { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-top:48px; }
-.app h2 { margin-top:0; }
-.btn { display:inline-block; background:#3a6aa8; color:#fff; font-weight:700; text-decoration:none; padding:12px 20px; border-radius:10px; }
-.list { list-style:none; padding:0; }
-.list li { padding:16px 0; border-bottom:1px solid var(--line); }
-.list a { font-weight:700; }
-.list p { margin:4px 0 0; color:var(--muted); font-size:14px; }
 footer { color:var(--muted); font-size:14px; padding:40px 16px; }
 footer a { margin-right:16px; }
