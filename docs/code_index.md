@@ -1673,7 +1673,7 @@ tools/x_post/build_nuance_short.py
 語の使い方（study_posts.json の short）から YouTube ショートを作る（問いかけ→✕→○ネイティブ音声→使い分け→アプリの5場面、TTS は Chirp3-HD）。
 
 tools/x_post/build_scene_short.py / scene_short.html
-「こんな時なんて言う？」の縦動画（YouTube の19時）。pick_sentence.py --style scene の例文（3〜6語）から、問いかけ→タイ語・読み・訳→単語ごとの意味→学習単語の解説を Chrome でコマ撮りする。
+「こんな時なんて言う？」の縦動画（YouTube の19時と TikTok の例文）。pick_sentence.py --style scene の例文（3〜6語）から、問いかけ→タイ語・読み・訳→単語ごとの意味→学習単語の解説を Chrome でコマ撮りする。
 
 tools/x_post/slot_claim.py
 同じ日の同じ枠を1回しか出さないための印（YouTube と TikTok 用の Drive）。
@@ -1724,7 +1724,7 @@ test/screenshots/x_post_common.dart
 SNS 投稿用の画面書き出し（例文の動画・Tips のカード）で共有する部品（フォント・テーマのフォールバック・描画の取り出し・指マーク・TTS 差し替え）。
 
 test/screenshots/tiktok_video_screenshot.dart
-例文の縦動画（9:16）。TikTok は例文詳細でお手本を聞く→各欄をスクロール→学習単語の詳細→確認クイズに迷って正解、X（X_POST_SHORT）は例文・読み・訳だけでお手本を2回、の連番フレームを書き出す。
+例文の縦動画（9:16）。X 用（X_POST_SHORT）は例文・読み・訳だけでお手本を2回。付けなければ、例文詳細→各欄→学習単語の詳細→確認クイズの約1分の版（今はどの枠でも使っていない）。
 
 .github/workflows/check.yml
 scripts/check.sh を GitHub で回すワークフロー。自動では起動せず、手動（workflow_dispatch）だけ。

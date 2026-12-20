@@ -8,7 +8,7 @@ name: Post Daily Sentence to X
 # x_post_extra_slots で決める。
 # lang は投稿するアカウントの言語（ja: @everydaythai775 / en: @daily_thai11）。en は
 # 例文の X 投稿だけ（Tips・ガイド・機能紹介と Threads は日本語だけ）。枠は Terraform の x_post_en_slots。
-# platform=tiktok は投稿せず、日本語の例文の縦動画（例文→各欄→単語の詳細→確認クイズの約1分。9:16）を1本作って Google Drive に置く（tiktok ジョブ。
+# platform=tiktok は投稿せず、「こんな時なんて言う？」の縦動画（YouTube と同じ形式。9:16）を1本作って Google Drive に置く（tiktok ジョブ。
 # 枠は Terraform の tiktok_daily）。WIF がこのファイルに限られるので、ワークフローは分けずにジョブで分ける。
 # platform=youtube の例文は「こんな時なんて言う？」の縦動画（build_scene_short.py。X と別の文。枠は Terraform の youtube_post_slots）。
 # kind=study は Tips かガイド（日替わり）。YouTube は Tips・ガイドのカード画像を数秒の静止画動画にして出す。
@@ -325,10 +325,10 @@ jobs:
 
 
   # TikTok 用（@daily_thai4、日本語。投稿はしない）。Drive に置くもの:
-  #  - 例文: アプリ画面の 9:16 の縦動画（例文→各欄→単語の詳細→確認クイズ。例文は X と別。BGM なし）
+  #  - 例文: 「こんな時なんて言う？」の 9:16 の縦動画（YouTube の19時と同じ形式で、例文は別。BGM なし）
   #  - Tips かガイド（1日おきに交互）: 日本語の文字カード画像と説明文
   # 置けたら x_post/tiktok/posted.json に記録して、同じものを重ねない（例文は日本語の X・YouTube とも重ねない）。
-  # 言語は TIKTOK_LANG で切り替える（en に戻すときは TIKTOK_TZ も America/Los_Angeles に）。
+  # 例文の動画は日本語だけ。TIKTOK_LANG を en に戻すときは、前の動画（tiktok_video_screenshot.dart の約1分の版）に戻す。
   tiktok:
     if: inputs.platform == 'tiktok'
     runs-on: ubuntu-latest
@@ -387,30 +387,13 @@ jobs:
           python tools/x_post/pick_sentence.py \
             --project "$GCP_PROJECT" --out "$OUT_DIR" \
             --seed "$(date -u +%F)-$SLOT-tiktok-$TIKTOK_LANG" --themes "$THEMES" --slot "$SLOT" \
-            --platform tiktok --lang "$TIKTOK_LANG" --tz "$TIKTOK_TZ"
-
-      - name: Build quiz
-        run: python tools/x_post/build_quiz.py --out "$OUT_DIR" || true
-
-      - name: Synthesize pronunciation
-        run: |
-          python tools/x_post/synth_tts.py \
-            --sentence "$OUT_DIR/sentence.json" --out "$OUT_DIR"
+            --platform tiktok --lang "$TIKTOK_LANG" --tz "$TIKTOK_TZ" --style scene
 
       # TikTok は BGM を付けない。
       - name: Render video
         run: |
-          AUDIO_MS=$(ffprobe -v error -show_entries format=duration \
-            -of csv=p=0 "$OUT_DIR/audio.mp3" | awk '{printf "%d", $1 * 1000}')
-          echo "読み上げ ${AUDIO_MS}ms"
-          flutter test test/screenshots/tiktok_video_screenshot.dart \
-            --dart-define=X_POST_SENTENCE=$OUT_DIR/sentence.json \
-            --dart-define=TIKTOK_QUIZ=$OUT_DIR/quiz.json \
-            --dart-define=TIKTOK_OUT=$OUT_DIR/video_tiktok \
-            --dart-define=X_POST_AUDIO_MS=$AUDIO_MS \
-            --dart-define=X_POST_LANG=$TIKTOK_LANG
-          python tools/x_post/build_video.py --out "$OUT_DIR" \
-            --frames "$OUT_DIR/video_tiktok" --format tiktok
+          tools/x_post/fetch_fonts.sh --emoji
+          python tools/x_post/build_scene_short.py --out "$OUT_DIR"
 
       # Tips かガイドを1日おきに交互に。作れなくても例文の動画は置く。
       - name: Pick and render tip or guide
