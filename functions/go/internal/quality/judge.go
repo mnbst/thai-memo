@@ -94,7 +94,12 @@ type Verdict struct {
 //
 // 判定器は箇所を名指ししないので、引っかかった観点の問い（Note があればそちら）を渡す。
 // 前回の文は載せない（BuildRetryConstraint のコメント参照）。
+//
+// 指摘が空だと合格として扱われる（sentence.CheckResult.Passed）。ReviewAll が聞く観点は
+// PoolAspects も含むので、両方から探す（Aspects だけを見ていて、訳の意味のずれだけで
+// 落ちた文が 2026-12-01〜20 に 28 文そのまま出ていた）。
 func (v Verdict) RetryNotes() []string {
+	all := slices.Concat(Aspects, PoolAspects)
 	notes := make([]string, 0, len(v.Hits))
 	seen := map[string]bool{}
 	for _, id := range v.Hits {
@@ -102,7 +107,7 @@ func (v Verdict) RetryNotes() []string {
 			continue
 		}
 		seen[id] = true
-		for _, a := range Aspects {
+		for _, a := range all {
 			if a.ID == id {
 				text := a.Note
 				if text == "" {
