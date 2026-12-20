@@ -1,6 +1,7 @@
 title: How to Order Food in Thai: Phrases for Restaurants and Street Stalls
-description: Order food in Thai with confidence. Learn phrases for getting a table, ordering, asking for less spice, leaving out cilantro, getting food to go and paying, with Thai script and tone-marked romanization.
+description: Order food in Thai with confidence. Learn phrases for getting a table, ordering, asking for less spice, leaving out cilantro, getting food to go and paying, with Thai script, romanization and audio.
 date: 2026-12-20
+layout: cards
 
 To order food in Thai, say **เอา (ao) + the name of the dish**. For example, เอาผัดไทย (ao phàt thai) means “I’ll have pad thai.” If you don’t know the name, point and say **เอาอันนี้ (ao an níi)**, “I’ll have this one.”
 
@@ -33,7 +34,9 @@ Staff will often ask how many of you there are. If you’re alone, say คนเ
 
 In Thai, the number comes after the dish: เอา + dish + number + counting word.
 
-**เอาผัดไทยสองจาน** (ao phàt thai sǒong jaan) = “Two plates of pad thai, please.”
+| English | Thai | Say it |
+|---|---|---|
+| Two plates of pad thai, please | เอาผัดไทยสองจาน | ao phàt thai sǒong jaan |
 
 | Counting word | Thai | Say it |
 |---|---|---|

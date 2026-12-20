@@ -1,6 +1,7 @@
 title: Basic Thai Phrases for Travelers by Situation
-description: Essential Thai phrases for your trip, including greetings, polite replies, taxis, shopping and emergencies. Each phrase comes with Thai script and tone-marked romanization.
+description: Essential Thai phrases for your trip, including greetings, polite replies, taxis, shopping and emergencies. Each phrase comes with Thai script, romanization and audio.
 date: 2026-12-20
+layout: cards
 
 “Hello” in Thai is **สวัสดี (sà-wàt-dii)** and “thank you” is **ขอบคุณ (khòop-khun)**. You can use both at any time of day.
 
@@ -87,9 +88,11 @@ Emergency numbers in Thailand are **1155** for the tourist police, **191** for t
 
 Add ได้ไหม (dâi mái) after a verb or verb phrase to ask whether something is possible or allowed, like “Can I…?” or “Can you…?”
 
-- **ลดได้ไหม** (lót dâi mái): Can you lower the price?
-- **ไปได้ไหม** (pai dâi mái): Can we go?
-- **ถ่ายรูปได้ไหม** (thàai rûup dâi mái): Can I take a photo?
+| English | Thai | Say it |
+|---|---|---|
+| Can you lower the price? | ลดได้ไหม | lót dâi mái |
+| Can we go? | ไปได้ไหม | pai dâi mái |
+| Can I take a photo? | ถ่ายรูปได้ไหม | thàai rûup dâi mái |
 
 ## Common questions
 
@@ -99,4 +102,4 @@ Just say สวัสดี (sà-wàt-dii). It works in the morning, afternoon a
 
 ### Will people understand my pronunciation?
 
-Short phrases usually work, especially in context. If not, show the Thai on this page. Getting the tones right helps a lot, and our [guide to the five Thai tones](/en/thai-tones) has a chart to get you started.
+Short phrases usually work, especially in context. Play the audio and copy it. If that doesn’t work, show the Thai on this page. Getting the tones right helps a lot, and our [guide to the five Thai tones](/en/thai-tones) has a chart to get you started.

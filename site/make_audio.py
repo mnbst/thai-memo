@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """layout: cards の記事にあるフレーズの音声を static/audio/ に作る（まだ無い文だけ）。
 
-声はアプリのお手本と同じ Google Cloud TTS（Chirp3-HD）。男性の一人称・文末だけ男性の声にする。
+文の声はアプリのお手本と同じ Google Cloud TTS の Chirp3-HD（男性の一人称・文末だけ男性の声）。
+単語だけだと Chirp3-HD は声調が崩れる（มา が下がる、ม้า が上がらない、ซวย が別の音になる。声の高さを
+測って確認、2026-12-20）ので、短い語は Neural2-C で作る。
 使い方: python3 site/make_audio.py（gcloud にログインしておく）
 """
 import base64
@@ -13,6 +15,8 @@ from concurrent.futures import ThreadPoolExecutor
 import build
 
 PROJECT = "thai-memo-67139"
+WORD = "th-TH-Neural2-C"
+WORD_MAX = 7  # この文字数までは単語として扱う（長い語は Chirp3-HD のほうが聞き取りやすい）
 FEMALE, MALE = "th-TH-Chirp3-HD-Kore", "th-TH-Chirp3-HD-Charon"
 
 
@@ -26,16 +30,16 @@ def phrases():
             for block in re.split(r"\n\s*\n", text):
                 if block.lstrip().startswith("|"):
                     rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in block.strip().split("\n")]
-                    if build.is_phrases(rows):
-                        found |= {build.thai_only(r[1]) for r in rows[2:]}
+                    found |= {build.thai_only(p[1]) for p in build.phrase_rows(rows) or []}
     return sorted(found)
 
 
 def synth(token, thai):
     male = thai.startswith("ผม") or thai.endswith("ครับ")
+    voice = MALE if male else WORD if len(thai) <= WORD_MAX else FEMALE
     body = {
         "input": {"text": thai},
-        "voice": {"languageCode": "th-TH", "name": MALE if male else FEMALE},
+        "voice": {"languageCode": "th-TH", "name": voice},
         "audioConfig": {"audioEncoding": "MP3"},
     }
     # トークンをコマンドの引数に出さないよう、ヘッダーは標準入力で渡す

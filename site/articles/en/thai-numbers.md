@@ -1,6 +1,7 @@
 title: Thai Numbers 1 to 1,000,000, and How to Ask Prices
-description: Count in Thai from 0 to 1 million with simple tables, learn the two exceptions you need for 11 to 99, and practice asking for and understanding prices in baht.
+description: Count in Thai from 0 to 1 million with audio for every number, learn the two exceptions you need for 11 to 99, and practice asking for and understanding prices in baht.
 date: 2026-12-20
+layout: cards
 
 Once you know **1 to 10 and two exceptions**, you can count to 99 in Thai. The pattern is simple: 35 is “three-ten-five.”
 
