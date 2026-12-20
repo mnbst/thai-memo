@@ -1628,6 +1628,9 @@ tools/note/articles/
 site/build.py
 articles/（日本語）と articles/en/（英語）から記事・トップ・sitemap・robots を site/dist/ に作る。
 
+site/make_audio.py
+layout: cards の記事のフレーズ音声（Chirp3-HD）を site/static/audio/ に作る。
+
 site/articles/
 記事の原稿（ファイル名が URL）。見出し画像は site/static/img/ に同じ名前で置く。
 
