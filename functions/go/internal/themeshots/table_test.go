@@ -5,7 +5,10 @@ import (
 	"encoding/json"
 	"errors"
 	"reflect"
+	"sync"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/mnbst/thai-memo/functions/go/internal/sentence"
 )
@@ -43,7 +46,7 @@ func TestMatchTableSameAsLive(t *testing.T) {
 			t.Errorf("topics=%v z=%v: 表 %+v, その場 %+v", tc.topics, tc.z, got, want)
 		}
 	}
-	if tab.table == nil {
+	if tab.own.idx == nil {
 		t.Fatal("表を使っていない")
 	}
 	if !tab.HasScene("x", []string{food}, sentence.SceneZPinned) {
@@ -63,9 +66,75 @@ func TestMatchTableFallback(t *testing.T) {
 		if !b.HasScene("x", []string{sentence.Topics[1]}, sentence.SceneZPinned) {
 			t.Errorf("%s: その場の計算に戻っていない", name)
 		}
-		if b.table != nil {
+		if b.own.idx != nil {
 			t.Errorf("%s: 使えない表を使った", name)
 		}
+	}
+}
+
+// countBlobs は読んだ回数を数える BlobSource。
+type countBlobs struct {
+	blobs
+	n atomic.Int32
+}
+
+func (c *countBlobs) Blob(ctx context.Context, name string) ([]byte, error) {
+	c.n.Add(1)
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	return c.blobs.Blob(ctx, name)
+}
+
+// 共有した表は、Builder を作り直しても同時に引いても1回しか読まない。
+// 始めたリクエストが切れていても読み切る。
+func TestTableCacheShared(t *testing.T) {
+	scenes := zScenes{"値段を聞く": 3.2, "shot:" + firstShot(t, sentence.Topics[1], "値段を聞く"): 3.8}
+	raw, err := json.Marshal((&Builder{Scenes: scenes}).BuildMatchTable([]string{"x"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	src := &countBlobs{blobs: blobs{MatchTableBlob: raw}}
+	shared := &TableCache{}
+	canceled, cancel := context.WithCancel(context.Background())
+	cancel()
+	var wg sync.WaitGroup
+	for range 20 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			b := &Builder{Ctx: canceled, Scenes: scenes, Tables: src, Table: shared}
+			if !b.HasScene("x", []string{sentence.Topics[1]}, sentence.SceneZPinned) {
+				t.Error("表から場面合致が引けない")
+			}
+		}()
+	}
+	wg.Wait()
+	if shared.idx == nil || src.n.Load() != 1 {
+		t.Errorf("読んだ回数 %d, want 1（表 %v）", src.n.Load(), shared.idx != nil)
+	}
+}
+
+// 読めなかった表は覚え込まず、間を置いて読み直す。間の中では読みに行かない。
+func TestTableCacheRetry(t *testing.T) {
+	raw, err := json.Marshal((&Builder{Scenes: zScenes{}}).BuildMatchTable([]string{"x"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	src := &countBlobs{blobs: blobs{}}
+	c := &TableCache{}
+	for range 3 {
+		if c.get(context.Background(), src) != nil {
+			t.Fatal("無い表を返した")
+		}
+	}
+	if n := src.n.Load(); n != 1 {
+		t.Errorf("待つ間に読んだ回数 %d, want 1", n)
+	}
+	src.blobs[MatchTableBlob] = raw
+	c.retryAt = time.Time{}
+	if c.get(context.Background(), src) == nil {
+		t.Error("読み直していない")
 	}
 }
 

@@ -3,12 +3,15 @@ package sentence
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
+	"maps"
 	"math/rand"
 	"strings"
 	"sync"
+	"time"
 
 	"cloud.google.com/go/storage"
 
@@ -40,39 +43,157 @@ type CorpusBank struct {
 	// Rand は抽選に使う。nil なら共有の乱数源。テストで固定する。
 	Rand *rand.Rand
 
+	// CheckEvery は GCS の版（generation）を確かめる間隔。変わっていれば読み直す。
+	// 0 なら1度読んだものを使い続ける（cmd・テスト）。
+	CheckEvery time.Duration
+
+	// source はテストで差し替える。nil なら GCS。
+	source bankSource
+
 	mu sync.Mutex
-	// index は言語ごとの key_word → 例文。読み込み時に1度だけ組む。
-	// 13,000 本を毎回なめるより、インスタンスの寿命で見て安い。
+	// index は言語ごとの key_word → 例文。読み込んだあとは書き換えない
+	// （リクエストをまたいで共有する。引いた文は localizeBanked がコピーする）。
 	index map[lang.Lang]map[string][]Sentence
+	// loaded は index を読んだときの版と、最後に版を確かめた時刻。
+	loaded map[lang.Lang]bankState
+	// loading は読み込み・版の確認の途中。言語ごとに1件だけ走らせる。
+	loading map[lang.Lang]*bankLoad
 }
+
+// bankLoad は走っている読み込み1件。done が閉じたら index・err を読める。
+type bankLoad struct {
+	done  chan struct{}
+	index map[string][]Sentence
+	err   error
+}
+
+type bankState struct {
+	generations []int64
+	checkedAt   time.Time
+}
+
+// bankSource はバンクのファイルを読む。無いファイルは版 0・nil。
+type bankSource interface {
+	Generation(ctx context.Context, name string) (int64, error)
+	Read(ctx context.Context, name string) ([]Sentence, int64, error)
+}
+
+// bankLoadTimeout は共有のバンクを読む時間の上限。読み込みは他のリクエストも待つので、
+// 始めたリクエストが切れても続ける。
+const bankLoadTimeout = 10 * time.Second
 
 // Load は corpus_sentences_<lang>.json とプール（corpus_pool_<lang>.json）を
 // 読んで key_word で索く形にする。
 //
 // 見つからなければ空を返し、それもキャッシュする（毎回 GCS を叩かない）。
 // 空のときは呼び出し側が LLM 生成へ落ちるので、バンクを上げる前に
-// デプロイしても止まらない。
+// デプロイしても止まらない。開けなかった（一時的な失敗）ときも空で返すが、
+// 覚えずに次の呼び出しで読み直す。
+//
+// 読み込みは言語ごとに1件だけ走り、その間ロックは持たない。読み込み済みなら
+// ほかの呼び出しは古い在庫をすぐ受け取り、初回だけ自分の ctx の間待つ。
 func (b *CorpusBank) Load(ctx context.Context, l lang.Lang) (map[string][]Sentence, error) {
 	b.mu.Lock()
-	defer b.mu.Unlock()
-	if cached, ok := b.index[l]; ok {
+	cached, ok := b.index[l]
+	state := b.loaded[l]
+	if ok && (b.CheckEvery <= 0 || time.Since(state.checkedAt) < b.CheckEvery) {
+		b.mu.Unlock()
 		return cached, nil
 	}
-
-	index := map[string][]Sentence{}
-
-	client, err := storage.NewClient(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("GCS クライアントの生成に失敗: %w", err)
-	}
-	defer client.Close()
-	bucket := client.Bucket(b.ProjectID + "-uvm-data")
-
-	for _, name := range []string{CorpusObject(l), PoolObject(l)} {
-		sentences, err := ReadSentences(ctx, bucket, name)
-		if err != nil {
-			return nil, err
+	if running := b.loading[l]; running != nil {
+		b.mu.Unlock()
+		if ok {
+			return cached, nil
 		}
+		select {
+		case <-running.done:
+			return running.index, running.err
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+	}
+	load := &bankLoad{done: make(chan struct{}), err: errors.New("corpus bank: 読み込みが途中で止まった")}
+	if b.loading == nil {
+		b.loading = map[lang.Lang]*bankLoad{}
+	}
+	b.loading[l] = load
+	b.mu.Unlock()
+
+	var next *bankState
+	defer func() {
+		b.mu.Lock()
+		if next != nil {
+			if b.index == nil {
+				b.index = map[lang.Lang]map[string][]Sentence{}
+			}
+			if b.loaded == nil {
+				b.loaded = map[lang.Lang]bankState{}
+			}
+			b.index[l], b.loaded[l] = load.index, *next
+		}
+		delete(b.loading, l)
+		b.mu.Unlock()
+		close(load.done)
+	}()
+
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), bankLoadTimeout)
+	defer cancel()
+	if !ok {
+		load.index, next, load.err = b.read(ctx, l)
+		return load.index, load.err
+	}
+	// 失敗しても次の間隔までは確かめ直さず、読み込み済みを使う。
+	load.index, load.err = cached, nil
+	next = &bankState{generations: state.generations, checkedAt: time.Now()}
+	index, fresh, err := b.reread(ctx, l, state.generations)
+	if err != nil {
+		log.Printf("corpus bank: 更新の確認に失敗、読み込み済みを使う lang=%s: %v", l, err)
+	} else if fresh != nil {
+		load.index, next = index, fresh
+	}
+	return load.index, nil
+}
+
+// reread は版が変わっていれば読み直す。変わっていないか、読み切れなければ状態は nil。
+func (b *CorpusBank) reread(
+	ctx context.Context, l lang.Lang, generations []int64,
+) (map[string][]Sentence, *bankState, error) {
+	source, closeSource, err := b.open(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer closeSource()
+	changed, err := changed(ctx, source, bankObjects(l), generations)
+	if err != nil || !changed {
+		return nil, nil, err
+	}
+	return b.read(ctx, l)
+}
+
+// read はファイルを読んで索引を組む。開けないファイルがあれば状態は nil（覚えない）。
+func (b *CorpusBank) read(
+	ctx context.Context, l lang.Lang,
+) (map[string][]Sentence, *bankState, error) {
+	source, closeSource, err := b.open(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer closeSource()
+	index := map[string][]Sentence{}
+	state := &bankState{checkedAt: time.Now()}
+	complete := true
+	for _, name := range bankObjects(l) {
+		sentences, generation, err := source.Read(ctx, name)
+		var open *openError
+		if errors.As(err, &open) {
+			log.Printf("corpus bank: %v", err)
+			complete = false
+			continue
+		}
+		if err != nil {
+			return nil, nil, err
+		}
+		state.generations = append(state.generations, generation)
 		if sentences == nil {
 			// 静的コーパス・プールのどちらも、無ければ無いまま進む。
 			// プールは運用が始まるまで存在しない。
@@ -83,12 +204,74 @@ func (b *CorpusBank) Load(ctx context.Context, l lang.Lang) (map[string][]Senten
 		log.Printf("corpus bank loaded: object=%s lang=%s sentences=%d words=%d skipped_unblankable=%d",
 			name, l, len(sentences), len(index), skipped)
 	}
-
-	if b.index == nil {
-		b.index = map[lang.Lang]map[string][]Sentence{}
+	if !complete {
+		return index, nil, nil
 	}
-	b.index[l] = index
-	return index, nil
+	return index, state, nil
+}
+
+// open は読み込み元を開く。GCS のクライアントは読み込みのたびに作って閉じる
+// （多くても CheckEvery に1回）。
+func (b *CorpusBank) open(ctx context.Context) (bankSource, func(), error) {
+	if b.source != nil {
+		return b.source, func() {}, nil
+	}
+	client, err := storage.NewClient(ctx)
+	if err != nil {
+		return nil, nil, fmt.Errorf("GCS クライアントの生成に失敗: %w", err)
+	}
+	return gcsBank{client.Bucket(b.ProjectID + "-uvm-data")}, func() { client.Close() }, nil
+}
+
+func bankObjects(l lang.Lang) []string { return []string{CorpusObject(l), PoolObject(l)} }
+
+// changed は names のどれかの版が、読み込んだときと違うか。
+func changed(ctx context.Context, source bankSource, names []string, generations []int64) (bool, error) {
+	for i, name := range names {
+		g, err := source.Generation(ctx, name)
+		if err != nil {
+			return false, err
+		}
+		if i >= len(generations) || g != generations[i] {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// openError はファイルを開けなかった（無いのではなく、権限・通信の失敗）。
+type openError struct {
+	name string
+	err  error
+}
+
+func (e *openError) Error() string { return fmt.Sprintf("%s を開けない: %v", e.name, e.err) }
+func (e *openError) Unwrap() error { return e.err }
+
+// gcsBank は GCS のバケットから読む bankSource。
+type gcsBank struct{ bucket *storage.BucketHandle }
+
+func (g gcsBank) Generation(ctx context.Context, name string) (int64, error) {
+	attrs, err := g.bucket.Object(name).Attrs(ctx)
+	if errors.Is(err, storage.ErrObjectNotExist) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	return attrs.Generation, nil
+}
+
+func (g gcsBank) Read(ctx context.Context, name string) ([]Sentence, int64, error) {
+	r, err := g.bucket.Object(name).NewReader(ctx)
+	if errors.Is(err, storage.ErrObjectNotExist) {
+		return nil, 0, nil
+	}
+	if err != nil {
+		return nil, 0, &openError{name, err}
+	}
+	sentences, err := decodeSentences(r, name)
+	return sentences, r.Attrs.Generation, err
 }
 
 // addToIndex は例文を key_word で索引に足し、確認クイズを作れずに外した件数を返す。
@@ -225,7 +408,8 @@ func localizeBanked(s *Sentence, l lang.Lang) {
 		words[i] = w
 	}
 	s.WordBreakdown = words
-	s.Context = LocalizeContext(s.Context, l)
+	// 日本語は LocalizeContext が元の map をそのまま返すので、ここでコピーする。
+	s.Context = maps.Clone(LocalizeContext(s.Context, l))
 }
 
 // CorpusObject / PoolObject / FreePoolObject は静的コーパスとプールの GCS オブジェクト名。
@@ -254,6 +438,11 @@ func ReadSentences(
 		// Python は blob.exists() で分岐する。開けない理由は問わない。
 		return nil, nil
 	}
+	return decodeSentences(r, name)
+}
+
+// decodeSentences は r の JSON 配列を読んで閉じる。
+func decodeSentences(r io.ReadCloser, name string) ([]Sentence, error) {
 	data, err := io.ReadAll(r)
 	r.Close()
 	if err != nil {

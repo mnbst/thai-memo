@@ -1205,7 +1205,7 @@ functions/go/internal/wordorder/wordorder.go
 置き場所を間違えやすい語の語順の指示の表。生成プロンプト（BuildKeyWordOrder）だけが引き、判定・場面採点には渡さない。
 
 functions/go/internal/themeshots/table.go
-場面合致の表（語ごとの場面 z・ショット z を事前計算した scene_match_table.json）の作成・読み込み。版が合わなければその場の計算に戻す。
+場面合致の表（語ごとの場面 z・ショット z を事前計算した scene_match_table.json）の作成・読み込み。版が合わなければその場の計算に戻す。読んだ表は TableCache でインスタンス内に使い回す。
 
 functions/go/internal/themeshots/table_test.go
 表を引いた結果がその場の計算と同じこと、版違い・読めない表での縮退のテスト。
