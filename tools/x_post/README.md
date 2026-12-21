@@ -184,7 +184,7 @@ MaterialIcons を明示的に読み込んでいる。
 
 ## 添付するもの
 
-縦動画1本（幅1080、9:16）。
+動画1本。X は 4:5（1080x1350）、YouTube・TikTok は 9:16（1080x1920）。
 
 X は例文・読み・訳だけの画面で、お手本を2回聞いて終わる（約10秒。`--dart-define=X_POST_SHORT=true`）。
 約1分は長すぎるとみて 2026-12-20 に短くした。前後の表示回数と反応で比べる。単語の意味はリプライに書く。
@@ -245,7 +245,7 @@ flutter test test/screenshots/tiktok_video_screenshot.dart \
   --dart-define=X_POST_SHORT=true \
   --dart-define=TIKTOK_OUT=build/x_post \
   --dart-define=X_POST_AUDIO_MS=4000 --dart-define=X_POST_LANG=ja
-python tools/x_post/build_video.py --out build/x_post
+python tools/x_post/build_video.py --out build/x_post --format x
 python tools/x_post/post_to_x.py --project thai-memo-prod --out build/x_post --dry-run
 ```
 

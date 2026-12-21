@@ -237,7 +237,7 @@ jobs:
           python tools/x_post/build_scene_short.py --out "$OUT_DIR" --bgm "$OUT_DIR/bgm.mp3"
 
       # 画面の録画は読み上げの尺に合わせるので、音声を先に作る。
-      # 例文・読み・訳だけの画面でお手本を2回聞く縦動画（9:16）。約1分は
+      # 例文・読み・訳だけの画面でお手本を2回聞く動画（4:5。9:16 はタイムラインで縦に長すぎた）。約1分は
       # 長すぎるとみて短くした（2026-12-20。TikTok は約1分のまま）。
       - name: Render video
         if: env.KIND == 'sentence' && env.PLATFORM != 'youtube'
@@ -245,7 +245,7 @@ jobs:
           AUDIO_MS=$(ffprobe -v error -show_entries format=duration \
             -of csv=p=0 "$OUT_DIR/audio.mp3" | awk '{printf "%d", $1 * 1000}')
           echo "読み上げ ${AUDIO_MS}ms"
-          FORMAT=tiktok
+          FORMAT=x
           # 問いかけの型（reply.txt がある）は、動画でも訳を伏せる。
           HIDDEN_TEXT=; [ -f "$OUT_DIR/reply.txt" ] && HIDDEN_TEXT=意味はリプで
           flutter test test/screenshots/tiktok_video_screenshot.dart \

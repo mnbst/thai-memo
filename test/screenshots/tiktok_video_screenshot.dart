@@ -52,8 +52,8 @@ int _f(double seconds) => (seconds * _fps).round();
 const String _lang = String.fromEnvironment('X_POST_LANG', defaultValue: 'ja');
 final _l10n = lookupL10n(const Locale(_lang));
 
-/// 画面の比率は 9:16（1080x1920）。X・Threads・TikTok で共通。
-const double _viewHeight = postLogicalWidth * 16 / 9;
+/// 画面の比率。X 用はタイムラインで縦に長くならない 4:5（1080x1350）、ほかは 9:16（1080x1920）。
+const double _viewHeight = postLogicalWidth * (_short ? 5 / 4 : 16 / 9);
 
 /// X 用の短い動画（例文・読み・訳だけ）。TikTok は付けず、全部の場面を映す。
 const bool _short = bool.fromEnvironment('X_POST_SHORT');
