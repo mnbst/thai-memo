@@ -3419,6 +3419,45 @@ class L10nJa extends L10n {
       '動詞のあとの เอง eeng は「人に頼らず自分で」。数のあとの เอง eeng（たった〜）とは別の使い方です。';
 
   @override
+  String get loadTip_toneShift_head => '中子音の声調は、記号でこう変わる';
+
+  @override
+  String get loadTip_toneShift_thai =>
+      '記号なし กิน kin 食べる → 平ら\n่ ไก่ kài 鶏 → 低い\n้ ต้ม tôm 煮る → 下がる\n๊ โต๊ะ tó 机 → 高い\n๋ จ๋า jǎa はーい → 上がる';
+
+  @override
+  String get loadTip_toneShift_point => '4つの記号がすべて使われるのは中子音だけ。';
+
+  @override
+  String get loadTip_toneShiftHigh_head => '高子音の声調は、記号でこう変わる';
+
+  @override
+  String get loadTip_toneShiftHigh_thai =>
+      '記号なし ขา khǎa 脚 → 上がる\n่ ไข่ khài 卵 → 低い\n้ ข้าว khâaw ご飯 → 下がる\n-p・-t・-k で終わる สุข sùk 幸せ → 低い';
+
+  @override
+  String get loadTip_toneShiftHigh_point => '高子音に ๊ ๋ はほぼ付きません。';
+
+  @override
+  String get loadTip_toneShiftLow_head => '低子音の声調は、記号でこう変わる';
+
+  @override
+  String get loadTip_toneShiftLow_thai =>
+      '記号なし มา maa 来る → 平ら\n่ พ่อ phɔ̂ɔ 父 → 下がる\n้ ม้า máa 馬 → 高い\n短母音＋-p・-t・-k รัก rák 愛 → 高い\n長母音＋-p・-t・-k มาก mâak とても → 下がる';
+
+  @override
+  String get loadTip_toneShiftLow_point => '同じ ่ でも、中子音なら低く、低子音なら下がる。';
+
+  @override
+  String get tipToneMark => '記号';
+
+  @override
+  String get tipToneExample => '例';
+
+  @override
+  String get tipToneResult => '声調';
+
+  @override
   String tipWordExample(String thai, String reading, String meaning) {
     return '$thai（$reading＝$meaning）';
   }
@@ -4533,7 +4572,7 @@ class L10nJa extends L10n {
   String get pronCasualMeanings => '愛する|丁寧（男性）|〜か？|私（女性）';
 
   @override
-  String get pronCasualNote => '崩れた形は聞き取りの手がかりです。話すときは読みどおりで通じます。';
+  String get pronCasualNote => '聞いて分かれば十分です。無理に真似する必要はありません。';
 
   @override
   String get guideRoleQuizWordOrder =>

@@ -3693,6 +3693,51 @@ class L10nEn extends L10n {
       'After a verb, เอง eeng means \"on my own, without help\". Different from เอง eeng after a number (only).';
 
   @override
+  String get loadTip_toneShift_head =>
+      'How tone marks change the tone of mid-class consonants';
+
+  @override
+  String get loadTip_toneShift_thai =>
+      'no mark กิน kin eat → mid\n่ ไก่ kài chicken → low\n้ ต้ม tôm boil → falling\n๊ โต๊ะ tó table → high\n๋ จ๋า jǎa \"yes?\" → rising';
+
+  @override
+  String get loadTip_toneShift_point =>
+      'Only mid-class consonants use all four tone marks.';
+
+  @override
+  String get loadTip_toneShiftHigh_head =>
+      'How tone marks change the tone of high-class consonants';
+
+  @override
+  String get loadTip_toneShiftHigh_thai =>
+      'no mark ขา khǎa leg → rising\n่ ไข่ khài egg → low\n้ ข้าว khâaw rice → falling\nending in -p, -t, -k สุข sùk happy → low';
+
+  @override
+  String get loadTip_toneShiftHigh_point =>
+      'High-class consonants almost never take ๊ or ๋.';
+
+  @override
+  String get loadTip_toneShiftLow_head =>
+      'How tone marks change the tone of low-class consonants';
+
+  @override
+  String get loadTip_toneShiftLow_thai =>
+      'no mark มา maa come → mid\n่ พ่อ phɔ̂ɔ father → falling\n้ ม้า máa horse → high\nshort vowel + -p, -t, -k รัก rák love → high\nlong vowel + -p, -t, -k มาก mâak very → falling';
+
+  @override
+  String get loadTip_toneShiftLow_point =>
+      'The same ่ makes a mid-class letter low, but a low-class letter falling.';
+
+  @override
+  String get tipToneMark => 'Mark';
+
+  @override
+  String get tipToneExample => 'Example';
+
+  @override
+  String get tipToneResult => 'Tone';
+
+  @override
   String tipWordExample(String thai, String reading, String meaning) {
     return '$thai ($reading = $meaning)';
   }
@@ -4855,7 +4900,7 @@ class L10nEn extends L10n {
 
   @override
   String get pronCasualNote =>
-      'These forms help with listening. When speaking, the written reading is fine.';
+      'It\'s enough to recognize these when you hear them. You don\'t need to imitate them.';
 
   @override
   String get guideRoleQuizWordOrder =>

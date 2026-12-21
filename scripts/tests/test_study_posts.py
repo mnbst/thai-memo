@@ -39,7 +39,7 @@ def _normalize(text: str) -> str:
 
 
 def _arb_key(tip_id: str) -> str:
-    head, *rest = tip_id.removeprefix("tip_").split("_")
+    head, *rest = tip_id.removeprefix("tip_").removeprefix("guide_").split("_")
     return "loadTip_" + head + "".join(w.capitalize() for w in rest)
 
 
@@ -48,7 +48,11 @@ class StudyPostsTest(unittest.TestCase):
         self.assertTrue(pick_study_post.load_posts())
 
     def test_app_tips_match_x(self) -> None:
-        tips = pick_study_post.load_posts("tip")
+        # 子音クラスごとの声調変化はガイドの投稿だが、アプリでは Tips にも出す。
+        tips = pick_study_post.load_posts("tip") + [
+            p for p in pick_study_post.load_posts("guide")
+            if p["id"].startswith("guide_tone_shift")
+        ]
         for lang, field in (("ja", "text"), ("en", "text_en")):
             arb = json.loads(
                 (ROOT / f"lib/l10n/app_{lang}.arb").read_text(encoding="utf-8")

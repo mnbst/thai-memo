@@ -294,13 +294,13 @@
   {
     "id": "guide_tone_shift_low",
     "kind": "guide",
-    "text": "低子音の声調は、記号でこう変わる🎵\n\n記号なし มา maa 来る → 平ら\n่ พ่อ phôo 父 → 下がる\n้ ม้า máa 馬 → 高い\n短い死音節 รัก rák 愛 → 高い\n長い死音節 มาก mâak とても → 下がる\n\n同じ ่ でも、中子音なら低く、低子音なら下がる。",
+    "text": "低子音の声調は、記号でこう変わる🎵\n\n記号なし มา maa 来る → 平ら\n่ พ่อ phɔ̂ɔ 父 → 下がる\n้ ม้า máa 馬 → 高い\n短母音＋-p・-t・-k รัก rák 愛 → 高い\n長母音＋-p・-t・-k มาก mâak とても → 下がる\n\n同じ ่ でも、中子音なら低く、低子音なら下がる。",
     "image": {
       "screen": "tone",
       "from": "声調変化表",
       "expand": "低子音の声調変化"
     },
-    "text_en": "How tone marks change the tone of low-class consonants🎵\n\nno mark มา maa come → mid\n่ พ่อ phôo father → falling\n้ ม้า máa horse → high\nshort dead syllable รัก rák love → high\nlong dead syllable มาก mâak very → falling\n\nThe same ่ makes a mid-class letter low, but a low-class letter falling."
+    "text_en": "How tone marks change the tone of low-class consonants🎵\n\nno mark มา maa come → mid\n่ พ่อ phɔ̂ɔ father → falling\n้ ม้า máa horse → high\nshort vowel + -p, -t, -k รัก rák love → high\nlong vowel + -p, -t, -k มาก mâak very → falling\n\nThe same ่ makes a mid-class letter low, but a low-class letter falling."
   },
   {
     "id": "guide_wo_fronted",

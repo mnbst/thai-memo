@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/loading_tips.dart';
 import '../../core/loading_tip_deck.dart';
 import '../../l10n/app_localizations.dart';
+import 'tone_shift_tip_table.dart';
 
 /// 生成待ちの面。待っている画面はどれもこの1枚に揃える。
 ///
@@ -222,12 +223,30 @@ class _TipBodyState extends State<_TipBody>
 
   @override
   Widget build(BuildContext context) {
+    final rows = ToneShiftTipRow.parse(widget.tip.thai);
+    if (rows == null) return _card(context, null);
+    // 狭い端末や大きい文字では表の列が収まらないので、文字の並びに戻す。
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+        final fits =
+            constraints.maxWidth - 44 >= ToneShiftTipTable.minWidth * scale;
+        return _card(context, fits ? rows : null);
+      },
+    );
+  }
+
+  Widget _card(BuildContext context, List<ToneShiftTipRow>? toneRows) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final tip = widget.tip;
+    final textStyle = (theme.textTheme.bodyMedium ?? const TextStyle())
+        .copyWith(color: cs.onSurfaceVariant);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
+      // 表は端の欄に余白があるので、そのぶん枠を広く使う。
+      padding: EdgeInsets.symmetric(
+          horizontal: toneRows == null ? 28 : 22, vertical: 18),
       decoration: BoxDecoration(
         color: cs.surfaceContainerHighest.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(16),
@@ -249,19 +268,32 @@ class _TipBodyState extends State<_TipBody>
             1,
             SizedBox(
               width: double.infinity,
-              child: _ThaiLines(
-                tip.thai,
-                style: theme.textTheme.titleLarge?.copyWith(height: 1.4),
-                japanese: Localizations.localeOf(context).languageCode == 'ja',
-              ),
+              child: toneRows != null
+                  ? ToneShiftTipTable(
+                      rows: toneRows,
+                      thaiStyle:
+                          (theme.textTheme.titleLarge ?? const TextStyle())
+                              .copyWith(color: cs.primary, height: 1.4),
+                      textStyle: textStyle,
+                      toneStyle: textStyle.copyWith(
+                          color: cs.onSurface, fontWeight: FontWeight.bold),
+                    )
+                  : _ThaiLines(
+                      tip.thai,
+                      style: theme.textTheme.titleLarge?.copyWith(height: 1.4),
+                      japanese:
+                          Localizations.localeOf(context).languageCode == 'ja',
+                    ),
             ),
           ),
           const SizedBox(height: 10),
           // 補足は文章なので左揃えにし、文ごとの改行もしない（折り返しに任せる）。
           _rise(
             2,
-            SizedBox(
+            Container(
               width: double.infinity,
+              padding:
+                  EdgeInsets.symmetric(horizontal: toneRows == null ? 0 : 6),
               child: _styledLine(
                 joinSentences(tip.point),
                 theme.textTheme.bodyMedium,

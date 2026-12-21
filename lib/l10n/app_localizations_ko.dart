@@ -3313,6 +3313,45 @@ class L10nKo extends L10n {
   String get loadTip_eengSelf_point => '동사 뒤의 เอง eeng 은 \'남에게 기대지 않고 스스로\'';
 
   @override
+  String get loadTip_toneShift_head => '중자음의 성조는 기호에 따라 이렇게 바뀐다';
+
+  @override
+  String get loadTip_toneShift_thai =>
+      '없음 กิน kin 먹다 → 평평\n่ ไก่ kài 닭 → 낮음\n้ ต้ม tôm 끓이다 → 내려감\n๊ โต๊ะ tó 책상 → 높음\n๋ จ๋า jǎa 네~ → 올라감';
+
+  @override
+  String get loadTip_toneShift_point => '네 가지 기호를 모두 쓰는 것은 중자음뿐';
+
+  @override
+  String get loadTip_toneShiftHigh_head => '고자음의 성조는 기호에 따라 이렇게 바뀐다';
+
+  @override
+  String get loadTip_toneShiftHigh_thai =>
+      '없음 ขา khǎa 다리 → 올라감\n่ ไข่ khài 달걀 → 낮음\n้ ข้าว khâaw 밥 → 내려감\n-p·-t·-k 로 끝남 สุข sùk 행복 → 낮음';
+
+  @override
+  String get loadTip_toneShiftHigh_point => '고자음에는 ๊ ๋ 가 거의 붙지 않는다';
+
+  @override
+  String get loadTip_toneShiftLow_head => '저자음의 성조는 기호에 따라 이렇게 바뀐다';
+
+  @override
+  String get loadTip_toneShiftLow_thai =>
+      '없음 มา maa 오다 → 평평\n่ พ่อ phɔ̂ɔ 아버지 → 내려감\n้ ม้า máa 말 → 높음\n단모음 + -p·-t·-k รัก rák 사랑 → 높음\n장모음 + -p·-t·-k มาก mâak 매우 → 내려감';
+
+  @override
+  String get loadTip_toneShiftLow_point => '같은 ่ 라도 중자음이면 낮고, 저자음이면 내려간다';
+
+  @override
+  String get tipToneMark => '기호';
+
+  @override
+  String get tipToneExample => '예';
+
+  @override
+  String get tipToneResult => '성조';
+
+  @override
   String tipWordExample(String thai, String reading, String meaning) {
     return '$thai($reading=$meaning)';
   }
@@ -4435,8 +4474,7 @@ class L10nKo extends L10n {
   String get pronCasualMeanings => '사랑하다|공손함(남성)|~인가요?|나(여성)';
 
   @override
-  String get pronCasualNote =>
-      '줄어든 발음 형태를 알면 듣기에 도움이 돼요. 말할 때는 표기된 대로 발음해도 통해요.';
+  String get pronCasualNote => '듣고 알아들을 수 있으면 충분해요. 억지로 따라 할 필요는 없어요.';
 
   @override
   String get guideRoleQuizWordOrder =>

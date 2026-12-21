@@ -10,6 +10,7 @@
 //     --dart-define=TIP_LABEL=Guide   # 既定は Tips
 //
 // 1行目を見出し、空行のあとを本文として組む。
+// 子音クラスごとの声調変化（guide_tone_shift*）は、アプリの Tips と同じ表にする。
 // =============================================================================
 
 import 'dart:io';
@@ -20,6 +21,7 @@ import 'package:thai_memo/core/theme/app_colors.dart';
 import 'package:thai_memo/core/theme/app_theme.dart';
 import 'package:thai_memo/l10n/app_localizations.dart';
 import 'package:thai_memo/presentation/providers/settings_provider.dart';
+import 'package:thai_memo/presentation/widgets/tone_shift_tip_table.dart';
 
 import 'x_post_common.dart';
 
@@ -106,10 +108,15 @@ class _TipCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final appName = L10n.of(context).appTitle;
+    // 表は行が高いので、余白と文字を詰めて1画面に収める。
+    final rows = ToneShiftTipRow.parse(body.split('\n\n').first);
+    final table = rows != null;
     return ColoredBox(
       color: AppColors.paper,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 56, 24, 40),
+        padding: table
+            ? const EdgeInsets.fromLTRB(18, 36, 18, 24)
+            : const EdgeInsets.fromLTRB(24, 56, 24, 40),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -126,37 +133,42 @@ class _TipCard extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                const Image(image: _mascot, width: 84),
+                Image(image: _mascot, width: table ? 68 : 84),
               ],
             ),
             const Spacer(),
             Container(
-              padding: const EdgeInsets.fromLTRB(22, 26, 22, 26),
+              padding: EdgeInsets.symmetric(
+                  horizontal: table ? 18 : 22, vertical: table ? 16 : 26),
               decoration: BoxDecoration(
                 color: AppColors.indigo,
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Text(
-                title,
+                table ? title.replaceFirst('、', '、\n') : title,
                 style: theme.textTheme.titleLarge?.copyWith(
                   color: Colors.white,
-                  fontSize: 23,
+                  fontSize: table ? 21 : 23,
                   fontWeight: FontWeight.w700,
                   height: 1.45,
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: table ? 12 : 16),
             if (body.isNotEmpty)
               Container(
-                padding: const EdgeInsets.fromLTRB(22, 22, 22, 22),
+                padding: table
+                    ? const EdgeInsets.fromLTRB(12, 10, 12, 16)
+                    : const EdgeInsets.all(22),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(18),
                 ),
-                child: Text(
-                  body,
-                  style: theme.textTheme.bodyLarge?.copyWith(
+                child: _TipCardBody(
+                  body: body,
+                  rows: rows,
+                  style:
+                      (theme.textTheme.bodyLarge ?? const TextStyle()).copyWith(
                     color: AppColors.indigo,
                     fontSize: 19,
                     height: 1.7,
@@ -176,6 +188,43 @@ class _TipCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// 本文。声調変化の行の段落だけ表にし、残りは文字で出す。
+class _TipCardBody extends StatelessWidget {
+  const _TipCardBody({required this.body, this.rows, required this.style});
+
+  final String body;
+
+  /// 本文の最初の段落を読み取った表。無ければ全部文字。
+  final List<ToneShiftTipRow>? rows;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = this.rows;
+    if (rows == null) return Text(body, style: style);
+    final small = style.copyWith(fontSize: 16, height: 1.4);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ToneShiftTipTable(
+          rows: rows,
+          thaiStyle: style.copyWith(fontSize: 23, height: 1.35),
+          textStyle: small,
+          toneStyle: small.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 10),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Text(
+            body.split('\n\n').skip(1).join('\n\n'),
+            style: style.copyWith(fontSize: 15.5, height: 1.5),
+          ),
+        ),
+      ],
     );
   }
 }
