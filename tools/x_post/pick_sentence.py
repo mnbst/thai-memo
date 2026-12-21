@@ -1200,7 +1200,13 @@ def main() -> int:
     # 書き出しの型は日本語の X だけで回す（ほかは場面の型のまま）。
     hook_type = "scene"
     if args.platform == "x" and lang == "ja":
+        from post_to_x import readings_fit
+
         hook_type = choose_hook_type(history, sentence_key(picked))
+        if hook_type == "hidden" and not readings_fit(picked, hidden_reply(picked)):
+            # 訳をリプライに回すと単語の読みが入らない長い文は、訳を本文に出す。
+            print("長い文なので、訳を伏せずに場面の型にする", file=sys.stderr)
+            hook_type = "scene"
     if scene_style:
         hook_type = SCENE_HOOK_TYPE
         scene = generate_scene(key, picked)

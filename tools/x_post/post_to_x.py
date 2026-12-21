@@ -229,15 +229,9 @@ def _read_json(path: Path, fallback):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else fallback
 
 
-def word_lines(sentence: dict, limit: int) -> str:
-    """単語ごとの意味（1行1語）。limit（X の数え方）に入るまで、読み → 意味の括弧書きの順に省く。
-
-    読みは投稿の本文に文全体の分があるので、先に省く。それでも入らなければ空。
-    """
-    words = [w for w in sentence.get("word_breakdown") or []
-             if w and w.get("word") and w.get("meaning")]
-
-    def line(word: dict, pron: bool, notes: bool) -> str:
+def word_lines(sentence: dict, pron: bool, notes: bool) -> str:
+    """単語ごとの意味（1行1語）。pron は読み、notes は意味の括弧書きを付けるか。"""
+    def line(word: dict) -> str:
         meaning = word["meaning"].strip()
         if not notes:
             # 意味が括弧書きだけの語は、そのまま残す。
@@ -245,12 +239,18 @@ def word_lines(sentence: dict, limit: int) -> str:
         reading = (word.get("pronunciation") or "").strip() if pron else ""
         return f"{word['word']} {reading}".strip() + f"＝{meaning}"
 
-    for pron, notes in ((True, True), (False, True), (False, False)):
-        # 同じ語が2回出る文は1行にまとめる。
-        text = "\n".join(dict.fromkeys(line(w, pron, notes) for w in words))
-        if weighted_length(text) <= limit:
-            return text
-    return ""
+    # 同じ語が2回出る文は1行にまとめる。
+    return "\n".join(dict.fromkeys(
+        line(w) for w in sentence.get("word_breakdown") or []
+        if w and w.get("word") and w.get("meaning")
+    ))
+
+
+def readings_fit(sentence: dict, answer: str = "") -> bool:
+    """単語の読みまで入れたリプライが280字に収まるか（括弧書きと一言は省いてよい）。"""
+    lines = word_lines(sentence, pron=True, notes=False)
+    used = URL_WEIGHT + 1 + (weighted_length(answer) + 2 if answer else 0)
+    return bool(lines) and weighted_length(lines) <= TWEET_LIMIT - used
 
 
 def link_reply(
@@ -272,14 +272,22 @@ def link_reply(
         # 例文の問いかけの型（hook_type=hidden）。本文で伏せた訳を答えとして書く。
         campaign = LINK_REPLY_HIDDEN
     closing = texts[digest % len(texts)]
+    # 280字に入るまで、意味の括弧書き → 一言 → 単語の読みの順に省く。読みは、
+    # 単語と音の対応が本文の読みだけでは分からないので、最後まで残す。
     words = ""
-    # 一言を入れると単語が入りきらないときは、一言の方を省く。
-    for tail in (closing, ""):
+    for pron, notes, tail in (
+        (True, True, closing),
+        (True, False, closing),
+        (True, False, ""),
+        (False, True, closing),
+        (False, False, closing),
+        (False, False, ""),
+    ):
         # 段落の間の空行と、リンクの前の改行の分も引く。
         used = URL_WEIGHT + 1 + sum(weighted_length(p) + 2 for p in (answer, tail) if p)
-        words = word_lines(sentence, TWEET_LIMIT - used)
-        if words:
-            closing = tail
+        lines = word_lines(sentence, pron, notes)
+        if lines and weighted_length(lines) <= TWEET_LIMIT - used:
+            words, closing = lines, tail
             break
     body = "\n\n".join(part for part in (answer, words, closing) if part)
     return f"{body}\n{LINK_REPLY_URL}{campaign}", campaign
