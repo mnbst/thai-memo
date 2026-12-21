@@ -56,7 +56,7 @@ lib/core/constants/generation_constants.dart
 日次生成上限（free/premium別クォータ値）。
 
 lib/core/constants/loading_tips.dart
-読み込み中に出す Tips 126件。語彙スコアで増える3段階（level）付き。ja・en は X の Tips（study_posts.json の kind=tip）と同じ文言を見出し・タイ語・要点の段落に分けたもので、文言は arb の loadTip_*（ko は別）。
+読み込み中に出す Tips 129件。語彙スコアで増える3段階（level）付き。ja・en は X の Tips（study_posts.json の kind=tip と guide_tone_shift*）と同じ文言を見出し・タイ語・要点の段落に分けたもので、文言は arb の loadTip_*（ko は別）。
 
 lib/core/constants/word_order_rules.dart
 語順ガイドの項目データ（WordOrderRule・WordOrderExample）。
@@ -333,6 +333,9 @@ lib/presentation/widgets/guide_section_anchor.dart
 
 lib/presentation/widgets/mascot.dart
 マスコット「スースー」（タイの闘魚ベタ）の絵。表情5種は assets/mascot/ の静止画で、出たときの動き（喜ぶと跳ねて泡、がっかりは沈んで波紋）を重ねる。
+
+lib/presentation/widgets/tone_shift_tip_table.dart
+子音クラスごとの声調変化の Tips を「記号・例・声調」の表にする部品と行の読み取り。読み込み中の Tips と TikTok・YouTube のカード画像で共用。
 
 lib/presentation/widgets/loading_tip_carousel.dart
 読み込み中の Tips（タップで次へ、3行をふわっと出す）と、それを載せる生成待ちのカード（LoadingCard。読み込み後は右矢印のボタンに替えられる）。例文・クイズの読み込みで共用。

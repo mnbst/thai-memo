@@ -1,7 +1,7 @@
 import '../../l10n/app_localizations.dart';
 
 // 読み込み中に出す Tips。X に投稿している Tips（tools/x_post/study_posts.json
-// の kind=tip）と同じ文言で、段落を 見出し（末尾の絵文字は emoji へ）・タイ語・要点
+// の kind=tip。toneShift* は guide_tone_shift*）と同じ文言で、段落を 見出し（末尾の絵文字は emoji へ）・タイ語・要点
 // に分けたもの。読み込み後は右矢印を押すまで残るので、縮めずに全文を出す。
 // 文言は lib/l10n/app_*.arb の loadTip_*（ja・en は X の text・text_en と同じ。
 // ko は X に無いので別）。X 側を直したら揃える。
@@ -42,7 +42,7 @@ class LoadingTips {
   LoadingTips._();
 
   /// 件数。表示順を決めるだけなら文言を解決する必要はない。
-  static const int count = 126;
+  static const int count = 129;
 
   /// 語彙スコアで出す Tips の上限の段階。下の段階も引き続き出す。
   static int levelFor(int vocabScore) => vocabScore >= 300
@@ -1064,6 +1064,30 @@ class LoadingTips {
           head: l10n.loadTip_eengSelf_head,
           thai: l10n.loadTip_eengSelf_thai,
           point: l10n.loadTip_eengSelf_point,
+        ),
+        LoadingTip(
+          id: 'toneShift',
+          level: 2,
+          emoji: '🎵',
+          head: l10n.loadTip_toneShift_head,
+          thai: l10n.loadTip_toneShift_thai,
+          point: l10n.loadTip_toneShift_point,
+        ),
+        LoadingTip(
+          id: 'toneShiftHigh',
+          level: 2,
+          emoji: '🎵',
+          head: l10n.loadTip_toneShiftHigh_head,
+          thai: l10n.loadTip_toneShiftHigh_thai,
+          point: l10n.loadTip_toneShiftHigh_point,
+        ),
+        LoadingTip(
+          id: 'toneShiftLow',
+          level: 2,
+          emoji: '🎵',
+          head: l10n.loadTip_toneShiftLow_head,
+          thai: l10n.loadTip_toneShiftLow_thai,
+          point: l10n.loadTip_toneShiftLow_point,
         ),
       ];
 }

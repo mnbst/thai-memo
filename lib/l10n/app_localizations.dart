@@ -6034,6 +6034,78 @@ abstract class L10n {
   /// **'動詞のあとの เอง eeng は「人に頼らず自分で」。数のあとの เอง eeng（たった〜）とは別の使い方です。'**
   String get loadTip_eengSelf_point;
 
+  /// No description provided for @loadTip_toneShift_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'中子音の声調は、記号でこう変わる'**
+  String get loadTip_toneShift_head;
+
+  /// No description provided for @loadTip_toneShift_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'記号なし กิน kin 食べる → 平ら\n่ ไก่ kài 鶏 → 低い\n้ ต้ม tôm 煮る → 下がる\n๊ โต๊ะ tó 机 → 高い\n๋ จ๋า jǎa はーい → 上がる'**
+  String get loadTip_toneShift_thai;
+
+  /// No description provided for @loadTip_toneShift_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'4つの記号がすべて使われるのは中子音だけ。'**
+  String get loadTip_toneShift_point;
+
+  /// No description provided for @loadTip_toneShiftHigh_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'高子音の声調は、記号でこう変わる'**
+  String get loadTip_toneShiftHigh_head;
+
+  /// No description provided for @loadTip_toneShiftHigh_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'記号なし ขา khǎa 脚 → 上がる\n่ ไข่ khài 卵 → 低い\n้ ข้าว khâaw ご飯 → 下がる\n-p・-t・-k で終わる สุข sùk 幸せ → 低い'**
+  String get loadTip_toneShiftHigh_thai;
+
+  /// No description provided for @loadTip_toneShiftHigh_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'高子音に ๊ ๋ はほぼ付きません。'**
+  String get loadTip_toneShiftHigh_point;
+
+  /// No description provided for @loadTip_toneShiftLow_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'低子音の声調は、記号でこう変わる'**
+  String get loadTip_toneShiftLow_head;
+
+  /// No description provided for @loadTip_toneShiftLow_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'記号なし มา maa 来る → 平ら\n่ พ่อ phɔ̂ɔ 父 → 下がる\n้ ม้า máa 馬 → 高い\n短母音＋-p・-t・-k รัก rák 愛 → 高い\n長母音＋-p・-t・-k มาก mâak とても → 下がる'**
+  String get loadTip_toneShiftLow_thai;
+
+  /// No description provided for @loadTip_toneShiftLow_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じ ่ でも、中子音なら低く、低子音なら下がる。'**
+  String get loadTip_toneShiftLow_point;
+
+  /// No description provided for @tipToneMark.
+  ///
+  /// In ja, this message translates to:
+  /// **'記号'**
+  String get tipToneMark;
+
+  /// No description provided for @tipToneExample.
+  ///
+  /// In ja, this message translates to:
+  /// **'例'**
+  String get tipToneExample;
+
+  /// No description provided for @tipToneResult.
+  ///
+  /// In ja, this message translates to:
+  /// **'声調'**
+  String get tipToneResult;
+
   /// No description provided for @tipWordExample.
   ///
   /// In ja, this message translates to:
@@ -8065,7 +8137,7 @@ abstract class L10n {
   /// No description provided for @pronCasualNote.
   ///
   /// In ja, this message translates to:
-  /// **'崩れた形は聞き取りの手がかりです。話すときは読みどおりで通じます。'**
+  /// **'聞いて分かれば十分です。無理に真似する必要はありません。'**
   String get pronCasualNote;
 
   /// No description provided for @guideRoleQuizWordOrder.
