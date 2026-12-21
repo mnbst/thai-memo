@@ -28,7 +28,7 @@ from google.cloud import secretmanager, storage
 from post_to_x import record_post
 
 API = "https://graph.threads.net/v1.0"
-# 本文の上限。X（重み付き280）に収めた本文なので普段は届かない。
+# Threads の本文の上限。X の本文には上限を設けていないので、超えたら投稿前に止める。
 TEXT_LIMIT = 500
 # カルーセルは20件まで。X と揃えて動画1本＋画像3枚にする。
 IMAGE_LIMIT = 3

@@ -58,10 +58,10 @@ GUIDE_SCREENS = ("script", "pron", "word_order", "tone")
 # scene は使う場面（時間・場所・操作）から入る。
 FEATURE_HOOKS = ("problem", "question", "scene")
 
-# X の文字数の上限（重み付き）。日本語・タイ文字・絵文字は2、ASCII などは1。
+# Premium でないアカウントの文字数の上限（重み付き）。日本語・絵文字は2、ASCII・タイ文字などは1。
+# 日本語のアカウントは Premium なので、投稿文の長さは縛らない。英語の書き出しと、長文を
+# 拒まれたときの控えのリプライ（post_to_x.py）で使う。
 TWEET_LIMIT = 280
-# X は URL を長さによらず23字と数える。リプライにはアプリへのリンクが付く。
-URL_LENGTH = 23
 _LIGHT = re.compile(
     "[\u0000-ჿ -‍‐-‟′-‷]"
 )
@@ -95,13 +95,8 @@ def load_posts(kind: str | None = None) -> list[dict]:
         if post.get("kind") not in KIND_THEMES:
             errors.append(f"{pid}: kind が不正")
         for variant in texts_of(post):
-            length = weighted_length(build_text(variant))
             if not variant.get("text", "").strip():
                 errors.append(f"{pid}: 文が空")
-            if length > TWEET_LIMIT:
-                errors.append(
-                    f"{pid}/{variant['hook'] or '-'}: 長すぎる（{length}/{TWEET_LIMIT}）"
-                )
         if post.get("kind") == "feature":
             hooks = [v.get("hook") for v in post.get("variants", [])]
             if "text" in post or not 2 <= len(hooks) <= 3:
@@ -122,9 +117,6 @@ def load_posts(kind: str | None = None) -> list[dict]:
         if reply is not None:
             if post.get("kind") != "nuance" or not reply.strip():
                 errors.append(f"{pid}: reply は語の使い方だけ（空は不可）")
-            # リプライは答えの下に改行とリンクが付く。
-            elif weighted_length(reply.rstrip()) + 1 + URL_LENGTH > TWEET_LIMIT:
-                errors.append(f"{pid}: reply が長すぎる（リンク込み）")
         image = post.get("image")
         if post.get("kind") == "guide" and not image:
             errors.append(f"{pid}: ガイドなのに画像の指定が無い")

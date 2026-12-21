@@ -246,21 +246,18 @@ def word_lines(sentence: dict, pron: bool, notes: bool) -> str:
     ))
 
 
-def readings_fit(sentence: dict, answer: str = "") -> bool:
-    """単語の読みまで入れたリプライが280字に収まるか（括弧書きと一言は省いてよい）。"""
-    lines = word_lines(sentence, pron=True, notes=False)
-    used = URL_WEIGHT + 1 + (weighted_length(answer) + 2 if answer else 0)
-    return bool(lines) and weighted_length(lines) <= TWEET_LIMIT - used
-
-
 def link_reply(
-    key: str, sentence: dict, nuance: bool = False, answer: str = ""
+    key: str, sentence: dict, nuance: bool = False, answer: str = "",
+    short: bool = False,
 ) -> tuple[str, str]:
     """リンクのリプライの本文と計測名。例文のキーで決める（再実行しても同じになる）。
 
     例文は「（問いかけの型なら訳）→ 単語ごとの意味 → アプリの一言とリンク」。一言は
     投稿ごとに替える（同じ文の繰り返しは機械的な重複と見なされうる）。語の使い方は、
     クイズなら答え、それ以外は LINK_REPLY_NUANCE の文にリンクを付ける。
+
+    アカウントは Premium で長文を出せるので、何も省かない。short は長文を拒まれたとき
+    （Premium が切れたなど）の控えで、280字に収める。
     """
     digest = int(hashlib.sha256(key.encode()).hexdigest(), 16)
     if nuance:
@@ -272,44 +269,53 @@ def link_reply(
         # 例文の問いかけの型（hook_type=hidden）。本文で伏せた訳を答えとして書く。
         campaign = LINK_REPLY_HIDDEN
     closing = texts[digest % len(texts)]
-    # 280字に入るまで、意味の括弧書き → 一言 → 単語の読みの順に省く。読みは、
-    # 単語と音の対応が本文の読みだけでは分からないので、最後まで残す。
-    words = ""
-    for pron, notes, tail in (
-        (True, True, closing),
-        (True, False, closing),
-        (True, False, ""),
-        (False, True, closing),
-        (False, False, closing),
-        (False, False, ""),
-    ):
-        # 段落の間の空行と、リンクの前の改行の分も引く。
-        used = URL_WEIGHT + 1 + sum(weighted_length(p) + 2 for p in (answer, tail) if p)
-        lines = word_lines(sentence, pron, notes)
-        if lines and weighted_length(lines) <= TWEET_LIMIT - used:
-            words, closing = lines, tail
-            break
+    words = word_lines(sentence, pron=True, notes=True)
+    if short:
+        words = ""
+        # 280字に入るまで、意味の括弧書き → 一言 → 単語の読みの順に省く。読みは、
+        # 単語と音の対応が本文の読みだけでは分からないので、最後まで残す。
+        for pron, notes, tail in (
+            (True, True, closing),
+            (True, False, closing),
+            (True, False, ""),
+            (False, True, closing),
+            (False, False, closing),
+            (False, False, ""),
+        ):
+            # 段落の間の空行と、リンクの前の改行の分も引く。
+            used = URL_WEIGHT + 1 + sum(weighted_length(p) + 2 for p in (answer, tail) if p)
+            lines = word_lines(sentence, pron, notes)
+            if lines and weighted_length(lines) <= TWEET_LIMIT - used:
+                words, closing = lines, tail
+                break
     body = "\n\n".join(part for part in (answer, words, closing) if part)
     return f"{body}\n{LINK_REPLY_URL}{campaign}", campaign
 
 
 def post_link_reply(
-    client: tweepy.Client, tweet_id: str, text: str
+    client: tweepy.Client, tweet_id: str, text: str, short_text: str
 ) -> str | None:
     """投稿にアプリへのリンクをリプライで付け、その ID を返す。
 
+    X に拒まれたら、280字に収めた short_text で出し直す。
     失敗しても本体の投稿は出ているので、ジョブは落とさない。
     """
-    try:
-        response = client.create_tweet(
-            text=text, in_reply_to_tweet_id=tweet_id
-        )
-        reply_id = str(response.data["id"])
-        print(f"リンクのリプライ: https://x.com/i/status/{reply_id}")
-        return reply_id
-    except Exception as error:  # noqa: BLE001 リプライの失敗で投稿の記録を落とさない
-        print(f"リンクのリプライを付けられず: {error}", file=sys.stderr)
-        return None
+    # 同じ文は1回だけ試す。
+    for body in dict.fromkeys((text, short_text)):
+        try:
+            response = client.create_tweet(
+                text=body, in_reply_to_tweet_id=tweet_id
+            )
+            reply_id = str(response.data["id"])
+            print(f"リンクのリプライ: https://x.com/i/status/{reply_id}")
+            return reply_id
+        except (tweepy.BadRequest, tweepy.Forbidden) as error:
+            print(f"リンクのリプライを拒まれた: {error}", file=sys.stderr)
+        except Exception as error:  # noqa: BLE001 リプライの失敗で投稿の記録を落とさない
+            # 届いたか分からない失敗もあるので、二重に付けないよう出し直さない。
+            print(f"リンクのリプライを付けられず: {error}", file=sys.stderr)
+            return None
+    return None
 
 
 def record_post(
@@ -406,15 +412,17 @@ def main() -> int:
     key = (out / "key.txt").read_text(encoding="utf-8").strip()
     theme_file = out / "theme.txt"
     answer_file = out / "reply.txt"
-    reply_text, reply_campaign = link_reply(
-        key,
-        _read_json(out / "sentence.json", {}),
-        nuance=theme_file.exists()
+    reply_args = {
+        "key": key,
+        "sentence": _read_json(out / "sentence.json", {}),
+        "nuance": theme_file.exists()
         and theme_file.read_text(encoding="utf-8").strip() == "語の使い方",
-        answer=answer_file.read_text(encoding="utf-8").strip()
+        "answer": answer_file.read_text(encoding="utf-8").strip()
         if answer_file.exists()
         else "",
-    )
+    }
+    reply_text, reply_campaign = link_reply(**reply_args)
+    short_reply_text, _ = link_reply(**reply_args, short=True)
 
     if args.dry_run:
         media = [p.name for p in sorted(out.glob("image_*.png"))[:IMAGE_LIMIT]]
@@ -475,7 +483,9 @@ def main() -> int:
 
     ids = {"tweet_id": str(tweet_id)}
     if args.link_reply:
-        reply_id = post_link_reply(client, str(tweet_id), reply_text)
+        reply_id = post_link_reply(
+            client, str(tweet_id), reply_text, short_reply_text
+        )
         if reply_id:
             # 付けた投稿と付けていない投稿の表示回数を、後で比べられるように残す。
             ids["link_reply_id"] = reply_id
