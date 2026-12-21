@@ -10,6 +10,7 @@ import (
 	"runtime"
 	"sort"
 	"sync"
+	"time"
 )
 
 // MatchTableBlob は場面合致の表の GCS 上の名前（uvm-data バケット）。
@@ -171,42 +172,95 @@ func (m *matchIndex) scores(word, topic string) ([]sceneScore, bool) {
 
 // LoadMatchTable は表をパースして Builder に持たせる（cmd・テスト用）。
 func (b *Builder) LoadMatchTable(raw []byte) error {
-	var t MatchTable
-	if err := json.Unmarshal(raw, &t); err != nil {
-		return fmt.Errorf("%s のパースに失敗: %w", MatchTableBlob, err)
-	}
-	idx, err := newMatchIndex(&t)
+	idx, err := parseMatchTable(raw)
 	if err != nil {
 		return err
 	}
-	b.tableOnce.Do(func() {})
-	b.table = idx
+	b.own.idx = idx
 	return nil
 }
 
-// matchIndex は表を初回だけ読む。読めない・版が合わなければ nil（その場で計算する）。
+// TableCache は読んだ表を持つ。Builder はリクエストごとに作るので、本番は
+// インスタンスで1つを共有する（毎回読むと 24MB・約2秒かかる）。
+// 表の版はコードのショットと一致したものだけなので、読んだあとは確かめ直さない。
+type TableCache struct {
+	mu      sync.Mutex
+	idx     *matchIndex
+	retryAt time.Time
+	// loading は読み込みの途中なら閉じていない。読むのは1件だけ。
+	loading chan struct{}
+}
+
+const (
+	// tableLoadTimeout は表を読む時間の上限。始めたリクエストが切れても続ける。
+	tableLoadTimeout = 10 * time.Second
+	// tableReadRetry・tableStaleRetry は、読めない・版が合わないときに読み直すまでの間。
+	tableReadRetry  = 10 * time.Second
+	tableStaleRetry = time.Minute
+)
+
+// get は表を返す。読めない・版が合わなければ nil（呼び出し側がその場で計算する）。
+// 読み込みの途中なら ctx の間だけ待つ（その場の計算は表を読むより遅いので待つ）。
+func (c *TableCache) get(ctx context.Context, src BlobSource) *matchIndex {
+	c.mu.Lock()
+	if c.idx != nil || src == nil || (c.loading == nil && time.Now().Before(c.retryAt)) {
+		defer c.mu.Unlock()
+		return c.idx
+	}
+	if loading := c.loading; loading != nil {
+		c.mu.Unlock()
+		select {
+		case <-loading:
+		case <-ctx.Done():
+			return nil
+		}
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		return c.idx
+	}
+	done := make(chan struct{})
+	c.loading = done
+	c.mu.Unlock()
+
+	var idx *matchIndex
+	retry := tableReadRetry
+	defer func() {
+		c.mu.Lock()
+		c.idx, c.loading, c.retryAt = idx, nil, time.Now().Add(retry)
+		c.mu.Unlock()
+		close(done)
+	}()
+
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), tableLoadTimeout)
+	defer cancel()
+	raw, err := src.Blob(ctx, MatchTableBlob)
+	if err != nil {
+		log.Printf("場面合致の表を読めない。その場で計算する: %v", err)
+		return nil
+	}
+	parsed, err := parseMatchTable(raw)
+	if err != nil {
+		log.Printf("場面合致の表を使わない。その場で計算する: %v", err)
+		retry = tableStaleRetry
+		return nil
+	}
+	idx = parsed
+	log.Printf("場面合致の表を読んだ: %d語 版=%s", len(idx.rows), catalogVersion())
+	return idx
+}
+
+func parseMatchTable(raw []byte) (*matchIndex, error) {
+	var t MatchTable
+	if err := json.Unmarshal(raw, &t); err != nil {
+		return nil, fmt.Errorf("%s のパースに失敗: %w", MatchTableBlob, err)
+	}
+	return newMatchIndex(&t)
+}
+
+// matchIndex は表を返す。使えなければ nil。
 func (b *Builder) matchIndex() *matchIndex {
-	b.tableOnce.Do(func() {
-		if b.Tables == nil {
-			return
-		}
-		raw, err := b.Tables.Blob(b.ctx(), MatchTableBlob)
-		if err != nil {
-			log.Printf("場面合致の表を読めない。その場で計算する: %v", err)
-			return
-		}
-		var t MatchTable
-		if err := json.Unmarshal(raw, &t); err != nil {
-			log.Printf("%s のパースに失敗。その場で計算する: %v", MatchTableBlob, err)
-			return
-		}
-		idx, err := newMatchIndex(&t)
-		if err != nil {
-			log.Printf("場面合致の表を使わない: %v", err)
-			return
-		}
-		b.table = idx
-		log.Printf("場面合致の表を読んだ: %d語 版=%s", len(idx.rows), t.Version)
-	})
-	return b.table
+	if b.Table != nil {
+		return b.Table.get(b.ctx(), b.Tables)
+	}
+	return b.own.get(b.ctx(), b.Tables)
 }

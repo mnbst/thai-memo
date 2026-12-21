@@ -25,7 +25,6 @@ import (
 	"math/rand"
 	"os"
 	"strings"
-	"sync"
 
 	"github.com/mnbst/thai-memo/functions/go/internal/embeddings"
 	"github.com/mnbst/thai-memo/functions/go/internal/sentence"
@@ -91,8 +90,10 @@ type Builder struct {
 	// Fit は会話以外の媒体の例文を語で選ぶのに使う（written_pick.go）。nil なら一様に選ぶ。
 	Fit Asker
 
-	tableOnce sync.Once
-	table     *matchIndex
+	// Table は読んだ表の共有先。nil なら Builder ごとに読む。
+	Table *TableCache
+
+	own TableCache
 }
 
 // PickShot はテーマの候補から参考にするショットを1つ選ぶ。候補が無いテーマなら "" を返す。

@@ -873,6 +873,17 @@ func newTranslator(ctx context.Context) sentence.Generator {
 	}
 }
 
+// sharedCorpus と sharedTable は例文のバンクと場面合致の表。newProducer はリクエストごとに
+// 呼ばれるので、インスタンスで1つを使い回す（以前は毎回読み直していた。2026-12-21）。
+var sharedCorpus = sync.OnceValue(func() *sentence.CorpusBank {
+	return &sentence.CorpusBank{ProjectID: fbapp.ProjectID(), CheckEvery: corpusCheckEvery}
+})
+
+var sharedTable = &themeshots.TableCache{}
+
+// corpusCheckEvery はプールの更新（dailyBatch・cmd/poolreview）が届くまでの最長の間。
+const corpusCheckEvery = time.Minute
+
 // newProducer は生成コアに必要な依存を組み立てる。
 func newProducer(ctx context.Context) (*sentence.Producer, error) {
 	provider := strings.ToLower(envOr("SENTENCE_PROVIDER", "gemini"))
@@ -908,7 +919,7 @@ func newProducer(ctx context.Context) (*sentence.Producer, error) {
 	// 場面合致（テーマ・場面・ショットを選定時に決める）に使う。
 	// 場面・BL の雰囲気回の作品・解説文の例文を、学習語に合うかで選ぶ（nil なら一様）。
 	asker := newDecisionsAsker(ctx)
-	shots := &themeshots.Builder{Ctx: ctx, Scenes: store, Tables: store, Fit: asker}
+	shots := &themeshots.Builder{Ctx: ctx, Scenes: store, Tables: store, Table: sharedTable, Fit: asker}
 	return &sentence.Producer{
 		// 判定器が作れなくても生成は止めない（判定なしで動く）。
 		Checker: newQualityChecker(ctx),
@@ -921,7 +932,7 @@ func newProducer(ctx context.Context) (*sentence.Producer, error) {
 		},
 		// free・premium とも静的コーパス＋プールから出す。無い語だけ Service（LLM）へ落ちる。
 		// free 例文バンク（FreeBank）は 2026-11-17 に使うのをやめた。
-		Corpus: &sentence.CorpusBank{ProjectID: fbapp.ProjectID()},
+		Corpus: sharedCorpus(),
 		// バンクの在庫が既出だった語も LLM 生成へ落とす（同じ文を二度出さない）。
 		History: &sentence.FirestoreHistory{},
 		// 既出例文の出し直しは、確認で直した文があればそちらを出す。
