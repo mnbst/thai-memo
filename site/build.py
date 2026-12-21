@@ -340,7 +340,7 @@ def build(L, arts, slugs):
 {a['body']}
 </article>
 {app_box(L, a['slug'])}"""
-        others = [o for o in arts if o is not a][:4]
+        others = [o for o in arts if o is not a][:6]
         if others:
             content += f"\n<h2>{t['others']}</h2>\n{cards(others)}"
         alts = {l: f"{LANGS[l]['prefix']}/{a['slug']}" for l in LANGS if a["slug"] in slugs[l]}
