@@ -23,7 +23,7 @@ on:
         type: boolean
         default: false
       themes:
-        description: '抽選するテーマ（カンマ区切り。空なら全部: タイ旅行,タイ生活,恋愛）'
+        description: '抽選するテーマ（カンマ区切り。空なら全部。候補は pick_sentence.py の THEMES）'
         type: string
         default: ''
       slot:
