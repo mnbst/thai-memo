@@ -3,7 +3,7 @@
 test/screenshots/tiktok_video_screenshot.dart が書き出した連番フレーム
 （<frames>/frames/、<frames>/frames.json）に、frames.json の audio
 （<out> にあるファイル・鳴らし始める位置・切る位置）を重ねて mp4 にする。
-大きさは 1080x1920（9:16）。
+大きさは --format で選ぶ。tiktok は 1080x1920（9:16）、x は 1080x1350（4:5）。
 
 --bgm を渡すと BGM を小さく敷く。読み上げの間はさらに下げ（サイドチェーン）、
 尺に合わせてループし、最後はフェードアウトする。音源は fetch_bgm.py が GCS から取る
@@ -20,7 +20,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-SIZES = {"tiktok": (1080, 1920)}
+SIZES = {"tiktok": (1080, 1920), "x": (1080, 1350)}
 # BGM の大きさ（ラウドネス）。曲ごとの音量差をならす。読み上げ（約 -16 LUFS）より
 # 10dB ほど小さく、読み上げ中はここからさらに下がる。
 BGM_LUFS = -28

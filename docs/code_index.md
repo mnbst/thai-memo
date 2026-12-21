@@ -1667,7 +1667,7 @@ tools/x_post/synth_tts.py
 Google Cloud TTS（Chirp3-HD）で例文の読み上げ音声を作る。声は本番（ttsaudio/voice.go）と同じ男女判定で選ぶ。通常速度で1回だけ。
 
 tools/x_post/build_video.py
-例文の縦動画の連番フレームに frames.json の音声（と --bgm の BGM）を重ね、mp4 にする（1080x1920）。
+例文の縦動画の連番フレームに frames.json の音声（と --bgm の BGM）を重ね、mp4 にする（--format x は 4:5、tiktok は 9:16）。
 
 tools/x_post/build_nuance_short.py
 語の使い方（study_posts.json の short）から YouTube ショートを作る（問いかけ→✕→○ネイティブ音声→使い分け→アプリの5場面、TTS は Chirp3-HD）。
@@ -1724,7 +1724,7 @@ test/screenshots/x_post_common.dart
 SNS 投稿用の画面書き出し（例文の動画・Tips のカード）で共有する部品（フォント・テーマのフォールバック・描画の取り出し・指マーク・TTS 差し替え）。
 
 test/screenshots/tiktok_video_screenshot.dart
-例文の縦動画（9:16）。X 用（X_POST_SHORT）は例文・読み・訳だけでお手本を2回。付けなければ、例文詳細→各欄→学習単語の詳細→確認クイズの約1分の版（今はどの枠でも使っていない）。
+例文の縦動画（9:16）。X 用（X_POST_SHORT）は 4:5 で、例文・読み・訳だけでお手本を2回。付けなければ、例文詳細→各欄→学習単語の詳細→確認クイズの約1分の版（今はどの枠でも使っていない）。
 
 .github/workflows/check.yml
 scripts/check.sh を GitHub で回すワークフロー。自動では起動せず、手動（workflow_dispatch）だけ。
