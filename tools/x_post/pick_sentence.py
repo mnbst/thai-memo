@@ -214,6 +214,8 @@ DEFAULT_HOOK = {
 # 直訳の型も試したが、単語分解は語全体の意味しか持たず（ใจเย็น＝落ち着いた）部品の直訳が
 # 作れないため、崩れた直訳や誤り（หาง を「尻」）が出た（2026-12-13）。入れていない。
 HOOK_TYPES = ("scene", "hidden")
+# 「こんな時なんて言う？」のショート（--style scene）の印。上の回す型とは別。
+SCENE_HOOK_TYPE = "konna"
 # hidden の本文で訳の代わりに置く行。
 HIDDEN_LINE = "意味はリプで💬"
 
@@ -1140,7 +1142,12 @@ def main() -> int:
     history = [{**h, **fetched.get(post_id(h), {})} for h in state.get("history", [])]
 
     rng = random.Random(args.seed or None)
-    order, theme_reason = choose_theme(history, slot, weekday, themes, rng)
+    # YouTube は 2026-12-16 に動画の形式を替えて再生回数の水準が変わった。前の形式の数字を混ぜると、
+    # 替えたあとに出したテーマだけが高く見えるので、今の形式の投稿だけで点数をつける。
+    scored = history
+    if scene_style and args.platform == "youtube":
+        scored = [h for h in history if h.get("hook_type") == SCENE_HOOK_TYPE]
+    order, theme_reason = choose_theme(scored, slot, weekday, themes, rng)
 
     # 順位の高いテーマから、未投稿の候補が残るものを使う。
     # どのテーマも出し切ったら、投稿済みも含めて最初から回す（止まるよりは繰り返す）。
@@ -1195,7 +1202,7 @@ def main() -> int:
     if args.platform == "x" and lang == "ja":
         hook_type = choose_hook_type(history, sentence_key(picked))
     if scene_style:
-        hook_type = "konna"
+        hook_type = SCENE_HOOK_TYPE
         scene = generate_scene(key, picked)
         generated = join_scene(scene["hook"]) + SCENE_ASK if scene else ""
         # 書き出しが作れなければ、訳を見せてタイ語を問う形にする。
