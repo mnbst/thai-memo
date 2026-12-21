@@ -43,8 +43,10 @@ x_post_extra_slots = {
 # }
 x_post_en_slots = {}
 
-# TikTok 用の日本語の例文動画（Drive に置くだけ）。12:00 JST。
-tiktok_daily_schedule = "0 12 * * *"
+# TikTok 用の日本語の例文動画（Drive に置くだけ）。12:10 JST。
+# 12:00 の枠は X・YouTube・TikTok を5分ずつずらす。同時に起動すると GitHub の順番待ち（concurrency）で
+# 止まったまま動かないことがあった（2026-12-21、X の投稿が出なかった）。
+tiktok_daily_schedule = "10 12 * * *"
 
 # Threads への自動投稿（X と同じ枠で、例文は別の文）。threads-access-token に
 # トークンを入れてから true にする（tools/x_post/README.md の「Threads」）。
@@ -55,7 +57,8 @@ threads_post_enabled = false
 youtube_post_slots = {
   # 19:00 は「こんな時なんて言う？」の動画だけ（2026-12-16 から。例文の画面収録と語の使い方はやめた）。
   "1900" = { schedule = "0 19 * * *" }
-  "1200" = { schedule = "0 12 * * *", kind = "study" }
+  # X と重ならないよう 12:05 に起動する（枠の名前は 1200 のまま）。
+  "1200" = { schedule = "5 12 * * *", kind = "study" }
 }
 
 # 配信の鍵は GitHub の prod 環境（Environment secrets）にある。
