@@ -3,6 +3,7 @@ package thainlp
 import (
 	"encoding/json"
 	"slices"
+	"strings"
 	"sync"
 )
 
@@ -92,7 +93,18 @@ func TagWords(words []string) (map[int]string, error) {
 	tagMonkEat(words, result)
 	tagHomographs(words, result)
 	tagByNeighbors(words, result)
+	tagQuantifiers(words, result)
 	return result, nil
+}
+
+// tagQuantifiers は หลาย・ทุก・กี่・บาง を限定詞にする（แต่ละ と同じ。unigram は副詞）。
+// 上の判定は副詞の前提で書かれているので、最後に付ける。
+func tagQuantifiers(words []string, result map[int]string) {
+	for i, w := range words {
+		if quantifiers[w] && w != "อีก" {
+			result[i] = "限定詞"
+		}
+	}
 }
 
 // clauseEndTags は直後に来ると前の語が節の終わりになる品詞。
@@ -117,6 +129,13 @@ var demonstratives = map[string]bool{"นี้": true, "นั้น": true, "�
 //   - อย่าง: 形容詞・副詞・動詞の前は「〜に」（副詞、อย่างยุติธรรม）。unigram は助詞にする
 //   - รายงาน: ทำ・เขียน 等の後、指示語の前は「レポート」（名詞）。unigram は動詞にする
 //   - นาย: 名詞が続かなければ二人称「君」（代名詞）。名詞の前（นายสมชาย）は名詞のまま
+//
+// 2026-12-21 プール確認:
+//   - ให้: การ の後は「与える」（動詞、การให้คำตอบ）
+//   - จน: 「〜するほど・〜まで」（接続詞）。形容詞辞書は「貧しい」に決めている（プールの 170 語が全部誤り）
+//   - ขา: 「足」（名詞）。pos_override は呼びかけの助詞に決めている
+//   - รอบ: 数詞・หลาย・อีก 等の後は類別詞（หลายรอบ）、สุดท้าย・ที่สอง 等の前は「回」（名詞）
+//   - ที่: เดียวกัน の前は「場所」（名詞、ทำงานที่เดียวกัน）
 func tagByNeighbors(words []string, result map[int]string) {
 	n := len(words)
 	tagAt := func(i int) string {
@@ -142,7 +161,9 @@ func tagByNeighbors(words []string, result map[int]string) {
 				result[i] = "名詞"
 			}
 		case "ให้":
-			if (isNominal(prev) || prev == "動詞") && next == "代名詞" && clauseEndTags[tagAt(i+2)] {
+			if i > 0 && words[i-1] == "การ" {
+				result[i] = "動詞"
+			} else if (isNominal(prev) || prev == "動詞") && next == "代名詞" && clauseEndTags[tagAt(i+2)] {
 				result[i] = "前置詞"
 			}
 		case "ถึง":
@@ -160,7 +181,24 @@ func tagByNeighbors(words []string, result map[int]string) {
 				result[i] = "前置詞"
 			}
 		case "รอบ":
-			if i+1 < n && demonstratives[words[i+1]] {
+			switch {
+			case i > 0 && (prev == "数詞" || quantifiers[words[i-1]]):
+				result[i] = "類別詞"
+			case i+1 < n && (demonstratives[words[i+1]] || roundFollowers[words[i+1]]):
+				result[i] = "名詞"
+			}
+		case "จน":
+			// 「貧しい」は คนจน と、節の終わり・มาก の前だけ。
+			if !(i > 0 && words[i-1] == "คน") && i+1 < n && words[i+1] != "มาก" && (next != "助詞" || words[i+1] == "ขา") && next != "句読点" {
+				result[i] = "接続詞"
+			}
+		case "ขา":
+			// 呼びかけの ขา（แม่ขา）は人を表す語の直後だけ。
+			if i == 0 || !(isNominal(prev) || prev == "代名詞") || next == "形容詞" || next == "代名詞" || (i+1 < n && words[i+1] == "ของ") {
+				result[i] = "名詞"
+			}
+		case "ที่":
+			if i+1 < n && words[i+1] == "เดียวกัน" {
 				result[i] = "名詞"
 			}
 		case "ได้":
@@ -191,6 +229,9 @@ func tagByNeighbors(words []string, result map[int]string) {
 		}
 	}
 }
+
+// roundFollowers は直前の รอบ が「回・便」（名詞）になる語。
+var roundFollowers = map[string]bool{"สุดท้าย": true, "แรก": true, "ถัดไป": true, "ที่": true, "ที่สอง": true, "ที่สาม": true, "ดึก": true}
 
 // arriveBefore は直後の ถึง が「着く」（動詞）になる語。
 var arriveBefore = map[string]bool{"จะ": true, "ใกล้": true, "ใกล้จะ": true, "เพิ่ง": true, "มา": true, "ไป": true}
@@ -302,18 +343,43 @@ var classifierWords = map[string]bool{
 }
 
 // quantifiers は直後の classifierWords の語が類別詞になる語（หลายต้น・ทุกคน）。
-var quantifiers = map[string]bool{"หลาย": true, "กี่": true, "บาง": true, "ทุก": true}
+var quantifiers = map[string]bool{"หลาย": true, "กี่": true, "บาง": true, "ทุก": true, "อีก": true}
 
 // classifierFollowers は類別詞の後ろに来る指示語。
 var classifierFollowers = map[string]bool{
 	"นี้": true, "นั้น": true, "โน้น": true, "ไหน": true, "เดียว": true,
 }
 
+// storyNouns は後ろの เรื่อง が作品を数える類別詞になる名詞の頭（หนังสารคดีเรื่องนี้）。
+// ほかの名詞の後ろは「〜のこと」なので名詞のまま（บอกแม่เรื่องนี้）。
+var storyNouns = []string{"หนัง", "ภาพยนตร์", "ละคร", "ซีรีส์", "ซีรี่ส์", "นิยาย", "นิทาน", "การ์ตูน", "อนิเมะ", "มังงะ"}
+
+// isRepeater は w が、w で始まる前の名詞を数える類別詞か（ร้านอาหารร้านโน้น・ห้องพักห้องนี้）。
+func isRepeater(prev, w string) bool {
+	return len(prev) > len(w) && strings.HasPrefix(prev, w)
+}
+
+// countsStory は เรื่อง が前の作品名詞を数える類別詞か。หนังสือ（本）は เล่ม で数えるので除く。
+func countsStory(prev, w string) bool {
+	return w == "เรื่อง" && !strings.HasPrefix(prev, "หนังสือ") &&
+		slices.ContainsFunc(storyNouns, func(h string) bool { return strings.HasPrefix(prev, h) })
+}
+
 // tagClassifiers は classifierWords の語を、数詞・หลาย 等の後ろ（สองตัว・หลายต้น）か、
 // 名詞の後ろで指示語・หนึ่ง・形容詞が続くとき（ถังใบนี้・กวางตัวหนึ่ง・บ้านหลังใหญ่）に類別詞にする。
 func tagClassifiers(words []string, result map[int]string) {
 	for i, w := range words {
-		if !classifierWords[w] || i == 0 {
+		if i == 0 {
+			continue
+		}
+		if !classifierWords[w] {
+			demo := i+1 < len(words) && classifierFollowers[words[i+1]]
+			if demo && isNominal(result[i-1]) && isNominal(result[i]) && (isRepeater(words[i-1], w) || countsStory(words[i-1], w)) {
+				result[i] = "類別詞"
+			}
+			if w == "หน้า" && (result[i-1] == "数詞" || quantifiers[words[i-1]]) {
+				result[i] = "類別詞" // สองหน้า（2ページ）
+			}
 			continue
 		}
 		prev := result[i-1]
@@ -321,7 +387,9 @@ func tagClassifiers(words []string, result map[int]string) {
 		afterNum := (prev == "数詞" || quantifiers[words[i-1]]) && w != "หลัง"
 		nounThenDemo := isNominal(prev) && i+1 < len(words) && (classifierFollowers[words[i+1]] || words[i+1] == "หนึ่ง")
 		nounThenAdj := isNominal(prev) && result[i+1] == "形容詞"
-		if afterNum || nounThenDemo || nounThenAdj {
+		// ไม้แร็กเกตอันที่วางอยู่。หลังที่ は「〜の後」と紛れるので除く。
+		nounThenThii := isNominal(prev) && w != "หลัง" && i+1 < len(words) && words[i+1] == "ที่"
+		if afterNum || nounThenDemo || nounThenAdj || nounThenThii {
 			result[i] = "類別詞"
 		}
 	}
