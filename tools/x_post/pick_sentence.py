@@ -3,7 +3,7 @@
 候補は GCS の静的コーパスとプール。枠（--slot）ごとに、過去の表示回数からテーマを
 コードで決め、テーマと語数で絞った候補から SELECT_CANDIDATES 件を抽選し、その中から
 品質がよく目を引く1件を Gemini に選ばせる（答えられなければ抽選）。1行目の書き出し（👇まで）は
-Gemini に考えさせ、1行に収まる長さ（280字の残りが少なければそちら）を上限として渡す。
+Gemini に考えさせる。日本語は長さの上限なし（アカウントが Premium）、英語だけ上限を渡す。
 
 投稿済みと履歴は gs://<project>-uvm-data/x_post/posted.json（X）と
 x_post/threads/posted.json（Threads）で管理する（--platform で切り替える）。
@@ -260,7 +260,7 @@ def build_text(
 ) -> str:
     """投稿本文。「書き出し👇 → タイ語・読み → 訳」の順に揃える。
 
-    書き出しが空か、入れると280字を超えるときはテーマの決まり文句に替える。
+    書き出しが空か、英語で280字を超えるときはテーマの決まり文句に替える。
     ハッシュタグは付けない（2026-11 から。表示はおすすめ欄が中心で効きが薄い）。
     """
     body = body_lines(sentence, hidden)
@@ -269,7 +269,7 @@ def build_text(
         if not h:
             continue
         text = "\n".join([h.rstrip("👇").rstrip() + point, ""] + body)
-        if weighted_length(text) <= TWEET_LIMIT:
+        if lang not in HOOK_MAX or weighted_length(text) <= TWEET_LIMIT:
             return text
     return "\n".join(body)
 
@@ -287,8 +287,8 @@ HOOK_ATTEMPTS = 3
 # 伸びた書き出しの参考に渡す数。
 TOP_HOOKS = 5
 _THAI = re.compile("[\u0e00-\u0e7f]")
-# 書き出しの上限。スマホのタイムラインで1行に収まる長さ。英語は1字が細いので長めに取る。
-HOOK_MAX = {"ja": 20, "en": 45}
+# 書き出しの上限。日本語のアカウントは Premium で長文を出せるので持たない（2026-12-21 に外した）。
+HOOK_MAX = {"en": 45}
 # BLドラマ回の書き出しに入れない語（作品の手がかりのほか）。登場人物を「推し」と
 # 言い換えると推し活の話に読める（2026-11-03 に出た）。
 BL_OFF_THEME_WORDS = ["推し"]
@@ -305,7 +305,7 @@ X に次の例文を投稿します。投稿は「書き出し👇 → タイ語
 使い方: {usage}
 
 決まり:
-- 日本語で{limit}字以内の1行（{target}字前後が目安）。末尾の👇はこちらで付けるので書かない
+- 日本語の1行。字数の上限はないが、場面が伝わる範囲で簡潔に書く。末尾の👇はこちらで付けるので書かない
 - タイ文字・ハッシュタグ・絵文字は使わない
 - 読んだ人が「この一言をいつ・誰に言うのか」が分かるように、使う場面を書く
 - 例文の中身を説明・実況しない（「〜がこちら」「〜です」のような紹介文にしない）
@@ -473,19 +473,21 @@ RETRY_NOTE = {
 }
 
 
-def hook_limit(sentence: dict, lang: str, hidden: bool = False) -> int:
-    """書き出しに使える字数。1行に収まる長さか、280字（日本語は2字分）から本文と👇を
-    引いた残りの短いほう。"""
+def hook_limit(sentence: dict, lang: str, hidden: bool = False) -> int | None:
+    """書き出しに使える字数。1行に収まる長さか、280字から本文と👇を引いた残りの
+    短いほう。上限の無い言語（日本語）は None。"""
+    if lang not in HOOK_MAX:
+        return None
     rest = "\n".join([hook_point(lang), ""] + body_lines(sentence, hidden))
     budget = TWEET_LIMIT - weighted_length(rest)
-    return min(HOOK_MAX[lang], budget // 2 if lang == "ja" else budget)
+    return min(HOOK_MAX[lang], budget)
 
 
-def hook_problem(hook: str, theme: str, limit: int) -> str:
+def hook_problem(hook: str, theme: str, limit: int | None) -> str:
     """書き出しが決まりに合わない理由。合えば空。"""
     if not hook:
         return "空"
-    if len(hook) > limit:
+    if limit is not None and len(hook) > limit:
         return f"{len(hook)}字で{limit}字を超えた。{len(hook) - limit}字以上削る"
     if "#" in hook or _THAI.search(hook):
         return "ハッシュタグかタイ文字が入った"
@@ -592,7 +594,7 @@ def generate_hook(
     """Gemini に書き出しを考えさせる。決まりに合わなければ理由を添えて考え直させ、
     最後まで合わなければ空を返す（呼び出し側でテーマの決まり文句に替わる）。"""
     limit = hook_limit(sentence, lang, hook_type == "hidden")
-    if limit <= 0 or not key:
+    if not key or (limit is not None and limit <= 0):
         return ""
     prompt = HOOK_PROMPT[lang]
     note_text = HOOK_TYPE_NOTES.get(hook_type, "") if lang == "ja" else ""
@@ -605,7 +607,7 @@ def generate_hook(
         translation=sentence["japanese_translation"],
         usage=(sentence.get("context") or {}).get("usage_scenarios") or "-",
         limit=limit,
-        target=limit * 3 // 4,
+        target=limit * 3 // 4 if limit else None,
         top_hooks=top_hooks,
     )
     note = ""
@@ -1200,13 +1202,7 @@ def main() -> int:
     # 書き出しの型は日本語の X だけで回す（ほかは場面の型のまま）。
     hook_type = "scene"
     if args.platform == "x" and lang == "ja":
-        from post_to_x import readings_fit
-
         hook_type = choose_hook_type(history, sentence_key(picked))
-        if hook_type == "hidden" and not readings_fit(picked, hidden_reply(picked)):
-            # 訳をリプライに回すと単語の読みが入らない長い文は、訳を本文に出す。
-            print("長い文なので、訳を伏せずに場面の型にする", file=sys.stderr)
-            hook_type = "scene"
     if scene_style:
         hook_type = SCENE_HOOK_TYPE
         scene = generate_scene(key, picked)
