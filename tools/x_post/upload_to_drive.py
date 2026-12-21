@@ -10,6 +10,9 @@ issue_drive_token.py が作る）。ファイル名の頭に日付と枠を付�
 --record <dir> を付けると、同じ --prefix の分は1回しか置かない（slot_claim.py）。また、全部置けたときに <dir> の例文を TikTok の投稿済みとして
 記録する（pick_sentence.py --platform tiktok で選んだ文。次から同じ文を選ばない）。
 
+--replace を付けると洗い替えにする。全部置けたあと、フォルダに残っている前の日の分
+（名前が --prefix の日付で始まらないもの）をゴミ箱へ移す。置けなかったときは消さない。
+
 置けなくても投稿（X）は止めない。失敗は終了コード 1 で知らせる。
 """
 
@@ -19,12 +22,14 @@ import argparse
 import json
 import mimetypes
 import os
+import re
 import sys
 from pathlib import Path
 
 import requests
 
 TOKEN_URL = "https://oauth2.googleapis.com/token"
+FILES_URL = "https://www.googleapis.com/drive/v3/files"
 UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable"
 
 
@@ -66,6 +71,30 @@ def upload(token: str, folder_id: str, path: Path, name: str) -> str:
     return response.json()["id"]
 
 
+def trash_old(token: str, folder_id: str, date: str) -> None:
+    """フォルダの中の、名前が date で始まらないファイルをゴミ箱へ移す。"""
+    headers = {"Authorization": f"Bearer {token}"}
+    params = {
+        "q": f"'{folder_id}' in parents and trashed = false",
+        "fields": "nextPageToken,files(id,name)",
+        "pageSize": 1000,
+    }
+    old = []
+    while True:
+        response = requests.get(FILES_URL, headers=headers, params=params, timeout=30)
+        response.raise_for_status()
+        page = response.json()
+        old += [f for f in page["files"] if not f["name"].startswith(date)]
+        if not page.get("nextPageToken"):
+            break
+        params["pageToken"] = page["nextPageToken"]
+    for file in old:
+        requests.patch(
+            f"{FILES_URL}/{file['id']}", headers=headers, json={"trashed": True}, timeout=30
+        ).raise_for_status()
+        print(f"前の分をゴミ箱へ移した: {file['name']}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--prefix", required=True, help="ファイル名の頭（日付_枠_言語など）")
@@ -73,7 +102,11 @@ def main() -> int:
     parser.add_argument("--record", type=Path, help="TikTok の投稿済みに記録する例文の置き場")
     parser.add_argument("--project", default="", help="--record の記録先の GCP プロジェクト")
     parser.add_argument("--lang", default="ja", help="--record の言語")
+    parser.add_argument("--replace", action="store_true",
+                        help="置けたら前の日の分をゴミ箱へ移す（--prefix は YYYY-MM-DD で始める）")
     args = parser.parse_args()
+    if args.replace and not re.match(r"\d{4}-\d{2}-\d{2}", args.prefix):
+        parser.error("--replace のときは --prefix を YYYY-MM-DD で始める")
 
     raw = os.environ.get("GOOGLE_DRIVE_UPLOAD", "")
     if not raw:
@@ -115,6 +148,12 @@ def main() -> int:
         print(f"TikTok の投稿済みに記録した: {key}")
     if slot and (failed or not names):
         release(args.project, slot)
+    if args.replace and names and not failed:
+        # 掃除に失敗しても素材は置けているので、止めない（次の日にまとめて消える）。
+        try:
+            trash_old(token, config["folder_id"], args.prefix[:10])
+        except requests.RequestException as e:
+            print(f"前の分を消せなかった: {e}", file=sys.stderr)
     return 1 if failed else 0
 
 

@@ -211,6 +211,7 @@ X は例文・読み・訳だけの画面で、お手本を2回聞いて終わ�
 ## TikTok 用の素材（Google Drive）
 
 TikTok（@daily_thai4）は日本語だけ（2026-11-29 に英語から切り替え。ワークフローの `TIKTOK_LANG`）。Drive のフォルダ（`issue_drive_token.py` が作る）へ置く。
+洗い替えで、残るのは最新の1日分だけ。その日の例文の動画を置けたら、前の日の分をゴミ箱へ移す（`upload_to_drive.py --replace`）。
 
 | 枠 | 置くもの |
 | --- | --- |

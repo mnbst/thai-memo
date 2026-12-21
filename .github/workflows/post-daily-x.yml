@@ -327,6 +327,7 @@ jobs:
   # TikTok 用（@daily_thai4、日本語。投稿はしない）。Drive に置くもの:
   #  - 例文: 「こんな時なんて言う？」の 9:16 の縦動画（YouTube の19時と同じ形式で、例文は別。BGM なし）
   #  - Tips かガイド（1日おきに交互）: 日本語の文字カード画像と説明文
+  # 洗い替え: 例文の動画を置けたら、前の日の分はゴミ箱へ移す（Drive に残るのは最新の1日分）。
   # 置けたら x_post/tiktok/posted.json に記録して、同じものを重ねない（例文は日本語の X・YouTube とも重ねない）。
   # 例文の動画は日本語だけ。TIKTOK_LANG を en に戻すときは、前の動画（tiktok_video_screenshot.dart の約1分の版）に戻す。
   tiktok:
@@ -431,7 +432,7 @@ jobs:
           SLOT: ${{ inputs.slot }}
         run: |
           PREFIX="$(TZ=$TIKTOK_TZ date +%F)_${SLOT:-$(TZ=$TIKTOK_TZ date +%H%M)}_$TIKTOK_LANG"
-          python tools/x_post/upload_to_drive.py --prefix "$PREFIX" \
+          python tools/x_post/upload_to_drive.py --prefix "$PREFIX" --replace \
             --record "$OUT_DIR" --project "$GCP_PROJECT" --lang "$TIKTOK_LANG" \
             "$OUT_DIR/post.mp4"
           if [ "${{ steps.study.outcome }}" = success ]; then

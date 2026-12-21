@@ -1688,7 +1688,7 @@ tools/x_post/build_quiz.py
 動画の確認クイズ（単語→意味の4択）を例文の単語分解から作る。ダミーは同じ例文のほかの語の意味。
 
 tools/x_post/upload_to_drive.py
-TikTok 用の素材（日本語の例文の動画、Tips かガイドの日本語の画像と説明文。tiktok ジョブが1日1回）を Google Drive のフォルダに置く。--record で TikTok の投稿済みに記録する。
+TikTok 用の素材（日本語の例文の動画、Tips かガイドの日本語の画像と説明文。tiktok ジョブが1日1回）を Google Drive のフォルダに置く。--replace で前の日の分をゴミ箱へ移す（洗い替え）。--record で TikTok の投稿済みに記録する。
 
 tools/x_post/issue_drive_token.py
 Drive に置くための OAuth（drive.file）を本人のアカウントで許可し、フォルダを作って secret google-drive-upload に入れる。
