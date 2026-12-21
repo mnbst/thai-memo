@@ -82,6 +82,10 @@ THEMES = {
     "BLドラマ": ("タイBLドラマ",),
     # 独立テーマ「推し活」に加え、趣味・買い物・宗教の subTheme（推しの配信 等）も拾う。
     "推し活": ("推し",),
+    "趣味": ("趣味",),
+    "学校": ("学校",),
+    "タイ文化": ("伝統・祭り", "宗教・信仰", "礼儀作法"),
+    "あいさつ": ("あいさつ",),
 }
 
 # BLドラマの日は、作品の見当がつく例文だけ出す。作品ごとに、本文か使い方
@@ -191,6 +195,10 @@ FALLBACK_HOOKS = {
         "仕事": "職場で話す時のひとこと",
         "BLドラマ": "BLドラマのあの場面のセリフ",
         "推し活": "推し活の時のひとこと",
+        "趣味": "趣味の話をする時のひとこと",
+        "学校": "学校で話す時のひとこと",
+        "タイ文化": "タイの文化にふれる時のひとこと",
+        "あいさつ": "あいさつの時のひとこと",
     },
     "en": {
         "タイ旅行": "A phrase for your Thailand trip",
@@ -199,6 +207,10 @@ FALLBACK_HOOKS = {
         "仕事": "A phrase for the office",
         "BLドラマ": "A line straight out of a Thai BL drama",
         "推し活": "A phrase for fans",
+        "趣味": "A phrase for talking about hobbies",
+        "学校": "A phrase for school",
+        "タイ文化": "A phrase for Thai culture",
+        "あいさつ": "A Thai greeting to use today",
     },
 }
 DEFAULT_HOOK = {
@@ -415,6 +427,11 @@ SCENE_PROMPT = """あなたは日本語話者向けのタイ語学習ショー�
 - emoji は場面に合う絵文字をちょうど2つ（1つ目は物や場所、2つ目は顔）
 
 出力は JSON で {{"line1": "1行目", "line2": "2行目", "emoji": "絵文字2つ"}}。"""
+# BLドラマのときだけ、選ぶ基準と書き出しの決まりに足す。見る人は作品を知らない前提にする。
+SCENE_BL_SELECT_NOTE = """4. ドラマを知らない人にも場面が通じ、日常でも使える文。登場人物の名前が入った文は避ける
+"""
+SCENE_BL_NOTE = """- 作品名・登場人物の名前を書かない。ドラマを知らない人にも通じる場面にする
+"""
 SCENE_SCHEMA = {
     "type": "object",
     "properties": {k: {"type": "string"} for k in ("line1", "line2", "emoji")},
@@ -491,14 +508,16 @@ def hook_problem(hook: str, theme: str, limit: int | None) -> str:
         return f"{len(hook)}字で{limit}字を超えた。{len(hook) - limit}字以上削る"
     if "#" in hook or _THAI.search(hook):
         return "ハッシュタグかタイ文字が入った"
-    if theme == "BLドラマ":
-        clues = list(BL_DRAMA_MARKERS) + [
-            m for ms in BL_DRAMA_MARKERS.values() for m in ms if not _THAI.search(m)
-        ] + BL_OFF_THEME_WORDS
-        hit = next((c for c in clues if c.lower() in hook.lower()), "")
-        if hit:
-            return f"作品の手がかり「{hit}」が入った"
-    return ""
+    return bl_clue_problem(hook) if theme == "BLドラマ" else ""
+
+
+def bl_clue_problem(hook: str) -> str:
+    """BLドラマの書き出しに作品名・人物名などが入っていれば、その理由。無ければ空。"""
+    clues = list(BL_DRAMA_MARKERS) + [
+        m for ms in BL_DRAMA_MARKERS.values() for m in ms if not _THAI.search(m)
+    ] + BL_OFF_THEME_WORDS
+    hit = next((c for c in clues if c.lower() in hook.lower()), "")
+    return f"作品の手がかり「{hit}」が入った" if hit else ""
 
 
 def top_hooks_section(
@@ -559,6 +578,13 @@ def ask_hook(key: str, prompt: str) -> str:
     hook = str(ask_gemini(key, prompt, HOOK_SCHEMA).get("hook") or "").strip()
     # 1行目だけ使い、付けてしまった👇は外す（こちらで付ける）。
     return hook.splitlines()[0].rstrip("👇").strip() if hook else ""
+
+
+def scene_select_prompt(theme: str) -> str:
+    """ショートの例文を選ばせるプロンプト。BLドラマは基準を1つ足す。"""
+    if theme != "BLドラマ":
+        return SCENE_SELECT_PROMPT
+    return SCENE_SELECT_PROMPT.replace("\n候補:", SCENE_BL_SELECT_NOTE + "\n候補:", 1)
 
 
 def choose_with_gemini(
@@ -636,7 +662,7 @@ def join_scene(lines: list[str]) -> str:
     return out
 
 
-def scene_problem(lines: list[str], emoji: str, sentence: dict) -> str:
+def scene_problem(lines: list[str], emoji: str, sentence: dict, theme: str) -> str:
     """ショートの書き出しが決まりに合わない理由。合えば空。"""
     joined = "".join(lines)
     if not all(lines):
@@ -655,10 +681,10 @@ def scene_problem(lines: list[str], emoji: str, sentence: dict) -> str:
         return "答えの訳がそのまま入った"
     if not emoji or len(emoji) > 8 or any(c.isalnum() for c in emoji):
         return "emoji は絵文字2つだけにする"
-    return ""
+    return bl_clue_problem(joined) if theme == "BLドラマ" else ""
 
 
-def generate_scene(key: str, sentence: dict) -> dict | None:
+def generate_scene(key: str, sentence: dict, theme: str) -> dict | None:
     """ショートの書き出し2行と絵文字を Gemini に考えさせる。最後まで合わなければ None。"""
     if not key:
         return None
@@ -668,6 +694,8 @@ def generate_scene(key: str, sentence: dict) -> dict | None:
         usage=(sentence.get("context") or {}).get("usage_scenarios") or "-",
         line_max=SCENE_LINE_MAX,
     )
+    if theme == "BLドラマ":
+        prompt = prompt.replace("- emoji は", SCENE_BL_NOTE + "- emoji は", 1)
     note = ""
     for _ in range(HOOK_ATTEMPTS):
         try:
@@ -677,7 +705,7 @@ def generate_scene(key: str, sentence: dict) -> dict | None:
         except (requests.RequestException, KeyError, IndexError, ValueError, TypeError) as error:
             print(f"Gemini の書き出しに失敗: {error}", file=sys.stderr)
             continue
-        problem = scene_problem(lines, emoji, sentence)
+        problem = scene_problem(lines, emoji, sentence, theme)
         if not problem:
             return {"hook": lines, "emoji": emoji}
         print(f"書き出しを考え直させる: {lines} {emoji}（{problem}）", file=sys.stderr)
@@ -813,6 +841,15 @@ def bl_drama_only(pool: list[dict], rng: random.Random) -> list[dict]:
     drama = rng.choice(sorted(by_drama))
     print(f"作品: {drama}（{len(by_drama[drama])}件）", file=sys.stderr)
     return by_drama[drama]
+
+
+def names_person(sentence: dict) -> bool:
+    """本文に人物名が入った文か（単語分解の品詞か意味の注記で見る）。"""
+    return any(
+        w.get("grammatical_role") == "固有名詞"
+        or re.search(r"人名|名前[）)]|あだ名", w.get("meaning") or "")
+        for w in sentence.get("word_breakdown") or []
+    )
 
 
 def word_count(sentence: dict) -> int:
@@ -1092,9 +1129,6 @@ def main() -> int:
     themes = [t.strip() for t in args.themes.split(",") if t.strip()] or list(
         THEMES
     )
-    if scene_style:
-        # ドラマのセリフは場面を知らないと問いにならないので外す。
-        themes = [t for t in themes if t != "BLドラマ"]
     unknown = [t for t in themes if t not in THEMES]
     if unknown:
         print(f"知らないテーマ: {','.join(unknown)}", file=sys.stderr)
@@ -1159,6 +1193,9 @@ def main() -> int:
         for theme in order:
             candidates = theme_only(pool, theme)
             if theme == "BLドラマ":
+                if scene_style:
+                    # 動画の見る人は作品を知らないので、人物名の入ったセリフは使わない。
+                    candidates = [s for s in candidates if not names_person(s)]
                 candidates = bl_drama_only(candidates, rng)
             if candidates:
                 break
@@ -1175,7 +1212,7 @@ def main() -> int:
     shortlist = rng.sample(candidates, min(SELECT_CANDIDATES, len(candidates)))
     chosen = (
         choose_with_gemini(
-            key, shortlist, theme, lang, SCENE_SELECT_PROMPT if scene_style else ""
+            key, shortlist, theme, lang, scene_select_prompt(theme) if scene_style else ""
         )
         if key
         else None
@@ -1205,7 +1242,7 @@ def main() -> int:
         hook_type = choose_hook_type(history, sentence_key(picked))
     if scene_style:
         hook_type = SCENE_HOOK_TYPE
-        scene = generate_scene(key, picked)
+        scene = generate_scene(key, picked, theme)
         generated = join_scene(scene["hook"]) + SCENE_ASK if scene else ""
         # 書き出しが作れなければ、訳を見せてタイ語を問う形にする。
         (out / "scene.json").write_text(
