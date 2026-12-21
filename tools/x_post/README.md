@@ -315,6 +315,7 @@ URL で、開いた人の国のストアへ飛ぶ。英語アカウントの BIO
   `pick_sentence.py --style scene` が、確認済みの3〜6語の文（BLドラマは除く）から選び、
   書き出し2行と絵文字を Gemini に考えさせて `scene.json` に書く。`build_scene_short.py` が `scene_short.html` を Chrome で1コマずつ撮る。
   カナは `kana.py` がローマ字から規則で作る。TikTok の例文も同じ形式（例文は別、BGM なし）。TikTok は 2026-12-20 の1日だけアプリ画面の動画だった。
+- テーマの点数は、今の形式の投稿（履歴の `hook_type` が `konna`）だけでつける。前の形式とは再生回数の水準が違い、混ぜると形式を替えたあとに出したテーマに偏る（12/16〜20 は5日ともタイ生活だった）。
 - 語の使い方のショート（`build_nuance_short.py`）は枠から外した。手で出すときは `kind=nuance`。
 - 再生回数は、次に同じ種類を出すときに取り直して履歴（`x_post/youtube/posted.json`）に重ねる。Tips・ガイドのカード動画は `pick_study_post.py` が両方まとめて取る（2026-12-13 までは取っていなかった）。
 - 同じ日の同じ枠は1本だけ出す（`slot_claim.py` が投稿の直前に `x_post/claims/` に印を作る。TikTok 用の Drive も同じ）。Scheduler の二重起動や、記録に失敗したあとの再実行で重ならない。枠を空にした手動の実行は確かめない。
