@@ -53,6 +53,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thai_memo/core/config/app_config.dart';
 import 'package:thai_memo/core/constants/generation_constants.dart';
+import 'package:thai_memo/core/constants/mascot_lines.dart';
 import 'package:thai_memo/core/notify_slots.dart';
 import 'package:thai_memo/core/spelling_breakdown.dart';
 import 'package:thai_memo/domain/sentence_tone_spans.dart';
@@ -68,6 +69,7 @@ import 'package:thai_memo/presentation/screens/quick_guide_screen.dart';
 import 'package:thai_memo/presentation/screens/vocab_test_screen.dart';
 import 'package:thai_memo/presentation/screens/vocab_word_screen.dart';
 import 'package:thai_memo/presentation/widgets/learned_word_card.dart';
+import 'package:thai_memo/presentation/widgets/mascot.dart';
 import 'package:thai_memo/data/models/thai_sentence.dart';
 import 'package:thai_memo/l10n/app_localizations.dart';
 import 'package:thai_memo/presentation/providers/analytics_provider.dart';
@@ -1116,11 +1118,9 @@ class _NotifLockScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final json = storeSentenceJson(lang);
-    final title = _t(
-      'อร่อย（おいしい） ほか4本',
-      'อร่อย (delicious) +4 more',
-      'อร่อย (맛있다) 외 4문장',
-    );
+    // 実際の通知と同じく、タイトルは朝のスースーのひとこと、右にスースーの絵
+    // （functions/go/internal/dailysentence/notification.go の MascotNotification）。
+    final title = MascotLines.notifTitleMorning.of(Locale(lang));
     final body = [
       json['thai_text'] as String,
       '（${json['pronunciation']}）',
@@ -1166,8 +1166,6 @@ class _NotifLockScreen extends StatelessWidget {
                           children: [
                             Row(
                               children: [
-                                const _ThaiFlag(),
-                                const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(
                                     title,
@@ -1204,6 +1202,17 @@ class _NotifLockScreen extends StatelessWidget {
                           ],
                         ),
                       ),
+                      const SizedBox(width: 10),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(9),
+                        child: Container(
+                          width: 52,
+                          height: 52,
+                          color: const Color(0xFFE8EEF9),
+                          child: Image.asset(MascotMood.cheer.asset,
+                              fit: BoxFit.contain),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -1214,41 +1223,4 @@ class _NotifLockScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-/// タイの国旗（赤・白・青・白・赤の横縞、1:1:2:1:1）。
-class _ThaiFlag extends StatelessWidget {
-  const _ThaiFlag();
-
-  @override
-  Widget build(BuildContext context) {
-    const red = Color(0xFFA51931);
-    const blue = Color(0xFF2D2A4A);
-    const white = Color(0xFFFFFFFF);
-    return CustomPaint(
-        size: const Size(21, 14), painter: _ThaiFlagPainter(red, white, blue));
-  }
-}
-
-class _ThaiFlagPainter extends CustomPainter {
-  const _ThaiFlagPainter(this.red, this.white, this.blue);
-
-  final Color red;
-  final Color white;
-  final Color blue;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final unit = size.height / 6;
-    final bands = [red, white, blue, blue, white, red];
-    for (var i = 0; i < bands.length; i++) {
-      canvas.drawRect(
-        Rect.fromLTWH(0, unit * i, size.width, unit + 0.5),
-        Paint()..color = bands[i],
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_ThaiFlagPainter oldDelegate) => false;
 }
