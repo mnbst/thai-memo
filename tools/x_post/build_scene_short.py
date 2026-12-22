@@ -3,7 +3,8 @@
 pick_sentence.py --style scene が書いた <out>/sentence.json と <out>/scene.json から、
 場面の問いかけ → 画面を切り替えてタイ語・読み・訳 → 単語ごとの意味 → 文をもう一度
 → 学習単語の解説、の縦動画（1080×1920、20〜25秒）を <out>/post.mp4 に作る。
---no-ask（本番の YouTube・TikTok はこれ）は問いかけを省き、1コマ目からタイ語を出して、訳は日本語でも読む。広告に見えないよう、アプリの案内は
+--opening で冒頭を選ぶ（本番の YouTube・TikTok は scene）。ask は場面と問いかけ、scene は場面だけ読んで問いかけを省き、none は
+1コマ目からタイ語を出す。scene と none は訳を日本語でも読む。広告に見えないよう、アプリの案内は
 入れず、最後の1秒だけ下に小さくアプリ名を出す（案内は説明欄に任せる）。
 絵は scene_short.html を Chrome で1コマずつ撮る（タイ文字の声調記号を正しく重ねるため。
 Chrome は GitHub のランナーに入っているものを使う）。カナはローマ字から kana.py で作る。
@@ -38,6 +39,7 @@ HERE = Path(__file__).resolve().parent
 JA_VOICE = "ja-JP-Chirp3-HD-Aoede"
 JA_RATE = 1.25
 SYNTH_ATTEMPTS = 6
+TAKES = 3
 SPARE_VOICE = "th-TH-Neural2-C"
 SIGN_SECONDS = 1.2  # 最後にアプリ名を出す長さ
 FPS = 30
@@ -61,12 +63,16 @@ def synth(client, path: Path, text: str, voice: str, rate: float) -> float:
 
     Chirp3-HD は「มี」のような1語だけの短い文で、約2割がほぼ無音で返る（2026-12-16 に測定）。
     声が短すぎるか途中で切れていれば録り直し、それでも駄目なら SPARE_VOICE で読む。
+    同じ文でも頭の約0.3秒（อันนี้ の「อัน」）が抜けて返ることがあるので（2026-12-22 に8回中2回）、
+    使える録音を TAKES 回集め、声の一番長いものを使う。
     """
     # 欠けた音は声がほぼ0秒。ครับ のように元から短い語（0.15〜0.2秒）は通す。
     shortest = 0.1 if len(text) <= 8 else 0.03 * len(text)
-    raw = b""
-    for attempt in range(SYNTH_ATTEMPTS + 1):
-        spare = attempt == SYNTH_ATTEMPTS
+    takes: list[tuple[float, bytes]] = []
+    for attempt in range(SYNTH_ATTEMPTS + TAKES):
+        spare = attempt >= SYNTH_ATTEMPTS + len(takes)
+        if spare and takes:
+            break
         if spare and not voice.startswith("th-TH"):
             raise SystemExit(f"読み上げが欠けたまま直らない: {text}")
         name = SPARE_VOICE if spare else voice
@@ -79,10 +85,14 @@ def synth(client, path: Path, text: str, voice: str, rate: float) -> float:
         ).audio_content
         length, finished = voiced(raw)
         if length >= shortest and (finished or spare):
-            break
+            takes.append((length, raw))
+            if len(takes) == TAKES or spare:
+                break
+            continue
         print(f"読み上げが欠けたので録り直す: {text}（{name}、声 {length:.2f}秒）", file=sys.stderr)
-    else:
+    if not takes:
         raise SystemExit(f"読み上げが欠けたまま直らない: {text}")
+    raw = max(takes, key=lambda x: x[0])[1]
     raw_path = path.with_suffix(".raw.wav")
     raw_path.write_bytes(raw)
     # 語尾は小さく消えるので、頭より低い音量まで残す。
@@ -142,8 +152,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=Path("build/x_post"))
     parser.add_argument("--bgm", type=Path)
-    # 問いかけ（こんな時なんて言う？）を省き、1コマ目から例文を出す（試作）。
-    parser.add_argument("--no-ask", action="store_true")
+    # 冒頭。ask: 場面＋「こんな時なんて言う？」、scene: 場面だけ、none: いきなり例文。
+    parser.add_argument("--opening", choices=("ask", "scene", "none"), default="ask")
     args = parser.parse_args()
     out: Path = args.out
     shutil.rmtree(out / "frames", ignore_errors=True)
@@ -152,9 +162,14 @@ def main() -> int:
     item = load_item(out)
     thai = item["thai_text"]
     voice = choose_voice(item["sentence"])
+    opening = args.opening
+    if opening == "scene":
+        item["ask"], item["voice"] = [], join_scene(item["hook"])
+    # 動画の頭ちょうどから鳴らすと再生側で最初の音（อัน の「ア」）が欠けるので、少し待つ。
+    lead = 0.0 if opening == "ask" else 0.4
 
     client = texttospeech.TextToSpeechClient()
-    hook_len = 0 if args.no_ask else synth(client, out / "hook.wav", item["voice"], JA_VOICE, JA_RATE)
+    hook_len = 0 if opening == "none" else synth(client, out / "hook.wav", item["voice"], JA_VOICE, JA_RATE)
     thai_len = synth(client, out / "thai.wav", thai, voice, 1.0)
     word_lens = [synth(client, out / f"word{i}.wav", w["word"], voice, 1.0)
                  for i, w in enumerate(item["words"])]
@@ -165,15 +180,17 @@ def main() -> int:
 
     # 答えまでが長いと離れるので、間は詰める（問いかけ込みで4秒台）。
     ask = hook_len * max(0.3, 1 - 1.2 * len(SCENE_ASK) / len(item["voice"]))  # 「こんな時」のあたり
-    cut = hook_len + 0.35  # 考える間
+    cut = lead + hook_len + 0.35  # 考える間
     first = cut + 0.25
-    if args.no_ask:
+    if opening == "scene":
+        ask, cut = 1e9, lead + hook_len + 0.2  # 問いかけは出さず、すぐ答えへ
+        first = cut + 0.25
+    if opening == "none":
         # 切り替えを1コマ目より前に置き、例文が出た状態から始める（サムネイルになる）。
-        # 動画の頭ちょうどから鳴らすと再生側で最初の音（อัน の「ア」）が欠けるので、少し待つ。
         cut, first = -1.0, 0.7
     ja = first + thai_len + 0.15
     words, t = [], ja + 1.5  # 訳を読む間
-    if args.no_ask:
+    if opening != "ask":
         # 問いかけが無いので、訳は日本語でも読み上げる。
         ja_len = synth(client, out / "ja.wav", item["ja"], JA_VOICE, 1.0)
         t = ja + 0.2 + ja_len + 0.5
@@ -202,9 +219,9 @@ def main() -> int:
             page.screenshot(path=str(out / "frames" / f"frame_{i:04d}.png"))
         browser.close()
 
-    audio = [] if args.no_ask else [("hook.wav", 0), ("pop.wav", cut)]
+    audio = [] if opening == "none" else [("hook.wav", lead), ("pop.wav", cut)]
     audio += [("thai.wav", first), ("thai.wav", again + 0.25)]
-    if args.no_ask:
+    if opening != "ask":
         audio.append(("ja.wav", ja + 0.2))
     if point:
         audio.append(("point.wav", point + 0.3))

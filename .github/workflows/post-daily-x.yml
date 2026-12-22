@@ -229,12 +229,12 @@ jobs:
             --seed "$(date -u +%F)-$SLOT-$PLATFORM-$LANG_CODE" --out "$OUT_DIR/bgm.mp3" \
             ${{ env.KIND == 'sentence' && '--prefix x_post/bgm_pop/ --rotate' || '' }}
 
-      # YouTube の例文: 1コマ目からタイ語・読み・訳（日本語でも読む）→単語ごとの意味。問いかけは省く。
+      # YouTube の例文: 場面を読む→タイ語・読み・訳（日本語でも読む）→単語ごとの意味。問いかけは省く。
       - name: Render scene short
         if: env.KIND == 'sentence' && env.PLATFORM == 'youtube'
         run: |
           tools/x_post/fetch_fonts.sh --emoji
-          python tools/x_post/build_scene_short.py --out "$OUT_DIR" --bgm "$OUT_DIR/bgm.mp3" --no-ask
+          python tools/x_post/build_scene_short.py --out "$OUT_DIR" --bgm "$OUT_DIR/bgm.mp3" --opening scene
 
       # 画面の録画は読み上げの尺に合わせるので、音声を先に作る。
       # 例文・読み・訳だけの画面でお手本を2回聞く動画（4:5。9:16 はタイムラインで縦に長すぎた）。約1分は
@@ -394,7 +394,7 @@ jobs:
       - name: Render video
         run: |
           tools/x_post/fetch_fonts.sh --emoji
-          python tools/x_post/build_scene_short.py --out "$OUT_DIR" --no-ask
+          python tools/x_post/build_scene_short.py --out "$OUT_DIR" --opening scene
 
       # Tips かガイドを1日おきに交互に。作れなくても例文の動画は置く。
       - name: Pick and render tip or guide
