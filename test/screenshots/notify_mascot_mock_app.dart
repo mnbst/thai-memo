@@ -62,7 +62,7 @@ class _Notif {
 /// 時間帯のひとこと。セリフは mascot_lines.dart と同じ口調（タイ語の決まり文句は音のまま）。
 String _greeting(_TimeOfDay t) => switch (t) {
       _TimeOfDay.morning => 'サワッディー！',
-      _TimeOfDay.noon => '休憩ついでに',
+      _TimeOfDay.noon => '休憩ついでにタイ語をどうぞ！',
       _TimeOfDay.night => 'おつかれ！',
     };
 

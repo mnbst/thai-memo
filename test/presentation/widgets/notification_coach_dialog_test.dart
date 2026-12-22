@@ -178,7 +178,7 @@ void main() {
 
       expect(find.text('毎日 15:00 に届けて'), findsOneWidget);
       // 昼の時間帯なので、見本のタイトルも昼のひとことになる。
-      expect(find.text('休憩ついでに'), findsOneWidget);
+      expect(find.text('休憩ついでにタイ語をどうぞ！'), findsOneWidget);
       await tester.tap(find.text('毎日 15:00 に届けて'));
       await tester.pumpAndSettle();
       expect(result, 15);

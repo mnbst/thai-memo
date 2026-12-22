@@ -96,6 +96,42 @@ func TestPrevNotifBodyRecordAndResponded(t *testing.T) {
 	}
 }
 
+func TestMascotNotificationComeback(t *testing.T) {
+	cases := []struct {
+		misses int
+		l      lang.Lang
+		title  string
+		image  string
+	}{
+		{1, lang.JA, "今日はどんな文かな？", "betta_normal.png"},
+		{2, lang.EN, "Want to take a peek?", "betta_cheer.png"},
+		{3, lang.KO, "오랜만이야!", "betta_surprised.png"},
+		{5, lang.JA, "ひさしぶり！", "betta_surprised.png"},
+	}
+	for _, c := range cases {
+		title, image := MascotNotification(8, c.l, "thai-memo-67139", c.misses)
+		if title != c.title || image != "https://thai-memo-67139.web.app/notif/"+c.image {
+			t.Errorf("misses=%d %s: got %q %q", c.misses, c.l, title, image)
+		}
+	}
+}
+
+func TestNotifyMisses(t *testing.T) {
+	cases := []struct {
+		data map[string]any
+		want int
+	}{
+		{map[string]any{}, 0},
+		{map[string]any{"notify_tier_misses": int64(2)}, 2},
+		{map[string]any{"notify_tier": int64(1), "notify_tier_misses": int64(0)}, 3},
+	}
+	for _, c := range cases {
+		if got := NotifyMisses(c.data); got != c.want {
+			t.Errorf("%v: got %d want %d", c.data, got, c.want)
+		}
+	}
+}
+
 func TestMascotNotification(t *testing.T) {
 	cases := []struct {
 		hour  int
@@ -105,13 +141,13 @@ func TestMascotNotification(t *testing.T) {
 	}{
 		{5, lang.JA, "サワッディー！", "betta_cheer.png"},
 		{10, lang.JA, "サワッディー！", "betta_cheer.png"},
-		{11, lang.JA, "休憩ついでに", "betta_normal.png"},
-		{16, lang.EN, "Quick break?", "betta_normal.png"},
+		{11, lang.JA, "休憩ついでにタイ語をどうぞ！", "betta_normal.png"},
+		{16, lang.EN, "A little Thai for your break!", "betta_normal.png"},
 		{17, lang.KO, "수고했어!", "betta_happy.png"},
 		{4, lang.JA, "おつかれ！", "betta_happy.png"},
 	}
 	for _, c := range cases {
-		title, image := MascotNotification(c.hour, c.l, "thai-memo-67139")
+		title, image := MascotNotification(c.hour, c.l, "thai-memo-67139", 0)
 		if title != c.title || image != "https://thai-memo-67139.web.app/notif/"+c.image {
 			t.Errorf("%d時 %s: got %q %q", c.hour, c.l, title, image)
 		}

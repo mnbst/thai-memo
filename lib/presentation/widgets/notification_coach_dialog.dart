@@ -197,10 +197,16 @@ class _NotificationPreview extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: line(
-                          tone.title.of(Localizations.localeOf(context)),
-                          ink.copyWith(
-                              fontSize: 13, fontWeight: FontWeight.w700),
+                        // 実機の通知は幅が広く1行に収まるので、見本では切らずに縮める。
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            tone.title.of(Localizations.localeOf(context)),
+                            maxLines: 1,
+                            style: ink.copyWith(
+                                fontSize: 13, fontWeight: FontWeight.w700),
+                          ),
                         ),
                       ),
                       Text(l10n.notifCoachNow, style: subdued),

@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # =============================================================================
 # deploy_go_functions.sh
-# Go の Cloud Functions を origin/main からデプロイする。
+# Go の Cloud Functions を、環境ごとのブランチからデプロイする。
 #
-#   scripts/deploy_go_functions.sh <tester|prod> <関数名>...
-#   scripts/deploy_go_functions.sh tester --local <関数名>...   # tester の動作確認だけ作業ツリーから
+#   scripts/deploy_go_functions.sh tester <関数名>...   # origin/tester から
+#   scripts/deploy_go_functions.sh prod <関数名>...     # origin/main から
 #
 # ローカルの作業ツリーからデプロイすると、main にある変更が抜けたり未コミットの
 # ファイルが混ざったりする（2026-10 に App Check の回数上限が本番から外れていた）。
-# そのため prod は必ず、tester も配布前には origin/main を detached で取り出した worktree から出す。
+# そのため、どちらの環境もブランチを detached で取り出した worktree から出す。
+# tester で試すときも、先に tester ブランチへマージしてから出す（作業ツリーからは出さない）。
 #
 # 既存の関数の設定（メモリ・タイムアウト・サービスアカウント・環境変数・公開設定）は
 # gcloud が引き継ぐので、ここでは指定しない。新しい関数を作るときは functions.go の
@@ -17,36 +18,30 @@
 set -euo pipefail
 
 usage() {
-  echo "usage: $0 <tester|prod> [--local] <function>..." >&2
+  echo "usage: $0 <tester|prod> <function>..." >&2
   exit 1
 }
 
 [ $# -ge 2 ] || usage
 env="$1"; shift
 case "$env" in
-  tester) project=thai-memo-67139 ;;
-  prod) project=thai-memo-prod ;;
+  tester) project=thai-memo-67139; branch=tester ;;
+  prod) project=thai-memo-prod; branch=main ;;
   *) usage ;;
 esac
 
-local_tree=false
 if [ "${1:-}" = "--local" ]; then
-  [ "$env" = tester ] || { echo "--local は tester だけ" >&2; exit 1; }
-  local_tree=true
-  shift
+  echo "--local は廃止。tester ブランチへマージしてから出す" >&2
+  exit 1
 fi
 [ $# -ge 1 ] || usage
 
 repo="$(git rev-parse --show-toplevel)"
-if $local_tree; then
-  src="$repo"
-else
-  git -C "$repo" fetch -q origin main
-  src="$(mktemp -d)/thai-memo-deploy"
-  git -C "$repo" worktree add -q --detach "$src" origin/main
-  trap 'git -C "$repo" worktree remove --force "$src"' EXIT
-  echo "deploy from origin/main $(git -C "$src" log --oneline -1)"
-fi
+git -C "$repo" fetch -q origin "$branch"
+src="$(mktemp -d)/thai-memo-deploy"
+git -C "$repo" worktree add -q --detach "$src" "origin/$branch"
+trap 'git -C "$repo" worktree remove --force "$src"' EXIT
+echo "deploy from origin/$branch $(git -C "$src" log --oneline -1)"
 
 # 場面合致の表（GCS）の版が、出すコードのショットと合うか確かめる。合わない表は本番で
 # 使われず、選定がその場の計算で遅くなる（2026-12-07〜08 の prod で選定に 16 秒）。
