@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"slices"
 	"strings"
 	"time"
 
@@ -102,8 +103,10 @@ type translationText struct {
 	name       func(DramaName) string
 	namesLabel string
 	namesNote  string
-	// conjecture は推量の語がターゲットの回だけ足す。
+	// conjecture は推量の語が本文かターゲットにある回だけ足す。%s は語。
 	conjecture string
+	// self は เอง がある回だけ足す。空なら足さない。
+	self string
 }
 
 var translationTexts = map[lang.Lang]translationText{
@@ -118,7 +121,8 @@ var translationTexts = map[lang.Lang]translationText{
 		name:       func(n DramaName) string { return n.Ja },
 		namesLabel: "登場人物の名前（タイ語 = 日本語）",
 		namesNote:  "thai_text の人称代名詞・呼称をこの名前に置き換えない",
-		conjecture: "学習語は推量を表す。translation でも推量のまま訳し、断定や完了にしない",
+		conjecture: "thai_text の「%s」は推量を表す。translation でも推量のまま訳し、断定や完了にしない",
+		self:       "thai_text の「เอง」が表す意味（自分で・本人自身・たった〜だけ・ついさっき 等）を translation で落とさない",
 	},
 	lang.EN: {
 		system: translationSystemEN,
@@ -127,7 +131,7 @@ var translationTexts = map[lang.Lang]translationText{
 		name:       func(n DramaName) string { return n.En },
 		namesLabel: "Character names (Thai = English)",
 		namesNote:  "Do not replace pronouns or forms of address in thai_text with these names",
-		conjecture: "The target word expresses conjecture. Keep it as conjecture in translation. Do not turn it into an assertion or a completed event",
+		conjecture: "\"%s\" in thai_text expresses conjecture. Keep it as conjecture in translation. Do not turn it into an assertion or a completed event",
 	},
 	lang.KO: {
 		system: translationSystemKO,
@@ -146,7 +150,7 @@ var translationTexts = map[lang.Lang]translationText{
 		},
 		namesLabel: "등장인물 이름 (태국어 = 한국어)",
 		namesNote:  "thai_text의 인칭대명사·호칭을 이 이름으로 바꾸지 않는다",
-		conjecture: "학습 단어는 추측을 나타낸다. translation에서도 추측으로 옮기고, 단정이나 완료로 바꾸지 않는다",
+		conjecture: "thai_text의 「%s」는 추측을 나타낸다. translation에서도 추측으로 옮기고, 단정이나 완료로 바꾸지 않는다",
 	},
 }
 
@@ -179,13 +183,31 @@ func buildTranslationPrompt(s *Sentence, selfWords string, req *Request) string 
 		}
 		lines = append(lines, text.namesLabel+": "+strings.Join(pairs, ", "), text.namesNote)
 	}
-	for _, w := range req.TargetWords {
+	return strings.Join(append(lines, wordLines(text, s.BreakdownWords(), req.TargetWords)...), "\n")
+}
+
+// wordLines は訳で落ちやすい語が本文にある回だけ、その語の注意を返す。
+// 本文の文字列でなく分解の語で見る（คงที่ の中の คง に当てない）。
+//
+// มา／ไป の向きの行も試したが入れていない（2026-12-23、luna で ja 6文）。
+// มาหา は「会いに行く」のまま、มารับ は分解で1語になって当たらず、
+// แน่นไป（〜すぎる）・ไปอยู่ใน（渡る）のような向きでない ไป に当たる。
+func wordLines(text translationText, words, targets []string) []string {
+	var lines []string
+	for i, w := range append(append([]string{}, words...), targets...) {
+		// ยัง＋คง は「まだ〜のまま」で推量ではない（分解で2語に分かれたとき）。
+		if i > 0 && i < len(words) && words[i-1] == "ยัง" {
+			continue
+		}
 		if wordclass.Classify(w) == conjectureClass {
-			lines = append(lines, text.conjecture)
+			lines = append(lines, fmt.Sprintf(text.conjecture, w))
 			break
 		}
 	}
-	return strings.Join(lines, "\n")
+	if text.self != "" && slices.Contains(words, "เอง") {
+		lines = append(lines, text.self)
+	}
+	return lines
 }
 
 // translatorTimeout を過ぎたら例文と同じ LLM へ切り替える（実測の中央値は約1.2秒）。

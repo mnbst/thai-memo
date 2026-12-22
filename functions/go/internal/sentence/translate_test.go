@@ -3,6 +3,7 @@ package sentence
 import (
 	"context"
 	"errors"
+	"fmt"
 	"regexp"
 	"strings"
 	"testing"
@@ -145,14 +146,38 @@ func TestJapaneseTranslatedSeparately(t *testing.T) {
 }
 
 func TestConjectureRulePassedToTranslation(t *testing.T) {
-	s := &Sentence{ThaiText: "ฝนคงตก"}
+	plain := &Sentence{ThaiText: "ฝนตก"}
+	inText := &Sentence{ThaiText: "ฝนคงตก", WordBreakdown: []Word{{Word: "ฝน"}, {Word: "คง"}, {Word: "ตก"}}}
 	for _, l := range []lang.Lang{lang.JA, lang.EN, lang.KO} {
-		rule := translationTextFor(l).conjecture
-		if got := buildTranslationPrompt(s, "", &Request{Lang: l, TargetWords: []string{"คง"}}); !strings.Contains(got, rule) {
-			t.Errorf("%s: 推量の語の注意が無い", l)
+		rule := fmt.Sprintf(translationTextFor(l).conjecture, "คง")
+		if got := buildTranslationPrompt(plain, "", &Request{Lang: l, TargetWords: []string{"คง"}}); !strings.Contains(got, rule) {
+			t.Errorf("%s: ターゲットの推量の語に注意が無い", l)
 		}
-		if got := buildTranslationPrompt(s, "", &Request{Lang: l, TargetWords: []string{"ฝน"}}); strings.Contains(got, rule) {
-			t.Errorf("%s: 推量の語でないのに注意が付いた", l)
+		if got := buildTranslationPrompt(inText, "", &Request{Lang: l, TargetWords: []string{"ฝน"}}); !strings.Contains(got, rule) {
+			t.Errorf("%s: 本文の推量の語に注意が無い", l)
+		}
+		if got := buildTranslationPrompt(plain, "", &Request{Lang: l, TargetWords: []string{"ฝน"}}); strings.Contains(got, "%!") || strings.Contains(got, rule) {
+			t.Errorf("%s: 推量の語が無いのに注意が付いた", l)
+		}
+	}
+}
+
+func TestStillKhongIsNotConjecture(t *testing.T) {
+	s := &Sentence{ThaiText: "เขายังคงสวย", WordBreakdown: []Word{{Word: "เขา"}, {Word: "ยัง"}, {Word: "คง"}, {Word: "สวย"}}}
+	if got := buildTranslationPrompt(s, "", &Request{Lang: lang.JA}); strings.Contains(got, "推量") {
+		t.Errorf("ยังคง に推量の注意が付いた:\n%s", got)
+	}
+}
+
+func TestSelfRulePassedToTranslation(t *testing.T) {
+	s := &Sentence{ThaiText: "ความผิดของฉันเอง", WordBreakdown: []Word{{Word: "ความผิด"}, {Word: "ของ"}, {Word: "ฉัน"}, {Word: "เอง"}}}
+	if got := buildTranslationPrompt(s, "", &Request{Lang: lang.JA}); !strings.Contains(got, translationTextFor(lang.JA).self) {
+		t.Errorf("ja に เอง の注意が無い:\n%s", got)
+	}
+	// en・ko には足していない。
+	for _, l := range []lang.Lang{lang.EN, lang.KO} {
+		if got := buildTranslationPrompt(s, "", &Request{Lang: l}); strings.Contains(got, "「เอง」") {
+			t.Errorf("%s に เอง の注意が付いた", l)
 		}
 	}
 }
