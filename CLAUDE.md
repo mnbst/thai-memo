@@ -63,9 +63,9 @@ cd functions/javascript && npm run deploy
 
 # Cloud Functions - Go
 cd functions/go && go test ./...
-# prod は必ず origin/main から（作業ツリーから出さない）
+# tester は origin/tester、prod は origin/main から（作業ツリーから出さない）
+scripts/deploy_go_functions.sh tester deliverDailySentence   # 先に tester ブランチへマージする
 scripts/deploy_go_functions.sh prod deliverDailySentence dailyBatch
-scripts/deploy_go_functions.sh tester --local deliverDailySentence   # tester の動作確認だけ作業ツリーから
 
 # Firestore Rules デプロイ
 firebase deploy --only firestore:rules
@@ -116,5 +116,5 @@ SQLite (`thai_memo.db`) with tables: `sentences`, `word_breakdowns`, `generation
 - Terraform IaC in `terraform/` for GCP resources (2環境: tester/prod、backend configで切り替え)
 - Region: asia-northeast1 (Tokyo)
 - GCP プロジェクト: tester=`thai-memo-67139` / prod=`thai-memo-prod`。dev は 2026-11 に tester へ統合し、手元のデバッグビルド（ENV 未指定）も tester を使う。CI の SA は `github-actions-deployer@<project>.iam.gserviceaccount.com`（tester/prod）
-- Go 関数は `scripts/deploy_go_functions.sh`（origin/main を取り出した worktree から `gcloud functions deploy --gen2`）、JS AuthトリガーはFirebase CLIで個別デプロイする（`firebase deploy --only "functions:js-functions:<関数名>"`。codebase名を省くと No function matches）。ローカルの作業ツリーから prod に出すと main の変更が抜けることがある。tester は動作確認に限り `--local` で作業ツリーから出せる。
+- Go 関数は `scripts/deploy_go_functions.sh`（tester は origin/tester、prod は origin/main を取り出した worktree から `gcloud functions deploy --gen2`）、JS AuthトリガーはFirebase CLIで個別デプロイする（`firebase deploy --only "functions:js-functions:<関数名>"`。codebase名を省くと No function matches）。ローカルの作業ツリーから出すと main の変更が抜けることがある。tester で試すときも、先に tester ブランチへマージしてから出す。
 - Go 関数のデプロイには `--service-account=functions-runtime@<project>.iam.gserviceaccount.com` を必ず付ける（詳細は `functions/go/functions.go` 冒頭）。

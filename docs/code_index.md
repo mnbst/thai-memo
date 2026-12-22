@@ -1433,7 +1433,7 @@ scripts/check.sh
 アプリ・Go・JS・Python の解析とテストを手元で並列に回す。引数（app / go / js / tools）で絞れる。
 
 scripts/deploy_go_functions.sh
-Go の Cloud Functions を origin/main の worktree からデプロイする（tester/prod。tester だけ --local で作業ツリーから）。
+Go の Cloud Functions を環境ごとのブランチ（tester は origin/tester、prod は origin/main）の worktree からデプロイする。
 
 scripts/yt_th_subs.sh
 YouTube 動画のタイ語字幕の有無を1本ずつ待機を入れて確かめ、vtt を落とす（並列禁止、429 で止まる）。
