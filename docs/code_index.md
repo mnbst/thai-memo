@@ -1694,7 +1694,7 @@ tools/x_post/build_nuance_short.py
 語の使い方（study_posts.json の short）から YouTube ショートを作る（問いかけ→✕→○ネイティブ音声→使い分け→アプリの5場面、TTS は Chirp3-HD）。
 
 tools/x_post/build_scene_short.py / scene_short.html
-「こんな時なんて言う？」の縦動画（YouTube の19時と TikTok の例文）。pick_sentence.py --style scene の例文（3〜6語）から、タイ語・読み・訳（日本語でも読む）→単語ごとの意味→学習単語の解説を Chrome でコマ撮りする（問いかけから始める形は --no-ask を外したとき）。
+「こんな時なんて言う？」の縦動画（YouTube の19時と TikTok の例文）。pick_sentence.py --style scene の例文（3〜6語）から、タイ語・読み・訳（日本語でも読む）→単語ごとの意味→学習単語の解説を Chrome でコマ撮りする（--opening で冒頭を ask=場面＋問いかけ / scene=場面だけ / none=いきなり例文 から選ぶ）。
 
 tools/x_post/slot_claim.py
 同じ日の同じ枠を1回しか出さないための印（YouTube と TikTok 用の Drive）。
