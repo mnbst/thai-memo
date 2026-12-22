@@ -2,7 +2,8 @@
 
 pick_sentence.py --style scene が書いた <out>/sentence.json と <out>/scene.json から、
 場面の問いかけ → 画面を切り替えてタイ語・読み・訳 → 単語ごとの意味 → 文をもう一度
-→ 学習単語の解説、の縦動画（1080×1920、20〜25秒）を <out>/post.mp4 に作る。広告に見えないよう、アプリの案内は
+→ 学習単語の解説、の縦動画（1080×1920、20〜25秒）を <out>/post.mp4 に作る。
+--no-ask（本番の YouTube・TikTok はこれ）は問いかけを省き、1コマ目からタイ語を出して、訳は日本語でも読む。広告に見えないよう、アプリの案内は
 入れず、最後の1秒だけ下に小さくアプリ名を出す（案内は説明欄に任せる）。
 絵は scene_short.html を Chrome で1コマずつ撮る（タイ文字の声調記号を正しく重ねるため。
 Chrome は GitHub のランナーに入っているものを使う）。カナはローマ字から kana.py で作る。
@@ -141,6 +142,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=Path("build/x_post"))
     parser.add_argument("--bgm", type=Path)
+    # 問いかけ（こんな時なんて言う？）を省き、1コマ目から例文を出す（試作）。
+    parser.add_argument("--no-ask", action="store_true")
     args = parser.parse_args()
     out: Path = args.out
     shutil.rmtree(out / "frames", ignore_errors=True)
@@ -151,7 +154,7 @@ def main() -> int:
     voice = choose_voice(item["sentence"])
 
     client = texttospeech.TextToSpeechClient()
-    hook_len = synth(client, out / "hook.wav", item["voice"], JA_VOICE, JA_RATE)
+    hook_len = 0 if args.no_ask else synth(client, out / "hook.wav", item["voice"], JA_VOICE, JA_RATE)
     thai_len = synth(client, out / "thai.wav", thai, voice, 1.0)
     word_lens = [synth(client, out / f"word{i}.wav", w["word"], voice, 1.0)
                  for i, w in enumerate(item["words"])]
@@ -164,8 +167,16 @@ def main() -> int:
     ask = hook_len * max(0.3, 1 - 1.2 * len(SCENE_ASK) / len(item["voice"]))  # 「こんな時」のあたり
     cut = hook_len + 0.35  # 考える間
     first = cut + 0.25
+    if args.no_ask:
+        # 切り替えを1コマ目より前に置き、例文が出た状態から始める（サムネイルになる）。
+        # 動画の頭ちょうどから鳴らすと再生側で最初の音（อัน の「ア」）が欠けるので、少し待つ。
+        cut, first = -1.0, 0.7
     ja = first + thai_len + 0.15
     words, t = [], ja + 1.5  # 訳を読む間
+    if args.no_ask:
+        # 問いかけが無いので、訳は日本語でも読み上げる。
+        ja_len = synth(client, out / "ja.wav", item["ja"], JA_VOICE, 1.0)
+        t = ja + 0.2 + ja_len + 0.5
     for length in word_lens:
         words.append({"at": t})
         t += max(length + 0.45, 1.0)  # 意味を読む間
@@ -191,8 +202,10 @@ def main() -> int:
             page.screenshot(path=str(out / "frames" / f"frame_{i:04d}.png"))
         browser.close()
 
-    audio = [("hook.wav", 0), ("pop.wav", cut), ("thai.wav", first),
-             ("thai.wav", again + 0.25)]
+    audio = [] if args.no_ask else [("hook.wav", 0), ("pop.wav", cut)]
+    audio += [("thai.wav", first), ("thai.wav", again + 0.25)]
+    if args.no_ask:
+        audio.append(("ja.wav", ja + 0.2))
     if point:
         audio.append(("point.wav", point + 0.3))
     audio += [(f"word{i}.wav", w["at"] + 0.15) for i, w in enumerate(words)]
