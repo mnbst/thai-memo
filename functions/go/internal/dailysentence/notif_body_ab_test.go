@@ -141,8 +141,8 @@ func TestMascotNotification(t *testing.T) {
 	}{
 		{5, lang.JA, "サワッディー！", "betta_cheer.png"},
 		{10, lang.JA, "サワッディー！", "betta_cheer.png"},
-		{11, lang.JA, "休憩ついでにのぞいてみない？", "betta_normal.png"},
-		{16, lang.EN, "Take a quick peek on your break?", "betta_normal.png"},
+		{11, lang.JA, "休憩ついでにタイ語をどうぞ！", "betta_normal.png"},
+		{16, lang.EN, "A little Thai for your break!", "betta_normal.png"},
 		{17, lang.KO, "수고했어!", "betta_happy.png"},
 		{4, lang.JA, "おつかれ！", "betta_happy.png"},
 	}

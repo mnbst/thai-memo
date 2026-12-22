@@ -101,9 +101,9 @@ func trimmedField(m map[string]any, key string) string {
 // の notifyHourTone）と同じ。文言は lib/core/constants/mascot_lines.dart の
 // notifTitle* と揃える。
 var mascotTitle = map[lang.Lang]struct{ morning, noon, night string }{
-	lang.JA: {"サワッディー！", "休憩ついでにのぞいてみない？", "おつかれ！"},
-	lang.EN: {"Sawasdee!", "Take a quick peek on your break?", "Nice work today!"},
-	lang.KO: {"싸왓디!", "쉬는 김에 잠깐 볼래?", "수고했어!"},
+	lang.JA: {"サワッディー！", "休憩ついでにタイ語をどうぞ！", "おつかれ！"},
+	lang.EN: {"Sawasdee!", "A little Thai for your break!", "Nice work today!"},
+	lang.KO: {"싸왓디!", "쉬는 김에 태국어 한 문장!", "수고했어!"},
 }
 
 // mascotImageBase はスースーの絵の置き場所（各環境の Firebase Hosting の public/notif/）。
