@@ -700,7 +700,7 @@ func (d *deliverer) deliverOne(
 	}
 
 	// 通知本文の A/B テスト。場面が無い文は両群とも訳になるので実験から外す。
-	bodyArm := dailysentence.NotifBodyArm(uid, now)
+	bodyArm := testerNotifBodyArm(dailysentence.NotifBodyArm(uid, now), userData)
 	if dailysentence.UsageScene(sentenceData[0]) == "" {
 		bodyArm = ""
 	}
@@ -757,6 +757,21 @@ func logNotifBodyResult(uid string, userData map[string]any) bool {
 		prev.Exp, prev.Arm, dailysentence.RespondedSince(userData, prev.At), uid,
 		prev.At.UTC().Format(time.RFC3339))
 	return true
+}
+
+// testerNotifBodyArm は tester で通知本文の群を手で選べるようにする。
+// users/{uid}.notif_body_arm_override に meaning / scene を入れるとその群で送る。
+// prod では読まない（利用者が自分の doc に書いても実験の群は変わらない）。
+// 実験期間外（arm が空）も変えない。
+func testerNotifBodyArm(arm string, userData map[string]any) string {
+	if arm == "" || fbapp.ProjectID() == "thai-memo-prod" {
+		return arm
+	}
+	switch o, _ := userData["notif_body_arm_override"].(string); o {
+	case dailysentence.NotifBodyArmMeaning, dailysentence.NotifBodyArmScene:
+		return o
+	}
+	return arm
 }
 
 // freshNotifBodyUser は A/B テストの記録がある人だけ users/{uid} を読み直す。
