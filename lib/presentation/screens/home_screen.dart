@@ -88,7 +88,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       unawaited(
           UvmUpdateQueue.instance.flush(BackendApiService().sendUvmPayload));
       _notificationOpenSubscription =
-          FirebaseMessaging.onMessageOpenedApp.listen(_handleNotificationOpen);
+          FirebaseMessaging.onMessageOpenedApp.listen(
+        (message) => _handleNotificationOpen(message, launch: 'resume'),
+      );
       // 設定などから別アカウントへ切り替えたら、そのアカウントの続き
       // （配信・進行位置）を読み込み直す。端末データは切替時に消えている。
       ref.listenManual(accountSwitchEpochProvider, (_, __) {
@@ -467,7 +469,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   Future<void> _handleInitialNotificationOpen() async {
     final message = await FirebaseMessaging.instance.getInitialMessage();
-    if (message != null) await _handleNotificationOpen(message);
+    if (message != null) {
+      await _handleNotificationOpen(message, launch: 'cold');
+    }
   }
 
   /// 通知タップ時は配信例文を取得できた場合だけ画面を切り替える。
@@ -476,8 +480,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// クイズ中は表示を差し替えず、学習タブへ戻すだけにする。切り替えると
   /// reset() でまとめクイズの途中経過が消える（圏外から戻った直後に、溜まって
   /// いた通知を開くと起きる）。配信は取り込んであるので、クイズのあとに出る。
-  Future<void> _handleNotificationOpen(RemoteMessage message) async {
+  Future<void> _handleNotificationOpen(
+    RemoteMessage message, {
+    required String launch,
+  }) async {
     if (!_isDailySentenceNotification(message) || !mounted) return;
+    unawaited(ref.read(analyticsServiceProvider).logNotificationOpen(
+          launch: launch,
+          bodyArm: message.data['body_arm']?.toString() ?? 'none',
+        ));
     final sentenceId = message.data['sentence_id']?.toString();
     final delivered = await _showDeliveredIfAny(
       sentenceId: sentenceId,

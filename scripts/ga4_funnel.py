@@ -5,8 +5,8 @@ STEPS の順で
 到達した人数を集計する。独立したイベント人数を割らないため100%を超えない。
 
 usage:
-  uv run python scripts/ga4_funnel.py [days]            # default 35
-  uv run python scripts/ga4_funnel.py [days] --startup  # 起動〜機能紹介の内訳
+  uv run python scripts/ga4_funnel.py [days]            # default 35。まとめクイズ完了まで
+  uv run python scripts/ga4_funnel.py [days] --startup  # 起動〜ヒアリング開始の内訳
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 PROP = "534357716"
 SA = "ga4-analytics@thai-memo-prod.iam.gserviceaccount.com"
@@ -24,7 +25,8 @@ EXCLUDE_COUNTRIES = ("(not set)",)
 REVIEW_CITIES = ("Cupertino", "Santa Clara", "Saratoga", "San Jose", "Sunnyvale", "Los Gatos",
                  "Mountain View", "Los Altos", "Los Altos Hills", "Los Angeles")
 # (表示名, イベント名, {パラメータ: 値 | (値, ...)})。値を並べたものはどれか一つに一致。
-# 初回導線の順: ヒアリング → 使い方ガイド → 語彙テスト → ペイウォール → 生成。
+# 初回導線の順: ヒアリング → 使い方ガイド → 語彙テスト → 生成 → 確認クイズ → まとめクイズ
+# （→ ペイウォール）。
 # 1.4.32 以前はヒアリングの前に機能紹介3枚（onboarding_start / onboarding_complete）があった。
 # 別端末のアカウントで入った人はヒアリングの途中で抜けるので、ここで落ちて見える。
 STEPS = (
@@ -32,15 +34,23 @@ STEPS = (
     ("interview_start", "interview", {"action": "start"}),
     ("interview_complete", "interview", {"action": ("complete", "skip")}),
     ("guide_open", "guide", {"action": "open", "source": "first_launch"}),
-    # auto_skip はヒアリングが「まったく初めて」で出さなかった人。閉じたファネルでは
-    # 1つのイベントが2つの段を満たせないので、end は直後の初回ペイウォールでも満たす。
-    # 途中でやめた（abandon）人も導線は先へ進むので、ペイウォールに着けば end に入る。
+    # auto_skip はヒアリングが「まったく初めて」で出さなかった人。
+    # テストの終わりは段にしない。途中でやめた（quit / abandon）人も導線は先へ進み、
+    # 生成はテストを出たあとにしか始まらないので、次の段との差が
+    # 「例文に届かずに閉じた人」になる。
     ("vocab_test_start", "vocab_test",
      {"action": ("start", "auto_skip"), "source": "onboarding"}),
-    ("vocab_test_end", [
-        ("vocab_test", {"action": ("complete", "skip"), "source": "onboarding"}),
-        ("paywall_view", {"source": "onboarding"}),
-    ], {}),
+    ("generate_sentence", "generate_sentence", {}),
+    ("quiz_offer_shown", "quiz_offer", {"action": "shown"}),
+    ("confirm_quiz_open", "confirmation_quiz_question", {"action": "shown"}),
+    ("confirm_quiz_answer", "confirmation_quiz_question", {"action": "answered"}),
+    ("summary_quiz_done", "summary_quiz_complete", {}),
+)
+
+# 語彙テストを実際に出した人だけのファネル。生成に届かなかった人＝テストで閉じた人。
+VOCAB_TEST_STEPS = (
+    ("first_open", "first_open", {}),
+    ("vocab_test_start", "vocab_test", {"action": "start", "source": "onboarding"}),
     ("generate_sentence", "generate_sentence", {}),
 )
 
@@ -158,7 +168,11 @@ def percentage(value: float) -> str:
 
 
 def parse_rows(report: dict) -> list[tuple[str, int, float, int]]:
-    rows = report.get("funnelTable", {}).get("rows", [])
+    # 段名は "10. name" の形で文字列順に返るので、10段目が2番目に来ないよう番号で並べ直す。
+    rows = sorted(
+        report.get("funnelTable", {}).get("rows", []),
+        key=lambda row: int(row["dimensionValues"][0]["value"].split(".", 1)[0]),
+    )
     parsed: list[tuple[str, int, float, int]] = []
     for row in rows:
         step = row["dimensionValues"][0]["value"].split(". ", 1)[-1]
@@ -177,8 +191,13 @@ def parse_rows(report: dict) -> list[tuple[str, int, float, int]]:
 def main() -> None:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     days = int(args[0]) if args else DEFAULT_DAYS
-    steps = STARTUP_STEPS if "--startup" in sys.argv else STEPS
-    report = run_report(token(), days, steps)
+    startup = "--startup" in sys.argv
+    access_token = token()
+    step_sets = (STARTUP_STEPS,) if startup else (STEPS, VOCAB_TEST_STEPS)
+    with ThreadPoolExecutor() as pool:
+        reports = list(pool.map(
+            lambda steps: run_report(access_token, days, steps), step_sets))
+    report = reports[0]
     parsed = parse_rows(report)
     if not parsed:
         print("No activation funnel data.")
@@ -194,6 +213,13 @@ def main() -> None:
             f"{step:<24} {users:>7} {percentage(from_first):>11} "
             f"{percentage(completion_rate):>9} {abandonments:>7}"
         )
+
+    if not startup:
+        vocab = parse_rows(reports[1])
+        if len(vocab) > 1 and vocab[1][1]:
+            _, started, _, closed = vocab[1]
+            print(f"\n語彙テスト中に閉じた人: {closed}/{started} ({percentage(closed / started)})"
+                  "  ※途中でやめて例文へ進んだ人は含まない")
 
     sampling = report.get("funnelTable", {}).get("metadata", {}).get(
         "samplingMetadatas", []

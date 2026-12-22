@@ -3,147 +3,246 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/config/app_config.dart';
+import '../../core/constants/mascot_lines.dart';
+import '../../core/notify_slots.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/push_notification_service.dart';
 import '../providers/analytics_provider.dart';
+import '../providers/remaining_quota_provider.dart';
 import '../providers/settings_provider.dart';
+import 'mascot.dart';
+import 'notify_hour_sheet.dart';
 
 /// 毎日例文通知を「継続をサポートする機能」として紹介するコーチングダイアログ。
 ///
-/// 「通知をオンにする」を押した時点で呼び出し側がOSの許可要求を出す。以前は
-/// 設定画面のトグルまで自分で辿らせていたが、承諾した人がトグルに到達せず
+/// スースーが通知をすすめ、届く時刻をその場で選んでもらう。主ボタンを押すと
+/// 選んだ時刻を返し、呼び出し側が通知時刻に保存してからOSの許可要求を出す。
+/// 以前は設定画面のトグルまで自分で辿らせていたが、承諾した人がトグルに到達せず
 /// トークン登録まで届いていなかった（2026-08時点でアクティブの23%しか登録なし）。
 /// iOSの許可ダイアログは一度拒否されると二度と出せないため、何のための通知かを
 /// このダイアログで伝えてから聞く、という順序自体は変えない。
-class NotificationCoachDialog extends StatelessWidget {
-  const NotificationCoachDialog({super.key});
+///
+/// 時刻の初期値は [initialHour]（呼び出し側は今の時刻を渡す）。案内はクイズを
+/// 終えた直後に出るので、今まさに勉強できている時間をそのまま提案する。
+class NotificationCoachDialog extends StatefulWidget {
+  const NotificationCoachDialog({super.key, required this.initialHour});
+
+  final int initialHour;
+
+  @override
+  State<NotificationCoachDialog> createState() =>
+      _NotificationCoachDialogState();
+}
+
+class _NotificationCoachDialogState extends State<NotificationCoachDialog> {
+  late int _hour = widget.initialHour;
+
+  Future<void> _pickHour() async {
+    final picked = await showNotifyHourSheet(context, initial: _hour);
+    if (picked != null && mounted) setState(() => _hour = picked);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final theme = Theme.of(context);
+    final time = formatNotifyHour(_hour);
+    final tone = notifyHourTone(_hour);
     return AlertDialog(
-      icon: Icon(
-        Icons.notifications_none_rounded,
-        color: Theme.of(context).colorScheme.primary,
-        size: 32,
-      ),
-      iconPadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-      title: Text(L10n.of(context).notifCoachTitle),
-      titlePadding: const EdgeInsets.symmetric(horizontal: 24),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 何が届くかはタイトルと見本で伝わるので、本文は続けやすい理由の1行だけ。
-          Text(
-            L10n.of(context).notifCoachHabit,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 14),
-          const _NotificationPreview(),
-        ],
-      ),
       // 端末の文字サイズを大きくしている場合でも溢れないようにする。
       scrollable: true,
-      contentPadding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
-      actionsPadding: const EdgeInsets.fromLTRB(24, 4, 24, 20),
+      // 吹き出しを1行10字超に広げるため、画面の左右の余白を既定（40）より詰める。
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      contentPadding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+      actionsPadding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // 時刻を変えるたびに作り直し、出てきたときの動きをもう一度流す。
+          MascotSpeech(
+            key: ValueKey(_hour),
+            mood: tone.mood,
+            line: MascotLines.notifCoach,
+            size: 84,
+          ),
+          const SizedBox(height: 14),
+          OutlinedButton(
+            onPressed: _pickHour,
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              side: BorderSide(color: theme.colorScheme.primary, width: 2),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text('${l10n.notifCoachEvery} ',
+                    style: theme.textTheme.titleMedium),
+                Text(
+                  time,
+                  style: theme.textTheme.headlineMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(width: 4),
+                const Icon(Icons.expand_more_rounded),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          _NotificationPreview(tone: tone),
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text(
+              l10n.notifCoachChangeLater,
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontSize: 11,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.85),
+              ),
+            ),
+          ),
+        ],
+      ),
       actions: [
-        FilledButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: Text(L10n.of(context).notifCoachEnable),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: () => Navigator.pop(context, _hour),
+            child: Text(l10n.notifCoachEnableAt(time)),
+          ),
         ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: Text(L10n.of(context).notifCoachLater),
+        SizedBox(
+          width: double.infinity,
+          child: TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.notifCoachLater),
+          ),
         ),
       ],
     );
   }
 }
 
-/// 実際に届く通知の見本。
+/// 届く時刻の時間帯ごとの、通知タイトル（スースーのひとこと）と表情。
+/// 区切りはサーバーと同じ（5〜10時が朝、11〜16時が昼、それ以外が夜）。
+({MascotLine title, MascotMood mood}) notifyHourTone(int hour) =>
+    switch (hour) {
+      >= 5 && <= 10 => (
+          title: MascotLines.notifTitleMorning,
+          mood: MascotMood.cheer
+        ),
+      >= 11 && <= 16 => (
+          title: MascotLines.notifTitleNoon,
+          mood: MascotMood.normal
+        ),
+      _ => (title: MascotLines.notifTitleNight, mood: MascotMood.happy),
+    };
+
+/// 実際に届く通知の見本（ロック画面風）。
 ///
-/// 文面は Cloud Functions の `build_notification_text`（タイトルに
-/// キーワードと意味、本文は タイ文 /（発音）/ → 訳 の3行）と揃えている。
-/// OSごとに実物の見た目は違うため、スクリーンショットではなくアプリのテーマで
-/// 描いて「何が書かれた通知か」だけを伝える。
+/// タイトルは時間帯のスースーのひとこと、右にスースーの絵、本文は
+/// タイ文 /（発音）/ → 訳 の3行。通知の文面（Cloud Functions の
+/// BuildNotificationText）を変えたらここも揃える。OSごとに実物の見た目は
+/// 違うため、スクリーンショットではなくアプリのテーマで描いて
+/// 「何が書かれた通知か」だけを伝える。
 class _NotificationPreview extends StatelessWidget {
-  const _NotificationPreview();
+  const _NotificationPreview({required this.tone});
+
+  final ({MascotLine title, MascotMood mood}) tone;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    // 読ませる要素ではなく「こういう見た目のものが届く」という印象だけを伝える。
-    // 読ませはしないが印象は残す大きさとして、通知本体は12pt相当にする。
+    final l10n = L10n.of(context);
+    // ロック画面の通知は白地なので、テーマに関わらず黒い字で描く。
     // タイ文字は声調記号が上下に付くため、行高は詰めすぎない。
-    final line =
-        theme.textTheme.labelSmall?.copyWith(fontSize: 12, height: 1.35);
-    final subdued = line?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-
+    const ink = TextStyle(color: Colors.black87, fontSize: 12, height: 1.35);
+    final subdued = ink.copyWith(color: Colors.black54);
+    Widget line(String text, TextStyle style) => Text(
+          text,
+          style: style,
+          // 見本は「こういうものが届く」が伝われば足りるので1行ずつに収める。
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        );
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(10),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF1B2440), Color(0xFF2A4C8F)],
+        ),
+        borderRadius: BorderRadius.circular(16),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(3),
-                child: Image.asset(
-                  'assets/appicon.png',
-                  width: 14,
-                  height: 14,
-                ),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.92),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(7),
+              child: Image.asset('assets/appicon.png', width: 30, height: 30),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: line(
+                          tone.title.of(Localizations.localeOf(context)),
+                          ink.copyWith(
+                              fontSize: 13, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      Text(l10n.notifCoachNow, style: subdued),
+                    ],
+                  ),
+                  line('ขอบคุณสำหรับกาแฟนะครับ', ink),
+                  line('（khop khun samrap kafae na khrap）', subdued),
+                  line(l10n.notifCoachSampleBody, ink),
+                ],
               ),
-              const SizedBox(width: 6),
-              Expanded(child: Text(L10n.of(context).appTitle, style: subdued)),
-              Text(L10n.of(context).notifCoachNow, style: subdued),
-            ],
-          ),
-          const SizedBox(height: 3),
-          // 実物の通知も折り返さず省略されるので、見本も1行ずつに収める。
-          Text(
-            L10n.of(context).notifCoachSampleTitle,
-            style: line?.copyWith(fontWeight: FontWeight.bold),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          Text(
-            'ขอบคุณสำหรับกาแฟนะครับ',
-            style: line,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          Text(
-            '（khop khun samrap kafae na khrap）',
-            style: subdued,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          Text(
-            L10n.of(context).notifCoachSampleBody,
-            style: line,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
+            ),
+            const SizedBox(width: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(7),
+              child: Container(
+                width: 40,
+                height: 40,
+                color: const Color(0xFFE8EEF9),
+                child: Image.asset(tone.mood.asset, fit: BoxFit.contain),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-/// コーチングダイアログを表示し、通知をオンにしてよいかを返す。
+/// コーチングダイアログを表示し、選ばれた通知時刻を返す。
 ///
-/// バリアタップなど明示的な選択なしで閉じた場合は false（許可要求を出さない）。
-Future<bool> showNotificationCoachDialog(BuildContext context) async {
-  final result = await showDialog<bool>(
+/// 「今はしない」やバリアタップなど、主ボタン以外で閉じた場合は null
+/// （許可要求を出さない）。[initialHour] を省くと今の時刻から始める。
+Future<int?> showNotificationCoachDialog(
+  BuildContext context, {
+  int? initialHour,
+}) {
+  return showDialog<int>(
     context: context,
-    builder: (context) => const NotificationCoachDialog(),
+    builder: (context) => NotificationCoachDialog(
+      initialHour: initialHour ?? DateTime.now().hour,
+    ),
   );
-  return result ?? false;
 }
 
 /// コーチングダイアログを出すべきか。
@@ -292,7 +391,8 @@ Future<bool> maybeShowNotificationCoach(
   unawaited(analytics.logNotificationCoach(
       action: 'shown', source: source, trigger: trigger));
 
-  final accepted = await showNotificationCoachDialog(context);
+  final hour = await showNotificationCoachDialog(context);
+  final accepted = hour != null;
   unawaited(
     analytics.logNotificationCoach(
       action: accepted ? 'accepted' : 'dismissed',
@@ -306,7 +406,20 @@ Future<bool> maybeShowNotificationCoach(
   if (repromptVersion != null) {
     await controller.markNotificationCoachReprompted(repromptVersion);
   }
-  if (!accepted || !context.mounted) return true;
+  if (hour == null || !context.mounted) return true;
+
+  // 選んだ時刻を先に通知時刻へ保存する。許可を断られても時刻は残り、
+  // あとで設定からオンにしたときにその時刻で届く。枠の数は設定画面を開くまで
+  // プランに合わせ直されないので、ここでも先に合わせる。
+  // 保存（サーバーへの書き込み）に失敗しても許可要求は続ける。案内は表示済みに
+  // なっているので、ここで止めると通知をオンにする機会が無くなる。
+  try {
+    await controller.syncNotifySlotsPlan(
+        premium: ref.read(effectivePremiumProvider));
+    await controller.setNotifySlots(withPrimaryNotifyHour(
+        ref.read(settingsControllerProvider).notifySlots, hour));
+  } catch (_) {}
+  if (!context.mounted) return true;
 
   // ここでOSの許可ダイアログが出る。答えるまで下の await は返らないため、
   // 要求に入ったこと自体を先に記録する。これが無いと「ダイアログを放置して

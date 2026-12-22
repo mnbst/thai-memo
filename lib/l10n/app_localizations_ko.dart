@@ -1292,22 +1292,21 @@ class L10nKo extends L10n {
   String get philosophyStart => '사용법 보기';
 
   @override
-  String get notifCoachTitle => '알림으로 매일 학습하는 습관 만들기';
-
-  @override
-  String get notifCoachHabit => '정해진 시간에 새 예문이 도착해 꾸준히 학습하는 계기가 돼요';
-
-  @override
   String get notifCoachNow => '지금';
-
-  @override
-  String get notifCoachSampleTitle => '🇹🇭 ขอบคุณ(고마워요)';
 
   @override
   String get notifCoachSampleBody => '→ 커피 고마워요';
 
   @override
-  String get notifCoachEnable => '알림 켜기';
+  String get notifCoachEvery => '매일';
+
+  @override
+  String notifCoachEnableAt(String time) {
+    return '매일 $time에 보내 줘';
+  }
+
+  @override
+  String get notifCoachChangeLater => '시간은 나중에 설정에서 바꿀 수 있어요.';
 
   @override
   String get notifCoachLater => '지금은 안 함';

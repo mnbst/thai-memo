@@ -4,7 +4,7 @@ import 'package:thai_memo/l10n/app_localizations.dart';
 import 'package:thai_memo/presentation/widgets/notification_coach_dialog.dart';
 
 /// ダイアログを開くだけの土台。戻り値を検証するため結果を保持する。
-Widget _host({required void Function(bool) onResult}) {
+Widget _host({required void Function(int?) onResult}) {
   return MaterialApp(
     // テストは日本語の文言を検証する。実行環境のロケール（en）に
     // 引きずられないよう明示的に ja で描画する。
@@ -14,8 +14,8 @@ Widget _host({required void Function(bool) onResult}) {
     home: Scaffold(
       body: Builder(
         builder: (context) => TextButton(
-          onPressed: () async =>
-              onResult(await showNotificationCoachDialog(context)),
+          onPressed: () async => onResult(
+              await showNotificationCoachDialog(context, initialHour: 14)),
           child: const Text('open'),
         ),
       ),
@@ -123,45 +123,69 @@ void main() {
   });
 
   group('NotificationCoachDialog', () {
-    testWidgets('通知の価値と操作を提示する', (tester) async {
+    testWidgets('スースーの案内・時刻・見本・操作を出す', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           locale: const Locale('ja'),
           localizationsDelegates: L10n.localizationsDelegates,
           supportedLocales: L10n.supportedLocales,
-          home: const Scaffold(body: NotificationCoachDialog()),
+          home: const Scaffold(body: NotificationCoachDialog(initialHour: 7)),
         ),
       );
+      await tester.pump(const Duration(seconds: 2));
 
-      expect(find.text('通知で学習を毎日の習慣に'), findsOneWidget);
-
-      // 続けやすい理由の1行と、通知の見た目のプレビュー。
-      expect(find.text('決めた時間に新しい例文が届き、続けるきっかけになります'), findsOneWidget);
+      expect(find.text('通知設定してみない？\n自動で1セット届くよ'), findsOneWidget);
+      expect(find.text('07:00'), findsOneWidget);
       expect(find.text('ขอบคุณสำหรับกาแฟนะครับ'), findsOneWidget);
+      // 朝の時刻なので、見本のタイトルは朝のひとこと。
+      expect(find.text('サワッディー！'), findsOneWidget);
+      expect(find.text('時間はあとから設定で変えられます。'), findsOneWidget);
 
       // 主導線でその場でOS許可要求まで進む。設定画面へ辿らせる導線は持たない。
-      expect(find.widgetWithText(FilledButton, '通知をオンにする'), findsOneWidget);
+      expect(
+          find.widgetWithText(FilledButton, '毎日 07:00 に届けて'), findsOneWidget);
       expect(find.widgetWithText(TextButton, '今はしない'), findsOneWidget);
-      expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);
     });
   });
 
   group('showNotificationCoachDialog', () {
-    testWidgets('「通知をオンにする」で true', (tester) async {
-      bool? result;
+    testWidgets('主ボタンで選んだ時刻を返す', (tester) async {
+      int? result;
       await tester.pumpWidget(_host(onResult: (r) => result = r));
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('通知をオンにする'));
+      await tester.tap(find.text('毎日 14:00 に届けて'));
       await tester.pumpAndSettle();
 
-      expect(result, isTrue);
+      expect(result, 14);
       expect(find.byType(NotificationCoachDialog), findsNothing);
     });
 
-    testWidgets('「あとで」で false（許可要求を出さない）', (tester) async {
-      bool? result;
+    testWidgets('時刻を変えるとボタンと戻り値が変わる', (tester) async {
+      int? result;
+      await tester.pumpWidget(_host(onResult: (r) => result = r));
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('14:00'));
+      await tester.pumpAndSettle();
+      // ピッカーを1段（1時間）進めて保存する。
+      await tester.drag(find.text('14:00').last, const Offset(0, -40));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('保存'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('毎日 15:00 に届けて'), findsOneWidget);
+      // 昼の時間帯なので、見本のタイトルも昼のひとことになる。
+      expect(find.text('休憩ついでに'), findsOneWidget);
+      await tester.tap(find.text('毎日 15:00 に届けて'));
+      await tester.pumpAndSettle();
+      expect(result, 15);
+    });
+
+    testWidgets('「今はしない」で null（許可要求を出さない）', (tester) async {
+      int? result = -1;
       await tester.pumpWidget(_host(onResult: (r) => result = r));
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
@@ -169,12 +193,12 @@ void main() {
       await tester.tap(find.text('今はしない'));
       await tester.pumpAndSettle();
 
-      expect(result, isFalse);
+      expect(result, isNull);
       expect(find.byType(NotificationCoachDialog), findsNothing);
     });
 
-    testWidgets('バリアタップで閉じた場合も false（許可要求を出さない）', (tester) async {
-      bool? result;
+    testWidgets('バリアタップで閉じた場合も null（許可要求を出さない）', (tester) async {
+      int? result = -1;
       await tester.pumpWidget(_host(onResult: (r) => result = r));
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
@@ -183,7 +207,7 @@ void main() {
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
 
-      expect(result, isFalse);
+      expect(result, isNull);
       expect(find.byType(NotificationCoachDialog), findsNothing);
     });
   });

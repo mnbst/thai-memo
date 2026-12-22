@@ -112,7 +112,7 @@ class _MascotState extends State<Mascot> with SingleTickerProviderStateMixin {
               painter: _MascotEffectPainter(mood: widget.mood, t: t),
               foregroundPainter: _MascotBubblePainter(mood: widget.mood, t: t),
               child: Transform.translate(
-                offset: Offset(0, motion.dy),
+                offset: Offset(motion.dx, motion.dy),
                 child: Transform.rotate(angle: motion.angle, child: child),
               ),
             );
@@ -177,7 +177,8 @@ class MascotSpeech extends StatelessWidget {
 }
 
 /// 表情ごとの体の動き。t=1 で必ず元の位置に戻る。
-({double dy, double angle}) _motion(MascotMood mood, double t, double size) {
+({double dx, double dy, double angle}) _motion(
+    MascotMood mood, double t, double size) {
   double arc(double from, double to) {
     if (t <= from || t >= to) return 0;
     return math.sin(math.pi * (t - from) / (to - from));
@@ -188,17 +189,26 @@ class MascotSpeech extends StatelessWidget {
     case MascotMood.cheer:
       // 大きく1回、小さく1回跳ねる。
       return (
+        dx: 0.0,
         dy: -size * (0.20 * arc(0, 0.42) + 0.07 * arc(0.42, 0.66)),
         angle: -0.10 * arc(0, 0.42),
       );
     case MascotMood.surprised:
-      return (dy: -size * 0.10 * arc(0, 0.22), angle: 0.0);
+      return (dx: 0.0, dy: -size * 0.10 * arc(0, 0.22), angle: 0.0);
     case MascotMood.sad:
       // 少し沈んで、ゆらゆらしながら戻る。
       final sway = math.sin(t * math.pi * 4) * (1 - t);
-      return (dy: size * 0.10 * arc(0, 1), angle: 0.06 * sway);
+      return (dx: 0.0, dy: size * 0.10 * arc(0, 1), angle: 0.06 * sway);
     case MascotMood.normal:
-      return (dy: 0.0, angle: 0.0);
+      // 泳ぐ。向いている方（右）へ少し進んで戻るあいだに、浮き沈みを1回半。
+      // 浮くときは頭が上、沈むときは下を向く。始まりと終わりは静止に揃える。
+      final env = arc(0, 1);
+      final phase = t * math.pi * 3;
+      return (
+        dx: size * 0.06 * env,
+        dy: size * 0.05 * math.sin(phase) * env,
+        angle: -0.08 * math.cos(phase) * env,
+      );
   }
 }
 

@@ -32,8 +32,10 @@ class NotifySlot {
 }
 
 /// オンの枠の時刻を早い順に。サーバーへ送る notify_hours になる。
-List<int> enabledNotifyHours(List<NotifySlot> slots) =>
-    [for (final s in slots) if (s.enabled) s.hour]..sort();
+List<int> enabledNotifyHours(List<NotifySlot> slots) => [
+      for (final s in slots)
+        if (s.enabled) s.hour
+    ]..sort();
 
 /// 時刻順に並べる。表示も保存もこの順。
 List<NotifySlot> sortNotifySlots(List<NotifySlot> slots) =>
@@ -54,7 +56,8 @@ List<NotifySlot> notifySlotsForPlan(
   if (result.isEmpty) result = [NotifySlot(fallbackHour)];
 
   if (!premium) {
-    final keep = result.firstWhere((s) => s.enabled, orElse: () => result.first);
+    final keep =
+        result.firstWhere((s) => s.enabled, orElse: () => result.first);
     return [keep.copyWith(enabled: true)];
   }
 
@@ -72,6 +75,33 @@ List<NotifySlot> notifySlotsForPlan(
     result = [result.first.copyWith(enabled: true), ...result.skip(1)];
   }
   return sortNotifySlots(result);
+}
+
+/// 通知の案内ダイアログで選んだ時刻を、いちばん早いオンの枠に入れる。
+///
+/// オンの中でいちばん早い枠（オンが無ければ先頭）を選んだ時刻に置き換える。
+/// 同じ時刻の枠が別にあれば、そちらをオンにして元の枠をオフにする（枠の時刻が
+/// 重ならず、オンの数も増えない）。premium の他の枠は触らない。
+List<NotifySlot> withPrimaryNotifyHour(List<NotifySlot> slots, int hour) {
+  final sorted = sortNotifySlots(slots);
+  if (sorted.isEmpty) return [NotifySlot(hour)];
+  final primary = sorted.indexWhere((s) => s.enabled);
+  final target = primary < 0 ? 0 : primary;
+  final same = sorted.indexWhere((s) => s.hour == hour);
+  if (same >= 0) {
+    return [
+      for (var i = 0; i < sorted.length; i++)
+        i == same
+            ? sorted[i].copyWith(enabled: true)
+            : i == target
+                ? sorted[i].copyWith(enabled: false)
+                : sorted[i],
+    ];
+  }
+  return sortNotifySlots([
+    for (var i = 0; i < sorted.length; i++)
+      i == target ? NotifySlot(hour) : sorted[i],
+  ]);
 }
 
 /// SharedPreferences 用に "7:0,10:1,20:0" の形へ。

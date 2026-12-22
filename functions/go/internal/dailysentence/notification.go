@@ -39,6 +39,15 @@ var notificationSetSuffix = map[lang.Lang]struct{ plain, withWord string }{
 func BuildNotificationText(
 	sentence map[string]any, setSize int, l lang.Lang,
 ) (title, body string) {
+	return BuildNotificationTextForArm(sentence, setSize, l, "")
+}
+
+// BuildNotificationTextForArm は本文の3行目を A/B テストの群（notif_body_ab.go）で
+// 出し分ける。arm が NotifBodyArmScene で使う場面があれば、訳の代わりに場面を出す。
+// それ以外（空文字・meaning・場面が無い）は BuildNotificationText と同じ。
+func BuildNotificationTextForArm(
+	sentence map[string]any, setSize int, l lang.Lang, arm string,
+) (title, body string) {
 	tmpl, ok := notificationTitle[l]
 	if !ok {
 		tmpl = notificationTitle[lang.JA]
@@ -73,7 +82,9 @@ func BuildNotificationText(
 	if pron := trimmedField(sentence, "pronunciation"); pron != "" {
 		lines = append(lines, "（"+pron+"）")
 	}
-	if tr := trimmedField(sentence, "japanese_translation"); tr != "" {
+	if scene := UsageScene(sentence); arm == NotifBodyArmScene && scene != "" {
+		lines = append(lines, "💬 "+scene)
+	} else if tr := trimmedField(sentence, "japanese_translation"); tr != "" {
 		lines = append(lines, "→ "+tr)
 	}
 	return title, strings.Join(lines, "\n")
@@ -82,4 +93,42 @@ func BuildNotificationText(
 func trimmedField(m map[string]any, key string) string {
 	s, _ := m[key].(string)
 	return strings.TrimSpace(s)
+}
+
+// 通知タイトルを、届く時間帯のスースーのひとことにする。キーワードは本文の
+// 例文で伝わるので、タイトルは「誰が何のために送ってきたか」に使う。
+// 区切りは案内ダイアログの見本（lib/presentation/widgets/notification_coach_dialog.dart
+// の notifyHourTone）と同じ。文言は lib/core/constants/mascot_lines.dart の
+// notifTitle* と揃える。
+var mascotTitle = map[lang.Lang]struct{ morning, noon, night string }{
+	lang.JA: {"サワッディー！", "休憩ついでに", "おつかれ！"},
+	lang.EN: {"Sawasdee!", "Quick break?", "Nice work today!"},
+	lang.KO: {"싸왓디!", "쉬는 김에", "수고했어!"},
+}
+
+// mascotImageBase はスースーの絵の置き場所（各環境の Firebase Hosting の public/notif/）。
+// 通知の画像は端末が取りに行くので、公開URLで置く。プロジェクトが分からなければ prod。
+func mascotImageBase(projectID string) string {
+	if projectID == "" {
+		projectID = "thai-memo-prod"
+	}
+	return "https://" + projectID + ".web.app/notif/"
+}
+
+// MascotNotification は現地の時刻 hour に届く通知のタイトルと絵のURLを返す。
+// 5〜10時は朝（応援）、11〜16時は昼（ふつう）、それ以外は夜（喜ぶ）。
+func MascotNotification(hour int, l lang.Lang, projectID string) (title, imageURL string) {
+	base := mascotImageBase(projectID)
+	t, ok := mascotTitle[l]
+	if !ok {
+		t = mascotTitle[lang.JA]
+	}
+	switch {
+	case hour >= 5 && hour <= 10:
+		return t.morning, base + "betta_cheer.png"
+	case hour >= 11 && hour <= 16:
+		return t.noon, base + "betta_normal.png"
+	default:
+		return t.night, base + "betta_happy.png"
+	}
 }

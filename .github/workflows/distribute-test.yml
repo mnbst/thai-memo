@@ -17,6 +17,14 @@ jobs:
     runs-on: xcode-27
     environment: tester
     steps:
+      # テスター版は tester ブランチからだけ出す（作業ブランチから出すと main とずれる）。
+      - name: Require tester branch
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/tester" ]; then
+            echo "::error::テスター版は tester ブランチからのみビルドできます（今: $GITHUB_REF）"
+            exit 1
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
@@ -44,6 +52,8 @@ jobs:
           P12_BASE64: ${{ secrets.P12_BASE64 }}
           P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
           PROVISIONING_PROFILE_BASE64: ${{ secrets.PROVISIONING_PROFILE_BASE64 }}
+          # 通知に絵を付ける拡張（NotificationService）用のプロファイル。
+          NSE_PROVISIONING_PROFILE_BASE64: ${{ secrets.NSE_PROVISIONING_PROFILE_BASE64 }}
         run: |
           CERTIFICATE_PATH=$RUNNER_TEMP/certificate.p12
           PROFILE_PATH=$RUNNER_TEMP/profile.mobileprovision
@@ -70,32 +80,50 @@ jobs:
           cp "$PROFILE_PATH" ~/Library/MobileDevice/Provisioning\ Profiles/"$UUID".mobileprovision
           echo "PROFILE_UUID=$UUID" >> "$GITHUB_ENV"
 
+          NSE_PROFILE_PATH=$RUNNER_TEMP/nse.mobileprovision
+          echo "$NSE_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$NSE_PROFILE_PATH"
+          NSE_UUID=$(security cms -D -i "$NSE_PROFILE_PATH" | plutil -extract UUID raw -)
+          if [ -z "$NSE_UUID" ]; then
+            echo "ERROR: Failed to extract UUID from NotificationService provisioning profile"
+            exit 1
+          fi
+          cp "$NSE_PROFILE_PATH" ~/Library/MobileDevice/Provisioning\ Profiles/"$NSE_UUID".mobileprovision
+
       - name: Install dependencies
         run: flutter pub get
 
       - name: Override signing for CI
         run: |
           sed -i '' 's/PRODUCT_BUNDLE_IDENTIFIER = com.thaimemo.thaiMemo;/PRODUCT_BUNDLE_IDENTIFIER = com.thaimemo.Test;/g' ios/Runner.xcodeproj/project.pbxproj
+          sed -i '' 's/PRODUCT_BUNDLE_IDENTIFIER = com.thaimemo.thaiMemo.NotificationService;/PRODUCT_BUNDLE_IDENTIFIER = com.thaimemo.Test.NotificationService;/g' ios/Runner.xcodeproj/project.pbxproj
           sed -i '' 's/CODE_SIGN_STYLE = Automatic/CODE_SIGN_STYLE = Manual/g' ios/Runner.xcodeproj/project.pbxproj
           sed -i '' 's/"CODE_SIGN_IDENTITY\[sdk=iphoneos\*\]" = "iPhone Developer"/"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution"/g' ios/Runner.xcodeproj/project.pbxproj
           PROFILE_NAME=$(security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" | plutil -extract Name raw -)
-          export PROFILE_NAME
-          echo "Profile Name: $PROFILE_NAME"
+          NSE_PROFILE_NAME=$(security cms -D -i "$RUNNER_TEMP/nse.mobileprovision" | plutil -extract Name raw -)
+          export PROFILE_NAME NSE_PROFILE_NAME
+          echo "Profile Name: $PROFILE_NAME / $NSE_PROFILE_NAME"
           python3 << 'PYEOF'
           import os
+          import re
           profile_name = os.environ['PROFILE_NAME']
+          nse_profile_name = os.environ['NSE_PROFILE_NAME']
           path = 'ios/Runner.xcodeproj/project.pbxproj'
           with open(path) as f:
               content = f.read()
-          content = content.replace(
-              'CODE_SIGN_STYLE = Manual;',
-              'CODE_SIGN_STYLE = Manual;\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "' + profile_name + '";'
-          )
+          # 構成（buildSettings）ごとに、拡張の構成なら拡張のプロファイルを入れる。
+          def sign(m):
+              block = m.group(0)
+              name = nse_profile_name if '.NotificationService;' in block else profile_name
+              return block.replace(
+                  'CODE_SIGN_STYLE = Manual;',
+                  'CODE_SIGN_STYLE = Manual;\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "' + name + '";')
+          content = re.sub(r'buildSettings = \{.*?\n\t\t\t\};', sign, content, flags=re.S)
           with open(path, 'w') as f:
               f.write(content)
-          print('Replaced with:', profile_name)
+          print('Replaced with:', profile_name, '/', nse_profile_name)
           PYEOF
           /usr/libexec/PlistBuddy -c "Set :provisioningProfiles:com.thaimemo.Test $PROFILE_NAME" ios/ExportOptions.tester.plist
+          /usr/libexec/PlistBuddy -c "Add :provisioningProfiles:com.thaimemo.Test.NotificationService string $NSE_PROFILE_NAME" ios/ExportOptions.tester.plist
 
       - name: Debug signing settings
         run: |

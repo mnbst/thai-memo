@@ -86,13 +86,15 @@ class _HomeState extends State<_Home> {
     final loading = Future<void>.delayed(const Duration(seconds: 3)).then((_) {
       if (mounted) setState(() => _loading = false);
     });
-    final accepted = await showNotificationCoachDialog(context);
+    final hour = await showNotificationCoachDialog(context);
     await loading;
     if (!mounted) return;
     setState(() => _done = true);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-          content: Text(accepted ? '「通知をオンにする」→ ここでOSの許可ダイアログ' : '「今はしない」')),
+          content: Text(hour != null
+              ? '「毎日 $hour:00 に届けて」→ ここでOSの許可ダイアログ'
+              : '「今はしない」')),
     );
   }
 
