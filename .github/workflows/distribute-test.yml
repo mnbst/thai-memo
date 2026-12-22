@@ -17,6 +17,14 @@ jobs:
     runs-on: xcode-27
     environment: tester
     steps:
+      # テスター版は tester ブランチからだけ出す（作業ブランチから出すと main とずれる）。
+      - name: Require tester branch
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/tester" ]; then
+            echo "::error::テスター版は tester ブランチからのみビルドできます（今: $GITHUB_REF）"
+            exit 1
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
