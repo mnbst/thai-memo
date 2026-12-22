@@ -67,6 +67,8 @@ DIMENSIONS = (
     Dimension("lang", "EVENT", "Resolved app language"),
     Dimension("storefront", "EVENT", "App Store storefront"),
     Dimension("trigger", "EVENT", "Notification coach trigger"),
+    Dimension("launch", "EVENT", "Notification open launch"),
+    Dimension("body_arm", "EVENT", "Notification body A/B arm"),
     Dimension("tier", "USER", "User tier"),
     Dimension("app_language", "USER", "User app language"),
     Dimension("interview_level", "USER", "User interview level"),

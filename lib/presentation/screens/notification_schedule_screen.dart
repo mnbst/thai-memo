@@ -18,6 +18,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services/push_notification_service.dart';
 import '../providers/remaining_quota_provider.dart';
 import '../providers/settings_provider.dart';
+import '../widgets/notify_hour_sheet.dart';
 import 'paywall_screen.dart';
 
 class NotificationScheduleScreen extends ConsumerStatefulWidget {
@@ -99,9 +100,10 @@ class _NotificationScheduleScreenState
         if (i != index) slots[i].hour,
     };
     final controller = _controller;
-    final picked = await showModalBottomSheet<int>(
-      context: context,
-      builder: (_) => _HourSheet(initial: slots[index].hour, taken: taken),
+    final picked = await showNotifyHourSheet(
+      context,
+      initial: slots[index].hour,
+      taken: taken,
     );
     if (picked == null || picked == slots[index].hour) return;
     await controller.setNotifySlots([
@@ -196,7 +198,7 @@ class _SlotRow extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                _formatHour(slot.hour),
+                formatNotifyHour(slot.hour),
                 style: TextStyle(
                   fontSize: 52,
                   fontWeight: FontWeight.w300,
@@ -219,84 +221,4 @@ class _SlotRow extends StatelessWidget {
   }
 }
 
-String _formatHour(int hour) => '${hour.toString().padLeft(2, '0')}:00';
-
 /// iOS の時刻選択風のホイール。配信は時単位なので「時」だけ回す。
-class _HourSheet extends StatefulWidget {
-  const _HourSheet({required this.initial, required this.taken});
-
-  final int initial;
-  final Set<int> taken;
-
-  @override
-  State<_HourSheet> createState() => _HourSheetState();
-}
-
-class _HourSheetState extends State<_HourSheet> {
-  late int _hour = widget.initial;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = L10n.of(context);
-    final theme = Theme.of(context);
-    final taken = widget.taken.contains(_hour);
-    return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(l10n.commonCancel),
-              ),
-              Expanded(
-                child: Text(
-                  l10n.notifyScheduleChangeTime,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium,
-                ),
-              ),
-              TextButton(
-                onPressed: taken ? null : () => Navigator.pop(context, _hour),
-                child: Text(l10n.notifyScheduleSave),
-              ),
-            ],
-          ),
-          SizedBox(
-            height: 216,
-            child: CupertinoPicker(
-              itemExtent: 40,
-              scrollController:
-                  FixedExtentScrollController(initialItem: widget.initial),
-              onSelectedItemChanged: (h) => setState(() => _hour = h),
-              children: [
-                for (var h = 0; h < 24; h++)
-                  Center(
-                    child: Text(
-                      _formatHour(h),
-                      style: TextStyle(
-                        fontSize: 22,
-                        color: widget.taken.contains(h)
-                            ? theme.colorScheme.outline
-                            : null,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          SizedBox(
-            height: 28,
-            child: taken
-                ? Text(
-                    l10n.notifyScheduleTimeTaken,
-                    style: TextStyle(color: theme.colorScheme.error),
-                  )
-                : null,
-          ),
-        ],
-      ),
-    );
-  }
-}

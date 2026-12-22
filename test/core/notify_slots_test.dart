@@ -70,6 +70,62 @@ void main() {
     );
   });
 
+  group('withPrimaryNotifyHour', () {
+    test('free の1枠は時刻を差し替える', () {
+      expect(withPrimaryNotifyHour([const NotifySlot(10)], 14),
+          [const NotifySlot(14)]);
+    });
+
+    test('premium はいちばん早いオンの枠だけ差し替え、他は残す', () {
+      expect(
+        withPrimaryNotifyHour([
+          const NotifySlot(7, enabled: false),
+          const NotifySlot(10),
+          const NotifySlot(20, enabled: false),
+        ], 14),
+        [
+          const NotifySlot(7, enabled: false),
+          const NotifySlot(14),
+          const NotifySlot(20, enabled: false),
+        ],
+      );
+    });
+
+    test('同じ時刻のオフの枠があれば、それをオンにして元の枠をオフにする', () {
+      expect(
+        withPrimaryNotifyHour([
+          const NotifySlot(7, enabled: false),
+          const NotifySlot(10),
+          const NotifySlot(20, enabled: false),
+        ], 7),
+        [
+          const NotifySlot(7),
+          const NotifySlot(10, enabled: false),
+          const NotifySlot(20, enabled: false),
+        ],
+      );
+    });
+
+    test('いまの時刻を選び直しても変わらない', () {
+      expect(withPrimaryNotifyHour([const NotifySlot(10)], 10),
+          [const NotifySlot(10)]);
+    });
+
+    test('オンが無ければ先頭を差し替えてオンにする', () {
+      expect(
+        withPrimaryNotifyHour([
+          const NotifySlot(7, enabled: false),
+          const NotifySlot(20, enabled: false),
+        ], 9),
+        [const NotifySlot(9), const NotifySlot(20, enabled: false)],
+      );
+    });
+
+    test('枠が空なら1つ作る', () {
+      expect(withPrimaryNotifyHour([], 9), [const NotifySlot(9)]);
+    });
+  });
+
   group('encode / decode', () {
     test('往復できる', () {
       final slots = [

@@ -498,6 +498,22 @@ class AnalyticsService {
     });
   }
 
+  /// 毎日例文の通知をタップして開いた。
+  ///
+  /// [launch] は cold（アプリが閉じていた）/ resume（裏から戻った）。
+  /// [bodyArm] は通知本文 A/B の群（meaning: 訳 / scene: 使う場面）。
+  /// 実験外の通知は none。送った数はサーバーのログ（notif_body_sent）にあるので、
+  /// 群ごとのタップ率はそれを分母にする（scripts/notif_body_experiment.py）。
+  Future<void> logNotificationOpen({
+    required String launch,
+    required String bodyArm,
+  }) async {
+    await _logEvent('notification_open', {
+      'launch': launch,
+      'body_arm': bodyArm,
+    });
+  }
+
   /// プレミアム体験トライアル終了案内の表示と結果。
   ///
   /// [action] は shown（表示）/ accepted（学習環境を続ける）/ dismissed（あとで）。

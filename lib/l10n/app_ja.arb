@@ -764,12 +764,19 @@
 
   "philosophyStart": "使い方を見る",
 
-  "notifCoachTitle": "通知で学習を毎日の習慣に",
-  "notifCoachHabit": "決めた時間に新しい例文が届き、続けるきっかけになります",
   "notifCoachNow": "今",
-  "notifCoachSampleTitle": "🇹🇭 ขอบคุณ（ありがとう）",
   "notifCoachSampleBody": "→ コーヒーをありがとうございます",
-  "notifCoachEnable": "通知をオンにする",
+  "notifCoachEvery": "毎日",
+  "notifCoachEnableAt": "毎日 {time} に届けて",
+  "@notifCoachEnableAt": {
+    "description": "通知の案内ダイアログの主ボタン。押すと選んだ時刻を保存し、OSの通知許可を求める。",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notifCoachChangeLater": "時間はあとから設定で変えられます。",
   "notifCoachLater": "今はしない",
   "notifCoachEnabled": "毎日、決まった時間に例文をお届けします。時刻は設定で変更できます。",
   "notifCoachStillQuiet": "通知はこれまでどおり、通知センターに静かに届きます。",

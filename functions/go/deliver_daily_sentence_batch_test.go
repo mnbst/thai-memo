@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -115,7 +116,7 @@ func TestConsumedSentenceQuotaCountsSets(t *testing.T) {
 // sentence_id は5本セットを知らない旧版が見るので、1本目の doc ID を残す。
 func TestBuildNotificationSetData(t *testing.T) {
 	msg := buildNotification("tok", "set1", 5,
-		map[string]any{"key_word": "กิน", "thai_text": "ฉันกินข้าว"}, "ja")
+		map[string]any{"key_word": "กิน", "thai_text": "ฉันกินข้าว"}, "ja", "", 7)
 	want := map[string]string{
 		"type":           "daily_sentence",
 		"sentence_id":    "set1",
@@ -124,6 +125,21 @@ func TestBuildNotificationSetData(t *testing.T) {
 	}
 	if fmt.Sprint(msg.Data) != fmt.Sprint(want) {
 		t.Errorf("Data = %v, want %v", msg.Data, want)
+	}
+}
+
+// TestBuildNotificationMascot はタイトルが時間帯のひとことになり、絵が付くことを確かめる。
+// iOS は Notification Service Extension が絵を付けるので mutable-content を立てる。
+func TestBuildNotificationMascot(t *testing.T) {
+	msg := buildNotification("tok", "set1", 5,
+		map[string]any{"key_word": "กิน", "thai_text": "ฉันกินข้าว"}, "ja", "", 21)
+	if msg.Notification.Title != "おつかれ！" {
+		t.Fatalf("title = %q", msg.Notification.Title)
+	}
+	if !strings.HasSuffix(msg.Notification.ImageURL, "/notif/betta_happy.png") ||
+		msg.APNS.FCMOptions.ImageURL != msg.Notification.ImageURL ||
+		!msg.APNS.Payload.Aps.MutableContent {
+		t.Fatalf("image/apns = %+v %+v", msg.Notification, msg.APNS)
 	}
 }
 

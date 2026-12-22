@@ -1355,23 +1355,22 @@ class L10nEn extends L10n {
   String get philosophyStart => 'See how it works';
 
   @override
-  String get notifCoachTitle => 'Make Thai practice a daily habit';
-
-  @override
-  String get notifCoachHabit =>
-      'Get new example sentences at your chosen time to help you keep learning';
-
-  @override
   String get notifCoachNow => 'now';
-
-  @override
-  String get notifCoachSampleTitle => '🇹🇭 ขอบคุณ (thank you)';
 
   @override
   String get notifCoachSampleBody => '→ Thank you for the coffee';
 
   @override
-  String get notifCoachEnable => 'Enable notifications';
+  String get notifCoachEvery => 'Daily at';
+
+  @override
+  String notifCoachEnableAt(String time) {
+    return 'Send daily at $time';
+  }
+
+  @override
+  String get notifCoachChangeLater =>
+      'You can change the time later in Settings.';
 
   @override
   String get notifCoachLater => 'Not now';

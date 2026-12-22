@@ -2337,29 +2337,11 @@ abstract class L10n {
   /// **'使い方を見る'**
   String get philosophyStart;
 
-  /// No description provided for @notifCoachTitle.
-  ///
-  /// In ja, this message translates to:
-  /// **'通知で学習を毎日の習慣に'**
-  String get notifCoachTitle;
-
-  /// No description provided for @notifCoachHabit.
-  ///
-  /// In ja, this message translates to:
-  /// **'決めた時間に新しい例文が届き、続けるきっかけになります'**
-  String get notifCoachHabit;
-
   /// No description provided for @notifCoachNow.
   ///
   /// In ja, this message translates to:
   /// **'今'**
   String get notifCoachNow;
-
-  /// No description provided for @notifCoachSampleTitle.
-  ///
-  /// In ja, this message translates to:
-  /// **'🇹🇭 ขอบคุณ（ありがとう）'**
-  String get notifCoachSampleTitle;
 
   /// No description provided for @notifCoachSampleBody.
   ///
@@ -2367,11 +2349,23 @@ abstract class L10n {
   /// **'→ コーヒーをありがとうございます'**
   String get notifCoachSampleBody;
 
-  /// No description provided for @notifCoachEnable.
+  /// No description provided for @notifCoachEvery.
   ///
   /// In ja, this message translates to:
-  /// **'通知をオンにする'**
-  String get notifCoachEnable;
+  /// **'毎日'**
+  String get notifCoachEvery;
+
+  /// 通知の案内ダイアログの主ボタン。押すと選んだ時刻を保存し、OSの通知許可を求める。
+  ///
+  /// In ja, this message translates to:
+  /// **'毎日 {time} に届けて'**
+  String notifCoachEnableAt(String time);
+
+  /// No description provided for @notifCoachChangeLater.
+  ///
+  /// In ja, this message translates to:
+  /// **'時間はあとから設定で変えられます。'**
+  String get notifCoachChangeLater;
 
   /// No description provided for @notifCoachLater.
   ///

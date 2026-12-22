@@ -1286,22 +1286,21 @@ class L10nJa extends L10n {
   String get philosophyStart => '使い方を見る';
 
   @override
-  String get notifCoachTitle => '通知で学習を毎日の習慣に';
-
-  @override
-  String get notifCoachHabit => '決めた時間に新しい例文が届き、続けるきっかけになります';
-
-  @override
   String get notifCoachNow => '今';
-
-  @override
-  String get notifCoachSampleTitle => '🇹🇭 ขอบคุณ（ありがとう）';
 
   @override
   String get notifCoachSampleBody => '→ コーヒーをありがとうございます';
 
   @override
-  String get notifCoachEnable => '通知をオンにする';
+  String get notifCoachEvery => '毎日';
+
+  @override
+  String notifCoachEnableAt(String time) {
+    return '毎日 $time に届けて';
+  }
+
+  @override
+  String get notifCoachChangeLater => '時間はあとから設定で変えられます。';
 
   @override
   String get notifCoachLater => '今はしない';

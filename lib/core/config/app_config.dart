@@ -56,6 +56,8 @@ class AppConfig {
   /// 通知時刻の枠（"7:0,10:1,20:0"）と、それを最後にそろえたプラン（free/premium）
   static const String prefKeyNotifySlots = 'notify_slots';
   static const String prefKeyNotifySlotsPlan = 'notify_slots_plan';
+  // 通知時刻をサーバーへ送れなかった印。次の起動で送り直す。
+  static const String prefKeyNotifyHoursUnsynced = 'notify_hours_unsynced';
 
   /// 毎日例文のプッシュ通知を受け取るか（サーバー側 daily_reminder_enabled のミラー）
   static const String prefKeyDailyReminderEnabled = 'daily_reminder_enabled';

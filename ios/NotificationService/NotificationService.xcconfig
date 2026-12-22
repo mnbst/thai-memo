@@ -1,0 +1,3 @@
+// アプリと同じ版番号（FLUTTER_BUILD_NAME / NUMBER）を使うため、Flutter の設定だけ読む。
+// Runner 用の Pods の設定は読まない（拡張は Pods を使わない）。
+#include "../Flutter/Generated.xcconfig"

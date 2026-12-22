@@ -73,4 +73,29 @@ abstract final class MascotLines {
     en: 'Mai pen rai! On to the next',
     ko: '마이뻰라이! 다음으로 가자',
   );
+
+  /// 毎日例文の通知タイトル（届く時間帯ごと）。案内ダイアログの見本で使う。
+  static const notifTitleMorning = MascotLine(
+    ja: 'サワッディー！',
+    en: 'Sawasdee!',
+    ko: '싸왓디!',
+  );
+  static const notifTitleNoon = MascotLine(
+    ja: '休憩ついでに',
+    en: 'Quick break?',
+    ko: '쉬는 김에',
+  );
+  static const notifTitleNight = MascotLine(
+    ja: 'おつかれ！',
+    en: 'Nice work today!',
+    ko: '수고했어!',
+  );
+
+  /// 通知をオンにする案内（NotificationCoachDialog）。吹き出しは1行10字ほどで
+  /// 折り返すので、行が途中で切れないよう改行を入れておく。
+  static const notifCoach = MascotLine(
+    ja: '通知設定してみない？\n自動で1セット届くよ',
+    en: 'Want to turn on notifications?\nA new set arrives on its own',
+    ko: '알림 설정해 볼래?\n자동으로 1세트가 와',
+  );
 }

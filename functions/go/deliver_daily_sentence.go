@@ -495,13 +495,29 @@ func isZeroValue(v any) bool {
 // セットで配信しても通知は1通のまま。Data に daily_set_id / daily_set_size を
 // 載せ、クライアントは同じセットの例文をまとめて取り込む。sentence_id は
 // 5本セットを知らない旧版が見るので、1本目の doc ID を従来どおり載せ続ける。
+//
+// タイトルは届く時間帯（現地の hour）のスースーのひとことにし、スースーの絵を
+// 付ける。Android はそのまま絵が出る。iOS は mutable-content を立てておき、
+// アプリの Notification Service Extension が絵を付ける（無い版では文字だけ）。
 func buildNotification(
 	token, setID string, setSize int, sentenceData map[string]any, l lang.Lang,
+	bodyArm string, hour int,
 ) *messaging.Message {
-	title, body := dailysentence.BuildNotificationText(sentenceData, setSize, l)
+	_, body := dailysentence.BuildNotificationTextForArm(sentenceData, setSize, l, bodyArm)
+	title, imageURL := dailysentence.MascotNotification(hour, l, fbapp.ProjectID())
+	data := map[string]string{
+		"type":           "daily_sentence",
+		"sentence_id":    setID,
+		"daily_set_id":   setID,
+		"daily_set_size": strconv.Itoa(setSize),
+	}
+	// 通知本文 A/B の群。クライアントは通知タップを GA4 に送るときに添える。
+	if bodyArm != "" {
+		data["body_arm"] = bodyArm
+	}
 	return &messaging.Message{
 		Token:        token,
-		Notification: &messaging.Notification{Title: title, Body: body},
+		Notification: &messaging.Notification{Title: title, Body: body, ImageURL: imageURL},
 		Android: &messaging.AndroidConfig{
 			Priority: "high",
 			Notification: &messaging.AndroidNotification{
@@ -511,15 +527,11 @@ func buildNotification(
 		},
 		APNS: &messaging.APNSConfig{
 			Payload: &messaging.APNSPayload{
-				Aps: &messaging.Aps{Sound: "default"},
+				Aps: &messaging.Aps{Sound: "default", MutableContent: true},
 			},
+			FCMOptions: &messaging.APNSFCMOptions{ImageURL: imageURL},
 		},
-		Data: map[string]string{
-			"type":           "daily_sentence",
-			"sentence_id":    setID,
-			"daily_set_id":   setID,
-			"daily_set_size": strconv.Itoa(setSize),
-		},
+		Data: data,
 	}
 }
 
@@ -672,7 +684,13 @@ func (d *deliverer) deliverOne(
 		case errors.Is(err, errEntitlementChanged):
 			return "entitlement_changed_at_commit"
 		case errors.As(err, &stopped):
-			if _, uerr := userRef.Update(ctx, stopped.updates); uerr != nil {
+			// 止まる人の前回分もここで確定する。ここで出さないと未反応だけ欠ける。
+			updates := stopped.updates
+			if logNotifBodyResult(uid, freshNotifBodyUser(ctx, userRef, userData)) {
+				updates = append(updates, firestore.Update{
+					Path: dailysentence.NotifBodyABField, Value: firestore.Delete})
+			}
+			if _, uerr := userRef.Update(ctx, updates); uerr != nil {
 				log.Printf("daily_sentence: 配信停止の記録に失敗 %s: %v", uid, uerr)
 			}
 			return "backoff_stopped_now"
@@ -681,9 +699,15 @@ func (d *deliverer) deliverOne(
 		return "error"
 	}
 
+	// 通知本文の A/B テスト。場面が無い文は両群とも訳になるので実験から外す。
+	bodyArm := dailysentence.NotifBodyArm(uid, now)
+	if dailysentence.UsageScene(sentenceData[0]) == "" {
+		bodyArm = ""
+	}
 	// key_word とその意味を通知に載せるため、整形済みの1本目を渡す。
 	msg := buildNotification(token, setID, size, sentenceData[0],
-		lang.Resolve(userData["app_language"]))
+		lang.Resolve(userData["app_language"]), bodyArm,
+		dailysentence.LocalHour(userData["timezone"], now))
 	if _, err := d.Notifier.Send(ctx, msg); err != nil {
 		if messaging.IsUnregistered(err) {
 			log.Printf("daily_sentence: token unregistered, rolling back %s", uid)
@@ -698,6 +722,7 @@ func (d *deliverer) deliverOne(
 	}
 	// 届いた例文を確認待ちへ（取り消した配信の文は入れない。pool_review.go）。
 	queueSavedSentences(ctx, d.DB, sentenceRefs, sentenceData)
+	recordNotifBodyAB(ctx, userRef, uid, userData, bodyArm, now)
 
 	// 露出登録は通知が届いた後にだけ行う。配信をロールバックしても
 	// UVM の P 微増は巻き戻せないため、送信成功を確認してから登録する。
@@ -716,6 +741,71 @@ func (d *deliverer) deliverOne(
 		}
 	}
 	return ""
+}
+
+// logNotifBodyResult は前回の配信が通知本文 A/B テスト（notif_body_ab.go）に
+// 入っていれば、その群と「今回までに反応したか」を1行ログに出す。出したら true。
+// userData は今回の配信を書く前に読んだもの（前回の配信時刻・反応が入っている）。
+// at を載せるのは、記録の書き換えに失敗して同じ行がもう一度出たとき、集計で
+// 重ねて数えないため（scripts/notif_body_experiment.py が uid と at でまとめる）。
+func logNotifBodyResult(uid string, userData map[string]any) bool {
+	prev, ok := dailysentence.PrevNotifBodyRecord(userData)
+	if !ok {
+		return false
+	}
+	log.Printf("notif_body_ab exp=%s arm=%s responded=%t uid=%s at=%s",
+		prev.Exp, prev.Arm, dailysentence.RespondedSince(userData, prev.At), uid,
+		prev.At.UTC().Format(time.RFC3339))
+	return true
+}
+
+// freshNotifBodyUser は A/B テストの記録がある人だけ users/{uid} を読み直す。
+// 例文の生成に時間がかかる間にアプリを開いた人を「反応なし」と数えないため。
+// 読めなければ手元の userData のまま。
+func freshNotifBodyUser(
+	ctx context.Context, userRef *firestore.DocumentRef, userData map[string]any,
+) map[string]any {
+	if _, ok := userData[dailysentence.NotifBodyABField]; !ok {
+		return userData
+	}
+	if snap, err := userRef.Get(ctx); err == nil && snap.Exists() {
+		return snap.Data()
+	}
+	return userData
+}
+
+// recordNotifBodyAB は通知が届いたあとで A/B テストの記録を進める。
+//
+// 前回分の結果をログに出し、今回の群を users/{uid} に残す。今回が実験外なら
+// 記録を消し、次回に同じ行を出さない。配信の時刻は送信前の now で残す
+// （送信後の時刻にすると、届いてすぐ開いた人を「反応なし」と数えてしまう）。
+// 届いた配信も1行出し、次の結果が出ないまま終わった配信の数を集計で見られるようにする。
+// 記録の失敗は配信に響かせない。
+func recordNotifBodyAB(
+	ctx context.Context, userRef *firestore.DocumentRef, uid string,
+	userData map[string]any, arm string, now time.Time,
+) {
+	hadPrev := logNotifBodyResult(uid, freshNotifBodyUser(ctx, userRef, userData))
+	var updates []firestore.Update
+	switch {
+	case arm != "":
+		log.Printf("notif_body_sent exp=%s arm=%s uid=%s at=%s",
+			dailysentence.NotifBodyExperimentID, arm, uid, now.UTC().Format(time.RFC3339))
+		updates = []firestore.Update{
+			{Path: dailysentence.NotifBodyABField, Value: map[string]any{
+				"exp": dailysentence.NotifBodyExperimentID,
+				"arm": arm,
+				"at":  now,
+			}},
+		}
+	case hadPrev:
+		updates = []firestore.Update{{Path: dailysentence.NotifBodyABField, Value: firestore.Delete}}
+	default:
+		return
+	}
+	if _, err := userRef.Update(ctx, updates); err != nil {
+		log.Printf("daily_sentence: notif_body_ab の記録に失敗 %s: %v", uid, err)
+	}
 }
 
 // replacesField は配信 doc が置き換える元の例文 doc の ID（出し直した既出例文）。

@@ -244,13 +244,16 @@ test/screenshots/tips_quiz_mock_app.dart
 コツ問題の初期案（発音・語順の2問）を、まとめクイズの見た目でシミュレーターに出すモック（flutter run -t）。
 
 test/screenshots/notif_coach_mock_app.dart
-通知の初回ダイアログ（NotificationCoachDialog）を Firebase なしでシミュレーターに出す文言確認用モック（flutter run -t、ja/en 切替）。
+通知をオンにする案内ダイアログ（NotificationCoachDialog：スースー＋届く時刻の選択）を Firebase なしでシミュレーターに出す確認用モック（flutter run -t、ja/en 切替）。
 
 test/screenshots/first_set_notif_mock_app.dart
 初回まとめクイズ後の「次のセットへ」→ペイウォール→閉じて読み込み中に通知の案内、の流れを確かめるモック（flutter run -t、プレミアム切替あり）。
 
 test/screenshots/review_notify_mock_app.dart
 通知を1日に複数回設定するUI案（アラーム風の3枠固定・トグルで出し入れと届く通知）をシミュレーターで触るモック（flutter run -t）。
+
+test/screenshots/notify_mascot_mock_app.dart
+毎日例文の通知にスースー（絵・ひとこと）を出す案をロック画面風に見比べるモック（flutter run -t、時間帯・未読回数で表情とセリフが変わる）。
 
 test/screenshots/ranking_mock_app.dart
 ランキング画面を Firestore なしのダミーで出し、自分のスコアを切り替えて帯の表示を確かめるモック（flutter run -t）。
@@ -394,8 +397,11 @@ lib/presentation/widgets/guide_figures.dart
 lib/presentation/widgets/plan_compare_table.dart
 無料版とプレミアムの比較表（例文・テーマ・語彙スコア・発音採点）。使い方ガイドとペイウォールで共通に使う。
 
+lib/presentation/widgets/notify_hour_sheet.dart
+毎日例文の通知時刻を1時間単位で選ぶシート（設定の通知時刻一覧と通知の案内ダイアログで共用）。
+
 lib/presentation/widgets/notification_coach_dialog.dart
-毎日例文通知を継続サポート機能として紹介するコーチングダイアログ、表示判定、まとめクイズ完了時に出す流れ（maybeShowNotificationCoach）。
+毎日例文通知をすすめる案内ダイアログ（スースーの吹き出し＋届く時刻の選択＋通知の見本）、表示判定、まとめクイズ完了時に出す流れ（maybeShowNotificationCoach。選んだ時刻を通知時刻に保存してからOS許可を要求）。
 
 lib/presentation/widgets/premium_lifetime_migration_dialog.dart
 月額の既存プレミアムユーザーへ、買い切りプラン新設と無料移行を知らせるダイアログ。追加料金なし。自動更新はこちらから止められないので、停止が要ることを同じ画面で伝える。案内→ローディング→完了/失敗まで通す showLifetimeMigrationFlow を持つ。dev は設定から手動表示（サーバーには投げない）。
@@ -1049,7 +1055,10 @@ functions/go/internal/dailysentence/golden_test.go
 配信判定をPython実装の出力と突き合わせる（6000ケース + タイムゾーン112ケース）。
 
 functions/go/internal/dailysentence/notification.go
-毎日例文のFCM通知タイトル・本文の組み立て。タイトルはキーワードから始める言語別（セット配信は本数を付与）、本文はタイ文/発音/訳の3行。
+毎日例文のFCM通知タイトル・本文の組み立て。タイトルはキーワードから始める言語別（セット配信は本数を付与）、本文はタイ文/発音/訳の3行（A/B の scene 群は訳の代わりに使う場面）。配信ではタイトルを時間帯のスースーのひとこと（MascotNotification）にし、public/notif/ の絵を付ける。
+
+functions/go/internal/dailysentence/notif_body_ab.go
+通知本文3行目（訳 / 使う場面）の A/B テスト。uid ハッシュの群分け、場面の詰め、前回配信の記録（users.notif_body_ab）と反応判定。
 
 functions/go/internal/dailysentence/notification_golden_test.go
 通知文面をPython実装の出力と突き合わせる（53ケース。タイトルは「今日のタイ語」を外した新しい文面に書き換え済み）。
@@ -1490,6 +1499,12 @@ Firebase App Check（iOS App Attest）の構成とサービス別適用モード
 docs/infra_hardening.md
 予算/監視アラート・App Check・Firestore PITR の設計とロールアウト手順。
 
+ios/NotificationService/
+iOS の通知拡張（Notification Service Extension）。毎日例文の通知に fcm_options.image のスースーの絵を付ける。CI では NSE_PROVISIONING_PROFILE_BASE64 のプロファイルで署名する。
+
+public/notif/
+通知に付けるスースーの絵（betta_cheer/normal/happy.png）。Firebase Hosting（prod）で公開し、deliverDailySentence が URL を載せる。
+
 ## Scripts
 
 scripts/play_release.py
@@ -1571,7 +1586,7 @@ scripts/ga4_register_dimension.py
 prod GA4 のイベント／ユーザースコープのカスタムディメンションとカスタム指標を、実装スキーマに対して plan／check／apply／list する（登録は遡及しない）。
 
 scripts/ga4_funnel.py
-prod GA4 の Activation Funnel を Data API の閉鎖型ファネルとして集計。各イベントの独立ユーザー数ではなく、順番どおり到達したユーザーの遷移率と離脱数を表示する。
+prod GA4 の Activation Funnel を Data API の閉鎖型ファネルとして集計。各イベントの独立ユーザー数ではなく、順番どおり到達したユーザーの遷移率と離脱数をまとめクイズ完了まで表示し、語彙テスト中に閉じた人数も出す。
 
 scripts/ga4_language_resolution.py
 prod GA4 の初回起動時の言語決定の内訳（storefront取得失敗率・country×langの食い違い・storefront→langの整合性）。日本以外のユーザーが日本語UIで起動していないかの確認に使う。
@@ -1581,6 +1596,9 @@ scripts/prod_quota_reach.py
 
 scripts/notif_reprompt_experiment.py
 通知コーチング再案内A/B（show / holdout）の群別トークン取得率と継続率を users.notif_reprompt_experiment から集計。
+
+scripts/notif_body_experiment.py
+通知本文A/B（訳 / 使う場面）の群別反応率（次の配信までに開いたか）を deliverDailySentence のログから集計。
 
 ## Tests (Flutter)
 

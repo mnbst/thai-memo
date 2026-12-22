@@ -380,6 +380,18 @@ class SettingsController extends StateNotifier<SettingsState> {
     // 初回起動時の言語決定はサインイン前に走り users doc に書けないため、ここで揃える
     unawaited(_push.setAppLanguage(state.appLanguage.code));
 
+    // 前回サーバーへ送れなかった通知時刻を送り直す。
+    if (_prefs?.getBool(AppConfig.prefKeyNotifyHoursUnsynced) ?? false) {
+      final hours = enabledNotifyHours(state.notifySlots);
+      if (hours.isNotEmpty) {
+        try {
+          await _push.setNotifyHours(hours);
+          await _prefs?.remove(AppConfig.prefKeyNotifyHoursUnsynced);
+        } catch (_) {
+          // 次の起動でもう一度送る。
+        }
+      }
+    }
     final enabled = await _push.sync(
       desiredEnabled: state.dailyReminderEnabled,
     );
@@ -513,7 +525,12 @@ class SettingsController extends StateNotifier<SettingsState> {
       notifySlots: sorted,
       preferredGenerationTime: TimeOfDay(hour: hours.first, minute: 0),
     );
+    // 端末の設定は先に変わっているので、サーバーへ送れなかったら印を残し、
+    // 次の起動（syncPushRegistration）で送り直す。残さないと、選んだ時刻と
+    // 実際に届く時刻がずれたままになる。
+    await _prefs?.setBool(AppConfig.prefKeyNotifyHoursUnsynced, true);
     await _push.setNotifyHours(hours);
+    await _prefs?.remove(AppConfig.prefKeyNotifyHoursUnsynced);
     unawaited(
       _analytics.logChangeSetting(
         key: 'notify_hours',
