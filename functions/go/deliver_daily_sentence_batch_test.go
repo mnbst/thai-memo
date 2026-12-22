@@ -116,7 +116,7 @@ func TestConsumedSentenceQuotaCountsSets(t *testing.T) {
 // sentence_id は5本セットを知らない旧版が見るので、1本目の doc ID を残す。
 func TestBuildNotificationSetData(t *testing.T) {
 	msg := buildNotification("tok", "set1", 5,
-		map[string]any{"key_word": "กิน", "thai_text": "ฉันกินข้าว"}, "ja", "", 7)
+		map[string]any{"key_word": "กิน", "thai_text": "ฉันกินข้าว"}, "ja", "", 7, 0)
 	want := map[string]string{
 		"type":           "daily_sentence",
 		"sentence_id":    "set1",
@@ -132,7 +132,7 @@ func TestBuildNotificationSetData(t *testing.T) {
 // iOS は Notification Service Extension が絵を付けるので mutable-content を立てる。
 func TestBuildNotificationMascot(t *testing.T) {
 	msg := buildNotification("tok", "set1", 5,
-		map[string]any{"key_word": "กิน", "thai_text": "ฉันกินข้าว"}, "ja", "", 21)
+		map[string]any{"key_word": "กิน", "thai_text": "ฉันกินข้าว"}, "ja", "", 21, 0)
 	if msg.Notification.Title != "おつかれ！" {
 		t.Fatalf("title = %q", msg.Notification.Title)
 	}

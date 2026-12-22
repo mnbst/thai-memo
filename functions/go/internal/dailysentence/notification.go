@@ -101,9 +101,9 @@ func trimmedField(m map[string]any, key string) string {
 // の notifyHourTone）と同じ。文言は lib/core/constants/mascot_lines.dart の
 // notifTitle* と揃える。
 var mascotTitle = map[lang.Lang]struct{ morning, noon, night string }{
-	lang.JA: {"サワッディー！", "休憩ついでに", "おつかれ！"},
-	lang.EN: {"Sawasdee!", "Quick break?", "Nice work today!"},
-	lang.KO: {"싸왓디!", "쉬는 김에", "수고했어!"},
+	lang.JA: {"サワッディー！", "休憩ついでにのぞいてみない？", "おつかれ！"},
+	lang.EN: {"Sawasdee!", "Take a quick peek on your break?", "Nice work today!"},
+	lang.KO: {"싸왓디!", "쉬는 김에 잠깐 볼래?", "수고했어!"},
 }
 
 // mascotImageBase はスースーの絵の置き場所（各環境の Firebase Hosting の public/notif/）。
@@ -115,10 +115,40 @@ func mascotImageBase(projectID string) string {
 	return "https://" + projectID + ".web.app/notif/"
 }
 
-// MascotNotification は現地の時刻 hour に届く通知のタイトルと絵のURLを返す。
-// 5〜10時は朝（応援）、11〜16時は昼（ふつう）、それ以外は夜（喜ぶ）。
-func MascotNotification(hour int, l lang.Lang, projectID string) (title, imageURL string) {
+// 前の通知を開かなかった人への呼び戻しのひとこと（1回・2回・3回以上）。
+var mascotComeback = map[lang.Lang][3]string{
+	lang.JA: {"今日はどんな文かな？", "ちょっとのぞいてみない？", "ひさしぶり！"},
+	lang.EN: {"What's today's sentence?", "Want to take a peek?", "Long time no see!"},
+	lang.KO: {"오늘은 어떤 문장일까?", "잠깐 들여다볼래?", "오랜만이야!"},
+}
+
+// comebackImage は呼び戻しの回数ごとの表情（ふつう・応援・驚く）。
+var comebackImage = [3]string{"betta_normal.png", "betta_cheer.png", "betta_surprised.png"}
+
+// NotifyMisses は前の通知を続けて開かなかった回数（0・1・2・3以上は3）。
+// notify_tier_misses は3回で0に戻って間隔の段（notify_tier）が上がるので、
+// 段が1以上なら3回以上開いていない。
+func NotifyMisses(userData map[string]any) int {
+	if numField(userData["notify_tier"], 0) >= 1 {
+		return 3
+	}
+	return min(max(numField(userData["notify_tier_misses"], 0), 0), 3)
+}
+
+// MascotNotification は通知のタイトルと絵のURLを返す。
+// 前の通知を開かなかった人（misses 1〜3）には呼び戻しのひとこと。
+// それ以外は現地の時刻 hour で、5〜10時は朝（応援）、11〜16時は昼（ふつう）、
+// それ以外は夜（喜ぶ）。
+func MascotNotification(hour int, l lang.Lang, projectID string, misses int) (title, imageURL string) {
 	base := mascotImageBase(projectID)
+	if misses >= 1 {
+		c, ok := mascotComeback[l]
+		if !ok {
+			c = mascotComeback[lang.JA]
+		}
+		i := min(misses, 3) - 1
+		return c[i], base + comebackImage[i]
+	}
 	t, ok := mascotTitle[l]
 	if !ok {
 		t = mascotTitle[lang.JA]

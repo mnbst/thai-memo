@@ -81,9 +81,9 @@ abstract final class MascotLines {
     ko: '싸왓디!',
   );
   static const notifTitleNoon = MascotLine(
-    ja: '休憩ついでに',
-    en: 'Quick break?',
-    ko: '쉬는 김에',
+    ja: '休憩ついでにのぞいてみない？',
+    en: 'Take a quick peek on your break?',
+    ko: '쉬는 김에 잠깐 볼래?',
   );
   static const notifTitleNight = MascotLine(
     ja: 'おつかれ！',
