@@ -6028,6 +6028,348 @@ abstract class L10n {
   /// **'動詞のあとの เอง eeng は「人に頼らず自分で」。数のあとの เอง eeng（たった〜）とは別の使い方です。'**
   String get loadTip_eengSelf_point;
 
+  /// No description provided for @loadTip_thong_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「お腹が…」と言ったつもりが「妊娠してます」になる話'**
+  String get loadTip_thong_head;
+
+  /// No description provided for @loadTip_thong_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ท้อง thɔ́ɔng＝お腹・妊娠している\nปวดท้อง pùat thɔ́ɔng＝お腹が痛い'**
+  String get loadTip_thong_thai;
+
+  /// No description provided for @loadTip_thong_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ท้อง thɔ́ɔng だけで「妊娠している」の意味にもなります。痛いときは ปวด pùat（痛む）を前に付けて。'**
+  String get loadTip_thong_point;
+
+  /// No description provided for @loadTip_phaeKung_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'エビアレルギーは、タイ語だと「エビに負ける」'**
+  String get loadTip_phaeKung_head;
+
+  /// No description provided for @loadTip_phaeKung_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'แพ้กุ้ง phɛ́ɛ kûng＝エビアレルギー\nแพ้ถั่ว phɛ́ɛ thùa＝豆・ナッツのアレルギー'**
+  String get loadTip_phaeKung_thai;
+
+  /// No description provided for @loadTip_phaeKung_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'แพ้ phɛ́ɛ は「負ける」。あとに食べ物を置くと「〜のアレルギーがある」になります。'**
+  String get loadTip_phaeKung_point;
+
+  /// No description provided for @loadTip_laaKon_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'教科書の「さようなら」、友達に言うとちょっと重い'**
+  String get loadTip_laaKon_head;
+
+  /// No description provided for @loadTip_laaKon_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ลาก่อน laa kɔ̀ɔn＝さようなら\nไปก่อนนะ pai kɔ̀ɔn ná＝先に行くね'**
+  String get loadTip_laaKon_thai;
+
+  /// No description provided for @loadTip_laaKon_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ลาก่อน laa kɔ̀ɔn は、もう会わないような別れに使う言葉。普段は ไปก่อนนะ pai kɔ̀ɔn ná で十分です。'**
+  String get loadTip_laaKon_point;
+
+  /// No description provided for @loadTip_mao_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'車酔いも二日酔いも、タイ語では เมา mao（酔う）'**
+  String get loadTip_mao_head;
+
+  /// No description provided for @loadTip_mao_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'เมารถ mao rót＝車に酔う\nเมาค้าง mao kháang＝二日酔い'**
+  String get loadTip_mao_thai;
+
+  /// No description provided for @loadTip_mao_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'เมา mao だけなら「お酒に酔う」。船酔いは เมาเรือ mao rʉa と、乗り物の名前をあとに置きます。'**
+  String get loadTip_mao_point;
+
+  /// No description provided for @loadTip_thongSia_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'旅先でお腹を壊したら、薬局でこのひとこと'**
+  String get loadTip_thongSia_head;
+
+  /// No description provided for @loadTip_thongSia_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ท้องเสีย thɔ́ɔng sǐa お腹を下しました\nมียาไหม mii yaa mǎi 薬はありますか？'**
+  String get loadTip_thongSia_thai;
+
+  /// No description provided for @loadTip_thongSia_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'เสีย sǐa は「壊れる」。日本語の「お腹を壊す」と同じ発想です。'**
+  String get loadTip_thongSia_point;
+
+  /// No description provided for @loadTip_kinYaa_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「薬を飲む」は、タイ語だと「薬を食べる」'**
+  String get loadTip_kinYaa_head;
+
+  /// No description provided for @loadTip_kinYaa_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'กินยา kin yaa＝薬を飲む\nกินน้ำ kin náam＝水を飲む'**
+  String get loadTip_kinYaa_thai;
+
+  /// No description provided for @loadTip_kinYaa_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'กิน kin は「食べる」ですが、会話では薬にも水にも使えます。「飲む」には ดื่ม dʉ̀ʉm もありますが、薬にはふつう使いません。'**
+  String get loadTip_kinYaa_point;
+
+  /// No description provided for @loadTip_duuMoo_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「医者に診てもらう」のつもりが「占ってもらう」になる話'**
+  String get loadTip_duuMoo_head;
+
+  /// No description provided for @loadTip_duuMoo_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ดูหมอ duu mɔ̌ɔ＝占ってもらう\nหาหมอ hǎa mɔ̌ɔ＝医者に行く'**
+  String get loadTip_duuMoo_thai;
+
+  /// No description provided for @loadTip_duuMoo_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ดู duu は「見る」、หมอ mɔ̌ɔ は「医者」。でも並べると占いの意味に。病院に行くときは หา hǎa（探す・訪ねる）を使います。'**
+  String get loadTip_duuMoo_point;
+
+  /// No description provided for @loadTip_khaaiNaa_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「顔を売る」は、タイ語だと「恥をかく」'**
+  String get loadTip_khaaiNaa_head;
+
+  /// No description provided for @loadTip_khaaiNaa_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ขายหน้า khǎai nâa＝恥をかく\nขายหน้ามาก khǎai nâa mâak＝すごく恥をかいた'**
+  String get loadTip_khaaiNaa_thai;
+
+  /// No description provided for @loadTip_khaaiNaa_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ขาย khǎai は「売る」、หน้า nâa は「顔」。日本語の「顔を売る」は名前を広めることですが、タイ語では面目を失うことです。'**
+  String get loadTip_khaaiNaa_point;
+
+  /// No description provided for @loadTip_tit_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'渋滞も、ドラマにハマるのも、タイ語では「くっつく」'**
+  String get loadTip_tit_head;
+
+  /// No description provided for @loadTip_tit_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'รถติด rót tìt＝渋滞している\nติดซีรีส์ tìt sii-rîi＝ドラマにハマっている'**
+  String get loadTip_tit_thai;
+
+  /// No description provided for @loadTip_tit_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ติด tìt は「くっつく」。車が動けないのも、ドラマから離れられないのも同じ語です。'**
+  String get loadTip_tit_point;
+
+  /// No description provided for @loadTip_paakWaan_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ語で「口が甘い」人は、お世辞上手'**
+  String get loadTip_paakWaan_head;
+
+  /// No description provided for @loadTip_paakWaan_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ปากหวาน pàak wǎan＝お世辞がうまい\nปากหวานจัง pàak wǎan jang＝お世辞がうまいね'**
+  String get loadTip_paakWaan_thai;
+
+  /// No description provided for @loadTip_paakWaan_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ปาก pàak は「口」、หวาน wǎan は「甘い」。うまいことを言って人を喜ばせることで、「本心かな？」という含みもあります。たくさんほめられたときの軽い返しにも。'**
+  String get loadTip_paakWaan_point;
+
+  /// No description provided for @loadTip_len_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「遊ぶ」を動詞のあとに付けると「軽い気持ちで」になる'**
+  String get loadTip_len_head;
+
+  /// No description provided for @loadTip_len_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'พูดเล่น phûut lên＝冗談で言う\nกินเล่น kin lên＝おやつ感覚でつまむ'**
+  String get loadTip_len_thai;
+
+  /// No description provided for @loadTip_len_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'เล่น lên は「遊ぶ」。動詞のあとに置くと「本気じゃなく、気軽に」の意味になります。'**
+  String get loadTip_len_point;
+
+  /// No description provided for @loadTip_kiiThaan_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイのレストランで、席に着く前に聞かれるひとこと'**
+  String get loadTip_kiiThaan_head;
+
+  /// No description provided for @loadTip_kiiThaan_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'กี่ท่าน kìi thâan 何名様ですか？\nสองคน sɔ̌ɔng khon 2人です'**
+  String get loadTip_kiiThaan_thai;
+
+  /// No description provided for @loadTip_kiiThaan_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ท่าน thâan は「〜名様」にあたる丁寧な言い方。自分たちの人数は คน khon（〜人）で答えます。'**
+  String get loadTip_kiiThaan_point;
+
+  /// No description provided for @loadTip_thaanNii_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「ここで食べる？」と「おうちに帰る？」を聞かれる'**
+  String get loadTip_thaanNii_head;
+
+  /// No description provided for @loadTip_thaanNii_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ทานนี่หรือกลับบ้าน thaan nîi rʉ̌ʉ klàp bâan 店内ですか？持ち帰りですか？\nทานนี่ thaan nîi ここで食べます'**
+  String get loadTip_thaanNii_thai;
+
+  /// No description provided for @loadTip_thaanNii_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'กลับบ้าน klàp bâan は「家に帰る」。お店では「持ち帰り」の意味になります。'**
+  String get loadTip_thaanNii_point;
+
+  /// No description provided for @loadTip_rapNaam_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「お水は何にしますか？」と聞かれたら、飲み物の注文'**
+  String get loadTip_rapNaam_head;
+
+  /// No description provided for @loadTip_rapNaam_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'รับน้ำอะไรดี ráp náam à-rai dii お飲み物は何にしますか？\nน้ำเปล่า náam plàao お水をください'**
+  String get loadTip_rapNaam_thai;
+
+  /// No description provided for @loadTip_rapNaam_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'น้ำ náam は「水」だけでなく、飲み物全般も指します。お茶やジュースを頼んでも大丈夫。'**
+  String get loadTip_rapNaam_point;
+
+  /// No description provided for @loadTip_kinPhet_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ人によく聞かれる「辛いの、食べられる？」'**
+  String get loadTip_kinPhet_head;
+
+  /// No description provided for @loadTip_kinPhet_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'กินเผ็ดได้ไหม kin phèt dâai mǎi 辛いもの食べられる？\nได้นิดหน่อย dâai nít nɔ̀i 少しなら'**
+  String get loadTip_kinPhet_thai;
+
+  /// No description provided for @loadTip_kinPhet_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'苦手なら ไม่ได้ mâi dâai（食べられません）。タイの「少し」は、日本人には辛いこともあります。'**
+  String get loadTip_kinPhet_point;
+
+  /// No description provided for @loadTip_waanPercent_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイのドリンク店で聞かれる「甘さは何％？」'**
+  String get loadTip_waanPercent_head;
+
+  /// No description provided for @loadTip_waanPercent_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'หวานกี่เปอร์เซ็นต์ wǎan kìi pəə-sen 甘さは何％にしますか？\nห้าสิบ hâa sìp 50で'**
+  String get loadTip_waanPercent_thai;
+
+  /// No description provided for @loadTip_waanPercent_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'甘さを％で選べるお店があります。数字だけで答えればOK。'**
+  String get loadTip_waanPercent_point;
+
+  /// No description provided for @loadTip_allMember_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイのセブンのレジでよく聞かれる、謎のひとこと'**
+  String get loadTip_allMember_head;
+
+  /// No description provided for @loadTip_allMember_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'มีออลเมมเบอร์ไหม mii ɔɔn mem-bə̂ə mǎi オールメンバーの会員ですか？\nไม่มี mâi mii ありません'**
+  String get loadTip_allMember_thai;
+
+  /// No description provided for @loadTip_allMember_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'ออลเมมเบอร์ ɔɔn mem-bə̂ə はポイント会員のこと。旅行中なら ไม่มี mâi mii で大丈夫。'**
+  String get loadTip_allMember_point;
+
+  /// No description provided for @loadTip_cashScan_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイのお会計で「スキャン？」と聞かれたら'**
+  String get loadTip_cashScan_head;
+
+  /// No description provided for @loadTip_cashScan_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'เงินสดหรือสแกน ngən sòt rʉ̌ʉ sà-kɛɛn 現金ですか？スキャンですか？\nเงินสด ngən sòt 現金で'**
+  String get loadTip_cashScan_thai;
+
+  /// No description provided for @loadTip_cashScan_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'สแกน sà-kɛɛn は、スマホで QR コードを読み取る支払いのことです。'**
+  String get loadTip_cashScan_point;
+
+  /// No description provided for @loadTip_jepMai_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイマッサージの途中で聞かれるひとこと'**
+  String get loadTip_jepMai_head;
+
+  /// No description provided for @loadTip_jepMai_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'เจ็บไหม jèp mǎi 痛いですか？\nเบาๆ หน่อย bao bao nɔ̀i もう少しやさしく'**
+  String get loadTip_jepMai_thai;
+
+  /// No description provided for @loadTip_jepMai_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'平気なら ไม่เจ็บ mâi jèp（痛くない）。ちょうどいいときは พอดี phɔɔ dii。'**
+  String get loadTip_jepMai_point;
+
   /// No description provided for @loadTip_toneShift_head.
   ///
   /// In ja, this message translates to:
