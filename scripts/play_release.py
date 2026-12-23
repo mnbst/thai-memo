@@ -12,7 +12,9 @@ usage:
   python3 scripts/play_release.py rollout <track> --complete     # 段階公開を100%にする
   python3 scripts/play_release.py rollout <track> --halt         # 段階公開を止める
   python3 scripts/play_release.py next-code                      # 次に使う versionCode を出す
-  共通: --notes "文言" で ja-JP のリリースノートを上書き、--name で表示名を変え、--dry-run で commit しない
+  共通: --name で表示名を変え、--dry-run で commit しない
+  更新文: --notes "日本語" --notes-en "英語" --notes-ko "韓国語"
+          渡した言語だけを載せる（英語は en-US と en-GB の両方）。1つも渡さなければ元のまま
 
 --fraction を省くと completed（全員に配信）。Play の審査は API でも通常どおり入る。
 
@@ -31,6 +33,10 @@ GCP_PROJECT = "thai-memo-prod"
 PACKAGE = "com.thaimemo.thai_memo"
 BASE = f"https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{PACKAGE}"
 SCOPE = "https://www.googleapis.com/auth/androidpublisher"
+
+# 更新文の引数 → Play の言語。ストア掲載情報のある言語に揃える。
+NOTE_LANGUAGES = {"notes": ["ja-JP"], "notes_en": ["en-US", "en-GB"], "notes_ko": ["ko-KR"]}
+NOTE_MAX = 500  # Play の上限（1言語あたりの文字数）
 
 
 def secret(name: str) -> str:
@@ -86,7 +92,22 @@ def latest(releases: list[dict], status: str | None = None) -> dict:
     return max(cands, key=lambda r: max(int(c) for c in r.get("versionCodes", ["0"])))
 
 
-def apply_target(r: dict, fraction: float | None, notes: str | None,
+def release_notes(a: argparse.Namespace) -> list[dict] | None:
+    """引数の更新文を releaseNotes の形にする。1つも無ければ None（元のまま）。"""
+    given = {k: getattr(a, k) for k in NOTE_LANGUAGES if getattr(a, k)}
+    if not given:
+        return None
+    for key, text in given.items():
+        if len(text) > NOTE_MAX:
+            sys.exit(f"--{key.replace('_', '-')} が {len(text)} 文字（上限 {NOTE_MAX}）")
+    missing = [f"--{k.replace('_', '-')}" for k in NOTE_LANGUAGES if k not in given]
+    if missing:
+        print(f"注意: {' '.join(missing)} が無いので、その言語の更新文は載らない", file=sys.stderr)
+    return [{"language": lang, "text": text}
+            for key, text in given.items() for lang in NOTE_LANGUAGES[key]]
+
+
+def apply_target(r: dict, fraction: float | None, notes: list[dict] | None,
                  name: str | None = None) -> dict:
     r = {k: v for k, v in r.items() if k in ("name", "versionCodes", "releaseNotes")}
     if name:
@@ -97,7 +118,7 @@ def apply_target(r: dict, fraction: float | None, notes: str | None,
         r["status"] = "inProgress"
         r["userFraction"] = fraction
     if notes is not None:
-        r["releaseNotes"] = [{"language": "ja-JP", "text": notes}]
+        r["releaseNotes"] = notes
     return r
 
 
@@ -108,10 +129,13 @@ def main() -> None:
     p.add_argument("--fraction", type=float)
     p.add_argument("--complete", action="store_true")
     p.add_argument("--halt", action="store_true")
-    p.add_argument("--notes")
+    p.add_argument("--notes", help="更新文（日本語）")
+    p.add_argument("--notes-en", help="更新文（英語。en-US と en-GB に載せる）")
+    p.add_argument("--notes-ko", help="更新文（韓国語）")
     p.add_argument("--name", help="リリースの表示名（例: 1.4.46）。省くと元の名前のまま")
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args()
+    notes = release_notes(a)
 
     tok = token()
     edit = call(tok, "POST", "/edits", {})["id"]
@@ -142,10 +166,10 @@ def main() -> None:
         if a.cmd == "publish":
             (track,) = a.args
             target = track
-            new = apply_target(latest(tracks.get(track, []), "draft"), a.fraction, a.notes, a.name)
+            new = apply_target(latest(tracks.get(track, []), "draft"), a.fraction, notes, a.name)
         elif a.cmd == "promote":
             src, target = a.args
-            new = apply_target(latest(tracks.get(src, [])), a.fraction, a.notes, a.name)
+            new = apply_target(latest(tracks.get(src, [])), a.fraction, notes, a.name)
         else:  # rollout
             (target,) = a.args
             cur = latest(tracks.get(target, []), "inProgress" if not a.halt else None)
@@ -154,7 +178,7 @@ def main() -> None:
             else:
                 if not a.complete and a.fraction is None:
                     sys.exit("--fraction か --complete か --halt を指定する")
-                new = apply_target(cur, None if a.complete else a.fraction, a.notes)
+                new = apply_target(cur, None if a.complete else a.fraction, notes)
 
         # 同じ versionCode の古いエントリ（draft 等）は置き換え、他の公開中リリースは残す
         keep = [r for r in tracks.get(target, [])
@@ -165,6 +189,8 @@ def main() -> None:
         body = {"track": target, "releases": keep + [new]}
 
         print(f"[{target}] -> {fmt(new)}")
+        langs = [n["language"] for n in new.get("releaseNotes", [])]
+        print(f"更新文: {', '.join(langs) or 'なし'}")
         call(tok, "PUT", f"/edits/{edit}/tracks/{target}", body)
         if a.dry_run:
             print("dry-run: commit しない")
