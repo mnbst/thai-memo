@@ -21,7 +21,8 @@ class LoadingTip {
   final String id;
 
   /// 難しさ（1〜3）。出し始める語彙スコアは [LoadingTips.levelFor]。
-  /// 1=文化とそのまま使えるひとこと、2=文字・声調の基本と簡単な文法、
+  /// 1=文化・マナーと、旅行ですぐ使う・聞かれるひとこと、
+  /// 2=文字・声調の基本と簡単な文法、語の意外な意味・スラング・ことわざ、
   /// 3=似た語の使い分けと細かい綴りの規則。
   final int level;
 
@@ -42,7 +43,7 @@ class LoadingTips {
   LoadingTips._();
 
   /// 件数。表示順を決めるだけなら文言を解決する必要はない。
-  static const int count = 148;
+  static const int count = 158;
 
   /// 語彙スコアで出す Tips の上限の段階。下の段階も引き続き出す。
   static int levelFor(int vocabScore) => vocabScore >= 300
@@ -251,7 +252,7 @@ class LoadingTips {
         ),
         LoadingTip(
           id: '555',
-          level: 1,
+          level: 2,
           emoji: '😂',
           head: l10n.loadTip_555_head,
           thai: l10n.loadTip_555_thai,
@@ -307,7 +308,7 @@ class LoadingTips {
         ),
         LoadingTip(
           id: 'diao',
-          level: 1,
+          level: 2,
           emoji: '⏳',
           head: l10n.loadTip_diao_head,
           thai: l10n.loadTip_diao_thai,
@@ -379,7 +380,7 @@ class LoadingTips {
         ),
         LoadingTip(
           id: 'sabaai',
-          level: 1,
+          level: 2,
           emoji: '😌',
           head: l10n.loadTip_sabaai_head,
           thai: l10n.loadTip_sabaai_thai,
@@ -643,7 +644,7 @@ class LoadingTips {
         ),
         LoadingTip(
           id: 'farang',
-          level: 1,
+          level: 2,
           emoji: '🍐',
           head: l10n.loadTip_farang_head,
           thai: l10n.loadTip_farang_thai,
@@ -651,7 +652,7 @@ class LoadingTips {
         ),
         LoadingTip(
           id: 'fin',
-          level: 1,
+          level: 2,
           emoji: '✨',
           head: l10n.loadTip_fin_head,
           thai: l10n.loadTip_fin_thai,
@@ -659,7 +660,7 @@ class LoadingTips {
         ),
         LoadingTip(
           id: 'pang',
-          level: 1,
+          level: 2,
           emoji: '💥',
           head: l10n.loadTip_pang_head,
           thai: l10n.loadTip_pang_thai,
@@ -1091,7 +1092,7 @@ class LoadingTips {
         ),
         LoadingTip(
           id: 'mao',
-          level: 1,
+          level: 2,
           emoji: '🚗',
           head: l10n.loadTip_mao_head,
           thai: l10n.loadTip_mao_thai,
@@ -1107,7 +1108,7 @@ class LoadingTips {
         ),
         LoadingTip(
           id: 'kinYaa',
-          level: 1,
+          level: 2,
           emoji: '💊',
           head: l10n.loadTip_kinYaa_head,
           thai: l10n.loadTip_kinYaa_thai,
@@ -1115,7 +1116,7 @@ class LoadingTips {
         ),
         LoadingTip(
           id: 'duuMoo',
-          level: 1,
+          level: 2,
           emoji: '🔮',
           head: l10n.loadTip_duuMoo_head,
           thai: l10n.loadTip_duuMoo_thai,
@@ -1123,7 +1124,7 @@ class LoadingTips {
         ),
         LoadingTip(
           id: 'khaaiNaa',
-          level: 1,
+          level: 2,
           emoji: '😳',
           head: l10n.loadTip_khaaiNaa_head,
           thai: l10n.loadTip_khaaiNaa_thai,
@@ -1131,7 +1132,7 @@ class LoadingTips {
         ),
         LoadingTip(
           id: 'tit',
-          level: 1,
+          level: 2,
           emoji: '🚥',
           head: l10n.loadTip_tit_head,
           thai: l10n.loadTip_tit_thai,
@@ -1139,7 +1140,7 @@ class LoadingTips {
         ),
         LoadingTip(
           id: 'paakWaan',
-          level: 1,
+          level: 2,
           emoji: '🍯',
           head: l10n.loadTip_paakWaan_head,
           thai: l10n.loadTip_paakWaan_thai,
@@ -1147,7 +1148,7 @@ class LoadingTips {
         ),
         LoadingTip(
           id: 'len',
-          level: 1,
+          level: 2,
           emoji: '🎈',
           head: l10n.loadTip_len_head,
           thai: l10n.loadTip_len_thai,
@@ -1216,6 +1217,86 @@ class LoadingTips {
           head: l10n.loadTip_jepMai_head,
           thai: l10n.loadTip_jepMai_thai,
           point: l10n.loadTip_jepMai_point,
+        ),
+        LoadingTip(
+          id: 'tomYam',
+          level: 1,
+          emoji: '🍲',
+          head: l10n.loadTip_tomYam_head,
+          thai: l10n.loadTip_tomYam_thai,
+          point: l10n.loadTip_tomYam_point,
+        ),
+        LoadingTip(
+          id: 'kaphrao',
+          level: 1,
+          emoji: '🌿',
+          head: l10n.loadTip_kaphrao_head,
+          thai: l10n.loadTip_kaphrao_thai,
+          point: l10n.loadTip_kaphrao_point,
+        ),
+        LoadingTip(
+          id: 'khiaoWaan',
+          level: 1,
+          emoji: '🍛',
+          head: l10n.loadTip_khiaoWaan_head,
+          thai: l10n.loadTip_khiaoWaan_thai,
+          point: l10n.loadTip_khiaoWaan_point,
+        ),
+        LoadingTip(
+          id: 'khaawManKai',
+          level: 1,
+          emoji: '🍗',
+          head: l10n.loadTip_khaawManKai_head,
+          thai: l10n.loadTip_khaawManKai_thai,
+          point: l10n.loadTip_khaawManKai_point,
+        ),
+        LoadingTip(
+          id: 'somTam',
+          level: 1,
+          emoji: '🥗',
+          head: l10n.loadTip_somTam_head,
+          thai: l10n.loadTip_somTam_thai,
+          point: l10n.loadTip_somTam_point,
+        ),
+        LoadingTip(
+          id: 'siiSoo',
+          level: 2,
+          emoji: '🐃',
+          head: l10n.loadTip_siiSoo_head,
+          thai: l10n.loadTip_siiSoo_thai,
+          point: l10n.loadTip_siiSoo_point,
+        ),
+        LoadingTip(
+          id: 'khiiChaang',
+          level: 2,
+          emoji: '🐘',
+          head: l10n.loadTip_khiiChaang_head,
+          thai: l10n.loadTip_khiiChaang_thai,
+          point: l10n.loadTip_khiiChaang_point,
+        ),
+        LoadingTip(
+          id: 'naamKhuen',
+          level: 2,
+          emoji: '🌊',
+          head: l10n.loadTip_naamKhuen_head,
+          thai: l10n.loadTip_naamKhuen_thai,
+          point: l10n.loadTip_naamKhuen_point,
+        ),
+        LoadingTip(
+          id: 'kopKalaa',
+          level: 2,
+          emoji: '🐸',
+          head: l10n.loadTip_kopKalaa_head,
+          thai: l10n.loadTip_kopKalaa_thai,
+          point: l10n.loadTip_kopKalaa_point,
+        ),
+        LoadingTip(
+          id: 'plaaSoongMue',
+          level: 2,
+          emoji: '🐟',
+          head: l10n.loadTip_plaaSoongMue_head,
+          thai: l10n.loadTip_plaaSoongMue_thai,
+          point: l10n.loadTip_plaaSoongMue_point,
         ),
         LoadingTip(
           id: 'toneShift',

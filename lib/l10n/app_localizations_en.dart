@@ -3918,6 +3918,122 @@ class L10nEn extends L10n {
       'If you\'re fine, say ไม่เจ็บ mâi jèp (it doesn\'t hurt). If it\'s just right, say พอดี phɔɔ dii.';
 
   @override
+  String get loadTip_tomYam_head => 'Tom yum goong means \"boil, mix, shrimp\"';
+
+  @override
+  String get loadTip_tomYam_thai =>
+      'ต้มยำกุ้ง tôm yam kûng\nต้ม tôm boil + ยำ yam mix + กุ้ง kûng shrimp';
+
+  @override
+  String get loadTip_tomYam_point =>
+      'The name is the cooking method plus the main ingredient. Swap กุ้ง kûng for ไก่ kài (chicken) and you get chicken tom yum.';
+
+  @override
+  String get loadTip_kaphrao_head =>
+      'Kaphrao is the name of a leaf, not a dish';
+
+  @override
+  String get loadTip_kaphrao_thai =>
+      'กะเพรา kà-phrao＝holy basil\nผัดกะเพรา phàt kà-phrao＝holy basil stir-fry';
+
+  @override
+  String get loadTip_kaphrao_point =>
+      'ผัด phàt means \"stir-fry.\" In conversation, กะเพรา kà-phrao alone can also mean the dish.';
+
+  @override
+  String get loadTip_khiaoWaan_head =>
+      'Thai green curry literally means \"green sweet\" curry';
+
+  @override
+  String get loadTip_khiaoWaan_thai =>
+      'แกงเขียวหวาน kɛɛng khǐao wǎan\nเขียว khǐao green + หวาน wǎan sweet';
+
+  @override
+  String get loadTip_khiaoWaan_point =>
+      '\"Sweet\" describes the soft shade of green, not the taste. Expect it to be spicy.';
+
+  @override
+  String get loadTip_khaawManKai_head =>
+      'Khao man gai means \"rice, fat, chicken\"';
+
+  @override
+  String get loadTip_khaawManKai_thai =>
+      'ข้าวมันไก่ khâaw man kài\nข้าว khâaw rice + มัน man fat + ไก่ kài chicken';
+
+  @override
+  String get loadTip_khaawManKai_point =>
+      'ข้าวมัน khâaw man is rice cooked with rich, savory fat. The rice comes first in the name, not the chicken.';
+
+  @override
+  String get loadTip_somTam_head =>
+      'There\'s no \"papaya\" in the name som tam';
+
+  @override
+  String get loadTip_somTam_thai =>
+      'ส้มตำ sôm tam\nส้ม sôm sour + ตำ tam pound';
+
+  @override
+  String get loadTip_somTam_point =>
+      'It\'s named for being sour and pounded in a mortar. Papaya is มะละกอ má-lá-kɔɔ.';
+
+  @override
+  String get loadTip_siiSoo_head =>
+      'Thai for \"talking to a brick wall\": playing the fiddle to a buffalo';
+
+  @override
+  String get loadTip_siiSoo_thai => 'สีซอให้ควายฟัง\nsǐi sɔɔ hâi khwaai fang';
+
+  @override
+  String get loadTip_siiSoo_point =>
+      'ซอ sɔɔ is a Thai fiddle and ควาย khwaai is a water buffalo. It means your advice is wasted. It looks down on the listener, so don\'t say it to anyone\'s face.';
+
+  @override
+  String get loadTip_khiiChaang_head =>
+      'In Thai, what does \"ride an elephant to catch a grasshopper\" mean?';
+
+  @override
+  String get loadTip_khiiChaang_thai =>
+      'ขี่ช้างจับตั๊กแตน\nkhìi cháang jàp ták-kà-tɛɛn';
+
+  @override
+  String get loadTip_khiiChaang_point =>
+      'It means going to great effort for a tiny result. ช้าง cháang is elephant and ตั๊กแตน ták-kà-tɛɛn is grasshopper.';
+
+  @override
+  String get loadTip_naamKhuen_head =>
+      'Thai for \"strike while the iron is hot\": scoop when the water rises';
+
+  @override
+  String get loadTip_naamKhuen_thai =>
+      'น้ำขึ้นให้รีบตัก\nnáam khʉ̂n hâi rîip tàk';
+
+  @override
+  String get loadTip_naamKhuen_point =>
+      'น้ำขึ้น náam khʉ̂n means the water rises and ตัก tàk means to scoop. When a good chance comes, act quickly.';
+
+  @override
+  String get loadTip_kopKalaa_head =>
+      'Thailand\'s \"frog in a well\" lives in a coconut shell';
+
+  @override
+  String get loadTip_kopKalaa_thai => 'กบในกะลา\nkòp nai kà-laa';
+
+  @override
+  String get loadTip_kopKalaa_point =>
+      'กบ kòp is frog and กะลา kà-laa is coconut shell. It\'s someone who has seen little of the world but thinks they know a lot.';
+
+  @override
+  String get loadTip_plaaSoongMue_head =>
+      'In Thai, what does \"catching fish with two hands\" mean?';
+
+  @override
+  String get loadTip_plaaSoongMue_thai => 'จับปลาสองมือ\njàp plaa sɔ̌ɔng mʉʉ';
+
+  @override
+  String get loadTip_plaaSoongMue_point =>
+      'It means going after two things at once, one fish in each hand.';
+
+  @override
   String get loadTip_toneShift_head =>
       'How tone marks change the tone of mid-class consonants';
 

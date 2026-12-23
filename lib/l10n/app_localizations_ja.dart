@@ -3623,6 +3623,112 @@ class L10nJa extends L10n {
       '平気なら ไม่เจ็บ mâi jèp（痛くない）。ちょうどいいときは พอดี phɔɔ dii。';
 
   @override
+  String get loadTip_tomYam_head => 'トムヤムクンは「煮る・和える・エビ」';
+
+  @override
+  String get loadTip_tomYam_thai =>
+      'ต้มยำกุ้ง tôm yam kûng\nต้ม tôm 煮る＋ยำ yam 和える＋กุ้ง kûng エビ';
+
+  @override
+  String get loadTip_tomYam_point =>
+      '名前がそのまま作り方と具になっています。กุ้ง kûng を ไก่ kài（鶏）に替えれば、鶏のトムヤムです。';
+
+  @override
+  String get loadTip_kaphrao_head => 'ガパオは料理名ではなく、葉っぱの名前';
+
+  @override
+  String get loadTip_kaphrao_thai =>
+      'กะเพรา kà-phrao＝ホーリーバジル\nผัดกะเพรา phàt kà-phrao＝ホーリーバジル炒め';
+
+  @override
+  String get loadTip_kaphrao_point =>
+      'ผัด phàt は「炒める」。会話では กะเพรา kà-phrao だけでも、この炒め物を指します。';
+
+  @override
+  String get loadTip_khiaoWaan_head => 'グリーンカレーは、直訳すると「緑・甘い」カレー';
+
+  @override
+  String get loadTip_khiaoWaan_thai =>
+      'แกงเขียวหวาน kɛɛng khǐao wǎan\nเขียว khǐao 緑＋หวาน wǎan 甘い';
+
+  @override
+  String get loadTip_khiaoWaan_point =>
+      '「甘い」は味ではなく、やわらかい緑色のこと。甘口だと思って頼むと、辛くて驚くかもしれません。';
+
+  @override
+  String get loadTip_khaawManKai_head => 'カオマンガイは「脂・ご飯・鶏」';
+
+  @override
+  String get loadTip_khaawManKai_thai =>
+      'ข้าวมันไก่ khâaw man kài\nข้าว khâaw ご飯＋มัน man 脂＋ไก่ kài 鶏';
+
+  @override
+  String get loadTip_khaawManKai_point =>
+      'ข้าวมัน khâaw man は、脂のうまみで炊いたご飯のこと。名前の先頭は、鶏ではなくご飯です。';
+
+  @override
+  String get loadTip_somTam_head => 'ソムタムの名前に、パパイヤは入っていない';
+
+  @override
+  String get loadTip_somTam_thai => 'ส้มตำ sôm tam\nส้ม sôm 酸っぱい＋ตำ tam つく';
+
+  @override
+  String get loadTip_somTam_point =>
+      '臼でトントンつく、酸っぱい料理という名前。青いパパイヤは มะละกอ má-lá-kɔɔ です。';
+
+  @override
+  String get loadTip_siiSoo_head => 'タイの「馬の耳に念仏」は、水牛に楽器を聴かせる';
+
+  @override
+  String get loadTip_siiSoo_thai => 'สีซอให้ควายฟัง\nsǐi sɔɔ hâi khwaai fang';
+
+  @override
+  String get loadTip_siiSoo_point =>
+      'ซอ sɔɔ はタイの弦楽器、ควาย khwaai は水牛。言っても無駄という意味です。相手を見下す言い方なので、人に直接言わないように。';
+
+  @override
+  String get loadTip_khiiChaang_head => 'タイ語で「象に乗ってバッタを捕る」とは？';
+
+  @override
+  String get loadTip_khiiChaang_thai =>
+      'ขี่ช้างจับตั๊กแตน\nkhìi cháang jàp ták-kà-tɛɛn';
+
+  @override
+  String get loadTip_khiiChaang_point =>
+      '大きな手間をかけたのに、成果はほんの少しという意味。ช้าง cháang は象、ตั๊กแตน ták-kà-tɛɛn はバッタです。';
+
+  @override
+  String get loadTip_naamKhuen_head => '「チャンスを逃すな」は、タイ語だと「水が満ちたら急いで汲め」';
+
+  @override
+  String get loadTip_naamKhuen_thai =>
+      'น้ำขึ้นให้รีบตัก\nnáam khʉ̂n hâi rîip tàk';
+
+  @override
+  String get loadTip_naamKhuen_point =>
+      'น้ำขึ้น náam khʉ̂n は水かさが増えること、ตัก tàk は「汲む」。よい機会が来たら、すぐ動こうということわざです。';
+
+  @override
+  String get loadTip_kopKalaa_head => 'タイの「井の中の蛙」は、ココナッツの殻の中にいる';
+
+  @override
+  String get loadTip_kopKalaa_thai => 'กบในกะลา\nkòp nai kà-laa';
+
+  @override
+  String get loadTip_kopKalaa_point =>
+      'กบ kòp はカエル、กะลา kà-laa はココナッツの殻。世間が狭いのに、よく知っているつもりの人のことです。';
+
+  @override
+  String get loadTip_plaaSoongMue_head => 'タイ語で「両手で魚を捕まえる」とは？';
+
+  @override
+  String get loadTip_plaaSoongMue_thai => 'จับปลาสองมือ\njàp plaa sɔ̌ɔng mʉʉ';
+
+  @override
+  String get loadTip_plaaSoongMue_point =>
+      '一度に2つのことを追いかけるという意味。日本語の「二兎を追う」に近い言い方です。';
+
+  @override
   String get loadTip_toneShift_head => '中子音の声調は、記号でこう変わる';
 
   @override
