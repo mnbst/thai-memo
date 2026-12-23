@@ -275,15 +275,20 @@ class QuizController extends StateNotifier<QuizState> {
     void Function(String sentenceId, Map<String, dynamic> quiz)?
         onConfirmationQuizAnswered,
     this.summaryQuizSize = learningSetSize,
+    bool Function()? isFirstSet,
   })  : _db = databaseHelper ?? DatabaseHelper.instance,
         _progress = progressStore,
         _onSummaryQuizSaved = onSummaryQuizSaved,
         _onConfirmationQuizAnswered = onConfirmationQuizAnswered,
+        _isFirstSet = isFirstSet,
         super(const QuizInitial());
 
   /// まとめクイズの本来の問題数。サーバーの問題がこれに満たなければコツ問題を
   /// 1問足す。0 なら足さない（サーバーの問題数をそのまま見るテスト用）。
   final int summaryQuizSize;
+
+  /// いまのセットが初めて使う人の最初の1セット（例文1つ）か。
+  final bool Function()? _isFirstSet;
 
   /// まとめクイズを保存したあとに呼ぶ。別端末へ途中経過を送るため。
   final void Function(Map<String, dynamic> quiz)? _onSummaryQuizSaved;
@@ -481,9 +486,12 @@ class QuizController extends StateNotifier<QuizState> {
       // 2〜4問にしている）ときは、ガイドのコツ問題を1問だけ足す。
       // 足りない分を全部埋めると、入門者のサイクルを短くした意図が崩れる。
       // 端末だけで作り、スコアには入れない。
-      final questions = generated.length < summaryQuizSize
-          ? await TipQuizPicker.fill(generated, generated.length + 1)
-          : generated;
+      // 最初の1セットには足さない。読んだばかりの例文のクイズに、まだ見て
+      // いないガイドの問題が混ざると戸惑う。
+      final questions =
+          generated.length < summaryQuizSize && !(_isFirstSet?.call() ?? false)
+              ? await TipQuizPicker.fill(generated, generated.length + 1)
+              : generated;
 
       _enterAnswering(questions);
     } on BackendApiNoUserSentencesException {
@@ -1232,6 +1240,7 @@ final quizControllerProvider =
     onConfirmationQuizAnswered: (sentenceId, quiz) => ref
         .read(dailySetProvider.notifier)
         .pushConfirmationQuiz(sentenceId, quiz),
+    isFirstSet: () => ref.read(dailySetProvider).isFirstSet,
   );
 });
 
