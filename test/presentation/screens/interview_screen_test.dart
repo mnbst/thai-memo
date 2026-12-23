@@ -7,6 +7,7 @@ import 'package:thai_memo/core/config/app_config.dart';
 import 'package:thai_memo/l10n/app_localizations.dart';
 import 'package:thai_memo/presentation/providers/analytics_provider.dart';
 import 'package:thai_memo/presentation/screens/interview_screen.dart';
+import 'package:thai_memo/presentation/widgets/mascot.dart';
 
 import '../../helpers/fake_firebase.dart';
 
@@ -133,6 +134,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(opacityOf(5), 1);
     expect(opacityOf(6), 1);
+  });
+
+  testWidgets('小さい画面でもスースーはボタンのすぐ上に見える', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(375, 667);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _app(onComplete: () {}, analytics: FakeAnalyticsService()),
+    );
+    await _enterQuestions(tester);
+    await _answer(tester, 'まったく初めて');
+    await _answer(tester, '旅行で使いたい');
+    await _answer(tester, '数分だけ');
+    await _answer(tester, '文字が読めない');
+
+    final mascot = tester.getRect(find.byType(MascotSpeech));
+    final button = tester.getRect(find.byType(FilledButton));
+    expect(button.top - mascot.bottom, 16);
+    // 箇条書きと一緒にスクロールしない。
+    await tester.drag(find.byType(ListView), const Offset(0, -200));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byType(MascotSpeech)), mascot);
+  });
+
+  testWidgets('文字を大きくした小さい画面でも、はみ出さず最後まで読める', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(375, 667);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(
+      _app(onComplete: () {}, analytics: FakeAnalyticsService()),
+    );
+    await _enterQuestions(tester);
+    for (final label in ['まったく初めて', '旅行で使いたい', '数分だけ', '文字が読めない']) {
+      await tester.scrollUntilVisible(find.text(label), 80,
+          scrollable: find.byType(Scrollable).last);
+      await _answer(tester, label);
+    }
+
+    await tester.scrollUntilVisible(find.byType(MascotSpeech), 200,
+        scrollable: find.byType(Scrollable).last);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('スキップは置かない（4問とも答える）', (tester) async {

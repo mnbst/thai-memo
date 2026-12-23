@@ -538,6 +538,22 @@ class _PhilosophyViewState extends State<_PhilosophyView>
       (icon: Icons.schedule, body: _timeLine(l10n)),
     ];
 
+    // スースーはボタンのすぐ上に固定し、箇条書きが長くても見切れさせない。
+    // 文字を大きくしている人は、固定すると箇条書きの読める高さが無くなるので
+    // 箇条書きの続きに置いて一緒にスクロールさせる。
+    final pinMascot = MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+    final mascot = _staggered(
+      _itemCount - 1,
+      tag: '_mascot',
+      // 出てきてから跳ねるよう、フェードインが終わるまで待つ。
+      MascotSpeech(
+        mood: MascotMood.cheer,
+        line: MascotLines.interviewOutro,
+        size: 72,
+        delay: _controller.duration!,
+      ),
+    );
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
       child: Column(
@@ -563,23 +579,12 @@ class _PhilosophyViewState extends State<_PhilosophyView>
                     _PhilosophyItem(icon: bullet.icon, body: bullet.body),
                   ),
                 ],
-                // スースーは箇条書きの続きに置き、小さい画面・文字拡大では一緒にスクロールさせる。
-                const SizedBox(height: 32),
-                _staggered(
-                  _itemCount - 1,
-                  tag: '_mascot',
-                  // 出てきてから跳ねるよう、フェードインが終わるまで待つ。
-                  MascotSpeech(
-                    mood: MascotMood.cheer,
-                    line: MascotLines.interviewOutro,
-                    size: 72,
-                    delay: _controller.duration!,
-                  ),
-                ),
+                if (!pinMascot) ...[const SizedBox(height: 32), mascot],
               ],
             ),
           ),
           const SizedBox(height: 16),
+          if (pinMascot) ...[mascot, const SizedBox(height: 16)],
           _staggered(
             _itemCount - 1,
             FilledButton(
