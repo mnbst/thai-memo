@@ -186,10 +186,10 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _buildHero(context, offer),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 12),
                     // ガイドと同じ比較表。
                     const PlanCompareTable(),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 12),
                     _buildPlanSection(context, ref, offer),
                   ],
                 ),
@@ -202,18 +202,34 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     );
   }
 
-  /// 閉じるボタン。中身と一緒にスクロールさせない。
+  /// 閉じるボタンと、まとめクイズの結果の一言。中身と一緒にスクロールさせない。
+  /// 一言を閉じるボタンの行に置き、そのぶん下のプランを上へ詰める。
   Widget _buildTopBar(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerRight,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-        child: IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.close),
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-        ),
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Row(
+        children: [
+          // 一言を画面の中央に置くため、閉じるボタンと同じ幅を左に空ける。
+          const SizedBox(width: 48),
+          Expanded(
+            child: widget.lead == null
+                ? const SizedBox.shrink()
+                : Text(
+                    widget.lead!,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+          ),
+          IconButton(
+            onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.close),
+            color: theme.colorScheme.onSurfaceVariant,
+            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+          ),
+        ],
       ),
     );
   }
@@ -304,25 +320,15 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
               borderRadius: BorderRadius.circular(AppConfig.heroBorderRadius),
             ),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 22),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+              // バッジと見出しは1行に並べ、入らない言語・文字サイズでは折り返す。
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 6,
                 children: [
-                  if (widget.lead != null) ...[
-                    Text(
-                      widget.lead!,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: cs.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  if (offer.anyTrial) ...[
-                    Center(child: _buildTrialBadge(context)),
-                    const SizedBox(height: 10),
-                  ],
+                  if (offer.anyTrial) _buildTrialBadge(context),
                   // トライアルを出すときは見出しを1本にする。「プレミアムプラン」と
                   // 「無料でおためし」を並べると、どちらが主役か分からなくなる。
                   Text(
@@ -330,7 +336,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                         ? l10n.paywallTrialHeadline(offer.headlineTrial!.days)
                         : l10n.paywallTitle,
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineMedium?.copyWith(
+                    style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: cs.onSurface,
                     ),
@@ -552,8 +558,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // プラン選択。月額・年額・買い切りを同じ形で並べ、価格と「更新があるか」を
-        // 縦に見比べられるようにする。ボタンを2つ並べると、どちらが何円で
+        // プラン選択。月額・年額・買い切りを同じ形で横に並べ、価格を見比べられる
+        // ようにする。ボタンを2つ並べると、どちらが何円で
         // 何が違うのかが読み取れなかった。
         // 商品が引けていない間は月額カードも出さない。価格が空のカードを
         // 残すと「買えない購入項目が並んでいる」状態になり、App Review で
@@ -564,49 +570,46 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             padding: EdgeInsets.symmetric(vertical: 24),
             child: Center(child: CircularProgressIndicator()),
           ),
-        if (_showsCard(offer, PremiumPlan.monthly) && subState.product != null)
-          _buildPlanCard(
-            context,
-            offer: offer,
-            plan: PremiumPlan.monthly,
-            title: L10n.of(context).paywallPlanMonthlyTitle,
-            note: L10n.of(context).paywallPlanMonthlyNote,
-            price: L10n.of(context)
-                .paywallPlanMonthlyPrice(subState.product!.price),
-          ),
-        if (_showsCard(offer, PremiumPlan.yearly) &&
-            subState.yearlyProduct != null)
-          _buildPlanCard(
-            context,
-            offer: offer,
-            plan: PremiumPlan.yearly,
-            title: L10n.of(context).paywallPlanYearlyTitle,
-            note: L10n.of(context).paywallPlanYearlyNote,
-            price: L10n.of(context)
-                .paywallPlanYearlyPrice(subState.yearlyProduct!.price),
-            badge: _yearlySavingPercent(subState) == null
-                ? null
-                : L10n.of(context)
-                      .paywallPlanYearlySave(_yearlySavingPercent(subState)!),
-          ),
-        if (_showsCard(offer, PremiumPlan.lifetime) &&
-            subState.lifetimeProduct != null)
-          _buildPlanCard(
-            context,
-            offer: offer,
-            plan: PremiumPlan.lifetime,
-            title: L10n.of(context).paywallPlanLifetimeTitle,
-            note: L10n.of(context).paywallPlanLifetimeNote,
-            price: subState.lifetimeProduct!.price,
-          ),
-        // 買い切りを選んでいる間は、自動更新の開示文ではなくこちらを出す。
-        if (offer.lifetimeChosen) ...[
+        _buildPlanRow([
+          if (_showsCard(offer, PremiumPlan.monthly) && subState.product != null)
+            _buildPlanCard(
+              context,
+              offer: offer,
+              plan: PremiumPlan.monthly,
+              title: L10n.of(context).paywallPlanMonthlyTitle,
+              price: L10n.of(context)
+                  .paywallPlanMonthlyPrice(subState.product!.price),
+            ),
+          if (_showsCard(offer, PremiumPlan.yearly) &&
+              subState.yearlyProduct != null)
+            _buildPlanCard(
+              context,
+              offer: offer,
+              plan: PremiumPlan.yearly,
+              title: L10n.of(context).paywallPlanYearlyTitle,
+              price: L10n.of(context)
+                  .paywallPlanYearlyPrice(subState.yearlyProduct!.price),
+              badge: _yearlySavingPercent(subState) == null
+                  ? null
+                  : L10n.of(context)
+                        .paywallPlanYearlySave(_yearlySavingPercent(subState)!),
+            ),
+          if (_showsCard(offer, PremiumPlan.lifetime) &&
+              subState.lifetimeProduct != null)
+            _buildPlanCard(
+              context,
+              offer: offer,
+              plan: PremiumPlan.lifetime,
+              title: L10n.of(context).paywallPlanLifetimeTitle,
+              price: subState.lifetimeProduct!.price,
+            ),
+        ]),
+        // 買い切りへ変えても、今のサブスクは自動では止まらない。
+        if (offer.changing && offer.lifetimeChosen) ...[
           const SizedBox(height: 6),
           Text(
-            offer.changing
-                ? L10n.of(context)
-                      .paywallMonthlyToLifetimeNote(StorePlatform.current.id)
-                : L10n.of(context).paywallLifetimeNote,
+            L10n.of(context)
+                .paywallMonthlyToLifetimeNote(StorePlatform.current.id),
             style: noteStyle,
           ),
         ],
@@ -748,11 +751,18 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
           ),
           // 無料期間のあと何円かかるかをボタンのすぐ下に書く
           // （App Review Guideline 3.1.2: トライアル後の請求額を明示する）。
-          if (offer.trial && offer.productLoaded)
+          // 解約できること・買い切りに更新が無いことも、選んだプランの分だけここで言う。
+          if (offer.productLoaded &&
+              (offer.lifetimeChosen || !offer.changing))
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                _trialTerms(context, subState, offer),
+                [
+                  if (offer.trial) _trialTerms(context, subState, offer),
+                  offer.lifetimeChosen
+                      ? L10n.of(context).paywallPlanLifetimeNote
+                      : L10n.of(context).paywallCancelAnytime,
+                ].join('\n'),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
@@ -790,20 +800,40 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         : l10n.paywallTrialTermsMonthly(days, price);
   }
 
-  /// プラン1つぶん。名前・更新の有無・価格をこの並びで固定して、2つを縦に
-  /// 見比べられるようにする。
   /// プラン変更のときは、今のプランと変更先だけを並べる。
   bool _showsCard(_Offer offer, PremiumPlan plan) =>
       !offer.changing ||
       plan == offer.currentPlan ||
       offer.changeTargets.contains(plan);
 
+  /// プランのカードを、同じ高さで横に並べる。
+  Widget _buildPlanRow(List<Widget> cards) {
+    if (cards.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, card) in cards.indexed) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(child: card),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// プラン1つぶん。ラベル・名前・価格・選択の印を縦に置く。
+  ///
+  /// 選んでいるカードだけ白地に紺の太枠で浮かせる。紺は購入ボタンと同じ色で、
+  /// 「囲んだものを、このボタンで買う」と読めるようにする。
   Widget _buildPlanCard(
     BuildContext context, {
     required _Offer offer,
     required PremiumPlan plan,
     required String title,
-    required String note,
     required String price,
     String? badge,
   }) {
@@ -815,87 +845,88 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     final selected = !current && plan == offer.plan;
     if (current) badge = L10n.of(context).paywallPlanCurrent;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+    // 3列は幅が狭いので、大きい文字サイズや長い価格は1行のまま縮める。
+    // 縮んだカードだけ行がずれないよう、行の高さは文字サイズから決めて揃える。
+    final textScaler = MediaQuery.textScalerOf(context);
+    Widget line(String text, TextStyle? style, double height) => SizedBox(
+          height: textScaler.scale(height),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              text,
+              style: style?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ),
+        );
+
+    return Semantics(
+      button: selectable,
+      selected: selected,
       child: InkWell(
         onTap: selectable ? () => setState(() => _plan = plan) : null,
         borderRadius: BorderRadius.circular(AppConfig.buttonBorderRadius),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.fromLTRB(6, 10, 6, 14),
           decoration: BoxDecoration(
-            color: selected && selectable
-                ? AppColors.gold.withValues(alpha: 0.10)
-                : cs.surface,
+            color: selected ? cs.surface : Colors.transparent,
             borderRadius: BorderRadius.circular(AppConfig.buttonBorderRadius),
             border: Border.all(
-              color: selected ? AppColors.gold : cs.outlineVariant,
-              width: selected ? 2 : 1,
+              color: selected ? AppColors.indigo : cs.outlineVariant,
+              width: selected ? 2.5 : 1,
             ),
           ),
-          child: Row(
+          child: Column(
             children: [
-              if (selectable) ...[
-                Icon(
-                  selected
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_unchecked,
-                  size: 20,
-                  color: selected ? AppColors.goldInk : cs.outline,
-                ),
-                const SizedBox(width: 12),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          title,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
+              // ラベルが無いカードも同じ高さを空け、名前と価格の行を揃える。
+              SizedBox(
+                height: 26,
+                child: badge == null
+                    ? null
+                    : FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          // 「ご利用中」はおすすめに見えないよう、金にしない。
+                          decoration: BoxDecoration(
+                            color: current
+                                ? cs.surfaceContainerHighest
+                                : AppColors.gold,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            badge,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: current
+                                  ? cs.onSurfaceVariant
+                                  : AppColors.indigo,
+                            ),
                           ),
                         ),
-                        if (badge != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.gold.withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              badge,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.goldInk,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      note,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: cs.onSurface.withValues(alpha: 0.6),
                       ),
-                    ),
-                  ],
-                ),
               ),
-              const SizedBox(width: 10),
-              Text(
-                price,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+              const SizedBox(height: 6),
+              line(title, theme.textTheme.titleSmall, 24),
+              const SizedBox(height: 4),
+              line(price, theme.textTheme.titleMedium, 26),
+              if (offer.hasChoice) ...[
+                const SizedBox(height: 10),
+                SizedBox(
+                  height: 22,
+                  child: selectable
+                      ? Icon(
+                          selected
+                              ? Icons.check_circle
+                              : Icons.radio_button_unchecked,
+                          size: 22,
+                          color: selected ? AppColors.indigo : cs.outline,
+                        )
+                      : null,
                 ),
-              ),
+              ],
             ],
           ),
         ),

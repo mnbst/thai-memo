@@ -999,10 +999,7 @@ class L10nKo extends L10n {
   String get paywallSubscribe => 'Premium 구독';
 
   @override
-  String get paywallPlanMonthlyTitle => '월간 요금제';
-
-  @override
-  String get paywallPlanMonthlyNote => '매월 자동 갱신·언제든 해지';
+  String get paywallPlanMonthlyTitle => '월간';
 
   @override
   String paywallPlanMonthlyPrice(String price) {
@@ -1010,10 +1007,7 @@ class L10nKo extends L10n {
   }
 
   @override
-  String get paywallPlanYearlyTitle => '연간 요금제';
-
-  @override
-  String get paywallPlanYearlyNote => '매년 자동 갱신·언제든 해지';
+  String get paywallPlanYearlyTitle => '연간';
 
   @override
   String paywallPlanYearlyPrice(String price) {
@@ -1026,7 +1020,7 @@ class L10nKo extends L10n {
   }
 
   @override
-  String get paywallPlanLifetimeTitle => '평생 이용 요금제';
+  String get paywallPlanLifetimeTitle => '평생 이용';
 
   @override
   String get paywallPlanLifetimeNote => '한 번만 결제·갱신 없음';
@@ -1036,9 +1030,6 @@ class L10nKo extends L10n {
 
   @override
   String get paywallChangeToLifetimeCta => '평생 이용으로 변경';
-
-  @override
-  String get paywallLifetimeNote => '한 번만 결제해요. 갱신은 없어요.';
 
   @override
   String paywallMonthlyToLifetimeNote(String store) {
@@ -1090,13 +1081,16 @@ class L10nKo extends L10n {
   }
 
   @override
+  String get paywallCancelAnytime => '언제든 해지할 수 있어요';
+
+  @override
   String paywallTrialTermsMonthly(int days, String price) {
-    return '$days일 동안 무료예요. 이후 월 $price에 자동 갱신돼요. 요금이 청구되지 않도록 하려면 무료 체험 종료 24시간 전까지 해지해 주세요.';
+    return '$days일 무료, 이후 월 $price에 자동 갱신';
   }
 
   @override
   String paywallTrialTermsYearly(int days, String price) {
-    return '$days일 동안 무료예요. 이후 연 $price에 자동 갱신돼요. 요금이 청구되지 않도록 하려면 무료 체험 종료 24시간 전까지 해지해 주세요.';
+    return '$days일 무료, 이후 연 $price에 자동 갱신';
   }
 
   @override

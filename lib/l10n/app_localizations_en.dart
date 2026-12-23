@@ -1059,18 +1059,12 @@ class L10nEn extends L10n {
   String get paywallPlanMonthlyTitle => 'Monthly';
 
   @override
-  String get paywallPlanMonthlyNote => 'Renews monthly. Cancel anytime.';
-
-  @override
   String paywallPlanMonthlyPrice(String price) {
     return '$price / month';
   }
 
   @override
   String get paywallPlanYearlyTitle => 'Yearly';
-
-  @override
-  String get paywallPlanYearlyNote => 'Renews yearly. Cancel anytime.';
 
   @override
   String paywallPlanYearlyPrice(String price) {
@@ -1093,9 +1087,6 @@ class L10nEn extends L10n {
 
   @override
   String get paywallChangeToLifetimeCta => 'Switch to lifetime';
-
-  @override
-  String get paywallLifetimeNote => 'A one-time payment. No renewals.';
 
   @override
   String paywallMonthlyToLifetimeNote(String store) {
@@ -1147,13 +1138,16 @@ class L10nEn extends L10n {
   }
 
   @override
+  String get paywallCancelAnytime => 'Cancel anytime';
+
+  @override
   String paywallTrialTermsMonthly(int days, String price) {
-    return 'Free for $days days, then $price per month, renewing automatically. Cancel at least 24 hours before the trial ends to avoid being charged.';
+    return '$days days free, then renews at $price/month';
   }
 
   @override
   String paywallTrialTermsYearly(int days, String price) {
-    return 'Free for $days days, then $price per year, renewing automatically. Cancel at least 24 hours before the trial ends to avoid being charged.';
+    return '$days days free, then renews at $price/year';
   }
 
   @override
@@ -4432,13 +4426,13 @@ class L10nEn extends L10n {
   String get guidePlanColPremium => 'Premium';
 
   @override
-  String get guidePlanRowSentences => 'Daily sentences';
+  String get guidePlanRowSentences => 'Sentences / day';
 
   @override
-  String get guidePlanRowTopic => 'Sentence themes';
+  String get guidePlanRowTopic => 'Themes';
 
   @override
-  String get guidePlanRowVocab => 'Vocabulary score';
+  String get guidePlanRowVocab => 'Vocab score';
 
   @override
   String get guidePlanSentencesUnlimited => 'Unlimited';
@@ -4463,7 +4457,7 @@ class L10nEn extends L10n {
   String get guidePlanVocabUnlimited => 'Unlimited';
 
   @override
-  String get guidePlanRowPronunciation => 'Pronunciation checks a day';
+  String get guidePlanRowPronunciation => 'Speaking / day';
 
   @override
   String guidePlanPronunciationFree(int count) {

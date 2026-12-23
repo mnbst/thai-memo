@@ -996,10 +996,7 @@ class L10nJa extends L10n {
   String get paywallSubscribe => 'プレミアムに登録';
 
   @override
-  String get paywallPlanMonthlyTitle => '月額プラン';
-
-  @override
-  String get paywallPlanMonthlyNote => '毎月自動更新・いつでも解約';
+  String get paywallPlanMonthlyTitle => '月額';
 
   @override
   String paywallPlanMonthlyPrice(String price) {
@@ -1007,10 +1004,7 @@ class L10nJa extends L10n {
   }
 
   @override
-  String get paywallPlanYearlyTitle => '年額プラン';
-
-  @override
-  String get paywallPlanYearlyNote => '毎年自動更新・いつでも解約';
+  String get paywallPlanYearlyTitle => '年額';
 
   @override
   String paywallPlanYearlyPrice(String price) {
@@ -1023,7 +1017,7 @@ class L10nJa extends L10n {
   }
 
   @override
-  String get paywallPlanLifetimeTitle => '買い切りプラン';
+  String get paywallPlanLifetimeTitle => '買い切り';
 
   @override
   String get paywallPlanLifetimeNote => '支払いは1回だけ・更新なし';
@@ -1033,9 +1027,6 @@ class L10nJa extends L10n {
 
   @override
   String get paywallChangeToLifetimeCta => '買い切りへ変更する';
-
-  @override
-  String get paywallLifetimeNote => '1回きりの支払いです。更新はありません。';
 
   @override
   String paywallMonthlyToLifetimeNote(String store) {
@@ -1087,13 +1078,16 @@ class L10nJa extends L10n {
   }
 
   @override
+  String get paywallCancelAnytime => 'いつでも解約できます';
+
+  @override
   String paywallTrialTermsMonthly(int days, String price) {
-    return '$days日間無料。その後は月額$priceで自動更新されます。料金を発生させないためには、無料期間終了の24時間前までに解約してください。';
+    return '$days日間無料、その後月額$priceで自動更新';
   }
 
   @override
   String paywallTrialTermsYearly(int days, String price) {
-    return '$days日間無料。その後は年額$priceで自動更新されます。料金を発生させないためには、無料期間終了の24時間前までに解約してください。';
+    return '$days日間無料、その後年額$priceで自動更新';
   }
 
   @override
