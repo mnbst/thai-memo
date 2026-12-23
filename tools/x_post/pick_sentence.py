@@ -219,17 +219,26 @@ DEFAULT_HOOK = {
 }
 
 
-# 日本語の X の書き出しの型（2026-12-13 から）。同じ見た目が続くと読み飛ばされるので回す。
-#   scene   使う場面から入る（それまでの型。「〜時のひとこと」）
-#   hidden  意味を問いかけて、訳は本文に書かず自分へのリプライに回す
-# 型は履歴の hook_type に残し、型ごとに表示回数を比べる。型の無い過去の投稿は scene。
+# 日本語の X の書き出しは、意味当て（hidden）だけ（2026-12-23 から）。意味を問いかけて、訳は本文に書かず
+# 自分へのリプライに回す。2026-12-13〜23 は使う場面から入る型（scene）と交互に出していた。
+# 型は履歴の hook_type に残す。型の無い過去の投稿と、X の日本語以外は scene。
 # 直訳の型も試したが、単語分解は語全体の意味しか持たず（ใจเย็น＝落ち着いた）部品の直訳が
 # 作れないため、崩れた直訳や誤り（หาง を「尻」）が出た（2026-12-13）。入れていない。
-HOOK_TYPES = ("scene", "hidden")
-# 「こんな時なんて言う？」のショート（--style scene）の印。上の回す型とは別。
+# 「こんな時なんて言う？」のショート（--style scene）の印。上の型とは別。
 SCENE_HOOK_TYPE = "konna"
 # hidden の本文で訳の代わりに置く行。
 HIDDEN_LINE = "意味はリプで💬"
+# hidden の問いの文末。どれも「どういう意味？」だと毎日同じ見た目になるので、投稿ごとに順に回す。
+HIDDEN_ASKS = ("どういう意味？", "何て言ってる？", "何を伝えたい？")
+# 問いが作れなかったときの hidden の書き出し。
+HIDDEN_FALLBACK_HOOK = "このタイ語、どういう意味？"
+# タイ語での言い方を聞く問い（「何て声をかける？」「尋ねるなら？」）。タイ語は本文に見えているので、
+# 訳を伏せる hidden では問いと答えが食い違う。「何て言ってる？」「何て言われた？」は意味を聞くので通す。
+_ASKS_PHRASE = re.compile(
+    r"(?:なら|たら|(?:一言|ひと言|ひとこと|言葉|フレーズ)は)[？?]$"
+    r"|(?:何|なん|なに)(?:て|と|って)(?!言って|いって|言われ|いわれ|言った|聞かれ)"
+    r"|どう(?:言う|伝える|返す|答える|声)"
+)
 
 
 def body_lines(sentence: dict, hidden: bool = False) -> list[str]:
@@ -243,19 +252,6 @@ def body_lines(sentence: dict, hidden: bool = False) -> list[str]:
 def hidden_reply(sentence: dict) -> str:
     """hidden の型で、自分へのリプライに書く答え（訳）。下にリンクが付く。"""
     return f"＝{sentence['japanese_translation']}"
-
-
-def choose_hook_type(history: list[dict], key: str) -> str:
-    """直近の例文の投稿で一番少ない型。並んだら例文のキーで決める（再実行で変わらない）。"""
-    recent = [h for h in history if h.get("theme") in THEMES][-len(HOOK_TYPES) * 4:]
-    counts = {t: 0 for t in HOOK_TYPES}
-    for h in recent:
-        if h.get("hook_type", "scene") in counts:
-            counts[h.get("hook_type", "scene")] += 1
-    fewest = min(counts.values())
-    ties = [t for t in HOOK_TYPES if counts[t] == fewest]
-    digest = int(hashlib.sha256(key.encode()).hexdigest(), 16)
-    return ties[digest % len(ties)]
 
 
 def hook_point(lang: str) -> str:
@@ -353,12 +349,12 @@ Output JSON: {{"hook": "the hook"}}.""",
 # 型ごとに HOOK_PROMPT["ja"] の「決まり」の前に足す指示。scene は足さない。
 HOOK_TYPE_NOTES = {
     "hidden": """
-今回の型: 問いかけ。日本語訳は本文に出さず「意味はリプで💬」と書くので、
-読んだ人が意味を考えたくなる問いにする（例: 「恋人にこう言われたら、どういう意味？」）。
-- 必ず「？」で終わる疑問文にする
-- 「意味はリプで」はこちらで本文に書くので、書き出しには入れない
+今回の型: 意味当て。本文に見せるのはタイ語と発音だけ。日本語訳は伏せて「意味はリプで💬」と書く。
+- 「？」で終わる疑問文。問いの答え＝日本語訳（このタイ語の意味）
+- タイ語での言い方を聞く問いは禁止（タイ語は本文に見えている）。×「友人に何て声をかける？」「店で尋ねるなら？」
+- 文末は「{ask}」。その前に場面（誰が誰に・いつ）を1つ書く。○「恋人が別れ際にこのひとこと。{ask}」／「屋台のおばちゃんがこう聞いてきた。{ask}」
 - 日本語訳の中身や答えになる語を書かない（「ドラマみたい」と言う、のように意味を明かさない）
-- 使う場面（誰が・誰に）は書いてよい
+- 「意味はリプで」はこちらで本文に書くので、書き出しには入れない
 """,
 }
 
@@ -511,6 +507,15 @@ def hook_problem(hook: str, theme: str, limit: int | None) -> str:
     return bl_clue_problem(hook) if theme == "BLドラマ" else ""
 
 
+def hidden_hook_problem(hook: str) -> str:
+    """意味当ての書き出しになっていない理由。合えば空。"""
+    if not hook.endswith(("？", "?")):
+        return "疑問文になっていない。「？」で終わる問いにする"
+    if _ASKS_PHRASE.search(hook):
+        return "タイ語での言い方を聞いている。このタイ語の意味を聞く問いにする"
+    return ""
+
+
 def bl_clue_problem(hook: str) -> str:
     """BLドラマの書き出しに作品名・人物名などが入っていれば、その理由。無ければ空。"""
     clues = list(BL_DRAMA_MARKERS) + [
@@ -531,6 +536,7 @@ def top_hooks_section(
         and "impressions" in h
         and settled(h, now)
         and h.get("hook_type", "scene") == hook_type
+        and not (hook_type == "hidden" and _ASKS_PHRASE.search(h["hook"].rstrip("👇")))
     ]
     top = sorted(done, key=lambda h: h["impressions"], reverse=True)[:TOP_HOOKS]
     if not top:
@@ -616,6 +622,7 @@ def generate_hook(
     lang: str,
     top_hooks: str,
     hook_type: str = "scene",
+    ask: str = HIDDEN_ASKS[0],
 ) -> str:
     """Gemini に書き出しを考えさせる。決まりに合わなければ理由を添えて考え直させ、
     最後まで合わなければ空を返す（呼び出し側でテーマの決まり文句に替わる）。"""
@@ -635,6 +642,7 @@ def generate_hook(
         limit=limit,
         target=limit * 3 // 4 if limit else None,
         top_hooks=top_hooks,
+        ask=ask,
     )
     note = ""
     for _ in range(HOOK_ATTEMPTS):
@@ -644,8 +652,11 @@ def generate_hook(
             print(f"Gemini の書き出しに失敗: {error}", file=sys.stderr)
             continue
         problem = hook_problem(hook, theme, limit)
-        if not problem and hook_type == "hidden" and not hook.endswith(("？", "?")):
-            problem = "疑問文になっていない。「？」で終わる問いにする"
+        if not problem and hook_type == "hidden":
+            # 「？」だけ落として返すことが多いので、文末が合っていれば補う。
+            if hook.endswith(ask.rstrip("？")):
+                hook += "？"
+            problem = hidden_hook_problem(hook)
         if not problem:
             return hook
         print(f"書き出しを考え直させる: {hook}（{problem}）", file=sys.stderr)
@@ -1236,10 +1247,8 @@ def main() -> int:
     (out / "sentence.json").write_text(
         json.dumps(picked, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    # 書き出しの型は日本語の X だけで回す（ほかは場面の型のまま）。
-    hook_type = "scene"
-    if args.platform == "x" and lang == "ja":
-        hook_type = choose_hook_type(history, sentence_key(picked))
+    # 日本語の X は意味当て。ほかは場面の型のまま。
+    hook_type = "hidden" if args.platform == "x" and lang == "ja" else "scene"
     if scene_style:
         hook_type = SCENE_HOOK_TYPE
         scene = generate_scene(key, picked, theme)
@@ -1262,15 +1271,11 @@ def main() -> int:
         generated = generate_hook(
             key, picked, theme, lang,
             top_hooks_section(history, now, lang, hook_type), hook_type,
-        )
-    if not generated and hook_type == "hidden":
-        # 問いが作れなければ訳を伏せず、場面の型で書き直す。
-        hook_type = "scene"
-        generated = generate_hook(
-            key, picked, theme, lang, top_hooks_section(history, now, lang)
+            HIDDEN_ASKS[sum(h.get("hook_type") == "hidden" for h in history) % len(HIDDEN_ASKS)],
         )
     hidden = hook_type == "hidden"
-    text = build_text(picked, generated, theme, lang, hidden)
+    fallback = HIDDEN_FALLBACK_HOOK if hidden else ""
+    text = build_text(picked, generated or fallback, theme, lang, hidden)
     if hidden:
         (out / "reply.txt").write_text(hidden_reply(picked), encoding="utf-8")
     # 実際に使った書き出し（決まり文句に替わった場合も含む）を履歴に残す。
