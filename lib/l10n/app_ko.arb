@@ -355,6 +355,7 @@
   "settingsPlan": "요금제",
   "settingsPlanTrial": "무료 체험 중",
   "settingsPlanTrialNoCharge": "자동 결제 없음",
+  "settingsManageSubscription": "구독 관리",
   "settingsDeleteAccount": "계정 삭제",
   "settingsSignOut": "로그아웃",
   "settingsSignInToSave": "로그인하고 학습 진도 저장",

@@ -557,6 +557,9 @@ class L10nJa extends L10n {
   String get settingsPlanTrialNoCharge => '自動課金なし';
 
   @override
+  String get settingsManageSubscription => 'サブスクリプションを管理';
+
+  @override
   String get settingsDeleteAccount => 'アカウントを削除';
 
   @override

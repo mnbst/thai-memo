@@ -582,6 +582,9 @@ class L10nEn extends L10n {
   String get settingsPlanTrialNoCharge => 'No auto-charge';
 
   @override
+  String get settingsManageSubscription => 'Manage subscription';
+
+  @override
   String get settingsDeleteAccount => 'Delete account';
 
   @override

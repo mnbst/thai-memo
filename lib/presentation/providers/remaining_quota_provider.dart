@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/platform/store_platform.dart';
 import 'subscription_provider.dart';
 
 /// 認証ユーザーの識別子とアカウント種別を、同じ Firebase Auth ストリームから提供する。
@@ -187,6 +188,20 @@ final lifetimeMigrationEligibleProvider = Provider<bool>((ref) {
   if (sub is! Map) return false;
   if (sub['lifetime'] == true) return false;
   return sub['platform'] == 'ios' || sub['platform'] == 'android';
+});
+
+/// 管理・解約の画面を案内するストア。自動更新の購読を持っていなければ null。
+///
+/// 別の OS の端末で開いても、買った側のストアを返す。買い切りの人は、
+/// 前の購読の自動更新が続いているときだけ返す（買い切りに解約は無い）。
+final managedSubscriptionStoreProvider = Provider<StorePlatform?>((ref) {
+  final sub = ref.watch(userDocProvider).valueOrNull?['subscription'];
+  if (sub is! Map) return null;
+  if (!const {'active', 'canceled', 'grace_period'}.contains(sub['status'])) {
+    return null;
+  }
+  if (sub['lifetime'] == true && sub['auto_renewing'] != true) return null;
+  return StorePlatform.fromId(sub['platform']);
 });
 
 /// 起動時に無償移行の案内を実際に出した端末か。
