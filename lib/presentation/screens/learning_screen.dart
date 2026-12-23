@@ -314,14 +314,12 @@ class LearningScreenState extends ConsumerState<LearningScreen> {
               if (_advancingToNextSet) return;
               _advancingToNextSet = true;
               try {
-                // 例文1つの最初のセットでは出さず、次のセットのあとに回す。
-                if (ref.read(dailySetProvider).isFirstSet) {
-                  await _proceedToNextSentence();
-                  return;
-                }
                 // 初回だけ、次のセットへ進む前にペイウォールを挟む。
-                final firstSet =
-                    await maybeShowOnboardingPaywall(context, ref);
+                final firstSet = await maybeShowOnboardingPaywall(
+                  context,
+                  ref,
+                  isFirstSet: ref.read(dailySetProvider).isFirstSet,
+                );
                 if (!mounted) return;
                 if (!firstSet) {
                   await _proceedToNextSentence();

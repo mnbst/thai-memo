@@ -596,7 +596,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       // 済ませている。続きはクラウドから戻す（_loadTodaySentence）。
       if (existingAccount) {
         ref.read(settingsControllerProvider.notifier).completeFirstLaunch();
-        // 2セット目を終える前に端末を替えた人は、初回のペイウォールをこちらで出す。
+        // 初回のペイウォールを見る前に端末を替えた人は、こちらで出す。
         unawaited(_carryOverOnboardingPaywall());
       } else {
         // ガイド・語彙テストを進めている間に回答を送る。セット本数の判定にも

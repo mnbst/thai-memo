@@ -1131,7 +1131,15 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get paywallLeadFirstSet => 'One more set is free today';
+  String paywallLeadSetsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more sets are free today',
+      one: '1 more set is free today',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get paywallTrialBadge => 'First-time offer';

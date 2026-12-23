@@ -629,9 +629,14 @@
       }
     }
   },
-  "paywallLeadFirstSet": "今日はあと1セット無料",
-  "@paywallLeadFirstSet": {
-    "description": "初回のまとめクイズでスコアが上がらなかった人に、ペイウォールの見出しの上に出す一言。"
+  "paywallLeadSetsLeft": "今日はあと{count}セット無料",
+  "@paywallLeadSetsLeft": {
+    "description": "初回のまとめクイズでスコアが上がらなかった人に、ペイウォールの見出しの上に出す一言。count は今日の無料枠の残り。",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "paywallTrialBadge": "初回限定",
   "@paywallTrialBadge": {

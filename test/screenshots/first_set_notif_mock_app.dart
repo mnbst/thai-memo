@@ -72,7 +72,7 @@ class _HomeState extends State<_Home> {
           fullscreenDialog: true,
           builder: (_) => PaywallScreen(
             source: 'mock',
-            lead: l10n.paywallLeadFirstSet,
+            lead: l10n.paywallLeadSetsLeft(2),
           ),
         ),
       );

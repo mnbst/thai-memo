@@ -1074,7 +1074,9 @@ class L10nKo extends L10n {
   }
 
   @override
-  String get paywallLeadFirstSet => '오늘은 1세트 더 무료';
+  String paywallLeadSetsLeft(int count) {
+    return '오늘은 $count세트 더 무료';
+  }
 
   @override
   String get paywallTrialBadge => '첫 이용 한정';

@@ -1071,7 +1071,9 @@ class L10nJa extends L10n {
   }
 
   @override
-  String get paywallLeadFirstSet => '今日はあと1セット無料';
+  String paywallLeadSetsLeft(int count) {
+    return '今日はあと$countセット無料';
+  }
 
   @override
   String get paywallTrialBadge => '初回限定';

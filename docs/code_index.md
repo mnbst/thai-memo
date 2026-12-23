@@ -468,7 +468,7 @@ lib/services/onboarding_progress_reporter.dart
 初回導線の各画面（ガイド・語彙テスト・生成開始・最初のまとめクイズ後のペイウォール）に入った／抜けた時刻を users doc の onboarding へ記録。生成前にどこで閉じたかを1人ずつ追う。
 
 lib/services/onboarding_paywall.dart
-初回のペイウォールを2セット目（例文1つの最初のセットの次）のまとめクイズの「次のセットへ」で一度だけ出す（初回導線の終わりに端末へ保留を立てる）。スコアの伸びで見出しの一言を変える。
+初回のペイウォールを1セット目のまとめクイズの「次のセットへ」で一度だけ出す（語彙テスト100語超の人は2セット目）（初回導線の終わりに端末へ保留を立てる）。スコアの伸びで見出しの一言を変える。
 
 lib/services/daily_sentence_service.dart
 users/{uid}/sentences を updated_at の差分同期でローカルSQLiteへ反映する（配信・自分で生成した例文の取り込み、ほかの端末でのお気に入り・削除）。まっさらな端末だけ全件読む。未取り込みの配信セット（DailySentenceSet）を古い順に返す。`last_opened_at` と配信バックオフの段階リセット（開いたら毎日に戻す）も更新する。アカウント切替時は自分で生成した例文を取り込み直す（restoreHistory）。ユーザーが消した例文（deleted_sentences）は取り込まない。
@@ -1610,6 +1610,9 @@ test/services/daily_sentence_service_test.dart
 
 test/presentation/providers/daily_set_provider_test.dart
 配信セットのカーソル（開始・前進・使い切り・再開・欠損時の詰め・待機列・旧キー移行）のテスト。
+
+test/services/onboarding_paywall_flow_test.dart
+初回のペイウォールの見送り（100語超）・プレミアム・保留の残し方のテスト。
 
 test/services/daily_set_progress_store_test.dart
 端末間マージ（カーソルの単調性・完了セットの非復活・待機列の統合）のテスト。
