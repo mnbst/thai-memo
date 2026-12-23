@@ -43,7 +43,7 @@ beforeEach(() => {
 test('関連データを全削除し、他ユーザーは保持する。再実行も安全', async () => {
   const owned = [
     'users/u', 'users/u/sentences/s', 'users/u/quiz_answers/q', 'users/u/uvm/w',
-    'users/u/learning_state/daily_sets', 'users/u/generation_locks/generate',
+    'users/u/learning_state/daily_sets', 'users/u/generation_locks/generate', 'users/u/vocab_test/current',
     'contact_rate_limits/u', 'quiz_queue/q', 'subscription_owners/purchase',
   ];
   owned.forEach((path) => mockDocuments.set(path, { uid: 'u' }));

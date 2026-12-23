@@ -13,6 +13,7 @@
  *   - users/{uid}/units（綴り4択の部品ごとの習熟）
  *   - users/{uid}/learning_state（端末間の学習進捗）
  *   - users/{uid}/generation_locks（生成の多重実行防止lease）
+ *   - users/{uid}/vocab_test（受験中の語彙テスト）
  *   - users/{uid}（ユーザードキュメント本体）
  *   - leaderboard/{uid}（ランキング公開用の複製）
  *   - nicknames/{nickname}（ニックネームの予約）
@@ -63,7 +64,7 @@ export async function deleteUserFirestoreData(uid: string): Promise<number> {
   const units = await db.collection(`users/${uid}/units`).listDocuments();
   refs.push(...units);
 
-  for (const sub of ['learning_state', 'generation_locks']) {
+  for (const sub of ['learning_state', 'generation_locks', 'vocab_test']) {
     refs.push(...(await db.collection(`users/${uid}/${sub}`).listDocuments()));
   }
   refs.push(db.doc(`contact_rate_limits/${uid}`));
