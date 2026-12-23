@@ -1830,6 +1830,66 @@
     "text_en": "What you'll be asked during a Thai massage💆\n\nเจ็บไหม jèp mǎi Does it hurt?\nเบาๆ หน่อย bao bao nɔ̀i A little softer, please\n\nIf you're fine, say ไม่เจ็บ mâi jèp (it doesn't hurt). If it's just right, say พอดี phɔɔ dii."
   },
   {
+    "id": "tip_tom_yam",
+    "kind": "tip",
+    "text": "トムヤムクンは「煮る・和える・エビ」🍲\n\nต้มยำกุ้ง tôm yam kûng\nต้ม tôm 煮る＋ยำ yam 和える＋กุ้ง kûng エビ\n\n名前がそのまま作り方と具になっています。กุ้ง kûng を ไก่ kài（鶏）に替えれば、鶏のトムヤムです。",
+    "text_en": "Tom yum goong means \"boil, mix, shrimp\"🍲\n\nต้มยำกุ้ง tôm yam kûng\nต้ม tôm boil + ยำ yam mix + กุ้ง kûng shrimp\n\nThe name is the cooking method plus the main ingredient. Swap กุ้ง kûng for ไก่ kài (chicken) and you get chicken tom yum."
+  },
+  {
+    "id": "tip_kaphrao",
+    "kind": "tip",
+    "text": "ガパオは料理名ではなく、葉っぱの名前🌿\n\nกะเพรา kà-phrao＝ホーリーバジル\nผัดกะเพรา phàt kà-phrao＝ホーリーバジル炒め\n\nผัด phàt は「炒める」。会話では กะเพรา kà-phrao だけでも、この炒め物を指します。",
+    "text_en": "Kaphrao is the name of a leaf, not a dish🌿\n\nกะเพรา kà-phrao＝holy basil\nผัดกะเพรา phàt kà-phrao＝holy basil stir-fry\n\nผัด phàt means \"stir-fry.\" In conversation, กะเพรา kà-phrao alone can also mean the dish."
+  },
+  {
+    "id": "tip_khiao_waan",
+    "kind": "tip",
+    "text": "グリーンカレーは、直訳すると「緑・甘い」カレー🍛\n\nแกงเขียวหวาน kɛɛng khǐao wǎan\nเขียว khǐao 緑＋หวาน wǎan 甘い\n\n「甘い」は味ではなく、やわらかい緑色のこと。甘口だと思って頼むと、辛くて驚くかもしれません。",
+    "text_en": "Thai green curry literally means \"green sweet\" curry🍛\n\nแกงเขียวหวาน kɛɛng khǐao wǎan\nเขียว khǐao green + หวาน wǎan sweet\n\n\"Sweet\" describes the soft shade of green, not the taste. Expect it to be spicy."
+  },
+  {
+    "id": "tip_khaaw_man_kai",
+    "kind": "tip",
+    "text": "カオマンガイは「脂・ご飯・鶏」🍗\n\nข้าวมันไก่ khâaw man kài\nข้าว khâaw ご飯＋มัน man 脂＋ไก่ kài 鶏\n\nข้าวมัน khâaw man は、脂のうまみで炊いたご飯のこと。名前の先頭は、鶏ではなくご飯です。",
+    "text_en": "Khao man gai means \"rice, fat, chicken\"🍗\n\nข้าวมันไก่ khâaw man kài\nข้าว khâaw rice + มัน man fat + ไก่ kài chicken\n\nข้าวมัน khâaw man is rice cooked with rich, savory fat. The rice comes first in the name, not the chicken."
+  },
+  {
+    "id": "tip_som_tam",
+    "kind": "tip",
+    "text": "ソムタムの名前に、パパイヤは入っていない🥗\n\nส้มตำ sôm tam\nส้ม sôm 酸っぱい＋ตำ tam つく\n\n臼でトントンつく、酸っぱい料理という名前。青いパパイヤは มะละกอ má-lá-kɔɔ です。",
+    "text_en": "There's no \"papaya\" in the name som tam🥗\n\nส้มตำ sôm tam\nส้ม sôm sour + ตำ tam pound\n\nIt's named for being sour and pounded in a mortar. Papaya is มะละกอ má-lá-kɔɔ."
+  },
+  {
+    "id": "tip_sii_soo",
+    "kind": "tip",
+    "text": "タイの「馬の耳に念仏」は、水牛に楽器を聴かせる🐃\n\nสีซอให้ควายฟัง\nsǐi sɔɔ hâi khwaai fang\n\nซอ sɔɔ はタイの弦楽器、ควาย khwaai は水牛。言っても無駄という意味です。相手を見下す言い方なので、人に直接言わないように。",
+    "text_en": "Thai for \"talking to a brick wall\": playing the fiddle to a buffalo🐃\n\nสีซอให้ควายฟัง\nsǐi sɔɔ hâi khwaai fang\n\nซอ sɔɔ is a Thai fiddle and ควาย khwaai is a water buffalo. It means your advice is wasted. It looks down on the listener, so don't say it to anyone's face."
+  },
+  {
+    "id": "tip_khii_chaang",
+    "kind": "tip",
+    "text": "タイ語で「象に乗ってバッタを捕る」とは？🐘\n\nขี่ช้างจับตั๊กแตน\nkhìi cháang jàp ták-kà-tɛɛn\n\n大きな手間をかけたのに、成果はほんの少しという意味。ช้าง cháang は象、ตั๊กแตน ták-kà-tɛɛn はバッタです。",
+    "text_en": "In Thai, what does \"ride an elephant to catch a grasshopper\" mean?🐘\n\nขี่ช้างจับตั๊กแตน\nkhìi cháang jàp ták-kà-tɛɛn\n\nIt means going to great effort for a tiny result. ช้าง cháang is elephant and ตั๊กแตน ták-kà-tɛɛn is grasshopper."
+  },
+  {
+    "id": "tip_naam_khuen",
+    "kind": "tip",
+    "text": "「チャンスを逃すな」は、タイ語だと「水が満ちたら急いで汲め」🌊\n\nน้ำขึ้นให้รีบตัก\nnáam khʉ̂n hâi rîip tàk\n\nน้ำขึ้น náam khʉ̂n は水かさが増えること、ตัก tàk は「汲む」。よい機会が来たら、すぐ動こうということわざです。",
+    "text_en": "Thai for \"strike while the iron is hot\": scoop when the water rises🌊\n\nน้ำขึ้นให้รีบตัก\nnáam khʉ̂n hâi rîip tàk\n\nน้ำขึ้น náam khʉ̂n means the water rises and ตัก tàk means to scoop. When a good chance comes, act quickly."
+  },
+  {
+    "id": "tip_kop_kalaa",
+    "kind": "tip",
+    "text": "タイの「井の中の蛙」は、ココナッツの殻の中にいる🐸\n\nกบในกะลา\nkòp nai kà-laa\n\nกบ kòp はカエル、กะลา kà-laa はココナッツの殻。世間が狭いのに、よく知っているつもりの人のことです。",
+    "text_en": "Thailand's \"frog in a well\" lives in a coconut shell🐸\n\nกบในกะลา\nkòp nai kà-laa\n\nกบ kòp is frog and กะลา kà-laa is coconut shell. It's someone who has seen little of the world but thinks they know a lot."
+  },
+  {
+    "id": "tip_plaa_soong_mue",
+    "kind": "tip",
+    "text": "タイ語で「両手で魚を捕まえる」とは？🐟\n\nจับปลาสองมือ\njàp plaa sɔ̌ɔng mʉʉ\n\n一度に2つのことを追いかけるという意味。日本語の「二兎を追う」に近い言い方です。",
+    "text_en": "In Thai, what does \"catching fish with two hands\" mean?🐟\n\nจับปลาสองมือ\njàp plaa sɔ̌ɔng mʉʉ\n\nIt means going after two things at once, one fish in each hand."
+  },
+  {
     "id": "nuance_jai_yen",
     "kind": "nuance",
     "text": "本番前で緊張してる友達に言うなら、どっち？👇\n\nA ใจเย็นๆ\njai yen yen\nB ไม่ต้องตื่นเต้น\nmâi tɔ̂ng tʉ̀ʉn-tên\n\n答えはリプで💬",
