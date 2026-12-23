@@ -1908,14 +1908,8 @@ abstract class L10n {
   /// No description provided for @paywallPlanMonthlyTitle.
   ///
   /// In ja, this message translates to:
-  /// **'月額プラン'**
+  /// **'月額'**
   String get paywallPlanMonthlyTitle;
-
-  /// No description provided for @paywallPlanMonthlyNote.
-  ///
-  /// In ja, this message translates to:
-  /// **'毎月自動更新・いつでも解約'**
-  String get paywallPlanMonthlyNote;
 
   /// プラン選択の月額側。price はストアの表示価格（¥600 など）
   ///
@@ -1926,14 +1920,8 @@ abstract class L10n {
   /// No description provided for @paywallPlanYearlyTitle.
   ///
   /// In ja, this message translates to:
-  /// **'年額プラン'**
+  /// **'年額'**
   String get paywallPlanYearlyTitle;
-
-  /// No description provided for @paywallPlanYearlyNote.
-  ///
-  /// In ja, this message translates to:
-  /// **'毎年自動更新・いつでも解約'**
-  String get paywallPlanYearlyNote;
 
   /// プラン選択の年額側。price はストアの表示価格（¥4,800 など）
   ///
@@ -1950,7 +1938,7 @@ abstract class L10n {
   /// No description provided for @paywallPlanLifetimeTitle.
   ///
   /// In ja, this message translates to:
-  /// **'買い切りプラン'**
+  /// **'買い切り'**
   String get paywallPlanLifetimeTitle;
 
   /// No description provided for @paywallPlanLifetimeNote.
@@ -1970,12 +1958,6 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'買い切りへ変更する'**
   String get paywallChangeToLifetimeCta;
-
-  /// No description provided for @paywallLifetimeNote.
-  ///
-  /// In ja, this message translates to:
-  /// **'1回きりの支払いです。更新はありません。'**
-  String get paywallLifetimeNote;
 
   /// No description provided for @paywallMonthlyToLifetimeNote.
   ///
@@ -2019,16 +2001,22 @@ abstract class L10n {
   /// **'{days}日間無料で試す'**
   String paywallTrialCta(int days);
 
+  /// 月額・年額を選んでいるとき、購入ボタンの下に1回だけ出す。
+  ///
+  /// In ja, this message translates to:
+  /// **'いつでも解約できます'**
+  String get paywallCancelAnytime;
+
   /// No description provided for @paywallTrialTermsMonthly.
   ///
   /// In ja, this message translates to:
-  /// **'{days}日間無料。その後は月額{price}で自動更新されます。料金を発生させないためには、無料期間終了の24時間前までに解約してください。'**
+  /// **'{days}日間無料、その後月額{price}で自動更新'**
   String paywallTrialTermsMonthly(int days, String price);
 
   /// No description provided for @paywallTrialTermsYearly.
   ///
   /// In ja, this message translates to:
-  /// **'{days}日間無料。その後は年額{price}で自動更新されます。料金を発生させないためには、無料期間終了の24時間前までに解約してください。'**
+  /// **'{days}日間無料、その後年額{price}で自動更新'**
   String paywallTrialTermsYearly(int days, String price);
 
   /// No description provided for @paywallPlanCurrent.

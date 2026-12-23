@@ -121,11 +121,11 @@ void main() {
   testWidgets('月額・年額・買い切りを価格つきで並べる', (tester) async {
     await _pump(tester, purchase: purchase);
 
-    expect(find.text('月額プラン'), findsOneWidget);
+    expect(find.text('月額'), findsOneWidget);
     expect(find.text('¥600 / 月'), findsOneWidget);
-    expect(find.text('年額プラン'), findsOneWidget);
+    expect(find.text('年額'), findsOneWidget);
     expect(find.text('¥4,800 / 年'), findsOneWidget);
-    expect(find.text('買い切りプラン'), findsOneWidget);
+    expect(find.text('買い切り'), findsOneWidget);
     expect(find.text('¥5,800'), findsOneWidget);
   });
 
@@ -144,16 +144,15 @@ void main() {
     expect(find.textContaining('7日間'), findsNothing);
     expect(find.text('プレミアムプラン'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('月額プラン'));
-    await tester.tap(find.text('月額プラン'));
+    await tester.ensureVisible(find.text('月額'));
+    await tester.tap(find.text('月額'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('7日間'), findsWidgets);
     expect(find.text('7日間無料で試す'), findsOneWidget);
     expect(
       find.text(
-        '7日間無料。その後は月額¥600で自動更新されます。'
-        '料金を発生させないためには、無料期間終了の24時間前までに解約してください。',
+        '7日間無料、その後月額¥600で自動更新\nいつでも解約できます',
       ),
       findsOneWidget,
     );
@@ -172,8 +171,8 @@ void main() {
     );
 
     expect(find.textContaining('7日間'), findsWidgets);
-    await tester.ensureVisible(find.text('買い切りプラン'));
-    await tester.tap(find.text('買い切りプラン'));
+    await tester.ensureVisible(find.text('買い切り'));
+    await tester.tap(find.text('買い切り'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('7日間'), findsNothing);
@@ -192,8 +191,8 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('このプランで始める').hitTestable(), findsOneWidget);
     // 特典の下にあるプラン欄も、スクロールすれば届く。
-    await tester.scrollUntilVisible(find.text('買い切りプラン'), 200);
-    expect(find.text('買い切りプラン').hitTestable(), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('買い切り'), 200);
+    expect(find.text('買い切り').hitTestable(), findsOneWidget);
   });
 
   testWidgets('既定は年額。そのまま押すと年額を買う', (tester) async {
@@ -209,8 +208,8 @@ void main() {
   testWidgets('月額を選んでから押すと月額を買う', (tester) async {
     await _pump(tester, purchase: purchase);
 
-    await tester.ensureVisible(find.text('月額プラン'));
-    await tester.tap(find.text('月額プラン'));
+    await tester.ensureVisible(find.text('月額'));
+    await tester.tap(find.text('月額'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('このプランで始める'));
     await tester.pump();
@@ -221,8 +220,8 @@ void main() {
   testWidgets('買い切りを選んでから押すと買い切りを買う', (tester) async {
     await _pump(tester, purchase: purchase);
 
-    await tester.ensureVisible(find.text('買い切りプラン'));
-    await tester.tap(find.text('買い切りプラン'));
+    await tester.ensureVisible(find.text('買い切り'));
+    await tester.tap(find.text('買い切り'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('このプランで始める'));
     await tester.pump();
@@ -233,9 +232,9 @@ void main() {
   testWidgets('買い切りを売っていない環境（Android）でも月額と年額は選べる', (tester) async {
     await _pump(tester, purchase: purchase, withLifetime: false);
 
-    expect(find.text('買い切りプラン'), findsNothing);
-    expect(find.text('月額プラン'), findsOneWidget);
-    expect(find.text('年額プラン'), findsOneWidget);
+    expect(find.text('買い切り'), findsNothing);
+    expect(find.text('月額'), findsOneWidget);
+    expect(find.text('年額'), findsOneWidget);
     expect(find.text('このプランで始める'), findsOneWidget);
   });
 
@@ -247,8 +246,8 @@ void main() {
       withLifetime: false,
     );
 
-    expect(find.text('年額プラン'), findsNothing);
-    expect(find.text('買い切りプラン'), findsNothing);
+    expect(find.text('年額'), findsNothing);
+    expect(find.text('買い切り'), findsNothing);
     // 選択肢が1つなら、これまで通りの「プレミアムに登録」のまま。
     expect(find.text('プレミアムに登録'), findsOneWidget);
     expect(find.text('このプランで始める'), findsNothing);
@@ -300,8 +299,8 @@ void main() {
         isPremium: true,
         userData: subscriber('premium_monthly'));
 
-    await tester.ensureVisible(find.text('買い切りプラン'));
-    await tester.tap(find.text('買い切りプラン'));
+    await tester.ensureVisible(find.text('買い切り'));
+    await tester.tap(find.text('買い切り'));
     await tester.pumpAndSettle();
 
     expect(find.text('買い切りへ変更する'), findsOneWidget);
@@ -319,8 +318,8 @@ void main() {
         isPremium: true,
         userData: subscriber('premium_annual'));
 
-    await tester.ensureVisible(find.text('月額プラン'));
-    await tester.tap(find.text('月額プラン'));
+    await tester.ensureVisible(find.text('月額'));
+    await tester.tap(find.text('月額'));
     await tester.pumpAndSettle();
 
     expect(find.text('月額プランに変更する'), findsOneWidget);
@@ -345,7 +344,7 @@ void main() {
         isPremium: true,
         userData: subscriber('premium_monthly', eligible: true));
 
-    expect(find.text('買い切りプラン'), findsNothing);
+    expect(find.text('買い切り'), findsNothing);
     expect(find.text('買い切りへ変更する'), findsNothing);
     expect(find.text('年額プランに変更する'), findsOneWidget);
     expect(purchase.lastBought, isNull);

@@ -208,7 +208,7 @@ lib/presentation/screens/notification_schedule_screen.dart
 毎日例文の通知時刻一覧（アラーム風）。トグルでオン・オフ、行タップで時刻変更。free は1枠＋プレミアム案内、premium は3枠＋例文セット入れ替えの注意書き。開いたときにプラン変更を検知して枠を作り直す。
 
 lib/presentation/screens/paywall_screen.dart
-プレミアム課金UI（全画面ページ PaywallScreen）。深藍の表題カード＋特典＋プラン選択（月額／年額／買い切り。月額しか引けない環境では選択を出さず従来の1本道）＋開示文・復元リンクを1本のスクロールに載せ、購入ボタンだけ下端に固定。導線は設定・クイズ画面配下。自動表示はトライアルの開放案内・終了案内（source=trial_ended）のみで、他は全てタップ起点。
+プレミアム課金UI（全画面ページ PaywallScreen）。深藍の表題カード＋比較表＋プラン選択（月額／年額／買い切りを横3列。月額しか引けない環境では選択を出さず従来の1本道）＋開示文・復元リンクを1本のスクロールに載せ、購入ボタンだけ下端に固定。導線は設定・クイズ画面配下。自動表示はトライアルの開放案内・終了案内（source=trial_ended）のみで、他は全てタップ起点。
 
 test/screenshots/paywall_review_screenshot.dart
 App Store 審査用スクショ（課金画面）の生成。商品を差し込んで描くので、ストア反映を待たずに買い切り込みの画面が撮れる。出力は build/appstore/paywall_review.png。

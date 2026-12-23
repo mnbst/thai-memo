@@ -18,6 +18,7 @@ import 'vocab_level.dart';
 /// プレミアム側の列だけ金で沈めて、増える側がひと目で分かるようにする。
 ///
 /// 使い方ガイドとペイウォールで同じものを出す。どちらもカードと同じ白地。
+/// 余白を詰めてあるのは、ペイウォールで3つのプランを最初の画面に収めるため。
 class PlanCompareTable extends StatelessWidget {
   const PlanCompareTable({super.key});
 
@@ -51,6 +52,7 @@ class PlanCompareTable extends StatelessWidget {
     }
 
     return Container(
+      width: double.infinity,
       decoration: BoxDecoration(
         color: cs.surface,
         border: Border.all(color: cs.outlineVariant),
@@ -58,12 +60,9 @@ class PlanCompareTable extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: Table(
-        // 項目名は語数が読めるので広く、値の2列は等分にする。
-        columnWidths: const {
-          0: FlexColumnWidth(1.2),
-          1: FlexColumnWidth(1),
-          2: FlexColumnWidth(1),
-        },
+        // 中身が1行で収まる幅を先に取り、余りを等分する。割合で決めると、
+        // 小さい端末や英語で単語の途中から折り返す。
+        defaultColumnWidth: const IntrinsicColumnWidth(),
         defaultVerticalAlignment: TableCellVerticalAlignment.middle,
         border: TableBorder.symmetric(
           inside: BorderSide(color: cs.outlineVariant),
@@ -110,8 +109,8 @@ class PlanCompareTable extends StatelessWidget {
     );
   }
 
-  static Widget _cell(Widget child) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+  Widget _cell(Widget child) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
         child: child,
       );
 }

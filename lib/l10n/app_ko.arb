@@ -543,8 +543,7 @@
   "paywallSignInForRestore": "구매 내역을 복원하려면 구매할 때 사용한 계정으로 로그인해 주세요.",
   "paywallActive": "Premium 요금제를 이용 중이에요",
   "paywallSubscribe": "Premium 구독",
-  "paywallPlanMonthlyTitle": "월간 요금제",
-  "paywallPlanMonthlyNote": "매월 자동 갱신·언제든 해지",
+  "paywallPlanMonthlyTitle": "월간",
   "paywallPlanMonthlyPrice": "{price} / 월",
   "@paywallPlanMonthlyPrice": {
     "description": "プラン選択の月額側。price はストアの表示価格（¥600 など）",
@@ -554,8 +553,7 @@
       }
     }
   },
-  "paywallPlanYearlyTitle": "연간 요금제",
-  "paywallPlanYearlyNote": "매년 자동 갱신·언제든 해지",
+  "paywallPlanYearlyTitle": "연간",
   "paywallPlanYearlyPrice": "{price} / 년",
   "@paywallPlanYearlyPrice": {
     "description": "プラン選択の年額側。price はストアの表示価格（¥4,800 など）",
@@ -574,11 +572,10 @@
       }
     }
   },
-  "paywallPlanLifetimeTitle": "평생 이용 요금제",
+  "paywallPlanLifetimeTitle": "평생 이용",
   "paywallPlanLifetimeNote": "한 번만 결제·갱신 없음",
   "paywallPurchaseCta": "이 요금제로 시작",
   "paywallChangeToLifetimeCta": "평생 이용으로 변경",
-  "paywallLifetimeNote": "한 번만 결제해요. 갱신은 없어요.",
   "paywallMonthlyToLifetimeNote": "{store, select, android{평생 이용 요금제를 구매해도 현재 구독은 자동으로 해지되지 않아요. Google Play 정기 결제 설정에서 해지해 주세요.} other{평생 이용 요금제를 구매해도 현재 구독은 자동으로 해지되지 않아요. App Store 계정 설정에서 해지해 주세요.}}",
   "@paywallMonthlyToLifetimeNote": {
     "placeholders": {
@@ -631,7 +628,8 @@
       }
     }
   },
-  "paywallTrialTermsMonthly": "{days}일 동안 무료예요. 이후 월 {price}에 자동 갱신돼요. 요금이 청구되지 않도록 하려면 무료 체험 종료 24시간 전까지 해지해 주세요.",
+  "paywallCancelAnytime": "언제든 해지할 수 있어요",
+  "paywallTrialTermsMonthly": "{days}일 무료, 이후 월 {price}에 자동 갱신",
   "@paywallTrialTermsMonthly": {
     "placeholders": {
       "days": {
@@ -642,7 +640,7 @@
       }
     }
   },
-  "paywallTrialTermsYearly": "{days}일 동안 무료예요. 이후 연 {price}에 자동 갱신돼요. 요금이 청구되지 않도록 하려면 무료 체험 종료 24시간 전까지 해지해 주세요.",
+  "paywallTrialTermsYearly": "{days}일 무료, 이후 연 {price}에 자동 갱신",
   "@paywallTrialTermsYearly": {
     "placeholders": {
       "days": {

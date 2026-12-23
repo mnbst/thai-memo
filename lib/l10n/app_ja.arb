@@ -580,8 +580,7 @@
   "paywallSignInForRestore": "購入を復元するには、購入時のアカウントでサインインしてください。",
   "paywallActive": "プレミアムプランに加入中です",
   "paywallSubscribe": "プレミアムに登録",
-  "paywallPlanMonthlyTitle": "月額プラン",
-  "paywallPlanMonthlyNote": "毎月自動更新・いつでも解約",
+  "paywallPlanMonthlyTitle": "月額",
   "paywallPlanMonthlyPrice": "{price} / 月",
   "@paywallPlanMonthlyPrice": {
     "description": "プラン選択の月額側。price はストアの表示価格（¥600 など）",
@@ -591,8 +590,7 @@
       }
     }
   },
-  "paywallPlanYearlyTitle": "年額プラン",
-  "paywallPlanYearlyNote": "毎年自動更新・いつでも解約",
+  "paywallPlanYearlyTitle": "年額",
   "paywallPlanYearlyPrice": "{price} / 年",
   "@paywallPlanYearlyPrice": {
     "description": "プラン選択の年額側。price はストアの表示価格（¥4,800 など）",
@@ -611,11 +609,10 @@
       }
     }
   },
-  "paywallPlanLifetimeTitle": "買い切りプラン",
+  "paywallPlanLifetimeTitle": "買い切り",
   "paywallPlanLifetimeNote": "支払いは1回だけ・更新なし",
   "paywallPurchaseCta": "このプランで始める",
   "paywallChangeToLifetimeCta": "買い切りへ変更する",
-  "paywallLifetimeNote": "1回きりの支払いです。更新はありません。",
   "paywallMonthlyToLifetimeNote": "{store, select, android{買い切りの購入後も、現在のサブスクリプションは自動では解約されません。Google Playの定期購入の設定から解約してください。} other{買い切りの購入後も、現在のサブスクリプションは自動では解約されません。App Storeのアカウント設定から解約してください。}}",
   "@paywallMonthlyToLifetimeNote": { "placeholders": { "store": { "type": "String" } } },
   "paywallLegal": "{store, select, android{サブスクリプションは自動更新です。次の更新日の前までにキャンセルしない限り、同じ料金で自動的に更新されます。管理・キャンセルはGoogle Playの定期購入の設定から行えます。} other{サブスクリプションは自動更新です。期間終了24時間前までにキャンセルできます。更新料金は終了24時間以内に請求され、管理・キャンセルはApp Storeのアカウント設定から行えます。}}",
@@ -658,7 +655,11 @@
       }
     }
   },
-  "paywallTrialTermsMonthly": "{days}日間無料。その後は月額{price}で自動更新されます。料金を発生させないためには、無料期間終了の24時間前までに解約してください。",
+  "paywallCancelAnytime": "いつでも解約できます",
+  "@paywallCancelAnytime": {
+    "description": "月額・年額を選んでいるとき、購入ボタンの下に1回だけ出す。"
+  },
+  "paywallTrialTermsMonthly": "{days}日間無料、その後月額{price}で自動更新",
   "@paywallTrialTermsMonthly": {
     "placeholders": {
       "days": {
@@ -669,7 +670,7 @@
       }
     }
   },
-  "paywallTrialTermsYearly": "{days}日間無料。その後は年額{price}で自動更新されます。料金を発生させないためには、無料期間終了の24時間前までに解約してください。",
+  "paywallTrialTermsYearly": "{days}日間無料、その後年額{price}で自動更新",
   "@paywallTrialTermsYearly": {
     "placeholders": {
       "days": {
