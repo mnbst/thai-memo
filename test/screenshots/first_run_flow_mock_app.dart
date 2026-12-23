@@ -2,7 +2,7 @@
 // first_run_flow_mock_app.dart
 // 初回ユーザーの動線を、最初から通しで触れるモック。Firebase なし。
 //   ヒアリング → 使い方 → 1例文 → 確認クイズ → まとめクイズ（単語1問＋コツ1問）
-//   → 2セット目（2例文、綴り問題あり）→ ペイウォール → 通知の案内
+//   → ペイウォール → 通知の案内 → 2セット目（2例文、綴り問題あり）
 // 画面と文言は本物（InterviewScreen / QuickGuideScreen / TodayScreen / QuizScreen /
 // PaywallScreen）を使い、データだけ差し替える。
 // 語彙テストの出題・階段・採点は本番と同じ式を手元で動かす。まとめクイズでの
@@ -14,6 +14,7 @@
 //   START= で途中から始める: guide（使い方）/ vocab（語彙テスト）/ learn（例文）/
 //   set2（2セット目）/ confirm・confirm-wrong（確認クイズに正解・不正解した結果）/
 //   paywall（--dart-define）。
+//   PAYWALL_SET=1 で、ペイウォールを1セット目のまとめクイズのあとに出す（既定）。2 は語彙テスト100語超の人の順。
 //   「最初からもう一度」はいつもヒアリングへ戻る。
 // =============================================================================
 
@@ -68,6 +69,9 @@ import 'package:thai_memo/services/tts_service.dart';
 import 'vocab_test_mock_items.dart';
 
 const _start = String.fromEnvironment('START', defaultValue: 'interview');
+
+// ペイウォールを出すセット（1 か 2）。
+const _paywallSet = int.fromEnvironment('PAYWALL_SET', defaultValue: 1);
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -385,7 +389,7 @@ class _FlowState extends ConsumerState<_Flow> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openVocabTest());
     } else if (start == 'paywall') {
       _stage = _Stage.done;
-      _set = 2;
+      _set = _paywallSet;
       WidgetsBinding.instance.addPostFrameCallback((_) => _afterSummary());
     }
   }
@@ -481,8 +485,12 @@ class _FlowState extends ConsumerState<_Flow> {
     if (_busy) return;
     _busy = true;
     try {
-      if (_set == 1) {
-        await _openSet(2);
+      if (_set != _paywallSet) {
+        if (_set == 1) {
+          await _openSet(2);
+        } else {
+          setState(() => _stage = _Stage.done);
+        }
         return;
       }
       await Navigator.of(context).push(MaterialPageRoute<void>(
@@ -491,11 +499,16 @@ class _FlowState extends ConsumerState<_Flow> {
             source: 'mock',
             lead: _gain > 0
                 ? L10n.of(context).paywallLeadScoreUp(_gain)
-                : L10n.of(context).paywallLeadFirstSet),
+                : L10n.of(context).paywallLeadSetsLeft(3 - _set)),
       ));
       if (!mounted) return;
       await showNotificationCoachDialog(context);
-      if (mounted) setState(() => _stage = _Stage.done);
+      if (!mounted) return;
+      if (_set == 1) {
+        await _openSet(2);
+      } else {
+        setState(() => _stage = _Stage.done);
+      }
     } finally {
       _busy = false;
     }

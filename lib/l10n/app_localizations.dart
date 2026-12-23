@@ -1995,11 +1995,11 @@ abstract class L10n {
   /// **'語彙スコアが{diff}語アップ！'**
   String paywallLeadScoreUp(int diff);
 
-  /// 初回のまとめクイズでスコアが上がらなかった人に、ペイウォールの見出しの上に出す一言。
+  /// 初回のまとめクイズでスコアが上がらなかった人に、ペイウォールの見出しの上に出す一言。count は今日の無料枠の残り。
   ///
   /// In ja, this message translates to:
-  /// **'今日はあと1セット無料'**
-  String get paywallLeadFirstSet;
+  /// **'今日はあと{count}セット無料'**
+  String paywallLeadSetsLeft(int count);
 
   /// ストアの無料トライアル（初回特典）の対象者にだけ出すバッジ。特典は1アカウント1回なので事実として書ける。期限を偽る「今だけ」は使わない。
   ///

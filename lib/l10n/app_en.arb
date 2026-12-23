@@ -535,7 +535,14 @@
       }
     }
   },
-  "paywallLeadFirstSet": "One more set is free today",
+  "paywallLeadSetsLeft": "{count, plural, =1{1 more set is free today} other{{count} more sets are free today}}",
+  "@paywallLeadSetsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "paywallTrialBadge": "First-time offer",
   "paywallTrialHeadline": "{days}-day free Premium trial",
   "paywallTrialCta": "Start {days}-day free trial",
