@@ -19,6 +19,10 @@ SCREEN と FROM を書くだけ。機能紹介（feature）の文には、image_
 YouTube には short（ショート動画の台本）のある文だけを出し、<out>/short.json に書く
 （build_nuance_short.py が動画にする）。
 
+一部の Tips・ガイドは、読んだ人に体験を聞く一言を ask に持つ。日本語の X にだけ本文の
+最後に付け（返信をもらうため）、<out>/selection.json の ask で履歴に残す。アプリ・TikTok・
+YouTube・Threads には付けない（text は揃えたまま）。
+
 機能紹介は1つの機能に書き出しの型ちがいの文（variants）を2〜3本持つ。まず機能を
 上の一巡の決まりで均等に選び、次にその機能の型を均等に選ぶ。選んだ機能と型は
 <out>/selection.json に書き、post_to_x.py が履歴に残す（型ごとに表示回数を比べるため）。
@@ -72,9 +76,10 @@ def weighted_length(text: str) -> int:
     return sum(1 if _LIGHT.match(c) else 2 for c in text)
 
 
-def build_text(post: dict) -> str:
+def build_text(post: dict, ask: str = "") -> str:
     # ハッシュタグは付けない（例文の投稿と揃える）。
-    return post["text"].rstrip()
+    text = post["text"].rstrip()
+    return f"{text}\n\n{ask.strip()}" if ask else text
 
 
 def texts_of(post: dict) -> list[dict]:
@@ -117,6 +122,10 @@ def load_posts(kind: str | None = None) -> list[dict]:
         if reply is not None:
             if post.get("kind") != "nuance" or not reply.strip():
                 errors.append(f"{pid}: reply は語の使い方だけ（空は不可）")
+        ask = post.get("ask")
+        if ask is not None:
+            if post.get("kind") not in ("tip", "guide") or not ask.strip():
+                errors.append(f"{pid}: ask は Tips・ガイドだけ（空は不可）")
         image = post.get("image")
         if post.get("kind") == "guide" and not image:
             errors.append(f"{pid}: ガイドなのに画像の指定が無い")
@@ -245,7 +254,11 @@ def main() -> int:
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "text.txt").write_text(build_text(variant), encoding="utf-8")
+    # 体験を聞く一言は日本語の X だけ。ほかの投稿先とアプリは本文を揃える。
+    ask = picked.get("ask", "") if args.platform == "x" and lang == "ja" else ""
+    (out / "text.txt").write_text(build_text(variant, ask), encoding="utf-8")
+    if ask:
+        (out / "selection.json").write_text(json.dumps({"ask": True}), encoding="utf-8")
     if variant["hook"]:
         (out / "selection.json").write_text(
             json.dumps({"feature_id": picked["id"], "hook_type": variant["hook"]}),
