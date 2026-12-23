@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -9,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thai_memo/core/spelling_breakdown.dart';
 import 'package:thai_memo/data/datasources/backend_api_service.dart';
 import 'package:thai_memo/data/datasources/local/database_helper.dart';
+import 'package:thai_memo/core/constants/tips_quiz.dart';
 import 'package:thai_memo/data/models/quiz_question.dart';
 import 'package:thai_memo/data/models/thai_sentence.dart';
 import 'package:thai_memo/l10n/app_localizations.dart';
@@ -806,6 +808,35 @@ void main() {
     await tester.ensureVisible(nextButton);
     await tester.pumpAndSettle();
     expect(nextButton.hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('次がコツ問題でも、ボタンは「次の問題へ」になる', (tester) async {
+    for (final (choice, button) in [
+      (0, 'quiz_next_button'), // 正解：その場に正誤を重ねる
+      (1, 'quiz_result_next_button'), // 不正解：結果画面
+    ]) {
+      final harness = await _pumpSummaryQuiz(
+        tester,
+        questions: [
+          _questions.first,
+          TipQuizPicker.toQuestion(tipQuizItems.first, Random(0)),
+        ],
+      );
+      await tester.tap(find.byKey(ValueKey('quiz_choice_$choice')));
+      await tester.pump();
+
+      expect(
+        find.descendant(
+          of: find.byKey(ValueKey(button)),
+          matching: find.text('次の問題へ'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('次の例文へ'), findsNothing);
+      await tester.pump(const Duration(seconds: 2));
+      harness.controller.reset();
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('最終問の正解は自動進行せず、インラインの結果を見るから完了する', (tester) async {
