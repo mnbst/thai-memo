@@ -208,7 +208,7 @@
       }
     }
   },
-  "vocabCapTestedBody": "무료 플랜에서는 어휘 점수가 {limit}단어까지만 표시돼요. 프리미엄이라면 {count}단어부터 내 수준에 맞는 단어로 계속할 수 있어요.",
+  "vocabCapTestedBody": "무료 플랜의 어휘 점수는 {limit}단어가 상한이에요. 프리미엄이라면 {count}단어부터 내 수준에 맞는 단어로 계속할 수 있어요.",
   "@vocabCapTestedBody": {
     "placeholders": {
       "count": {
@@ -219,7 +219,7 @@
       }
     }
   },
-  "vocabCapTestedNow": "현재 표시",
+  "vocabCapTestedNow": "무료 플랜 상한",
   "vocabCapTestedResult": "테스트 결과",
   "vocabCapTestedFeatureGrow": "어휘 점수가 {count}단어부터 늘어나요",
   "@vocabCapTestedFeatureGrow": {

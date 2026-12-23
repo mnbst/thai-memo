@@ -188,7 +188,7 @@
       }
     }
   },
-  "vocabCapTestedBody": "On the free plan, your vocabulary score shows up to {limit} words. With Premium, pick up from {count} words with words at your level.",
+  "vocabCapTestedBody": "On the free plan, your vocabulary score is capped at {limit} words. With Premium, pick up from {count} words with words at your level.",
   "@vocabCapTestedBody": {
     "placeholders": {
       "count": {
@@ -199,7 +199,7 @@
       }
     }
   },
-  "vocabCapTestedNow": "Shown now",
+  "vocabCapTestedNow": "Free plan limit",
   "vocabCapTestedResult": "Test result",
   "vocabCapTestedFeatureGrow": "Grow your vocabulary score from {count} words",
   "@vocabCapTestedFeatureGrow": {
