@@ -42,6 +42,7 @@ import re
 import shlex
 import shutil
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from google.cloud import storage
@@ -57,6 +58,8 @@ KIND_THEMES = {
     "feature": "機能紹介",
     "nuance": "語の使い方",
 }
+# この日数以内に出した文は選ばない（巡の変わり目の続けての再登場を防ぐ）。
+RECENT_DAYS = 30
 GUIDE_SCREENS = ("script", "pron", "word_order", "tone")
 # 機能紹介の書き出しの型。problem は「〇〇問題」、question は読み手への問いかけ、
 # scene は使う場面（時間・場所・操作）から入る。
@@ -160,6 +163,24 @@ def rounds_done(posted: list[str], pid: str) -> int:
     return max(rounds) + 1 if rounds else 0
 
 
+def drop_recent(candidates: list[dict], history: list[dict], now: datetime) -> list[dict]:
+    """直近 RECENT_DAYS 日に出した文を候補から外す。巡の変わり目で同じ文が続けて出るのを防ぐ。
+
+    文が少なくて全部が直近に入るときは、出したのが古い方の半分を残す。
+    """
+    last: dict[str, datetime] = {}
+    for h in history:
+        parts = str(h.get("key") or "").split(":")
+        if parts[0] == "study" and len(parts) == 3 and h.get("posted_at"):
+            at = datetime.fromisoformat(h["posted_at"])
+            last[parts[1]] = max(at, last.get(parts[1], at))
+    since = now - timedelta(days=RECENT_DAYS)
+    rested = [p for p in candidates if p["id"] not in last or last[p["id"]] < since]
+    if rested:
+        return rested
+    return sorted(candidates, key=lambda p: last[p["id"]])[: (len(candidates) + 1) // 2]
+
+
 def refresh_metrics(
     history: list[dict], themes: tuple[str, ...], platform: str = "x"
 ) -> dict[str, dict]:
@@ -242,6 +263,9 @@ def main() -> int:
     else:
         fewest = most
         candidates = posts
+    candidates = drop_recent(
+        candidates, state.get("history", []), datetime.now(timezone.utc)
+    )
     rng = random.Random(args.seed or None)
     picked = rng.choice(candidates)
     # 機能紹介は、選んだ機能の中から書き出しの型を均等に選ぶ。

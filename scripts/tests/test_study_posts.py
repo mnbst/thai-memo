@@ -10,6 +10,7 @@ import re
 import sys
 import types
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -69,6 +70,32 @@ class StudyPostsTest(unittest.TestCase):
                         for part in ("head", "thai", "point")
                     )
                     self.assertEqual(_normalize(app), _normalize(tip[field]))
+
+
+class DropRecentTest(unittest.TestCase):
+    """直近に出した文は選ばない。"""
+
+    NOW = datetime(2026, 12, 31, tzinfo=timezone.utc)
+    POSTS = [{"id": i} for i in ("a", "b", "c", "d")]
+
+    def _ids(self, days: dict[str, list[int]]) -> list[str]:
+        history = [
+            {"key": f"study:{i}:{n}", "posted_at": (self.NOW - timedelta(days=d)).isoformat()}
+            for i, ago in days.items()
+            for n, d in enumerate(ago)
+        ]
+        history.append({"key": "0a1b", "posted_at": self.NOW.isoformat()})  # 例文は無関係
+        return [p["id"] for p in pick_study_post.drop_recent(self.POSTS, history, self.NOW)]
+
+    def test_drops_recent(self) -> None:
+        # b は前にも出しているので、新しい方の日付で見る。
+        self.assertEqual(self._ids({"a": [1], "b": [60, 5], "c": [31]}), ["c", "d"])
+
+    def test_all_recent_keeps_older_half(self) -> None:
+        self.assertEqual(self._ids({"a": [1], "b": [9], "c": [4], "d": [20]}), ["d", "b"])
+
+    def test_empty_history(self) -> None:
+        self.assertEqual(self._ids({}), ["a", "b", "c", "d"])
 
 
 if __name__ == "__main__":
