@@ -228,17 +228,18 @@ DEFAULT_HOOK = {
 SCENE_HOOK_TYPE = "konna"
 # hidden の本文で訳の代わりに置く行。
 HIDDEN_LINE = "意味はリプで💬"
-# hidden の問いの文末。どれも「どういう意味？」だと毎日同じ見た目になるので、投稿ごとに順に回す。
-HIDDEN_ASKS = ("どういう意味？", "何て言ってる？", "何を伝えたい？")
-# 問いが作れなかったときの hidden の書き出し。
-HIDDEN_FALLBACK_HOOK = "このタイ語、どういう意味？"
-# タイ語での言い方を聞く問い（「何て声をかける？」「尋ねるなら？」）。タイ語は本文に見えているので、
-# 訳を伏せる hidden では問いと答えが食い違う。「何て言ってる？」「何て言われた？」は意味を聞くので通す。
-_ASKS_PHRASE = re.compile(
-    r"(?:なら|たら|(?:一言|ひと言|ひとこと|言葉|フレーズ)は)[？?]$"
-    r"|(?:何|なん|なに)(?:て|と|って)(?!言って|いって|言われ|いわれ|言った|聞かれ)"
-    r"|どう(?:言う|伝える|返す|答える|声)"
+# hidden の書き出しの形。同じ見た目が続かないよう、投稿ごとに順に回す。
+# Gemini には場面と話し手だけを選ばせ、文はここで組む。文ごと書かせると「誘われたら、何を伝えたい？」の
+# ような主語のずれや、タイ語での言い方を聞く問い（本文にタイ語が見えている）になった（2026-12-23）。
+HIDDEN_HOOKS = (
+    "{scene}、{speaker}にこう言われたら、どういう意味？",
+    "{scene}、{speaker}がひとこと。何て言ってる？",
+    "{scene}、{speaker}のこのひとこと、どういう意味？",
 )
+# 場面・話し手が決まらなかったときの hidden の書き出し。
+HIDDEN_FALLBACK_HOOK = "このタイ語、どういう意味？"
+HIDDEN_SCENE_MAX = 14
+HIDDEN_SPEAKER_MAX = 8
 
 
 def body_lines(sentence: dict, hidden: bool = False) -> list[str]:
@@ -346,17 +347,26 @@ Rules:
 Output JSON: {{"hook": "the hook"}}.""",
 }
 
-# 型ごとに HOOK_PROMPT["ja"] の「決まり」の前に足す指示。scene は足さない。
-HOOK_TYPE_NOTES = {
-    "hidden": """
-今回の型: 意味当て。本文に見せるのはタイ語と発音だけ。日本語訳は伏せて「意味はリプで💬」と書く。
-- 「？」で終わる疑問文。問いの答え＝日本語訳（このタイ語の意味）
-- タイ語での言い方を聞く問いは禁止（タイ語は本文に見えている）。×「友人に何て声をかける？」「店で尋ねるなら？」
-- 文末は「{ask}」。その前に場面（誰が誰に・いつ）を1つ書く。○「恋人が別れ際にこのひとこと。{ask}」／「屋台のおばちゃんがこう聞いてきた。{ask}」
-- 日本語訳の中身や答えになる語を書かない（「ドラマみたい」と言う、のように意味を明かさない）
-- 「意味はリプで」はこちらで本文に書くので、書き出しには入れない
-""",
-}
+# hidden の場面と話し手を選ばせる。
+HIDDEN_PROMPT = """タイ語の例文を「どういう意味？」と読者に当てさせる投稿の1行目を作る。
+この例文が言われる場面と、言う人を選ぶ。1行目はこちらで
+「〈scene〉、〈speaker〉にこう言われたら、どういう意味？」のように組み立てる。
+
+テーマ: {theme}
+タイ語: {thai}
+日本語訳: {translation}
+使い方: {usage}
+
+scene: 時・場所を1つ、{scene_max}字以内。「、」の前に置いて自然につながる形
+- ○「放課後の教室で」「帰り際に」「屋台で注文したら」「試験の前の日」
+- 話し手の行動・気持ち、何の話かは書かない（答えのヒントになる）。×「休む理由を伝えるとき」「推しの話をしているとき」
+speaker: このタイ語を言う人を読者から見た呼び方で、{speaker_max}字以内
+- ○「友達」「恋人」「店員さん」「上司」「ガイドさん」
+- 読者は言われる側。使い方に書かれた「誰が誰に言うか」を変えない
+共通: 使い方に書かれていない事実を足さない。タイ文字・絵文字・記号・日本語訳に出てくる語は使わない（場所の名前は可）。
+BLドラマでは作品名・登場人物名・「推し」を出さない。
+
+出力は JSON で {{"scene": "場面", "speaker": "話し手"}}。"""
 
 SELECT_PROMPT = {
     "ja": """あなたは日本語話者向けのタイ語学習アカウントの中の人です。
@@ -476,6 +486,12 @@ HOOK_SCHEMA = {
     "required": ["hook"],
 }
 
+HIDDEN_SCHEMA = {
+    "type": "object",
+    "properties": {k: {"type": "string"} for k in ("scene", "speaker")},
+    "required": ["scene", "speaker"],
+}
+
 TOP_HOOKS_SECTION = {
     "ja": "\n参考: これまで表示回数が多かった書き出し（多い順）。文言は使い回さないこと。\n{lines}\n",
     "en": "\nReference: hooks that got the most views so far. Do not reuse their wording.\n{lines}\n",
@@ -507,15 +523,6 @@ def hook_problem(hook: str, theme: str, limit: int | None) -> str:
     return bl_clue_problem(hook) if theme == "BLドラマ" else ""
 
 
-def hidden_hook_problem(hook: str) -> str:
-    """意味当ての書き出しになっていない理由。合えば空。"""
-    if not hook.endswith(("？", "?")):
-        return "疑問文になっていない。「？」で終わる問いにする"
-    if _ASKS_PHRASE.search(hook):
-        return "タイ語での言い方を聞いている。このタイ語の意味を聞く問いにする"
-    return ""
-
-
 def bl_clue_problem(hook: str) -> str:
     """BLドラマの書き出しに作品名・人物名などが入っていれば、その理由。無ければ空。"""
     clues = list(BL_DRAMA_MARKERS) + [
@@ -536,7 +543,6 @@ def top_hooks_section(
         and "impressions" in h
         and settled(h, now)
         and h.get("hook_type", "scene") == hook_type
-        and not (hook_type == "hidden" and _ASKS_PHRASE.search(h["hook"].rstrip("👇")))
     ]
     top = sorted(done, key=lambda h: h["impressions"], reverse=True)[:TOP_HOOKS]
     if not top:
@@ -621,20 +627,13 @@ def generate_hook(
     theme: str,
     lang: str,
     top_hooks: str,
-    hook_type: str = "scene",
-    ask: str = HIDDEN_ASKS[0],
 ) -> str:
     """Gemini に書き出しを考えさせる。決まりに合わなければ理由を添えて考え直させ、
     最後まで合わなければ空を返す（呼び出し側でテーマの決まり文句に替わる）。"""
-    limit = hook_limit(sentence, lang, hook_type == "hidden")
+    limit = hook_limit(sentence, lang)
     if not key or (limit is not None and limit <= 0):
         return ""
-    prompt = HOOK_PROMPT[lang]
-    note_text = HOOK_TYPE_NOTES.get(hook_type, "") if lang == "ja" else ""
-    if note_text:
-        # 型の指示は「決まり:」の直前に差し込む。
-        prompt = prompt.replace("\n決まり:", note_text + "\n決まり:", 1)
-    prompt = prompt.format(
+    prompt = HOOK_PROMPT[lang].format(
         theme=theme,
         thai=sentence["thai_text"],
         translation=sentence["japanese_translation"],
@@ -642,7 +641,6 @@ def generate_hook(
         limit=limit,
         target=limit * 3 // 4 if limit else None,
         top_hooks=top_hooks,
-        ask=ask,
     )
     note = ""
     for _ in range(HOOK_ATTEMPTS):
@@ -652,15 +650,53 @@ def generate_hook(
             print(f"Gemini の書き出しに失敗: {error}", file=sys.stderr)
             continue
         problem = hook_problem(hook, theme, limit)
-        if not problem and hook_type == "hidden":
-            # 「？」だけ落として返すことが多いので、文末が合っていれば補う。
-            if hook.endswith(ask.rstrip("？")):
-                hook += "？"
-            problem = hidden_hook_problem(hook)
         if not problem:
             return hook
         print(f"書き出しを考え直させる: {hook}（{problem}）", file=sys.stderr)
         note = RETRY_NOTE[lang].format(hook=hook, problem=problem)
+    return ""
+
+
+def hidden_part_problem(scene: str, speaker: str, theme: str) -> str:
+    """意味当ての場面・話し手が決まりに合わない理由。合えば空。"""
+    for name, value, limit in (
+        ("scene", scene, HIDDEN_SCENE_MAX), ("speaker", speaker, HIDDEN_SPEAKER_MAX)
+    ):
+        if not value:
+            return f"{name} が空"
+        if len(value) > limit:
+            return f"{name} が{len(value)}字で{limit}字を超えた"
+        if _THAI.search(value) or re.search(r"[、。，？?！!「」👇#\n]", value):
+            return f"{name} にタイ文字か記号が入った"
+    return bl_clue_problem(scene + speaker) if theme == "BLドラマ" else ""
+
+
+def generate_hidden_hook(key: str, sentence: dict, theme: str, shape: str) -> str:
+    """意味当ての書き出し。場面と話し手を Gemini に選ばせて shape に入れる。決まらなければ空。"""
+    if not key:
+        return ""
+    prompt = HIDDEN_PROMPT.format(
+        theme=theme,
+        thai=sentence["thai_text"],
+        translation=sentence["japanese_translation"],
+        usage=(sentence.get("context") or {}).get("usage_scenarios") or "-",
+        scene_max=HIDDEN_SCENE_MAX,
+        speaker_max=HIDDEN_SPEAKER_MAX,
+    )
+    note = ""
+    for _ in range(HOOK_ATTEMPTS):
+        try:
+            answer = ask_gemini(key, prompt + note, HIDDEN_SCHEMA)
+        except (requests.RequestException, KeyError, IndexError, ValueError) as error:
+            print(f"Gemini の書き出しに失敗: {error}", file=sys.stderr)
+            continue
+        scene, speaker = (str(answer.get(k) or "").strip() for k in ("scene", "speaker"))
+        scene = scene.rstrip("、")
+        problem = hidden_part_problem(scene, speaker, theme)
+        if not problem:
+            return shape.format(scene=scene, speaker=speaker)
+        print(f"場面・話し手を考え直させる: {scene}／{speaker}（{problem}）", file=sys.stderr)
+        note = f"\n\n前回の答え「{scene}／{speaker}」は使えない（{problem}）。直して答える。"
     return ""
 
 
@@ -1267,11 +1303,14 @@ def main() -> int:
             ),
             encoding="utf-8",
         )
+    elif hook_type == "hidden":
+        shown = sum(h.get("hook_type") == "hidden" for h in history)
+        generated = generate_hidden_hook(
+            key, picked, theme, HIDDEN_HOOKS[shown % len(HIDDEN_HOOKS)]
+        )
     else:
         generated = generate_hook(
-            key, picked, theme, lang,
-            top_hooks_section(history, now, lang, hook_type), hook_type,
-            HIDDEN_ASKS[sum(h.get("hook_type") == "hidden" for h in history) % len(HIDDEN_ASKS)],
+            key, picked, theme, lang, top_hooks_section(history, now, lang)
         )
     hidden = hook_type == "hidden"
     fallback = HIDDEN_FALLBACK_HOOK if hidden else ""
