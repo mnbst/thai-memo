@@ -32,7 +32,7 @@ from playwright.sync_api import sync_playwright
 
 from build_video import build
 from kana import to_kana
-from pick_sentence import GRAMMAR_MARKERS, SCENE_ASK, join_scene
+from pick_sentence import GRAMMAR_MARKERS, SCENE_ASK, join_scene, scene_question
 from synth_tts import choose_voice
 
 HERE = Path(__file__).resolve().parent
@@ -134,8 +134,8 @@ def load_item(out: Path) -> dict:
         for w in sentence["word_breakdown"]
     ]
     return {
-        "ask": ["こんな時", "なんて言う？"],
-        "voice": join_scene(scene["hook"]) + SCENE_ASK,
+        "ask": [SCENE_ASK],
+        "voice": scene_question(scene["hook"]),
         **scene,
         "sentence": sentence,
         "thai_text": sentence["thai_text"],
@@ -152,7 +152,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=Path("build/x_post"))
     parser.add_argument("--bgm", type=Path)
-    # 冒頭。ask: 場面＋「こんな時なんて言う？」、scene: 場面だけ、none: いきなり例文。
+    # 冒頭。ask: 場面＋「なんて言う？」、scene: 場面だけ、none: いきなり例文。
     parser.add_argument("--opening", choices=("ask", "scene", "none"), default="ask")
     args = parser.parse_args()
     out: Path = args.out
@@ -179,7 +179,7 @@ def main() -> int:
            str(out / "pop.wav"))
 
     # 答えまでが長いと離れるので、間は詰める（問いかけ込みで4秒台）。
-    ask = hook_len * max(0.3, 1 - 1.2 * len(SCENE_ASK) / len(item["voice"]))  # 「こんな時」のあたり
+    ask = hook_len * max(0.3, 1 - 1.2 * len(SCENE_ASK) / len(item["voice"]))  # 「なんて言う？」のあたり
     cut = lead + hook_len + 0.35  # 考える間
     first = cut + 0.25
     if opening == "scene":

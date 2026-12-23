@@ -94,8 +94,8 @@ def build_title(text: str, thai: str) -> str:
     first = text.splitlines()[0] if text else ""
     # 書き出しが無い本文は1行目からタイ語になる。
     hook = first.rstrip("👇").strip() if first.endswith("👇") else ""
-    # 「こんな時なんて言う？」は動画の冒頭で言うので、題名では外してタイ語を前に出す。
-    hook = hook.removesuffix(SCENE_ASK).rstrip("。")
+    # 「なんて言う？」は題名では外してタイ語を前に出す。
+    hook = hook.removesuffix(SCENE_ASK).rstrip("、。")
     tail = " #タイ語 #Shorts"
     candidates = [f"{hook}｜{thai}", hook] if hook else [thai]
     for head in candidates:

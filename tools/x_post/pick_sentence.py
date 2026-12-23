@@ -414,38 +414,68 @@ SCENE_SELECT_PROMPT = """あなたは日本語話者向けのタイ語学習シ�
 
 出力は JSON で {{"index": 候補の番号, "reason": "選んだ理由を40字以内で"}}。"""
 # 動画の書き出し。画面に大きく2行で出し、そのまま読み上げる。
-SCENE_PROMPT = """あなたは日本語話者向けのタイ語学習ショート動画の作り手です。
-動画は「（1行目）（2行目）」→「こんな時なんて言う？」→ 答えのタイ語と訳、の順に出ます。
-1行目と2行目（場面）と、絵文字を書いてください。
+# 動画では問いかけを省いて場面だけ読むので、「〈place〉、〈want〉とき」だけで意味が通る形に固定する。
+# 2行を自由に書かせると「注文した料理が、辛すぎると困るから」のような独り言や訳そのものが混ざった（2026-12-23）。
+SCENE_PROMPT = """タイ語の例文を「こんなとき、なんて言う？」と見せるショート動画の書き出しを作る。
+例文を言う人の「場面」と「したいこと」を選ぶ。書き出しはこちらで「〈place〉、〈want〉とき」に組み立てる。
 
 タイ語（答え）: {thai}
 日本語訳: {translation}
 使い方: {usage}
 
-決まり:
-- 2行をつなげて1つの短い文にする。例:「おいしすぎて」「おかわりしたい！」／「食べ方がわからない」「料理が出てきた！」／「タクシーが」「違う道に入った…」
-- 2行あわせて16字以内が目安。各行{line_max}字以内。行の切れ目は文節の切れ目にする
-- 2行を続けて読んで、助詞や主語がねじれない自然な日本語にする（×「気に入った服が」「別の色がいいな」 ○「気に入った服の」「色ちがいが欲しい！」）
-- 見る人がその場にいると感じる、話し手の状況か気持ちを書く。答えのタイ語をそのまま言いたくなる場面にする
-- 使い方に書かれた「誰が・誰に言うか」を変えない
-- 訳をそのまま書かない。「〜と伝えたい」「〜する時」「〜と言いたい」のような説明にしない
-- 「こんな時」「なんて言う」は書かない。タイ文字・ハッシュタグ・絵文字は行に入れない
+place: 時・場所・相手のどれか1つ、{place_max}字以内。「、」の前に置いて自然につながる形
+- ○「屋台で」「タクシーで」「ホテルの受付で」「試験の前に」「道に迷って」「友達と話していて」
+- 「〜とき」「〜時」で終えない（後ろの「とき」と重なる）
+want: その場面で例文を言う人がしたいこと。{want_max}字以内で、必ず「たい」か「ほしい」で終える
+- ○「辛さをひかえてほしい」「別の日に変えたい」「推しを自慢したい」「道を聞きたい」「はげましたい」「さそいたい」「迎えを断りたい」「お礼を言いたい」「聞き返したい」
+- 相手に何かしてほしい文は「〜してほしい」、感想・報告の文は「ほめたい」「自慢したい」「お礼を言いたい」「ぐちを言いたい」のように、言う目的を書く
+- 例文の中身と目的を合わせる。例文に無い目的を作らない
+- 「何を・どうしたい」の助詞を正しく（×「おすすめを感謝したい」→○「お礼を言いたい」）
+共通:
+- 言うのは使い方に書かれた「話す側」。誰が誰に言うかを変えない。相手を気遣う文を「気遣ってほしい」のように逆にしない
+- 続けて読んで助詞や主語がねじれない、ふつうの日本語にする
+- 訳をそのまま写さない。「〜と伝えたい」と引用の形にしない（「喜びを伝えたい」はよい）
+- タイ文字・絵文字・記号は入れない
 - emoji は場面に合う絵文字をちょうど2つ（1つ目は物や場所、2つ目は顔）
 
-出力は JSON で {{"line1": "1行目", "line2": "2行目", "emoji": "絵文字2つ"}}。"""
+出力は JSON で {{"place": "場面", "want": "したいこと", "emoji": "絵文字2つ"}}。"""
 # BLドラマのときだけ、選ぶ基準と書き出しの決まりに足す。見る人は作品を知らない前提にする。
 SCENE_BL_SELECT_NOTE = """4. ドラマを知らない人にも場面が通じ、日常でも使える文。登場人物の名前が入った文は避ける
 """
 SCENE_BL_NOTE = """- 作品名・登場人物の名前を書かない。ドラマを知らない人にも通じる場面にする
 """
+# 組み立てた書き出しを、答えを知らない人の目で見直させる。
+SCENE_CHECK_PROMPT = """動画の書き出しの日本語を校正する。
+
+書き出し: {opening}
+この場面で言う文: {translation}
+
+次のどれかに当てはまれば ok を false にし、problem に直し方を30字以内で書く。当てはまらなければ ok は true、problem は空。
+- 助詞や語のつながりがおかしい（×「写真を誘いたい」「初めて会った友達と、喜びを伝えたい」）
+- 日本語の話し手がふつう言わない組み合わせ（×「おすすめを感謝したい」「行き先をさそいたい」）
+- 言う文の目的と合わない、または言う人と言われる人が逆（×「疲れたら休んでね」に「休ませてほしい」）
+見るのは「書き出し」だけ。「この場面で言う文」はタイ語の訳なので、不自然でも直さず、ok の判断に使わない。
+好みの言い換えや、場面が細かくないことは理由にしない。書き出しは「〜とき。」で終わる決まりなので、せりふに直さない。
+
+出力は JSON で {{"ok": true か false, "problem": "直し方"}}。"""
+SCENE_CHECK_SCHEMA = {
+    "type": "object",
+    "properties": {"ok": {"type": "boolean"}, "problem": {"type": "string"}},
+    "required": ["ok", "problem"],
+}
 SCENE_SCHEMA = {
     "type": "object",
-    "properties": {k: {"type": "string"} for k in ("line1", "line2", "emoji")},
-    "required": ["line1", "line2", "emoji"],
+    "properties": {k: {"type": "string"} for k in ("place", "want", "emoji")},
+    "required": ["place", "want", "emoji"],
 }
-# 1行の上限。これより長いと文字が小さくなる。
-SCENE_LINE_MAX = 11
-SCENE_ASK = "こんな時なんて言う？"
+# 画面の1行に入る長さ。長いほど文字が小さくなる（want には「とき」が付く）。
+SCENE_PLACE_MAX = 10
+SCENE_WANT_MAX = 11
+# 数え間違いで落とさないよう、検査は少し緩める。
+SCENE_SLACK = 4
+SCENE_ASK = "なんて言う？"
+# 字数の決まりで落ちやすいので、ほかの書き出しより多めに考え直させる。
+SCENE_ATTEMPTS = 5
 # 動画の最後に出す学習単語の解説。アプリの確認クイズの解説（functions/go/internal/quizgen/prompt.go の
 # meaningSystemPrompt）と同じ中身を、読み上げて3〜5秒の1文に縮めたもの。例文の中での使い方ではなく、単語の一般的な解説にする。
 # 使う場面の文も付けていたが、場面を限定しすぎるのでやめた（2026-12-20）。
@@ -709,26 +739,46 @@ def join_scene(lines: list[str]) -> str:
     return out
 
 
-def scene_problem(lines: list[str], emoji: str, sentence: dict, theme: str) -> str:
+def scene_question(lines: list[str]) -> str:
+    """本文に使う「〜とき、なんて言う？」。"""
+    return join_scene(lines).rstrip("。") + "、" + SCENE_ASK
+
+
+def scene_problem(place: str, want: str, sentence: dict, theme: str) -> str:
     """ショートの書き出しが決まりに合わない理由。合えば空。"""
-    joined = "".join(lines)
-    if not all(lines):
-        return "空の行がある"
-    long = next((line for line in lines if len(line) > SCENE_LINE_MAX), "")
-    if long:
-        return f"「{long}」が{len(long)}字で{SCENE_LINE_MAX}字を超えた"
-    if "#" in joined or _THAI.search(joined):
-        return "ハッシュタグかタイ文字が入った"
-    if any(w in joined for w in ("こんな時", "なんて言", "伝えたい", "言いたい")):
-        return "「こんな時」「なんて言う」「伝えたい」「言いたい」は使えない"
-    if joined.rstrip("。！!…").endswith(("時", "とき")):
-        return "「〜時」で終わる説明になった。話し手の状況か気持ちにする"
-    bare = str.maketrans("", "", "。、！？!? …")
-    if sentence["japanese_translation"].translate(bare) in joined.translate(bare):
+    for name, value, limit in (
+        ("place", place, SCENE_PLACE_MAX), ("want", want, SCENE_WANT_MAX)
+    ):
+        if not value:
+            return f"{name} が空"
+        if len(value) > limit + SCENE_SLACK:
+            return f"{name} が{len(value)}字で{limit}字を超えた。細かい説明を削って短い言葉にする"
+        if _THAI.search(value) or re.search(r"[、。，？?！!…「」👇#\n]", value):
+            return f"{name} にタイ文字か記号が入った"
+    if place.endswith(("とき", "時")):
+        return "place が「とき」で終わり、後ろの「とき」と重なる"
+    if not want.endswith(("たい", "ほしい", "欲しい")):
+        return "want が「たい」「ほしい」で終わっていない"
+    if want.count("を") > 1 or re.search(r"を(さそ|誘|(ぐち|愚痴)を)|へ提案", want):
+        return "want の助詞がおかしい。「〜にさそいたい」「ぐちを言いたい」「〜を提案したい」のようにする"
+    if "と伝えたい" in want:
+        return "「〜と伝えたい」は使えない。言う目的を書く"
+    if sentence["japanese_translation"].rstrip("。！!？?") in want:
         return "答えの訳がそのまま入った"
-    if not emoji or len(emoji) > 8 or any(c.isalnum() for c in emoji):
-        return "emoji は絵文字2つだけにする"
-    return bl_clue_problem(joined) if theme == "BLドラマ" else ""
+    return bl_clue_problem(place + want) if theme == "BLドラマ" else ""
+
+
+def check_scene(key: str, lines: list[str], sentence: dict) -> str:
+    """書き出しの日本語の崩れを Gemini に見直させる。問題が無いか、見直せなければ空。"""
+    prompt = SCENE_CHECK_PROMPT.format(
+        opening=join_scene(lines), translation=sentence["japanese_translation"]
+    )
+    try:
+        answer = ask_gemini(key, prompt, SCENE_CHECK_SCHEMA)
+    except (requests.RequestException, KeyError, IndexError, ValueError) as error:
+        print(f"書き出しの見直しに失敗: {error}", file=sys.stderr)
+        return ""
+    return "" if answer.get("ok") else str(answer.get("problem") or "日本語が不自然")
 
 
 def generate_scene(key: str, sentence: dict, theme: str) -> dict | None:
@@ -739,25 +789,36 @@ def generate_scene(key: str, sentence: dict, theme: str) -> dict | None:
         thai=sentence["thai_text"],
         translation=sentence["japanese_translation"],
         usage=(sentence.get("context") or {}).get("usage_scenarios") or "-",
-        line_max=SCENE_LINE_MAX,
+        place_max=SCENE_PLACE_MAX,
+        want_max=SCENE_WANT_MAX,
     )
     if theme == "BLドラマ":
         prompt = prompt.replace("- emoji は", SCENE_BL_NOTE + "- emoji は", 1)
     note = ""
-    for _ in range(HOOK_ATTEMPTS):
+    spare = None  # 決まりには合うが、見直しで指摘された書き出し。最後まで通らなければこれを使う。
+    for _ in range(SCENE_ATTEMPTS):
         try:
             answer = ask_gemini(key, prompt + note, SCENE_SCHEMA)
-            lines = [str(answer[k]).strip() for k in ("line1", "line2")]
+            place, want = (str(answer[k]).strip().rstrip("、。") for k in ("place", "want"))
+            # 「友達と」で止まると want につながらないので補う。
+            if place.endswith("と"):
+                place += "話していて"
             emoji = str(answer["emoji"]).replace(" ", "")
+            if not emoji or len(emoji) > 8 or any(c.isalnum() for c in emoji):
+                emoji = SCENE_EMOJI
         except (requests.RequestException, KeyError, IndexError, ValueError, TypeError) as error:
             print(f"Gemini の書き出しに失敗: {error}", file=sys.stderr)
             continue
-        problem = scene_problem(lines, emoji, sentence, theme)
+        problem = scene_problem(place, want.removesuffix("とき"), sentence, theme)
         if not problem:
-            return {"hook": lines, "emoji": emoji}
-        print(f"書き出しを考え直させる: {lines} {emoji}（{problem}）", file=sys.stderr)
-        note = RETRY_NOTE["ja"].format(hook="／".join(lines), problem=problem)
-    return None
+            lines = [place, want.removesuffix("とき") + "とき"]
+            problem = check_scene(key, lines, sentence)
+            if not problem:
+                return {"hook": lines, "emoji": emoji}
+            spare = spare or {"hook": lines, "emoji": emoji}
+        print(f"書き出しを考え直させる: {place}／{want} {emoji}（{problem}）", file=sys.stderr)
+        note = RETRY_NOTE["ja"].format(hook=f"{place}／{want}", problem=problem)
+    return spare
 
 
 def generate_point(key: str, sentence: dict) -> list[str]:
@@ -1288,7 +1349,7 @@ def main() -> int:
     if scene_style:
         hook_type = SCENE_HOOK_TYPE
         scene = generate_scene(key, picked, theme)
-        generated = join_scene(scene["hook"]) + SCENE_ASK if scene else ""
+        generated = scene_question(scene["hook"]) if scene else ""
         # 書き出しが作れなければ、訳を見せてタイ語を問う形にする。
         (out / "scene.json").write_text(
             json.dumps(
