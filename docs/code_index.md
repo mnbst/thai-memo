@@ -68,7 +68,7 @@ lib/core/loading_tip_deck.dart
 次に出す読み込み中の Tips を語彙スコアの段階と未読から選ぶ。見た Tips は端末に残す。
 
 lib/core/constants/tips_quiz.dart
-コツ問題（ガイド出典の4択）のデータと出題の選び方。まとめクイズが5問に満たないとき端末で1問だけ足し、出した問題は一巡するまで重ねない。一覧は docs/tips_quiz_questions.md。
+コツ問題（ガイド出典の4択）のデータと出題の選び方。まとめクイズが5問に満たないとき端末で1問だけ足し（最初の例文1つのセットには足さない）、出した問題は一巡するまで重ねない。一覧は docs/tips_quiz_questions.md。
 
 lib/core/constants/whats_new.dart
 起動時に一度だけ出すアップデートのお知らせの中身。アプリのバージョンと一致するときだけ出すので、リリースごとに書き換える。

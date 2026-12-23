@@ -46,8 +46,7 @@ class _Db extends Fake implements DatabaseHelper {
   Future<Map<String, dynamic>?> getCachedQuizStats() async => const {};
 
   @override
-  Future<int> insertQuizResult(Map<String, dynamic> result) async =>
-      ++inserted;
+  Future<int> insertQuizResult(Map<String, dynamic> result) async => ++inserted;
 
   @override
   Future<void> updateQuizStats({
@@ -132,6 +131,21 @@ void main() {
     );
     expect(await restored.restoreSavedSummaryQuiz(), isTrue);
     expect(restored.state, isA<QuizSummary>());
+  });
+
+  test('初めての1セット（例文1つ）には足さない', () async {
+    final controller = QuizController(
+      _Backend([_question(1)]),
+      _Analytics(),
+      () => lookupL10n(const Locale('ja')),
+      databaseHelper: _Db(),
+      progressStore: LearningProgressStore(),
+      isFirstSet: () => true,
+    );
+    await controller.generateAndStartQuiz();
+    final state = controller.state as QuizAnswering;
+    expect(state.questions.length, 1);
+    expect(state.questions.single.isTip, isFalse);
   });
 
   test('5問そろっていれば足さない', () async {
