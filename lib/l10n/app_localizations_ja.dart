@@ -3418,6 +3418,211 @@ class L10nJa extends L10n {
       '動詞のあとの เอง eeng は「人に頼らず自分で」。数のあとの เอง eeng（たった〜）とは別の使い方です。';
 
   @override
+  String get loadTip_thong_head => '「お腹が…」と言ったつもりが「妊娠してます」になる話';
+
+  @override
+  String get loadTip_thong_thai =>
+      'ท้อง thɔ́ɔng＝お腹・妊娠している\nปวดท้อง pùat thɔ́ɔng＝お腹が痛い';
+
+  @override
+  String get loadTip_thong_point =>
+      'ท้อง thɔ́ɔng だけで「妊娠している」の意味にもなります。痛いときは ปวด pùat（痛む）を前に付けて。';
+
+  @override
+  String get loadTip_phaeKung_head => 'エビアレルギーは、タイ語だと「エビに負ける」';
+
+  @override
+  String get loadTip_phaeKung_thai =>
+      'แพ้กุ้ง phɛ́ɛ kûng＝エビアレルギー\nแพ้ถั่ว phɛ́ɛ thùa＝豆・ナッツのアレルギー';
+
+  @override
+  String get loadTip_phaeKung_point =>
+      'แพ้ phɛ́ɛ は「負ける」。あとに食べ物を置くと「〜のアレルギーがある」になります。';
+
+  @override
+  String get loadTip_laaKon_head => '教科書の「さようなら」、友達に言うとちょっと重い';
+
+  @override
+  String get loadTip_laaKon_thai =>
+      'ลาก่อน laa kɔ̀ɔn＝さようなら\nไปก่อนนะ pai kɔ̀ɔn ná＝先に行くね';
+
+  @override
+  String get loadTip_laaKon_point =>
+      'ลาก่อน laa kɔ̀ɔn は、もう会わないような別れに使う言葉。普段は ไปก่อนนะ pai kɔ̀ɔn ná で十分です。';
+
+  @override
+  String get loadTip_mao_head => '車酔いも二日酔いも、タイ語では เมา mao（酔う）';
+
+  @override
+  String get loadTip_mao_thai => 'เมารถ mao rót＝車に酔う\nเมาค้าง mao kháang＝二日酔い';
+
+  @override
+  String get loadTip_mao_point =>
+      'เมา mao だけなら「お酒に酔う」。船酔いは เมาเรือ mao rʉa と、乗り物の名前をあとに置きます。';
+
+  @override
+  String get loadTip_thongSia_head => '旅先でお腹を壊したら、薬局でこのひとこと';
+
+  @override
+  String get loadTip_thongSia_thai =>
+      'ท้องเสีย thɔ́ɔng sǐa お腹を下しました\nมียาไหม mii yaa mǎi 薬はありますか？';
+
+  @override
+  String get loadTip_thongSia_point => 'เสีย sǐa は「壊れる」。日本語の「お腹を壊す」と同じ発想です。';
+
+  @override
+  String get loadTip_kinYaa_head => '「薬を飲む」は、タイ語だと「薬を食べる」';
+
+  @override
+  String get loadTip_kinYaa_thai => 'กินยา kin yaa＝薬を飲む\nกินน้ำ kin náam＝水を飲む';
+
+  @override
+  String get loadTip_kinYaa_point =>
+      'กิน kin は「食べる」ですが、会話では薬にも水にも使えます。「飲む」には ดื่ม dʉ̀ʉm もありますが、薬にはふつう使いません。';
+
+  @override
+  String get loadTip_duuMoo_head => '「医者に診てもらう」のつもりが「占ってもらう」になる話';
+
+  @override
+  String get loadTip_duuMoo_thai =>
+      'ดูหมอ duu mɔ̌ɔ＝占ってもらう\nหาหมอ hǎa mɔ̌ɔ＝医者に行く';
+
+  @override
+  String get loadTip_duuMoo_point =>
+      'ดู duu は「見る」、หมอ mɔ̌ɔ は「医者」。でも並べると占いの意味に。病院に行くときは หา hǎa（探す・訪ねる）を使います。';
+
+  @override
+  String get loadTip_khaaiNaa_head => '「顔を売る」は、タイ語だと「恥をかく」';
+
+  @override
+  String get loadTip_khaaiNaa_thai =>
+      'ขายหน้า khǎai nâa＝恥をかく\nขายหน้ามาก khǎai nâa mâak＝すごく恥をかいた';
+
+  @override
+  String get loadTip_khaaiNaa_point =>
+      'ขาย khǎai は「売る」、หน้า nâa は「顔」。日本語の「顔を売る」は名前を広めることですが、タイ語では面目を失うことです。';
+
+  @override
+  String get loadTip_tit_head => '渋滞も、ドラマにハマるのも、タイ語では「くっつく」';
+
+  @override
+  String get loadTip_tit_thai =>
+      'รถติด rót tìt＝渋滞している\nติดซีรีส์ tìt sii-rîi＝ドラマにハマっている';
+
+  @override
+  String get loadTip_tit_point =>
+      'ติด tìt は「くっつく」。車が動けないのも、ドラマから離れられないのも同じ語です。';
+
+  @override
+  String get loadTip_paakWaan_head => 'タイ語で「口が甘い」人は、お世辞上手';
+
+  @override
+  String get loadTip_paakWaan_thai =>
+      'ปากหวาน pàak wǎan＝お世辞がうまい\nปากหวานจัง pàak wǎan jang＝お世辞がうまいね';
+
+  @override
+  String get loadTip_paakWaan_point =>
+      'ปาก pàak は「口」、หวาน wǎan は「甘い」。うまいことを言って人を喜ばせることで、「本心かな？」という含みもあります。たくさんほめられたときの軽い返しにも。';
+
+  @override
+  String get loadTip_len_head => '「遊ぶ」を動詞のあとに付けると「軽い気持ちで」になる';
+
+  @override
+  String get loadTip_len_thai =>
+      'พูดเล่น phûut lên＝冗談で言う\nกินเล่น kin lên＝おやつ感覚でつまむ';
+
+  @override
+  String get loadTip_len_point =>
+      'เล่น lên は「遊ぶ」。動詞のあとに置くと「本気じゃなく、気軽に」の意味になります。';
+
+  @override
+  String get loadTip_kiiThaan_head => 'タイのレストランで、席に着く前に聞かれるひとこと';
+
+  @override
+  String get loadTip_kiiThaan_thai =>
+      'กี่ท่าน kìi thâan 何名様ですか？\nสองคน sɔ̌ɔng khon 2人です';
+
+  @override
+  String get loadTip_kiiThaan_point =>
+      'ท่าน thâan は「〜名様」にあたる丁寧な言い方。自分たちの人数は คน khon（〜人）で答えます。';
+
+  @override
+  String get loadTip_thaanNii_head => '「ここで食べる？」と「おうちに帰る？」を聞かれる';
+
+  @override
+  String get loadTip_thaanNii_thai =>
+      'ทานนี่หรือกลับบ้าน thaan nîi rʉ̌ʉ klàp bâan 店内ですか？持ち帰りですか？\nทานนี่ thaan nîi ここで食べます';
+
+  @override
+  String get loadTip_thaanNii_point =>
+      'กลับบ้าน klàp bâan は「家に帰る」。お店では「持ち帰り」の意味になります。';
+
+  @override
+  String get loadTip_rapNaam_head => '「お水は何にしますか？」と聞かれたら、飲み物の注文';
+
+  @override
+  String get loadTip_rapNaam_thai =>
+      'รับน้ำอะไรดี ráp náam à-rai dii お飲み物は何にしますか？\nน้ำเปล่า náam plàao お水をください';
+
+  @override
+  String get loadTip_rapNaam_point =>
+      'น้ำ náam は「水」だけでなく、飲み物全般も指します。お茶やジュースを頼んでも大丈夫。';
+
+  @override
+  String get loadTip_kinPhet_head => 'タイ人によく聞かれる「辛いの、食べられる？」';
+
+  @override
+  String get loadTip_kinPhet_thai =>
+      'กินเผ็ดได้ไหม kin phèt dâai mǎi 辛いもの食べられる？\nได้นิดหน่อย dâai nít nɔ̀i 少しなら';
+
+  @override
+  String get loadTip_kinPhet_point =>
+      '苦手なら ไม่ได้ mâi dâai（食べられません）。タイの「少し」は、日本人には辛いこともあります。';
+
+  @override
+  String get loadTip_waanPercent_head => 'タイのドリンク店で聞かれる「甘さは何％？」';
+
+  @override
+  String get loadTip_waanPercent_thai =>
+      'หวานกี่เปอร์เซ็นต์ wǎan kìi pəə-sen 甘さは何％にしますか？\nห้าสิบ hâa sìp 50で';
+
+  @override
+  String get loadTip_waanPercent_point => '甘さを％で選べるお店があります。数字だけで答えればOK。';
+
+  @override
+  String get loadTip_allMember_head => 'タイのセブンのレジでよく聞かれる、謎のひとこと';
+
+  @override
+  String get loadTip_allMember_thai =>
+      'มีออลเมมเบอร์ไหม mii ɔɔn mem-bə̂ə mǎi オールメンバーの会員ですか？\nไม่มี mâi mii ありません';
+
+  @override
+  String get loadTip_allMember_point =>
+      'ออลเมมเบอร์ ɔɔn mem-bə̂ə はポイント会員のこと。旅行中なら ไม่มี mâi mii で大丈夫。';
+
+  @override
+  String get loadTip_cashScan_head => 'タイのお会計で「スキャン？」と聞かれたら';
+
+  @override
+  String get loadTip_cashScan_thai =>
+      'เงินสดหรือสแกน ngən sòt rʉ̌ʉ sà-kɛɛn 現金ですか？スキャンですか？\nเงินสด ngən sòt 現金で';
+
+  @override
+  String get loadTip_cashScan_point =>
+      'สแกน sà-kɛɛn は、スマホで QR コードを読み取る支払いのことです。';
+
+  @override
+  String get loadTip_jepMai_head => 'タイマッサージの途中で聞かれるひとこと';
+
+  @override
+  String get loadTip_jepMai_thai =>
+      'เจ็บไหม jèp mǎi 痛いですか？\nเบาๆ หน่อย bao bao nɔ̀i もう少しやさしく';
+
+  @override
+  String get loadTip_jepMai_point =>
+      '平気なら ไม่เจ็บ mâi jèp（痛くない）。ちょうどいいときは พอดี phɔɔ dii。';
+
+  @override
   String get loadTip_toneShift_head => '中子音の声調は、記号でこう変わる';
 
   @override

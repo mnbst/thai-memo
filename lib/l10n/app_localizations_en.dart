@@ -3692,6 +3692,232 @@ class L10nEn extends L10n {
       'After a verb, เอง eeng means \"on my own, without help\". Different from เอง eeng after a number (only).';
 
   @override
+  String get loadTip_thong_head =>
+      'Try to say \"my stomach...\" and you might say \"I\'m pregnant\"';
+
+  @override
+  String get loadTip_thong_thai =>
+      'ท้อง thɔ́ɔng＝stomach, pregnant\nปวดท้อง pùat thɔ́ɔng＝to have a stomachache';
+
+  @override
+  String get loadTip_thong_point =>
+      'On its own, ท้อง thɔ́ɔng can also mean \"pregnant.\" If it hurts, put ปวด pùat (to ache) in front.';
+
+  @override
+  String get loadTip_phaeKung_head =>
+      'In Thai, a shrimp allergy is \"losing to shrimp\"';
+
+  @override
+  String get loadTip_phaeKung_thai =>
+      'แพ้กุ้ง phɛ́ɛ kûng＝allergic to shrimp\nแพ้ถั่ว phɛ́ɛ thùa＝allergic to beans or nuts';
+
+  @override
+  String get loadTip_phaeKung_point =>
+      'แพ้ phɛ́ɛ means \"to lose.\" Put a food after it and it means \"allergic to ~.\"';
+
+  @override
+  String get loadTip_laaKon_head =>
+      'The textbook \"goodbye\" sounds a bit heavy with friends';
+
+  @override
+  String get loadTip_laaKon_thai =>
+      'ลาก่อน laa kɔ̀ɔn＝goodbye, farewell\nไปก่อนนะ pai kɔ̀ɔn ná＝I\'m heading off';
+
+  @override
+  String get loadTip_laaKon_point =>
+      'ลาก่อน laa kɔ̀ɔn is for partings where you may not meet again. Day to day, ไปก่อนนะ pai kɔ̀ɔn ná is all you need.';
+
+  @override
+  String get loadTip_mao_head =>
+      'Carsick or hungover, Thai uses เมา mao (drunk) for both';
+
+  @override
+  String get loadTip_mao_thai =>
+      'เมารถ mao rót＝carsick\nเมาค้าง mao kháang＝hungover';
+
+  @override
+  String get loadTip_mao_point =>
+      'On its own, เมา mao means \"drunk.\" For seasick, say เมาเรือ mao rʉa: just put the vehicle after it.';
+
+  @override
+  String get loadTip_thongSia_head =>
+      'Upset stomach on your trip? Say this at the pharmacy';
+
+  @override
+  String get loadTip_thongSia_thai =>
+      'ท้องเสีย thɔ́ɔng sǐa I have diarrhea\nมียาไหม mii yaa mǎi Do you have medicine?';
+
+  @override
+  String get loadTip_thongSia_point =>
+      'เสีย sǐa means \"broken,\" so it\'s literally \"my stomach is broken.\"';
+
+  @override
+  String get loadTip_kinYaa_head => 'In Thai, you \"eat\" medicine';
+
+  @override
+  String get loadTip_kinYaa_thai =>
+      'กินยา kin yaa＝take medicine\nกินน้ำ kin náam＝drink water';
+
+  @override
+  String get loadTip_kinYaa_point =>
+      'กิน kin means \"eat,\" but in conversation it works for medicine and water too. There is also ดื่ม dʉ̀ʉm (drink), but it isn\'t normally used for medicine.';
+
+  @override
+  String get loadTip_duuMoo_head =>
+      'Try to say \"see a doctor\" and you might say \"see a fortune teller\"';
+
+  @override
+  String get loadTip_duuMoo_thai =>
+      'ดูหมอ duu mɔ̌ɔ＝have your fortune told\nหาหมอ hǎa mɔ̌ɔ＝go to the doctor';
+
+  @override
+  String get loadTip_duuMoo_point =>
+      'ดู duu means \"look\" and หมอ mɔ̌ɔ means \"doctor,\" but together they mean fortune-telling. For a real doctor, use หา hǎa (look for, visit).';
+
+  @override
+  String get loadTip_khaaiNaa_head =>
+      'In Thai, \"selling your face\" means embarrassing yourself';
+
+  @override
+  String get loadTip_khaaiNaa_thai =>
+      'ขายหน้า khǎai nâa＝lose face\nขายหน้ามาก khǎai nâa mâak＝so embarrassing';
+
+  @override
+  String get loadTip_khaaiNaa_point =>
+      'ขาย khǎai means \"sell\" and หน้า nâa means \"face.\" It\'s close to \"losing face\" in English.';
+
+  @override
+  String get loadTip_tit_head =>
+      'Traffic jams and binge-watching are both \"stuck\" in Thai';
+
+  @override
+  String get loadTip_tit_thai =>
+      'รถติด rót tìt＝there\'s a traffic jam\nติดซีรีส์ tìt sii-rîi＝hooked on a series';
+
+  @override
+  String get loadTip_tit_point =>
+      'ติด tìt means \"to stick.\" Cars that can\'t move and a show you can\'t leave use the same word.';
+
+  @override
+  String get loadTip_paakWaan_head =>
+      'In Thai, a \"sweet mouth\" is a smooth talker';
+
+  @override
+  String get loadTip_paakWaan_thai =>
+      'ปากหวาน pàak wǎan＝sweet-talking\nปากหวานจัง pàak wǎan jang＝you\'re such a sweet talker';
+
+  @override
+  String get loadTip_paakWaan_point =>
+      'ปาก pàak means \"mouth\" and หวาน wǎan means \"sweet.\" It means charming people with nice words, often with a hint of \"do you really mean it?\" You can also say it playfully when someone showers you with compliments.';
+
+  @override
+  String get loadTip_len_head =>
+      'Add \"play\" after a Thai verb and it means \"just for fun\"';
+
+  @override
+  String get loadTip_len_thai =>
+      'พูดเล่น phûut lên＝say as a joke\nกินเล่น kin lên＝snack on';
+
+  @override
+  String get loadTip_len_point =>
+      'เล่น lên means \"play.\" After a verb, it means doing it casually, not seriously.';
+
+  @override
+  String get loadTip_kiiThaan_head =>
+      'What Thai restaurants ask before you sit down';
+
+  @override
+  String get loadTip_kiiThaan_thai =>
+      'กี่ท่าน kìi thâan How many people?\nสองคน sɔ̌ɔng khon Two';
+
+  @override
+  String get loadTip_kiiThaan_point =>
+      'ท่าน thâan is a polite way to count guests. For your own group, answer with คน khon (people).';
+
+  @override
+  String get loadTip_thaanNii_head =>
+      '\"Eat here or go home?\" is a normal question at Thai eateries';
+
+  @override
+  String get loadTip_thaanNii_thai =>
+      'ทานนี่หรือกลับบ้าน thaan nîi rʉ̌ʉ klàp bâan For here or to go?\nทานนี่ thaan nîi For here';
+
+  @override
+  String get loadTip_thaanNii_point =>
+      'กลับบ้าน klàp bâan literally means \"go home.\" When ordering food, it means \"to go.\"';
+
+  @override
+  String get loadTip_rapNaam_head =>
+      'Asked \"what water would you like?\" They mean any drink';
+
+  @override
+  String get loadTip_rapNaam_thai =>
+      'รับน้ำอะไรดี ráp náam à-rai dii What would you like to drink?\nน้ำเปล่า náam plàao Plain water';
+
+  @override
+  String get loadTip_rapNaam_point =>
+      'น้ำ náam means \"water,\" but it also covers drinks in general. Feel free to order tea or juice.';
+
+  @override
+  String get loadTip_kinPhet_head =>
+      'Thais will often ask you, \"Can you eat spicy food?\"';
+
+  @override
+  String get loadTip_kinPhet_thai =>
+      'กินเผ็ดได้ไหม kin phèt dâai mǎi Can you eat spicy food?\nได้นิดหน่อย dâai nít nɔ̀i A little';
+
+  @override
+  String get loadTip_kinPhet_point =>
+      'If you can\'t, say ไม่ได้ mâi dâai (I can\'t). Even \"a little\" spicy in Thailand can be hot for visitors.';
+
+  @override
+  String get loadTip_waanPercent_head =>
+      'At Thai drink shops you may hear, \"How many percent sweet?\"';
+
+  @override
+  String get loadTip_waanPercent_thai =>
+      'หวานกี่เปอร์เซ็นต์ wǎan kìi pəə-sen How sweet would you like it?\nห้าสิบ hâa sìp 50 (percent)';
+
+  @override
+  String get loadTip_waanPercent_point =>
+      'Some shops let you choose the sweetness by percentage. Just answer with the number.';
+
+  @override
+  String get loadTip_allMember_head =>
+      'The mystery question at 7-Eleven registers in Thailand';
+
+  @override
+  String get loadTip_allMember_thai =>
+      'มีออลเมมเบอร์ไหม mii ɔɔn mem-bə̂ə mǎi Do you have ALL Member?\nไม่มี mâi mii No, I don\'t';
+
+  @override
+  String get loadTip_allMember_point =>
+      'ออลเมมเบอร์ ɔɔn mem-bə̂ə is the store\'s points membership. If you\'re just visiting, ไม่มี mâi mii is all you need.';
+
+  @override
+  String get loadTip_cashScan_head => 'When a Thai cashier asks, \"Scan?\"';
+
+  @override
+  String get loadTip_cashScan_thai =>
+      'เงินสดหรือสแกน ngən sòt rʉ̌ʉ sà-kɛɛn Cash or scan?\nเงินสด ngən sòt Cash';
+
+  @override
+  String get loadTip_cashScan_point =>
+      'สแกน sà-kɛɛn means paying by scanning a QR code with your phone.';
+
+  @override
+  String get loadTip_jepMai_head =>
+      'What you\'ll be asked during a Thai massage';
+
+  @override
+  String get loadTip_jepMai_thai =>
+      'เจ็บไหม jèp mǎi Does it hurt?\nเบาๆ หน่อย bao bao nɔ̀i A little softer, please';
+
+  @override
+  String get loadTip_jepMai_point =>
+      'If you\'re fine, say ไม่เจ็บ mâi jèp (it doesn\'t hurt). If it\'s just right, say พอดี phɔɔ dii.';
+
+  @override
   String get loadTip_toneShift_head =>
       'How tone marks change the tone of mid-class consonants';
 
