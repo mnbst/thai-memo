@@ -47,7 +47,9 @@ bool onboardingPaywallUnfinished(Map<String, dynamic>? userData) {
   final onboarding = userData?['onboarding'];
   if (onboarding is Map && onboarding['paywall_open'] != null) return false;
   final quizzes = userData?['quiz_generated_count'];
-  return (quizzes is num ? quizzes : 0) < 2;
+  // 回数はまとめクイズを作った時点で増える。100語超の人は2回目のあとに出すので、
+  // 2回目を作って「次のセットへ」を押す前の人（2）まで含める。
+  return (quizzes is num ? quizzes : 0) < 3;
 }
 
 /// 初回のペイウォールを次のセットのあとへ見送るか。語彙テストの直後に上限シートを
@@ -58,6 +60,15 @@ bool defersOnboardingPaywall({
   required int testedVocab,
 }) =>
     isFirstSet && VocabCapSheet.isTestedOverCap(testedVocab);
+
+/// [future] を短く待つ。失敗・時間切れは null にし、次のセットへ進むのを止めない。
+Future<T?> _settled<T>(Future<T> future) async {
+  try {
+    return await future.timeout(const Duration(seconds: 3));
+  } catch (_) {
+    return null;
+  }
+}
 
 /// まとめクイズの「次のセットへ」で呼ぶ。保留があれば一度だけ出す。
 /// プレミアム（体験中・テスター含む）には出さず、保留だけ消す。
@@ -73,19 +84,28 @@ Future<bool> maybeShowOnboardingPaywall(
   final prefs = await SharedPreferences.getInstance();
   if (!(prefs.getBool(_pendingKey) ?? false)) return false;
   if (!context.mounted) return false;
-  if (!ref.read(effectivePremiumProvider) &&
-      defersOnboardingPaywall(
-        isFirstSet: isFirstSet,
-        testedVocab:
-            ref.read(vocabStatsProvider).valueOrNull?.testedVocab ?? 0,
-      )) {
+
+  // users doc が届く前は、体験中の人も free、語彙テストの値も 0 に見える。
+  await _settled(ref.read(userDocSnapshotProvider.future));
+  if (!context.mounted) return false;
+  final stats = await _settled(ref.read(vocabStatsProvider.future));
+  if (!context.mounted) return false;
+
+  if (ref.read(effectivePremiumProvider)) {
+    await prefs.remove(_pendingKey);
     return true;
   }
-  await prefs.remove(_pendingKey);
-  if (!context.mounted) return false;
-  if (ref.read(effectivePremiumProvider)) return true;
+  if (defersOnboardingPaywall(
+    isFirstSet: isFirstSet,
+    testedVocab: stats?.testedVocab ?? 0,
+  )) {
+    return true;
+  }
 
-  final gain = await summaryQuizVocabGain(ref);
+  final gain = await _settled(summaryQuizVocabGain(ref)) ?? 0;
+  if (!context.mounted) return false;
+  // 保留は出す直前に消す。先に消すと、上の待ちの間に閉じられた人に二度と出ない。
+  await prefs.remove(_pendingKey);
   if (!context.mounted) return true;
   final l10n = L10n.of(context);
   // 最初の1セットは無料枠に数えないので、残りは人と場面で変わる。

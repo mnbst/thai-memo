@@ -15,6 +15,11 @@ void main() {
     expect(
       onboardingPaywallUnfinished(
           {'first_set_size': 1, 'quiz_generated_count': 2}),
+      isTrue,
+    );
+    expect(
+      onboardingPaywallUnfinished(
+          {'first_set_size': 1, 'quiz_generated_count': 3}),
       isFalse,
     );
     // 1セット目のあとに見た人には、端末を替えても出し直さない。

@@ -1611,6 +1611,9 @@ test/services/daily_sentence_service_test.dart
 test/presentation/providers/daily_set_provider_test.dart
 配信セットのカーソル（開始・前進・使い切り・再開・欠損時の詰め・待機列・旧キー移行）のテスト。
 
+test/services/onboarding_paywall_flow_test.dart
+初回のペイウォールの見送り（100語超）・プレミアム・保留の残し方のテスト。
+
 test/services/daily_set_progress_store_test.dart
 端末間マージ（カーソルの単調性・完了セットの非復活・待機列の統合）のテスト。
 
