@@ -1089,6 +1089,12 @@ abstract class L10n {
   /// **'自動課金なし'**
   String get settingsPlanTrialNoCharge;
 
+  /// No description provided for @settingsManageSubscription.
+  ///
+  /// In ja, this message translates to:
+  /// **'サブスクリプションを管理'**
+  String get settingsManageSubscription;
+
   /// No description provided for @settingsDeleteAccount.
   ///
   /// In ja, this message translates to:

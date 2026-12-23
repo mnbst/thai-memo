@@ -299,6 +299,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           );
         },
       ),
+      // 自動更新の購読を持つ人に、購読したストアの管理・解約ページを開く。
+      if (ref.watch(managedSubscriptionStoreProvider) case final store?)
+        ListTile(
+          leading: const Icon(Icons.autorenew),
+          title: Text(l10n.settingsManageSubscription),
+          trailing: const Icon(Icons.open_in_new, size: 18),
+          onTap: () => launchUrl(
+            Uri.parse(store.subscriptionsUrl),
+            mode: LaunchMode.externalApplication,
+          ),
+        ),
       // 起動時の案内は一度きりなので、押し損ねた人・移行に失敗した人の
       // やり直し口をここに置く。移行が済めば対象から外れて消える。
       Consumer(
@@ -502,7 +513,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             await PaywallScreen.show(context, source: 'trial_ended_preview');
           },
         ),
-      // 語彙上限シートは端末につき1度しか出ないので、見た目の確認用に
+      // 語彙上限シートは一度出すと3日間は出ないので、見た目の確認用に
       // dev だけ両方の版を開けるようにしておく。
       if (AppConfig.isDev)
         ListTile(

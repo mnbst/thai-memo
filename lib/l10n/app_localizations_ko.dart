@@ -559,6 +559,9 @@ class L10nKo extends L10n {
   String get settingsPlanTrialNoCharge => '자동 결제 없음';
 
   @override
+  String get settingsManageSubscription => '구독 관리';
+
+  @override
   String get settingsDeleteAccount => '계정 삭제';
 
   @override

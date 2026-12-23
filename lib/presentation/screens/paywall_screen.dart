@@ -422,7 +422,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
           if (_lifetimeWithRenewingSubscription(ref)) ...[
             const SizedBox(height: 12),
             _buildCancelSubscriptionNotice(context),
-          ],
+          ] else
+            _buildManageSubscriptionLink(context, ref),
         ],
       );
     }
@@ -503,6 +504,21 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             child: Text(l10n.paywallManageSubscriptions),
           ),
         ],
+      ),
+    );
+  }
+
+  /// 購読したストアの管理・解約ページを開くリンク。購読が無ければ出さない。
+  Widget _buildManageSubscriptionLink(BuildContext context, WidgetRef ref) {
+    final store = ref.watch(managedSubscriptionStoreProvider);
+    if (store == null) return const SizedBox.shrink();
+    return Center(
+      child: TextButton(
+        onPressed: () => launchUrl(
+          Uri.parse(store.subscriptionsUrl),
+          mode: LaunchMode.externalApplication,
+        ),
+        child: Text(L10n.of(context).settingsManageSubscription),
       ),
     );
   }
@@ -604,12 +620,13 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
               price: subState.lifetimeProduct!.price,
             ),
         ]),
-        // 買い切りへ変えても、今のサブスクは自動では止まらない。
+        // 買い切りへ変えても、今のサブスクは自動では止まらない。解約先は
+        // この端末のストアではなく、購読したストア。
         if (offer.changing && offer.lifetimeChosen) ...[
           const SizedBox(height: 6),
           Text(
             L10n.of(context)
-                .paywallMonthlyToLifetimeNote(StorePlatform.current.id),
+                .paywallMonthlyToLifetimeNote(_subscriptionStore(ref).id),
             style: noteStyle,
           ),
         ],
@@ -637,6 +654,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             style: noteStyle,
           ),
         ],
+        if (offer.changing) _buildManageSubscriptionLink(context, ref),
         const SizedBox(height: 8),
         Wrap(
           alignment: WrapAlignment.center,

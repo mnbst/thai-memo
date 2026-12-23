@@ -208,7 +208,7 @@ lib/presentation/screens/notification_schedule_screen.dart
 毎日例文の通知時刻一覧（アラーム風）。トグルでオン・オフ、行タップで時刻変更。free は1枠＋プレミアム案内、premium は3枠＋例文セット入れ替えの注意書き。開いたときにプラン変更を検知して枠を作り直す。
 
 lib/presentation/screens/paywall_screen.dart
-プレミアム課金UI（全画面ページ PaywallScreen）。深藍の表題カード＋比較表＋プラン選択（月額／年額／買い切りを横3列。月額しか引けない環境では選択を出さず従来の1本道）＋開示文・復元リンクを1本のスクロールに載せ、購入ボタンだけ下端に固定。導線は設定・クイズ画面配下。自動表示はトライアルの開放案内・終了案内（source=trial_ended）のみで、他は全てタップ起点。
+プレミアム課金UI（全画面ページ PaywallScreen）。深藍の表題カード＋比較表＋プラン選択（月額／年額／買い切りを横3列。月額しか引けない環境では選択を出さず従来の1本道）＋開示文・復元リンクを1本のスクロールに載せ、購入ボタンだけ下端に固定。導線は設定・クイズ画面配下。自動表示は初回のまとめクイズのあと（onboarding_paywall.dart）とトライアルの開放案内・終了案内（source=trial_ended）で、他はタップ起点。加入中の人には購読したストアの管理・解約ページへのリンクを出す。
 
 test/screenshots/paywall_review_screenshot.dart
 App Store 審査用スクショ（課金画面）の生成。商品を差し込んで描くので、ストア反映を待たずに買い切り込みの画面が撮れる。出力は build/appstore/paywall_review.png。
@@ -226,7 +226,7 @@ test/screenshots/first_set_steps_mock_app.dart
 学習の手順カードと詳細の案内カードを、本物の学習タブ・詳細画面に載せて Firebase なしでシミュレーターに出すモック（flutter run -t、下のボタンで場面切替）。
 
 test/screenshots/first_run_flow_mock_app.dart
-初回動線（ヒアリング → 1例文 → 確認クイズ → まとめクイズ → 2セット目 → ペイウォール → 通知の案内）を Firebase なしで通しで触れるモック（flutter run -t、START=learn / set2 で途中から）。
+初回動線（ヒアリング → 1例文 → 確認クイズ → まとめクイズ → ペイウォール → 通知の案内 → 2セット目）を Firebase なしで通しで触れるモック（flutter run -t、START=learn / set2 で途中から）。
 
 test/screenshots/vocab_test_mock_items.dart
 初回動線モックの語彙テストに出す単語（順位・単語・訳）。scripts/bank_out の写し。
@@ -1607,6 +1607,9 @@ FirebaseAuth/Firestore/PurchaseService/AnalyticsServiceのテスト用フェイ�
 
 test/services/daily_sentence_service_test.dart
 配信セットの並び替え（daily_set_index 昇順・旧形式のdoc IDフォールバック）のテスト。
+
+test/presentation/providers/managed_subscription_store_provider_test.dart
+購読の管理・解約ページを案内するストアの判定（有効な購読・切れた購読・買い切り）のテスト。
 
 test/presentation/providers/daily_set_provider_test.dart
 配信セットのカーソル（開始・前進・使い切り・再開・欠損時の詰め・待機列・旧キー移行）のテスト。

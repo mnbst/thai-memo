@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thai_memo/presentation/providers/remaining_quota_provider.dart';
 import 'package:thai_memo/presentation/providers/vocab_stats_provider.dart';
+import 'package:thai_memo/presentation/screens/paywall_screen.dart';
 import 'package:thai_memo/services/onboarding_paywall.dart';
 
 const _pendingKey = 'onboarding_paywall_pending';
@@ -56,6 +57,16 @@ void main() {
     final stats = Stream.value(const VocabStats(testedVocab: 350));
     expect(await _run(tester, premium: true, stats: stats), isTrue);
     expect(await _pending(), isNull);
+  });
+
+  testWidgets('ペイウォールを出したまま終了した人には、次に案内だけを1回出す', (tester) async {
+    const coachKey = 'onboarding_notif_coach_pending';
+    SharedPreferences.setMockInitialValues({coachKey: true});
+    Stream<VocabStats> stats() => Stream.value(const VocabStats());
+    expect(await _run(tester, premium: false, stats: stats()), isTrue);
+    expect(find.byType(PaywallScreen), findsNothing);
+    expect((await SharedPreferences.getInstance()).getBool(coachKey), isNull);
+    expect(await _run(tester, premium: false, stats: stats()), isFalse);
   });
 
   testWidgets('保留が無ければ何もしない', (tester) async {

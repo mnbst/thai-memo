@@ -34,6 +34,10 @@ import 'onboarding_progress_reporter.dart';
 
 const String _pendingKey = 'onboarding_paywall_pending';
 
+/// ペイウォールを出してから閉じるまで立てる。出したままアプリを終了した人には、
+/// 次にまとめクイズを終えたとき、ペイウォールなしで通知の案内だけを出す。
+const String _coachPendingKey = 'onboarding_notif_coach_pending';
+
 /// 初回導線を終えたときに呼ぶ。最初のまとめクイズのあとで出す。
 Future<void> markOnboardingPaywallPending() async {
   final prefs = await SharedPreferences.getInstance();
@@ -74,7 +78,8 @@ Future<T?> _settled<T>(Future<T> future) async {
 /// プレミアム（体験中・テスター含む）には出さず、保留だけ消す。
 ///
 /// 保留があったとき（＝初回のまとめクイズのあと）は true を返す。プレミアムで
-/// 飛ばした場合も、[defersOnboardingPaywall] で見送った場合も true。呼び出し側は
+/// 飛ばした場合も、[defersOnboardingPaywall] で見送った場合も、前回ペイウォールを
+/// 出したままアプリを終了していた場合も true。呼び出し側は
 /// この場面で通知の案内を出す（案内は表示済みなら二度出ない）。
 Future<bool> maybeShowOnboardingPaywall(
   BuildContext context,
@@ -82,7 +87,11 @@ Future<bool> maybeShowOnboardingPaywall(
   required bool isFirstSet,
 }) async {
   final prefs = await SharedPreferences.getInstance();
-  if (!(prefs.getBool(_pendingKey) ?? false)) return false;
+  if (!(prefs.getBool(_pendingKey) ?? false)) {
+    if (!(prefs.getBool(_coachPendingKey) ?? false)) return false;
+    await prefs.remove(_coachPendingKey);
+    return true;
+  }
   if (!context.mounted) return false;
 
   // users doc が届く前は、体験中の人も free、語彙テストの値も 0 に見える。
@@ -105,6 +114,7 @@ Future<bool> maybeShowOnboardingPaywall(
   final gain = await _settled(summaryQuizVocabGain(ref)) ?? 0;
   if (!context.mounted) return false;
   // 保留は出す直前に消す。先に消すと、上の待ちの間に閉じられた人に二度と出ない。
+  await prefs.setBool(_coachPendingKey, true);
   await prefs.remove(_pendingKey);
   if (!context.mounted) return true;
   final l10n = L10n.of(context);
@@ -121,6 +131,7 @@ Future<bool> maybeShowOnboardingPaywall(
             ? l10n.paywallLeadSetsLeft(setsLeft)
             : null,
   );
+  await prefs.remove(_coachPendingKey);
   unawaited(progress.mark('paywall_done'));
   return true;
 }

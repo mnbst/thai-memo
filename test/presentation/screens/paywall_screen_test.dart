@@ -379,4 +379,40 @@ void main() {
     expect(find.text('プレミアムプランに加入中です'), findsOneWidget);
     expect(find.text('買い切りへ変更する'), findsNothing);
   });
+
+  testWidgets('買い切りへ変える人には、端末ではなく購読したストアで解約と案内する', (tester) async {
+    final other = StorePlatform.current == StorePlatform.appStore
+        ? StorePlatform.googlePlay
+        : StorePlatform.appStore;
+    final data = subscriber('premium_monthly');
+    (data['subscription'] as Map)['platform'] = other.id;
+    await _pump(tester, purchase: purchase, isPremium: true, userData: data);
+
+    expect(find.text('買い切りへ変更する'), findsOneWidget);
+    expect(
+      find.textContaining(other == StorePlatform.googlePlay
+          ? 'Google Playの定期購入の設定から解約'
+          : 'App Storeのアカウント設定から解約'),
+      findsOneWidget,
+    );
+  },
+      variant:
+          TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.android}));
+
+  testWidgets('購読中の人には、変更先が無くても管理リンクを出す', (tester) async {
+    await _pump(tester,
+        purchase: purchase,
+        isPremium: true,
+        withYearly: false,
+        withLifetime: false,
+        userData: subscriber('premium_monthly'));
+
+    expect(find.text('プレミアムプランに加入中です'), findsOneWidget);
+    expect(find.text('サブスクリプションを管理'), findsOneWidget);
+  });
+
+  testWidgets('未加入の人には管理リンクを出さない', (tester) async {
+    await _pump(tester, purchase: purchase);
+    expect(find.text('サブスクリプションを管理'), findsNothing);
+  });
 }
