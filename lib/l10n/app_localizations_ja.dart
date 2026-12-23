@@ -341,11 +341,11 @@ class L10nJa extends L10n {
 
   @override
   String vocabCapTestedBody(int count, int limit) {
-    return '無料プランでは、語彙スコアは$limit語までの表示です。プレミアムなら$count語から、レベルに合った単語で続けられます。';
+    return '無料プランの語彙スコアは$limit語が上限です。プレミアムなら$count語から、レベルに合った単語で続けられます。';
   }
 
   @override
-  String get vocabCapTestedNow => 'いまの表示';
+  String get vocabCapTestedNow => '無料プランの上限';
 
   @override
   String get vocabCapTestedResult => 'テストの結果';

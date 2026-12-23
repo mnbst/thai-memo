@@ -352,11 +352,11 @@ class L10nEn extends L10n {
 
   @override
   String vocabCapTestedBody(int count, int limit) {
-    return 'On the free plan, your vocabulary score shows up to $limit words. With Premium, pick up from $count words with words at your level.';
+    return 'On the free plan, your vocabulary score is capped at $limit words. With Premium, pick up from $count words with words at your level.';
   }
 
   @override
-  String get vocabCapTestedNow => 'Shown now';
+  String get vocabCapTestedNow => 'Free plan limit';
 
   @override
   String get vocabCapTestedResult => 'Test result';

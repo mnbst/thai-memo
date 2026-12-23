@@ -343,11 +343,11 @@ class L10nKo extends L10n {
 
   @override
   String vocabCapTestedBody(int count, int limit) {
-    return '무료 플랜에서는 어휘 점수가 $limit단어까지만 표시돼요. 프리미엄이라면 $count단어부터 내 수준에 맞는 단어로 계속할 수 있어요.';
+    return '무료 플랜의 어휘 점수는 $limit단어가 상한이에요. 프리미엄이라면 $count단어부터 내 수준에 맞는 단어로 계속할 수 있어요.';
   }
 
   @override
-  String get vocabCapTestedNow => '현재 표시';
+  String get vocabCapTestedNow => '무료 플랜 상한';
 
   @override
   String get vocabCapTestedResult => '테스트 결과';

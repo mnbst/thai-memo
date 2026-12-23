@@ -5,7 +5,8 @@
 //
 //   flutter run -t test/screenshots/vocab_cap_sheet_mock_app.dart
 //
-// 上の切替で ja / en / ko を選び、「シートを出す」で何度でも出し直せる。
+// 上の切替で テスト版（語彙テスト直後、101語以上）/ 到達版（まとめクイズ後）と
+// ja / en / ko を選び、「シートを出す」で何度でも出し直せる。
 // 「プレミアムで続ける」でペイウォール（商品は差し込み、購入はしない）へ進む。
 // =============================================================================
 
@@ -62,6 +63,8 @@ class _MockHome extends StatefulWidget {
 
 class _MockHomeState extends State<_MockHome> {
   String _lang = 'ja';
+  // 語彙テストの結果。0 なら到達版になる。
+  int _testedVocab = 350;
 
   @override
   void initState() {
@@ -81,7 +84,8 @@ class _MockHomeState extends State<_MockHome> {
         locale: Locale(_lang),
         child: FractionallySizedBox(
           heightFactor: 0.94,
-          child: VocabCapSheet(onContinue: _openPaywall),
+          child: VocabCapSheet(
+              onContinue: _openPaywall, testedVocab: _testedVocab),
         ),
       ),
     );
@@ -107,6 +111,18 @@ class _MockHomeState extends State<_MockHome> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            SegmentedButton<int>(
+              segments: const [
+                ButtonSegment(value: 350, label: Text('テスト版')),
+                ButtonSegment(value: 0, label: Text('到達版')),
+              ],
+              selected: {_testedVocab},
+              onSelectionChanged: (value) {
+                setState(() => _testedVocab = value.first);
+                _show();
+              },
+            ),
+            const SizedBox(height: 16),
             SegmentedButton<String>(
               segments: const [
                 ButtonSegment(value: 'ja', label: Text('ja')),

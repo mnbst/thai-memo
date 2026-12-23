@@ -714,13 +714,13 @@ abstract class L10n {
   /// No description provided for @vocabCapTestedBody.
   ///
   /// In ja, this message translates to:
-  /// **'無料プランでは、語彙スコアは{limit}語までの表示です。プレミアムなら{count}語から、レベルに合った単語で続けられます。'**
+  /// **'無料プランの語彙スコアは{limit}語が上限です。プレミアムなら{count}語から、レベルに合った単語で続けられます。'**
   String vocabCapTestedBody(int count, int limit);
 
   /// No description provided for @vocabCapTestedNow.
   ///
   /// In ja, this message translates to:
-  /// **'いまの表示'**
+  /// **'無料プランの上限'**
   String get vocabCapTestedNow;
 
   /// No description provided for @vocabCapTestedResult.
