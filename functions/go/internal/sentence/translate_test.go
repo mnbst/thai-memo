@@ -304,3 +304,14 @@ func TestTranslatorTimeoutFallsBack(t *testing.T) {
 		t.Errorf("時間切れで例文の LLM に切り替わっていない: %v", err)
 	}
 }
+
+// ターゲットが คุณ の回は、所有・目的語でも使えるよう「คุณ を付けない」を外す。
+func TestTargetKhunDropsOmitRule(t *testing.T) {
+	const rule = "所有・目的語の คุณ を付けない"
+	if got := BuildRegisterConstraint(Topics[3], []string{"คุณ"}); strings.Contains(got, rule) || !strings.Contains(got, "改まった敬称") {
+		t.Errorf("คุณ がターゲットの回のルールが違う:\n%s", got)
+	}
+	if got := BuildRegisterConstraint(Topics[3], []string{"กิน"}); !strings.Contains(got, rule) {
+		t.Errorf("ルールが載っていない:\n%s", got)
+	}
+}

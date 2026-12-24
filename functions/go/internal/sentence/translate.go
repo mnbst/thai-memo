@@ -53,7 +53,7 @@ const translationSystemEN = `How to write translation (write it in English)
 const translationSystemKO = `translation 작성법 (한국어로 쓴다)
 1. thai_text 전체의 뜻을 파악해, 같은 장면에서 한국어 모어 화자가 말할 자연스러운 한 문장으로 쓴다. thai_text의 어순을 따라가지 않는다. 단어를 하나씩 번역해 늘어놓지 않는다
 2. 시제·완료·진행·예정을 나타내는 말은 한국어의 시제·어미로 나타낸다. 그런 말이 thai_text에 없으면 현재형으로 쓴다
-3. 문장의 공손함은 translation 문장 끝의 어미로 나타낸다. 공손한 문말 조사(ครับ/ค่ะ 등)가 있는 문장은 해요체, 그런 조사나 공손한 의뢰 표현이 없는 문장은, 상대가 손윗사람이거나 화자가 자신을 พี่로 불러도 반말로 쓴다. 문말 조사를 단어로 번역하지 않는다.
+3. 문장의 공손함은 translation 문장 끝의 어미로 나타낸다. 공손한 문말 조사(ครับ/ค่ะ 등)가 있는 문장은 해요체, 그런 조사나 공손한 의뢰 표현이 없는 문장은, 상대가 손윗사람이거나 화자가 자신을 พี่로 불러도 반말로 쓴다. 다만 안내문·공지, 손님이나 모르는 사람에게 하는 말처럼 장면상 공손해야 하는 문장은 해요체나 합니다체로 쓴다. 문말 조사를 단어로 번역하지 않는다.
 4. 품사명·문법 용어(조사·분류사 등)를 translation에 쓰지 않는다. 대응하는 한국어가 없는 말(어기의 문말 조사·분류사)은 번역하지 않고 뺀다. 의문은 한국어 의문문 형태로 쓴다
 5. thai_text에 대응하는 말이 없는 요소를 translation에 넣지 않는다. 절과 절을 잇는 이유·역접, 의지나 권유의 어미, 빈도나 습관(항상·매번), 장소나 소속의 한정, 추론을 나타내는 접속이 이에 해당한다
 6. context.usage_scenarios와 화자와 청자에 쓰여 있어도 thai_text에 없는 것은 더하지 않는다
@@ -185,11 +185,12 @@ var translationTexts = map[lang.Lang]translationText{
 	lang.EN: {
 		system: translationSystemEN,
 		// 丁寧な依頼と、省略された聞き手の取り違えに効く（2026-12-25、20文のスモーク）。
+		// 関係が場面と合わない文では人の指し方がずれたので、食い違うときは本文と場面を優先させる。
 		relation: func(r string) string {
 			if r = englishRelation(r); r == "" {
 				return ""
 			}
-			return "Speaker and listener: " + r
+			return "Speaker and listener: " + r + ". If this conflicts with thai_text or context.usage_scenarios, follow those"
 		},
 		name:       func(n DramaName) string { return n.En },
 		namesLabel: "Character names (Thai = English)",
