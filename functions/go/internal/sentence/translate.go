@@ -5,9 +5,11 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"maps"
 	"slices"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/mnbst/thai-memo/functions/go/internal/lang"
 	"github.com/mnbst/thai-memo/functions/go/internal/wordclass"
@@ -107,6 +109,21 @@ type translationText struct {
 	conjecture string
 	// self は เอง がある回だけ足す。空なら足さない。
 	self string
+	// people は人を指す呼称と、話し手でないときの訳語。
+	people map[string]string
+	// peopleLabel は人物の行の見出し、peopleSep は人物の区切り。
+	peopleLabel, peopleSep string
+	// speaker は話し手自身の書き方（語、話し手の性別）。
+	speaker func(word, gender string) string
+	// other は話し手でない人の書き方。%s は語と訳語。
+	other string
+	// child は親が子に話す文の ลูก、parent はその文に足す親子の説明。
+	child, parent string
+	// gender は話し手の性別ごとの行。無ければ足さない。ja の男性に「私」を禁じないのは、
+	// 面接・報告など改まった文では「私」が自然なため。
+	gender map[string]string
+	// crook は มิจฉาชีพ がある回だけ足す。
+	crook string
 }
 
 var translationTexts = map[lang.Lang]translationText{
@@ -123,6 +140,32 @@ var translationTexts = map[lang.Lang]translationText{
 		namesNote:  "thai_text の人称代名詞・呼称をこの名前に置き換えない",
 		conjecture: "thai_text の「%s」は推量を表す。translation でも推量のまま訳し、断定や完了にしない",
 		self:       "thai_text の「เอง」が表す意味（自分で・本人自身・たった〜だけ・ついさっき 等）を translation で落とさない",
+		people: map[string]string{
+			"พ่อ": "お父さん", "แม่": "お母さん", "ลูก": "子ども",
+			"ปู่": "おじいちゃん", "ย่า": "おばあちゃん", "ยาย": "おばあちゃん",
+			"ลุง": "おじさん", "ป้า": "おばさん",
+			"พี่": "年上の相手", "น้อง": "年下の相手", "หมอ": "医師", "ครู": "先生",
+		},
+		peopleLabel: "thai_text の人物: ",
+		peopleSep:   "、",
+		speaker: func(word, gender string) string {
+			// 性別の分からない回（BL の大半）は、固定の指示と同じ3つから選ばせる。
+			pronoun := "僕・私・俺"
+			switch gender {
+			case "女性":
+				pronoun = "私"
+			case "男性":
+				pronoun = "僕か俺"
+			}
+			return "「" + word + "」＝話し手自身（" + pronoun + "）"
+		},
+		other:  "「%s」＝話し手ではない人（%s）",
+		child:  "「ลูก」＝子どもの意味なら聞き手（あなた・君）",
+		parent: "。話し手は親、聞き手はその子ども",
+		gender: map[string]string{
+			"女性": "話し手は女性。「僕」「俺」を使わない",
+		},
+		crook: "thai_text の「มิจฉาชีพ」は犯罪で稼ぐ者の総称。詐欺の話でなければ「詐欺師」と訳さない（犯人・犯罪者・ひったくり 等、場面の犯罪に合わせる）",
 	},
 	lang.EN: {
 		system: translationSystemEN,
@@ -132,6 +175,19 @@ var translationTexts = map[lang.Lang]translationText{
 		namesLabel: "Character names (Thai = English)",
 		namesNote:  "Do not replace pronouns or forms of address in thai_text with these names",
 		conjecture: "\"%s\" in thai_text expresses conjecture. Keep it as conjecture in translation. Do not turn it into an assertion or a completed event",
+		people: map[string]string{
+			"พ่อ": "Dad", "แม่": "Mom", "ลูก": "child",
+			"ปู่": "Grandpa", "ย่า": "Grandma", "ยาย": "Grandma",
+			"ลุง": "uncle", "ป้า": "aunt",
+			"พี่": "you if the listener, otherwise an older person", "น้อง": "you if the listener, otherwise a younger person", "หมอ": "doctor", "ครู": "teacher",
+		},
+		peopleLabel: "People in thai_text: ",
+		peopleSep:   ", ",
+		speaker:     func(word, _ string) string { return "\"" + word + "\" = the speaker" },
+		other:       "\"%s\" = not the speaker (%s)",
+		child:       "\"ลูก\" = the listener (you) if it means child",
+		parent:      ". The speaker is the parent and the listener is their child",
+		crook:       "\"มิจฉาชีพ\" in thai_text is a general word for people who make a living from crime. Unless the sentence is about fraud, do not translate it as scammer or con artist; use a word that fits the crime in the scene",
 	},
 	lang.KO: {
 		system: translationSystemKO,
@@ -151,6 +207,19 @@ var translationTexts = map[lang.Lang]translationText{
 		namesLabel: "등장인물 이름 (태국어 = 한국어)",
 		namesNote:  "thai_text의 인칭대명사·호칭을 이 이름으로 바꾸지 않는다",
 		conjecture: "thai_text의 「%s」는 추측을 나타낸다. translation에서도 추측으로 옮기고, 단정이나 완료로 바꾸지 않는다",
+		people: map[string]string{
+			"พ่อ": "아버지", "แม่": "어머니", "ลูก": "자녀",
+			"ปู่": "할아버지", "ย่า": "할머니", "ยาย": "할머니",
+			"ลุง": "아저씨", "ป้า": "아주머니",
+			"พี่": "청자면 생략, 제삼자면 손윗사람", "น้อง": "청자면 생략, 제삼자면 손아랫사람", "หมอ": "의사", "ครู": "선생님",
+		},
+		peopleLabel: "thai_text의 인물: ",
+		peopleSep:   ", ",
+		speaker:     func(word, _ string) string { return "\"" + word + "\"=화자 자신" },
+		other:       "\"%s\"=화자가 아닌 사람(%s)",
+		child:       "\"ลูก\"=자녀라는 뜻이면 청자(너)",
+		parent:      ". 화자는 부모, 청자는 그 자녀",
+		crook:       "thai_text의 \"มิจฉาชีพ\"는 범죄로 먹고사는 사람을 두루 가리킨다. 사기 이야기가 아니면 사기꾼으로 번역하지 않고, 장면의 범죄에 맞는 말로 번역한다",
 	},
 }
 
@@ -183,7 +252,77 @@ func buildTranslationPrompt(s *Sentence, selfWords string, req *Request) string 
 		}
 		lines = append(lines, text.namesLabel+": "+strings.Join(pairs, ", "), text.namesNote)
 	}
-	return strings.Join(append(lines, wordLines(text, s.BreakdownWords(), req.TargetWords)...), "\n")
+	lines = append(lines, wordLines(text, s.BreakdownWords(), req.TargetWords)...)
+	lines = append(lines, speakerLines(text, s.BreakdownWords(), selfWords, relation, req.Names)...)
+	return strings.Join(lines, "\n")
+}
+
+// personGender は語だけで性別が決まる呼称。
+var personGender = map[string]string{
+	"พ่อ": "男性", "ปู่": "男性", "ลุง": "男性",
+	"แม่": "女性", "ย่า": "女性", "ยาย": "女性", "ป้า": "女性",
+}
+
+// speakerLines は誰が話し手か・話し手の性別・มิจฉาชีพ の注意を返す。
+//
+// speaker_self_words を語のまま渡すだけでは「母親は」「プレムは」と他人の話に訳し、
+// 話し手だけを示すと พ่อ と ปู่ が並ぶ文で祖父が落ちる。全員を1行で示すと
+// 誤訳していた文が直った（2026-12-24、luna。ja 3文×5回、en・ko 各3文×3回）。
+// ตา（祖父）は「目」と区別できないので people に入れない。
+func speakerLines(text translationText, words []string, selfWords, relation string, names []DramaName) []string {
+	people := maps.Clone(text.people)
+	for _, n := range names {
+		people[n.Thai] = text.name(n)
+	}
+	// 欄には代名詞や「なし」も混ざるので、本文にある呼称・人名だけを話し手とみなす。
+	selfs := strings.FieldsFunc(selfWords, func(r rune) bool { return unicode.IsSpace(r) || strings.ContainsRune("、，,・/／", r) })
+	var self string
+	for _, w := range selfs {
+		if people[w] != "" && slices.Contains(words, w) {
+			self = w
+			break
+		}
+	}
+	if len(selfs) > 0 {
+		log.Printf("translation speaker: self=%q speaker_self_words=%q", self, selfWords)
+	}
+
+	gender := personGender[self]
+	if gender == "" {
+		parts := strings.Split(relation, "／")
+		gender = parts[len(parts)-1]
+	}
+
+	var lines []string
+	if self != "" {
+		isParent := self == "พ่อ" || self == "แม่"
+		persons := []string{text.speaker(self, gender)}
+		for i, w := range words {
+			if slices.Contains(selfs, w) || people[w] == "" || slices.Contains(words[:i], w) {
+				continue
+			}
+			// ลูก は果物などの類別詞でもあるので、親が話す文でだけ、条件つきで示す。
+			if w == "ลูก" {
+				if isParent {
+					persons = append(persons, text.child)
+				}
+				continue
+			}
+			persons = append(persons, fmt.Sprintf(text.other, w, people[w]))
+		}
+		line := text.peopleLabel + strings.Join(persons, text.peopleSep)
+		if isParent {
+			line += text.parent
+		}
+		lines = append(lines, line)
+	}
+	if line := text.gender[gender]; line != "" {
+		lines = append(lines, line)
+	}
+	if slices.Contains(words, "มิจฉาชีพ") {
+		lines = append(lines, text.crook)
+	}
+	return lines
 }
 
 // wordLines は訳で落ちやすい語が本文にある回だけ、その語の注意を返す。

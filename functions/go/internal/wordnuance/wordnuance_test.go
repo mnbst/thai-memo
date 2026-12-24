@@ -11,5 +11,8 @@ func TestEntries(t *testing.T) {
 		if got := SceneNuance(e.Word); (got != "") != e.SceneFit {
 			t.Errorf("%s: SceneNuance=%q SceneFit=%v", e.Word, got, e.SceneFit)
 		}
+		if e.NoScene && e.SceneFit {
+			t.Errorf("%s: 場面を使わない語に SceneFit が付いている", e.Word)
+		}
 	}
 }

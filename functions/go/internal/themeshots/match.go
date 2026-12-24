@@ -8,6 +8,7 @@ import (
 	"github.com/mnbst/thai-memo/functions/go/internal/bldrama"
 	"github.com/mnbst/thai-memo/functions/go/internal/embeddings"
 	"github.com/mnbst/thai-memo/functions/go/internal/sentence"
+	"github.com/mnbst/thai-memo/functions/go/internal/wordnuance"
 )
 
 // 場面合致（SceneMatch）と一様抽選（EvenDraw）。premium の全テーマ（BL を含む）で共通。
@@ -84,9 +85,9 @@ type matched struct {
 
 // matchScenes は topics の場面のうち場面合致を通ったものを、テーマごとに返す
 // （topics の順。通った場面の無いテーマは入らない）。近さは表（MatchTable）が
-// あれば表から引き、無ければその場で計算する。
+// あれば表から引き、無ければその場で計算する。場面を使わない語（wordnuance.NoScene）は空。
 func (b *Builder) matchScenes(word string, topics []string, minSceneZ float64) [][]matched {
-	if b.Scenes == nil {
+	if b.Scenes == nil || wordnuance.NoScene(word) {
 		return nil
 	}
 	var out [][]matched
