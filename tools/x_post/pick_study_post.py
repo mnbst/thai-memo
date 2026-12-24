@@ -141,6 +141,10 @@ def load_posts(kind: str | None = None) -> list[dict]:
         ):
             # flutter の --dart-define はカンマで値を区切ってしまう。
             errors.append(f"{pid}: 画像の見出しにカンマは使えない")
+        if "x_first" in post and (
+            post.get("kind") not in ("tip", "guide") or post["x_first"] is not True
+        ):
+            errors.append(f"{pid}: x_first は Tips・ガイドだけで、値は true")
         if "tiktok_first" in post and (
             post.get("kind") not in ("tip", "guide") or post["tiktok_first"] is not True
         ):
@@ -317,6 +321,11 @@ def main() -> int:
     # 視聴者の1〜2割はタイで、伸びた回ほどタイの割合が高かった。
     if args.platform == "tiktok":
         candidates = [p for p in candidates if p.get("tiktok_first")] or candidates
+    # 日本語の X は、表示が伸びた型の文（x_first）を今の巡で先に出す（2026-12-25 から）。
+    # 伸びたのは、文字の仕組みの「へえ」・定番の言葉の意外な意味・旅行ですぐ使う一言・失敗談。
+    # 文化の雑学・抽象的な文法・音の聞き分けは伸びなかった。
+    if args.platform == "x" and lang == "ja":
+        candidates = [p for p in candidates if p.get("x_first")] or candidates
     rng = random.Random(args.seed or None)
     picked = rng.choice(candidates)
     # 機能紹介は、選んだ機能の中から書き出しの型を均等に選ぶ。
