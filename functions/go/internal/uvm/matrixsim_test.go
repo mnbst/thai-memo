@@ -39,7 +39,6 @@ type simUser struct {
 	aheadScale         float64     // >0 なら前方幅を max(現行, est×この値) に広げる
 	startEst           int         // >0 なら受験後の est をこの値から始める（床は測定値のまま）
 	ceilingOnly        bool        // aheadScale を語彙テストの上限に届いた人だけに効かせる
-	noCeilingScale     bool        // 本番の上限到達者の拡幅（CeilingAheadScale）を外す（旧現行の再現）
 	answeredOnly       bool        // 推定の母数を回答済み（quiz_attempts>0）の語だけにする
 	legacyUngraded     bool        // graded 導入前の挙動（採点区分を見ずに全部を母数に入れる）
 	binaryGraded       bool        // evidence 導入前の挙動（graded の二値ゲート）
@@ -184,8 +183,8 @@ func (u *simUser) sync() {
 func (u *simUser) generate(learningQuiz bool) {
 	tested := u.floor
 	var lo, hi int
-	if u.aheadOverride > 0 || u.aheadScale > 0 || u.noCeilingScale {
-		// 実験: 本番の上限到達者の拡幅（KeyWordBand）を外し、つまみで置き換える。
+	if u.aheadOverride > 0 || u.aheadScale > 0 {
+		// 実験: 本番の前方幅（KeyWordBand）をつまみで置き換える。
 		lo, hi = ScanBand(max(u.est-tested, 0))
 		if u.aheadOverride > 0 {
 			hi = max(u.est-tested, 0) + u.aheadOverride

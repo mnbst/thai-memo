@@ -65,9 +65,9 @@ func TestQuizScoreBand(t *testing.T) {
 			low:  500, high: 513,
 		},
 		{
-			name: "上限到達者は前方が est×1.5% まで広がる",
+			name: "測定値3000でも前方は8のまま",
 			data: map[string]any{"tier": "premium", "estimated_vocab": int64(3000), "vocab_test_vocab": int64(3000)},
-			low:  3000, high: 3045,
+			low:  3000, high: 3008,
 		},
 	}
 	for _, tc := range cases {

@@ -8,12 +8,11 @@ import (
 	"testing"
 )
 
-// TestCeilingGrowth は語彙テストの上限（3000）に届く層の伸びを比べる。
+// TestCeilingGrowth は語彙テストの上限に届く層の伸びを比べる。
 //
-// 前方幅は est が上がるほど狭まり、測定値から 60 上がると 8 に固定される
-// （ScanBand）。上級者は 1 日 5 語 × 前方 8 ランクでしか境界が進まないので、
-// 真値が上限より上にあると 90 日でも届かない。前方幅を est に比例させる案と、
-// 上限到達者の開始値を引き上げる案を、真値と世界側の推測率・slip を振って見る。
+// 本番の前方幅は一律 +10。est に比例させる案と、上限到達者の開始値を
+// 引き上げる案を、真値と世界側の推測率・slip を振って見る。測定は V1 の階段
+// （上限 3000）。V2 の上限 4000 で見るときは TestStages を TestStagesV2 に差し替える。
 func TestCeilingGrowth(t *testing.T) {
 	if testing.Short() {
 		t.Skip("シミュレーション")
@@ -23,8 +22,7 @@ func TestCeilingGrowth(t *testing.T) {
 		tune func(*simUser)
 	}
 	variants := []variant{
-		{"旧現行", func(u *simUser) { u.noCeilingScale = true }},
-		{"現行（上限到達のみ1.5%）", nil},
+		{"現行（一律+10）", nil},
 		{"前方 est×1%", func(u *simUser) { u.aheadScale = 0.01 }},
 		{"前方 est×2%", func(u *simUser) { u.aheadScale = 0.02 }},
 		{"前方 est×3%", func(u *simUser) { u.aheadScale = 0.03 }},
@@ -121,7 +119,6 @@ func TestFlatAhead(t *testing.T) {
 						out, _ := runCellUser(s+1, truth, tested, true, 90, func(u *simUser) {
 							u.worldGuess, u.worldSlip = w.guess, w.slip
 							u.aheadOverride = width
-							u.noCeilingScale = true
 						})
 						d90 = append(d90, out[90])
 					}
@@ -168,7 +165,6 @@ func TestAheadScaleByBand(t *testing.T) {
 						out, _ := runCellUser(s+1, truth, tested, true, 90, func(u *simUser) {
 							u.worldGuess, u.worldSlip = w[0], w[1]
 							u.aheadScale = sc
-							u.noCeilingScale = true
 						})
 						d90 = append(d90, out[90])
 					}
@@ -200,15 +196,15 @@ func abs(x int) int {
 }
 
 func TestKeyWordBand(t *testing.T) {
-	ceiling := TestStages[len(TestStages)-1].High
 	for _, c := range []struct {
 		est, tested, low, high int
 	}{
-		{0, 0, 0, 10},                             // 未受験・新規
-		{500, 0, 450, 510},                        // 未受験は ScanBand そのまま
-		{1500, 1200, 1450, 1510},                  // 上限未満の受験者は平行移動だけ
-		{ceiling, ceiling, ceiling, ceiling + 45}, // 上限到達: 3000×1.5%
-		{ceiling + 1000, ceiling, ceiling + 950, ceiling + 1000 + 60}, // 4000×1.5%
+		{0, 0, 0, 10},            // 未受験・新規
+		{500, 0, 450, 510},       // 未受験は ScanBand そのまま
+		{1500, 1200, 1450, 1510}, // 受験者は平行移動だけ
+		{3000, 3000, 3000, 3010}, // V1 の上限到達でも広げない
+		{4000, 3000, 3950, 4010},
+		{4000, 4000, 4000, 4010}, // V2 の上限到達でも広げない
 	} {
 		low, high := KeyWordBand(c.est, c.tested)
 		if low != c.low || high != c.high {
