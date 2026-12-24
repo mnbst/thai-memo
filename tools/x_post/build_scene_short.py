@@ -27,6 +27,7 @@ import sys
 import wave
 from pathlib import Path
 
+from google.api_core import exceptions, retry
 from google.cloud import texttospeech
 from playwright.sync_api import sync_playwright
 
@@ -41,6 +42,11 @@ JA_RATE = 1.25
 SYNTH_ATTEMPTS = 6
 TAKES = 3
 SPARE_VOICE = "th-TH-Neural2-C"
+# 一時的なエラーだけ、間を空けて最長60秒やり直す（2026-12-24 に UNAVAILABLE 1回で投稿が落ちた）。
+SYNTH_RETRY = retry.Retry(
+    predicate=retry.if_exception_type(exceptions.ServiceUnavailable, exceptions.InternalServerError),
+    initial=2, maximum=15, multiplier=2, timeout=60,
+)
 SIGN_SECONDS = 1.2  # 最後にアプリ名を出す長さ
 FPS = 30
 # 疑問文の丁寧語は ค่ะ ではなく คะ になる。
@@ -82,6 +88,7 @@ def synth(client, path: Path, text: str, voice: str, rate: float) -> float:
             audio_config=texttospeech.AudioConfig(
                 audio_encoding=texttospeech.AudioEncoding.LINEAR16, speaking_rate=rate
             ),
+            retry=SYNTH_RETRY,
         ).audio_content
         length, finished = voiced(raw)
         if length >= shortest and (finished or spare):
