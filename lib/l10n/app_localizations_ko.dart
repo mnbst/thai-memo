@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -721,12 +720,15 @@ class L10nKo extends L10n {
 
   @override
   String lifetimeMigrationCancelNote(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android':
-          '전환 후 월간 자동 갱신을 직접 중지해 주세요(Google Play 정기 결제 설정). 중지하지 않으면 월 요금이 계속 청구돼요.',
-      'other':
-          '전환 후 월간 자동 갱신을 직접 중지해 주세요(App Store 계정 설정). 중지하지 않으면 월 요금이 계속 청구돼요.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android':
+            '전환 후 월간 자동 갱신을 직접 중지해 주세요(Google Play 정기 결제 설정). 중지하지 않으면 월 요금이 계속 청구돼요.',
+        'other':
+            '전환 후 월간 자동 갱신을 직접 중지해 주세요(App Store 계정 설정). 중지하지 않으면 월 요금이 계속 청구돼요.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1034,23 +1036,29 @@ class L10nKo extends L10n {
 
   @override
   String paywallMonthlyToLifetimeNote(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android':
-          '평생 이용 요금제를 구매해도 현재 구독은 자동으로 해지되지 않아요. Google Play 정기 결제 설정에서 해지해 주세요.',
-      'other':
-          '평생 이용 요금제를 구매해도 현재 구독은 자동으로 해지되지 않아요. App Store 계정 설정에서 해지해 주세요.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android':
+            '평생 이용 요금제를 구매해도 현재 구독은 자동으로 해지되지 않아요. Google Play 정기 결제 설정에서 해지해 주세요.',
+        'other':
+            '평생 이용 요금제를 구매해도 현재 구독은 자동으로 해지되지 않아요. App Store 계정 설정에서 해지해 주세요.',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String paywallLegal(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android':
-          '구독은 자동으로 갱신돼요. 다음 갱신일 전까지 해지하지 않으면 같은 요금으로 자동 갱신돼요. 관리 및 해지는 Google Play 정기 결제 설정에서 할 수 있어요.',
-      'other':
-          '구독은 자동으로 갱신돼요. 이용 기간 종료 24시간 전까지 해지할 수 있어요. 갱신 요금은 종료 전 24시간 이내에 청구되며, 관리 및 해지는 App Store 계정 설정에서 할 수 있어요.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android':
+            '구독은 자동으로 갱신돼요. 다음 갱신일 전까지 해지하지 않으면 같은 요금으로 자동 갱신돼요. 관리 및 해지는 Google Play 정기 결제 설정에서 할 수 있어요.',
+        'other':
+            '구독은 자동으로 갱신돼요. 이용 기간 종료 24시간 전까지 해지할 수 있어요. 갱신 요금은 종료 전 24시간 이내에 청구되며, 관리 및 해지는 App Store 계정 설정에서 할 수 있어요.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1101,20 +1109,26 @@ class L10nKo extends L10n {
 
   @override
   String paywallChangeToYearlyNote(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android': '즉시 연간 요금제로 전환되고 연간 요금이 청구돼요. 남은 월간 이용 기간은 연간 요금제 기간에 추가돼요.',
-      'other': '즉시 연간 요금제로 전환돼요. 남은 월간 이용 기간의 요금은 Apple에서 일할 계산해 환불해요.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android': '즉시 연간 요금제로 전환되고 연간 요금이 청구돼요. 남은 월간 이용 기간은 연간 요금제 기간에 추가돼요.',
+        'other': '즉시 연간 요금제로 전환돼요. 남은 월간 이용 기간의 요금은 Apple에서 일할 계산해 환불해요.',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String paywallChangeToMonthlyNote(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android':
-          '즉시 월간 요금제로 전환돼요. 결제한 연간 이용 기간이 끝날 때까지는 청구되지 않고, 이후 월간 요금으로 갱신돼요.',
-      'other': '현재 연간 요금제가 만료되면 월간 요금제로 전환돼요. 그때까지는 연간 요금제를 그대로 이용할 수 있어요.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android':
+            '즉시 월간 요금제로 전환돼요. 결제한 연간 이용 기간이 끝날 때까지는 청구되지 않고, 이후 월간 요금으로 갱신돼요.',
+        'other': '현재 연간 요금제가 만료되면 월간 요금제로 전환돼요. 그때까지는 연간 요금제를 그대로 이용할 수 있어요.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1524,11 +1538,14 @@ class L10nKo extends L10n {
 
   @override
   String pronunciationSpeechNoAssetHow(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android': '아래 버튼으로 태국어 음성 인식을 다운로드하면 사용할 수 있어요.',
-      'other':
-          '‘설정’ → ‘일반’ → ‘키보드’에서 태국어 키보드를 추가하고, 같은 화면 맨 아래의 ‘받아쓰기’를 켜면 사용할 수 있어요. 켠 뒤 Wi‑Fi에 연결해 몇 분 기다렸다가 다시 녹음해 주세요.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android': '아래 버튼으로 태국어 음성 인식을 다운로드하면 사용할 수 있어요.',
+        'other':
+            '‘설정’ → ‘일반’ → ‘키보드’에서 태국어 키보드를 추가하고, 같은 화면 맨 아래의 ‘받아쓰기’를 켜면 사용할 수 있어요. 켠 뒤 Wi‑Fi에 연결해 몇 분 기다렸다가 다시 녹음해 주세요.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1616,10 +1633,7 @@ class L10nKo extends L10n {
 
   @override
   String pronunciationSegmentUnaspirated(
-    String word,
-    String label,
-    String aspirated,
-  ) {
+      String word, String label, String aspirated) {
     return '「$word」의 $label은(는) 숨을 내보내지 않고 소리 내세요. 숨이 새면 $aspirated(으)로 들려요';
   }
 
@@ -1779,10 +1793,13 @@ class L10nKo extends L10n {
 
   @override
   String errStoreUnavailable(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android': 'Google Play에 연결하지 못했어요',
-      'other': 'App Store에 연결하지 못했어요',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android': 'Google Play에 연결하지 못했어요',
+        'other': 'App Store에 연결하지 못했어요',
+      },
+    );
     return '$_temp0';
   }
 
@@ -3418,6 +3435,72 @@ class L10nKo extends L10n {
   @override
   String get loadTip_wanPhutHaircut_point =>
       '수요일에 머리를 자르면 운이 나쁘다고 여겨서, 수요일에 쉬는 이발소가 많아요.';
+
+  @override
+  String get loadTip_noItadakimasu_head => '태국어에는 \'잘 먹겠습니다\'가 없다';
+
+  @override
+  String get loadTip_noItadakimasu_thai =>
+      'กินข้าวกัน kin khâaw kan 밥 먹자\nอร่อยไหม à-rɔ̀i mǎi 맛있어?';
+
+  @override
+  String get loadTip_noItadakimasu_point =>
+      '먹기 전에 정해진 한마디를 하는 습관이 없어요. 대신 \'밥 먹자\'라고 하거나, 먹으면서 \'맛있어?\'라고 물어요.';
+
+  @override
+  String get loadTip_sawatdiiAllDay_head => '태국어 인사는 아침・낮・밤 모두 하나';
+
+  @override
+  String get loadTip_sawatdiiAllDay_thai =>
+      'สวัสดี sà-wàt-dii 좋은 아침・안녕하세요・안녕히 가세요';
+
+  @override
+  String get loadTip_sawatdiiAllDay_point =>
+      'สวัสดีตอนเช้า sà-wàt-dii tɔɔn cháao(좋은 아침이에요) 같은 말도 있지만, 평소 대화에서는 거의 쓰지 않아요.';
+
+  @override
+  String get loadTip_askAge_head => '태국 사람이 처음 만나 나이를 묻는 건, 호칭을 정하려고';
+
+  @override
+  String get loadTip_askAge_thai =>
+      'อายุเท่าไร aa-yú thâo-rai 몇 살이에요?\nพี่ phîi 손윗사람\nน้อง nɔ́ɔng 손아랫사람';
+
+  @override
+  String get loadTip_askAge_point =>
+      '실례되는 질문이 아니에요. 상대를 พี่ phîi 라고 부를지 น้อง nɔ́ɔng 이라고 부를지가 나이로 정해지기 때문이에요.';
+
+  @override
+  String get loadTip_noKhun_head => '태국어 대화에서는 \'당신\'을 잘 쓰지 않는다';
+
+  @override
+  String get loadTip_noKhun_thai =>
+      'พี่ phîi (손윗사람에게) 당신\nน้อง nɔ́ɔng (손아랫사람에게) 당신';
+
+  @override
+  String get loadTip_noKhun_point =>
+      '상대는 이름이나 닉네임, พี่ phîi・น้อง nɔ́ɔng 으로 불러요. คุณ khun(당신)을 자주 쓰는 건 학습자에게 흔한 부자연스러움이에요.';
+
+  @override
+  String get loadTip_selfNickname_head => '태국에서는 어른도 자기를 이름으로 부른다';
+
+  @override
+  String get loadTip_selfNickname_thai =>
+      'นิดหิวแล้ว nít hǐu lɛ́ɛw 닛, 배고파(＝나 배고파)';
+
+  @override
+  String get loadTip_selfNickname_point =>
+      '특히 여성은 ฉัน chǎn(나) 대신 자기 닉네임을 자주 써요. 어른이 써도 자연스러워요.';
+
+  @override
+  String get loadTip_jaiYen_head => '\'마음이 차갑다\'는 태국어로 칭찬';
+
+  @override
+  String get loadTip_jaiYen_thai =>
+      'ใจเย็น jai yen 차분하다(마음＋차갑다)\nใจร้อน jai rɔ́ɔn 성급하다(마음＋뜨겁다)';
+
+  @override
+  String get loadTip_jaiYen_point =>
+      '한국어의 \'차가운 사람\'과 반대로, ใจเย็น jai yen 은 차분한 사람을 칭찬하는 말이에요.';
 
   @override
   String get loadTip_tit_head => '차가 막혀도 드라마에 빠져도 ติด tìt(붙다)';

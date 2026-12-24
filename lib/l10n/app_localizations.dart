@@ -96,7 +96,7 @@ abstract class L10n {
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
     Locale('ja'),
-    Locale('ko'),
+    Locale('ko')
   ];
 
   /// アプリ名。タスクスイッチャーとタイトルバーに出る
@@ -2918,10 +2918,7 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'「{word}」の {label} は息を出さずに出す。息が漏れると {aspirated} に聞こえる'**
   String pronunciationSegmentUnaspirated(
-    String word,
-    String label,
-    String aspirated,
-  );
+      String word, String label, String aspirated);
 
   /// No description provided for @pronunciationSegmentFinalP.
   ///
@@ -6241,6 +6238,114 @@ abstract class L10n {
   /// **'水曜日に髪を切ると縁起が悪いとされ、水曜に休む床屋が多いです。'**
   String get loadTip_wanPhutHaircut_point;
 
+  /// No description provided for @loadTip_noItadakimasu_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ語には「いただきます」が無い'**
+  String get loadTip_noItadakimasu_head;
+
+  /// No description provided for @loadTip_noItadakimasu_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'กินข้าวกัน kin khâaw kan＝ご飯にしよう\nอร่อยไหม à-rɔ̀i mǎi＝おいしい？'**
+  String get loadTip_noItadakimasu_thai;
+
+  /// No description provided for @loadTip_noItadakimasu_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'食べる前に決まった一言を言う習慣はありません。代わりに「ご飯にしよう」と声をかけたり、食べながら「おいしい？」と聞いたりします。'**
+  String get loadTip_noItadakimasu_point;
+
+  /// No description provided for @loadTip_sawatdiiAllDay_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ語のあいさつは、朝も昼も夜も1つ'**
+  String get loadTip_sawatdiiAllDay_head;
+
+  /// No description provided for @loadTip_sawatdiiAllDay_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'สวัสดี sà-wàt-dii＝おはよう・こんにちは・こんばんは・さようなら'**
+  String get loadTip_sawatdiiAllDay_thai;
+
+  /// No description provided for @loadTip_sawatdiiAllDay_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'สวัสดีตอนเช้า sà-wàt-dii tɔɔn cháao（おはようございます）という言い方もありますが、ふだんの会話ではほとんど使いません。'**
+  String get loadTip_sawatdiiAllDay_point;
+
+  /// No description provided for @loadTip_askAge_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ人が初対面で年齢を聞くのは、呼び方を決めるため'**
+  String get loadTip_askAge_head;
+
+  /// No description provided for @loadTip_askAge_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'อายุเท่าไร aa-yú thâo-rai＝何歳？\nพี่ phîi＝年上の人\nน้อง nɔ́ɔng＝年下の人'**
+  String get loadTip_askAge_thai;
+
+  /// No description provided for @loadTip_askAge_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'失礼な質問ではありません。相手を พี่ phîi と呼ぶか น้อง nɔ́ɔng と呼ぶかが、年齢で決まるからです。'**
+  String get loadTip_askAge_point;
+
+  /// No description provided for @loadTip_noKhun_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ語の会話では「あなた」をあまり使わない'**
+  String get loadTip_noKhun_head;
+
+  /// No description provided for @loadTip_noKhun_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'พี่ phîi＝（年上の相手に）あなた\nน้อง nɔ́ɔng＝（年下の相手に）あなた'**
+  String get loadTip_noKhun_thai;
+
+  /// No description provided for @loadTip_noKhun_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'相手は名前やニックネーム、พี่ phîi・น้อง nɔ́ɔng で呼びます。คุณ khun（あなた）を多用するのは、学習者にありがちな不自然さです。'**
+  String get loadTip_noKhun_point;
+
+  /// No description provided for @loadTip_selfNickname_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイでは大人も、自分のことを名前で呼ぶ'**
+  String get loadTip_selfNickname_head;
+
+  /// No description provided for @loadTip_selfNickname_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'นิดหิวแล้ว nít hǐu lɛ́ɛw＝ニット、お腹すいた'**
+  String get loadTip_selfNickname_thai;
+
+  /// No description provided for @loadTip_selfNickname_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'特に女性は、ฉัน chǎn（私）の代わりに自分のニックネームをよく使います。日本だと子どもっぽく聞こえますが、タイでは大人でも普通です。'**
+  String get loadTip_selfNickname_point;
+
+  /// No description provided for @loadTip_jaiYen_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「心が冷たい」は、タイ語だと褒め言葉'**
+  String get loadTip_jaiYen_head;
+
+  /// No description provided for @loadTip_jaiYen_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ใจเย็น jai yen＝落ち着いている（心＋冷たい）\nใจร้อน jai rɔ́ɔn＝短気（心＋熱い）'**
+  String get loadTip_jaiYen_thai;
+
+  /// No description provided for @loadTip_jaiYen_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'日本語の「冷たい人」とは逆で、ใจเย็น jai yen は穏やかな人への褒め言葉です。'**
+  String get loadTip_jaiYen_point;
+
   /// No description provided for @loadTip_tit_head.
   ///
   /// In ja, this message translates to:
@@ -9522,9 +9627,8 @@ L10n lookupL10n(Locale locale) {
   }
 
   throw FlutterError(
-    'L10n.delegate failed to load unsupported locale "$locale". This is likely '
-    'an issue with the localizations generation tool. Please file an issue '
-    'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
-  );
+      'L10n.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }

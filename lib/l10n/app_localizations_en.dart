@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -753,12 +752,15 @@ class L10nEn extends L10n {
 
   @override
   String lifetimeMigrationCancelNote(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android':
-          'After switching, turn off monthly auto-renewal in your Google Play subscriptions. Otherwise, monthly billing will continue.',
-      'other':
-          'After switching, turn off monthly auto-renewal in your App Store account settings. Otherwise, monthly billing will continue.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android':
+            'After switching, turn off monthly auto-renewal in your Google Play subscriptions. Otherwise, monthly billing will continue.',
+        'other':
+            'After switching, turn off monthly auto-renewal in your App Store account settings. Otherwise, monthly billing will continue.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1091,23 +1093,29 @@ class L10nEn extends L10n {
 
   @override
   String paywallMonthlyToLifetimeNote(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android':
-          'Buying the lifetime plan does not automatically cancel your current subscription. Cancel it separately in your Google Play subscriptions.',
-      'other':
-          'Buying the lifetime plan does not automatically cancel your current subscription. Cancel it separately in your App Store account settings.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android':
+            'Buying the lifetime plan does not automatically cancel your current subscription. Cancel it separately in your Google Play subscriptions.',
+        'other':
+            'Buying the lifetime plan does not automatically cancel your current subscription. Cancel it separately in your App Store account settings.',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String paywallLegal(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android':
-          'Your subscription renews automatically at the same price unless you cancel before the next renewal date. You can manage or cancel it in your Google Play subscriptions.',
-      'other':
-          'Your subscription renews automatically. You can cancel up to 24 hours before the period ends. Renewals are charged within 24 hours of the period ending, and you can manage or cancel from your App Store account settings.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android':
+            'Your subscription renews automatically at the same price unless you cancel before the next renewal date. You can manage or cancel it in your Google Play subscriptions.',
+        'other':
+            'Your subscription renews automatically. You can cancel up to 24 hours before the period ends. Renewals are charged within 24 hours of the period ending, and you can manage or cancel from your App Store account settings.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1164,23 +1172,29 @@ class L10nEn extends L10n {
 
   @override
   String paywallChangeToYearlyNote(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android':
-          'You\'ll switch to the yearly plan right away and be charged the yearly price. The unused part of your monthly plan is added to your yearly plan.',
-      'other':
-          'You\'ll switch to the yearly plan right away. Apple refunds the unused part of your monthly plan.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android':
+            'You\'ll switch to the yearly plan right away and be charged the yearly price. The unused part of your monthly plan is added to your yearly plan.',
+        'other':
+            'You\'ll switch to the yearly plan right away. Apple refunds the unused part of your monthly plan.',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String paywallChangeToMonthlyNote(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android':
-          'You\'ll switch to the monthly plan right away. You won\'t be charged until your paid yearly period ends, then it renews monthly.',
-      'other':
-          'You\'ll switch to the monthly plan when your current yearly plan ends. Until then, you keep the yearly plan.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android':
+            'You\'ll switch to the monthly plan right away. You won\'t be charged until your paid yearly period ends, then it renews monthly.',
+        'other':
+            'You\'ll switch to the monthly plan when your current yearly plan ends. Until then, you keep the yearly plan.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1607,12 +1621,15 @@ class L10nEn extends L10n {
 
   @override
   String pronunciationSpeechNoAssetHow(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android':
-          'Download Thai speech recognition with the button below to enable it.',
-      'other':
-          'Add the Thai keyboard under Settings → General → Keyboard, then turn on Dictation at the bottom of the same screen. After that, stay on Wi‑Fi for a few minutes and record again.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android':
+            'Download Thai speech recognition with the button below to enable it.',
+        'other':
+            'Add the Thai keyboard under Settings → General → Keyboard, then turn on Dictation at the bottom of the same screen. After that, stay on Wi‑Fi for a few minutes and record again.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1706,10 +1723,7 @@ class L10nEn extends L10n {
 
   @override
   String pronunciationSegmentUnaspirated(
-    String word,
-    String label,
-    String aspirated,
-  ) {
+      String word, String label, String aspirated) {
     return 'Say the $label in \"$word\" with no puff of air — with air it sounds like $aspirated.';
   }
 
@@ -1876,10 +1890,13 @@ class L10nEn extends L10n {
 
   @override
   String errStoreUnavailable(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android': 'Couldn\'t reach Google Play',
-      'other': 'Couldn\'t reach the App Store',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android': 'Couldn\'t reach Google Play',
+        'other': 'Couldn\'t reach the App Store',
+      },
+    );
     return '$_temp0';
   }
 
@@ -3818,6 +3835,75 @@ class L10nEn extends L10n {
   @override
   String get loadTip_wanPhutHaircut_point =>
       'Cutting your hair on a Wednesday is considered bad luck, so many barbers take that day off.';
+
+  @override
+  String get loadTip_noItadakimasu_head => 'Thai has no \"itadakimasu\"';
+
+  @override
+  String get loadTip_noItadakimasu_thai =>
+      'กินข้าวกัน kin khâaw kan＝Let\'s eat\nอร่อยไหม à-rɔ̀i mǎi＝Is it good?';
+
+  @override
+  String get loadTip_noItadakimasu_point =>
+      'There\'s no set phrase to say before a meal, like Japanese \"itadakimasu.\" People just say \"let\'s eat,\" or ask \"is it good?\" while eating.';
+
+  @override
+  String get loadTip_sawatdiiAllDay_head =>
+      'One Thai greeting covers morning, noon, and night';
+
+  @override
+  String get loadTip_sawatdiiAllDay_thai =>
+      'สวัสดี sà-wàt-dii＝good morning / hello / good evening / goodbye';
+
+  @override
+  String get loadTip_sawatdiiAllDay_point =>
+      'สวัสดีตอนเช้า sà-wàt-dii tɔɔn cháao (good morning) exists, but you\'ll rarely hear it in everyday conversation.';
+
+  @override
+  String get loadTip_askAge_head =>
+      'Thais ask your age to know what to call you';
+
+  @override
+  String get loadTip_askAge_thai =>
+      'อายุเท่าไร aa-yú thâo-rai＝How old are you?\nพี่ phîi＝someone older\nน้อง nɔ́ɔng＝someone younger';
+
+  @override
+  String get loadTip_askAge_point =>
+      'It\'s not a rude question. Whether to call someone พี่ phîi or น้อง nɔ́ɔng depends on who\'s older.';
+
+  @override
+  String get loadTip_noKhun_head => 'Thais rarely say \"you\" in conversation';
+
+  @override
+  String get loadTip_noKhun_thai =>
+      'พี่ phîi＝\"you\" (to someone older)\nน้อง nɔ́ɔng＝\"you\" (to someone younger)';
+
+  @override
+  String get loadTip_noKhun_point =>
+      'People use names, nicknames, or พี่ phîi and น้อง nɔ́ɔng instead. Overusing คุณ khun (\"you\") is a common learner mistake.';
+
+  @override
+  String get loadTip_selfNickname_head =>
+      'Thai adults call themselves by name, too';
+
+  @override
+  String get loadTip_selfNickname_thai =>
+      'นิดหิวแล้ว nít hǐu lɛ́ɛw＝\"Nit\'s hungry\" (= I\'m hungry)';
+
+  @override
+  String get loadTip_selfNickname_point =>
+      'Women especially often use their own nickname instead of ฉัน chǎn (I). It may sound childish in English, but it\'s normal for Thai adults.';
+
+  @override
+  String get loadTip_jaiYen_head => 'In Thai, a \"cold heart\" is a compliment';
+
+  @override
+  String get loadTip_jaiYen_thai =>
+      'ใจเย็น jai yen＝calm (heart + cold)\nใจร้อน jai rɔ́ɔn＝short-tempered (heart + hot)';
+
+  @override
+  String get loadTip_jaiYen_point =>
+      'Unlike \"cold-hearted\" in English, ใจเย็น jai yen praises someone calm and patient.';
 
   @override
   String get loadTip_tit_head =>
