@@ -501,10 +501,13 @@ func isZeroValue(v any) bool {
 // アプリの Notification Service Extension が絵を付ける（無い版では文字だけ）。
 func buildNotification(
 	token, setID string, setSize int, sentenceData map[string]any, l lang.Lang,
-	bodyArm string, hour, misses int,
+	bodyArm string, hour, misses int, localDate string,
 ) *messaging.Message {
 	_, body := dailysentence.BuildNotificationTextForArm(sentenceData, setSize, l, bodyArm)
 	title, imageURL := dailysentence.MascotNotification(hour, l, fbapp.ProjectID(), misses)
+	if h := dailysentence.HolidayTitle(localDate, l); h != "" {
+		title = h
+	}
 	data := map[string]string{
 		"type":           "daily_sentence",
 		"sentence_id":    setID,
@@ -708,7 +711,7 @@ func (d *deliverer) deliverOne(
 	msg := buildNotification(token, setID, size, sentenceData[0],
 		lang.Resolve(userData["app_language"]), bodyArm,
 		dailysentence.LocalHour(userData["timezone"], now),
-		dailysentence.NotifyMisses(userData))
+		dailysentence.NotifyMisses(userData), localDate)
 	if _, err := d.Notifier.Send(ctx, msg); err != nil {
 		if messaging.IsUnregistered(err) {
 			log.Printf("daily_sentence: token unregistered, rolling back %s", uid)

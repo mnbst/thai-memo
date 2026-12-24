@@ -162,3 +162,39 @@ func MascotNotification(hour int, l lang.Lang, projectID string, misses int) (ti
 		return t.night, base + "betta_happy.png"
 	}
 }
+
+// 祝日のタイトル（現地の "MM-DD" → 言語別）。その日はスースーのひとことや
+// 呼び戻しの代わりにこれを出す。絵はそのまま。
+var holidayTitle = map[string]map[lang.Lang]string{
+	"12-25": {
+		lang.JA: "🎄 メリークリスマス",
+		lang.EN: "🎄 Merry Christmas",
+		lang.KO: "🎄 메리 크리스마스",
+	},
+	"12-31": {
+		lang.JA: "✨ 良いお年を",
+		lang.EN: "✨ Have a happy New Year",
+		lang.KO: "✨ 좋은 한 해 마무리하세요",
+	},
+	"01-01": {
+		lang.JA: "🎍 あけましておめでとう",
+		lang.EN: "🎉 Happy New Year",
+		lang.KO: "🎉 새해 복 많이 받으세요",
+	},
+}
+
+// HolidayTitle は現地の日付 localDate（"YYYY-MM-DD"）が祝日ならそのタイトルを返す。
+// 祝日でなければ空文字。
+func HolidayTitle(localDate string, l lang.Lang) string {
+	if len(localDate) < 10 {
+		return ""
+	}
+	titles, ok := holidayTitle[localDate[5:10]]
+	if !ok {
+		return ""
+	}
+	if t, ok := titles[l]; ok {
+		return t
+	}
+	return titles[lang.JA]
+}

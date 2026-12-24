@@ -11,6 +11,7 @@ import (
 	"cloud.google.com/go/firestore"
 
 	"github.com/mnbst/thai-memo/functions/go/internal/dailysentence"
+	"github.com/mnbst/thai-memo/functions/go/internal/lang"
 )
 
 // batchUserData は配信条件を満たす user doc（golden の「配信する」ケースと同じ形）。
@@ -116,7 +117,7 @@ func TestConsumedSentenceQuotaCountsSets(t *testing.T) {
 // sentence_id は5本セットを知らない旧版が見るので、1本目の doc ID を残す。
 func TestBuildNotificationSetData(t *testing.T) {
 	msg := buildNotification("tok", "set1", 5,
-		map[string]any{"key_word": "กิน", "thai_text": "ฉันกินข้าว"}, "ja", "", 7, 0)
+		map[string]any{"key_word": "กิน", "thai_text": "ฉันกินข้าว"}, "ja", "", 7, 0, "2026-12-01")
 	want := map[string]string{
 		"type":           "daily_sentence",
 		"sentence_id":    "set1",
@@ -132,7 +133,7 @@ func TestBuildNotificationSetData(t *testing.T) {
 // iOS は Notification Service Extension が絵を付けるので mutable-content を立てる。
 func TestBuildNotificationMascot(t *testing.T) {
 	msg := buildNotification("tok", "set1", 5,
-		map[string]any{"key_word": "กิน", "thai_text": "ฉันกินข้าว"}, "ja", "", 21, 0)
+		map[string]any{"key_word": "กิน", "thai_text": "ฉันกินข้าว"}, "ja", "", 21, 0, "2026-12-01")
 	if msg.Notification.Title != "おつかれ！" {
 		t.Fatalf("title = %q", msg.Notification.Title)
 	}
@@ -184,4 +185,28 @@ func TestRollbackUpdatePremiumKeepsQuota(t *testing.T) {
 		"daily_sentence_generated": false,
 		"notify_tier":              0,
 	})
+}
+
+// TestBuildNotificationHoliday は12月25日・31日・1月1日だけ、呼び戻しのときも含めて
+// タイトルが祝日の挨拶になることを確かめる。
+func TestBuildNotificationHoliday(t *testing.T) {
+	sentence := map[string]any{"key_word": "กิน", "thai_text": "ฉันกินข้าว"}
+	for _, tc := range []struct {
+		l      lang.Lang
+		date   string
+		misses int
+		want   string
+	}{
+		{"ja", "2026-12-25", 0, "🎄 メリークリスマス"},
+		{"en", "2026-12-25", 2, "🎄 Merry Christmas"},
+		{"ko", "2026-12-25", 0, "🎄 메리 크리스마스"},
+		{"ja", "2026-12-31", 0, "✨ 良いお年を"},
+		{"en", "2027-01-01", 0, "🎉 Happy New Year"},
+		{"ja", "2026-12-26", 0, "おつかれ！"},
+	} {
+		msg := buildNotification("tok", "set1", 5, sentence, tc.l, "", 21, tc.misses, tc.date)
+		if msg.Notification.Title != tc.want {
+			t.Errorf("%s %s: title = %q, want %q", tc.l, tc.date, msg.Notification.Title, tc.want)
+		}
+	}
 }
