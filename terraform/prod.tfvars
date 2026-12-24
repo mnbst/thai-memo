@@ -55,13 +55,12 @@ tiktok_daily_schedule = "10 12 * * *"
 # トークンを入れてから true にする（tools/x_post/README.md の「Threads」）。
 threads_post_enabled = false
 
-# YouTube Shorts（日本語の例文動画、X と別の文）。2026-11-19 開始。1200 は Tips・ガイドのカード動画（日替わり）。
-# 時刻は X の枠（17:00 と 20:00）の間。再生回数がたまったら見直す。
+# YouTube Shorts。2026-11-19 開始。
+# 2026-12-25 から 9:00 の Tips のカード動画だけ（study_posts.json の youtube_first の文。ガイドは出さない）。
+# 例文の動画（「こんな時なんて言う？」）は再生がカード動画の1/5〜1/10 だったので止め、
+# カード動画も 12:05 から 9:00 に移した（X の枠と重ならない）。
 youtube_post_slots = {
-  # 19:00 は「こんな時なんて言う？」の動画だけ（2026-12-16 から。例文の画面収録と語の使い方はやめた）。
-  "1900" = { schedule = "0 19 * * *" }
-  # X と重ならないよう 12:05 に起動する（枠の名前は 1200 のまま）。
-  "1200" = { schedule = "5 12 * * *", kind = "study" }
+  "0900" = { schedule = "0 9 * * *", kind = "tip" }
 }
 
 # 配信の鍵は GitHub の prod 環境（Environment secrets）にある。

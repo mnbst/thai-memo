@@ -96,7 +96,7 @@ abstract class L10n {
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
     Locale('ja'),
-    Locale('ko')
+    Locale('ko'),
   ];
 
   /// アプリ名。タスクスイッチャーとタイトルバーに出る
@@ -2918,7 +2918,10 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'「{word}」の {label} は息を出さずに出す。息が漏れると {aspirated} に聞こえる'**
   String pronunciationSegmentUnaspirated(
-      String word, String label, String aspirated);
+    String word,
+    String label,
+    String aspirated,
+  );
 
   /// No description provided for @pronunciationSegmentFinalP.
   ///
@@ -6165,6 +6168,78 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'ขาย khǎai は「売る」、หน้า nâa は「顔」。日本語の「顔を売る」は名前を広めることですが、タイ語では面目を失うことです。'**
   String get loadTip_khaaiNaa_point;
+
+  /// No description provided for @loadTip_rotFai_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ語で「火の車」は電車'**
+  String get loadTip_rotFai_head;
+
+  /// No description provided for @loadTip_rotFai_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'รถไฟ rót fai＝電車（車＋火）\nไฟฟ้า fai fáa＝電気（火＋空）'**
+  String get loadTip_rotFai_thai;
+
+  /// No description provided for @loadTip_rotFai_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'日本語の「火の車」はお金に困ること。タイ語ではただの電車です。'**
+  String get loadTip_rotFai_point;
+
+  /// No description provided for @loadTip_chaang_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'修理を頼んだら、ゾウが来る話'**
+  String get loadTip_chaang_head;
+
+  /// No description provided for @loadTip_chaang_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ช่าง châang＝職人・修理屋さん\nช้าง cháang＝ゾウ'**
+  String get loadTip_chaang_thai;
+
+  /// No description provided for @loadTip_chaang_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'違いは声調だけ。ช่าง châang は下がる音、ช้าง cháang は高い音です。'**
+  String get loadTip_chaang_point;
+
+  /// No description provided for @loadTip_dayPlanets_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ語の曜日、日本語と同じ星の名前'**
+  String get loadTip_dayPlanets_head;
+
+  /// No description provided for @loadTip_dayPlanets_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'วันจันทร์ wan jan＝月曜（月）\nวันพุธ wan phút＝水曜（水星）\nวันอาทิตย์ wan aa-thít＝日曜（太陽）'**
+  String get loadTip_dayPlanets_thai;
+
+  /// No description provided for @loadTip_dayPlanets_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'7つとも日本語と同じ星。วัน wan は「日」です。'**
+  String get loadTip_dayPlanets_point;
+
+  /// No description provided for @loadTip_wanPhutHaircut_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイの床屋は、水曜日が休み'**
+  String get loadTip_wanPhutHaircut_head;
+
+  /// No description provided for @loadTip_wanPhutHaircut_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'วันพุธ wan phút＝水曜日\nตัดผม tàt phǒm＝髪を切る'**
+  String get loadTip_wanPhutHaircut_thai;
+
+  /// No description provided for @loadTip_wanPhutHaircut_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'水曜日に髪を切ると縁起が悪いとされ、水曜に休む床屋が多いです。'**
+  String get loadTip_wanPhutHaircut_point;
 
   /// No description provided for @loadTip_tit_head.
   ///
@@ -9447,8 +9522,9 @@ L10n lookupL10n(Locale locale) {
   }
 
   throw FlutterError(
-      'L10n.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'L10n.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

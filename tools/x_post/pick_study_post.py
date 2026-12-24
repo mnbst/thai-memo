@@ -141,6 +141,10 @@ def load_posts(kind: str | None = None) -> list[dict]:
         ):
             # flutter の --dart-define はカンマで値を区切ってしまう。
             errors.append(f"{pid}: 画像の見出しにカンマは使えない")
+        if "youtube_first" in post and (
+            post.get("kind") not in ("tip", "guide") or post["youtube_first"] is not True
+        ):
+            errors.append(f"{pid}: youtube_first は Tips・ガイドだけで、値は true")
         if post.get("kind") in ("tip", "guide") and not post.get("text_en"):
             errors.append(f"{pid}: 英語版（text_en）が無い")
         image_file = post.get("image_file")
@@ -238,6 +242,13 @@ def main() -> int:
     # YouTube の語の使い方は、ショートの台本がある文だけ。
     if args.platform == "youtube" and args.kind == "nuance":
         posts = [p for p in posts if p.get("short")]
+    # YouTube の Tips・ガイドは、オチのある文（youtube_first）だけを出す（2026-12-25 から）。
+    # 再生が伸びたのは、タイ文字を読まなくても日本語で話が分かり、オチがある回だった。
+    if args.platform == "youtube" and args.kind in ("tip", "guide"):
+        posts = [p for p in posts if p.get("youtube_first")]
+        if not posts:
+            print(f"{args.kind}: youtube_first の文が無い", file=sys.stderr)
+            return 1
     # TikTok の英語は、英語の文がある投稿から選ぶ。記録も英語（x_post/en/tiktok/）。
     lang = args.lang
     if lang == "en":
