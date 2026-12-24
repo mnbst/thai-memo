@@ -242,6 +242,13 @@ def main() -> int:
     # YouTube の語の使い方は、ショートの台本がある文だけ。
     if args.platform == "youtube" and args.kind == "nuance":
         posts = [p for p in posts if p.get("short")]
+    # YouTube の Tips・ガイドは、オチのある文（youtube_first）だけを出す（2026-12-25 から）。
+    # 再生が伸びたのは、タイ文字を読まなくても日本語で話が分かり、オチがある回だった。
+    if args.platform == "youtube" and args.kind in ("tip", "guide"):
+        posts = [p for p in posts if p.get("youtube_first")]
+        if not posts:
+            print(f"{args.kind}: youtube_first の文が無い", file=sys.stderr)
+            return 1
     # TikTok の英語は、英語の文がある投稿から選ぶ。記録も英語（x_post/en/tiktok/）。
     lang = args.lang
     if lang == "en":
@@ -270,10 +277,6 @@ def main() -> int:
     candidates = drop_recent(
         candidates, state.get("history", []), datetime.now(timezone.utc)
     )
-    # YouTube は、オチのある文（youtube_first）を今の巡で先に出す（2026-12-25 から）。
-    # 再生が伸びたのは、タイ文字を読まなくても日本語で話が分かり、オチがある回だった。
-    if args.platform == "youtube":
-        candidates = [p for p in candidates if p.get("youtube_first")] or candidates
     rng = random.Random(args.seed or None)
     picked = rng.choice(candidates)
     # 機能紹介は、選んだ機能の中から書き出しの型を均等に選ぶ。
