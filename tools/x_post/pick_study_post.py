@@ -141,6 +141,10 @@ def load_posts(kind: str | None = None) -> list[dict]:
         ):
             # flutter の --dart-define はカンマで値を区切ってしまう。
             errors.append(f"{pid}: 画像の見出しにカンマは使えない")
+        if "youtube_first" in post and (
+            post.get("kind") not in ("tip", "guide") or post["youtube_first"] is not True
+        ):
+            errors.append(f"{pid}: youtube_first は Tips・ガイドだけで、値は true")
         if post.get("kind") in ("tip", "guide") and not post.get("text_en"):
             errors.append(f"{pid}: 英語版（text_en）が無い")
         image_file = post.get("image_file")
@@ -266,6 +270,10 @@ def main() -> int:
     candidates = drop_recent(
         candidates, state.get("history", []), datetime.now(timezone.utc)
     )
+    # YouTube は、オチのある文（youtube_first）を今の巡で先に出す（2026-12-25 から）。
+    # 再生が伸びたのは、タイ文字を読まなくても日本語で話が分かり、オチがある回だった。
+    if args.platform == "youtube":
+        candidates = [p for p in candidates if p.get("youtube_first")] or candidates
     rng = random.Random(args.seed or None)
     picked = rng.choice(candidates)
     # 機能紹介は、選んだ機能の中から書き出しの型を均等に選ぶ。

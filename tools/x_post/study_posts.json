@@ -1080,7 +1080,8 @@
     "id": "tip_suea",
     "kind": "tip",
     "text": "「服」を買いに行って「虎」を探す人になる🐯👕\n\nเสื้อ sʉ̂a（下がる）＝服\nเสือ sʉ̌a（上がる）＝虎\n\n違いは記号 ้ ひとつ。服屋では上から下ろすように言いましょう。",
-    "text_en": "Go shopping for a \"shirt\" and end up asking for a \"tiger\"🐯👕\n\nเสื้อ sʉ̂a (falling)＝shirt\nเสือ sʉ̌a (rising)＝tiger\n\nThe only difference is one mark, ้. At a clothes shop, let your voice fall."
+    "text_en": "Go shopping for a \"shirt\" and end up asking for a \"tiger\"🐯👕\n\nเสื้อ sʉ̂a (falling)＝shirt\nเสือ sʉ̌a (rising)＝tiger\n\nThe only difference is one mark, ้. At a clothes shop, let your voice fall.",
+    "youtube_first": true
   },
   {
     "id": "tip_mai_mai",
@@ -1725,7 +1726,8 @@
     "id": "tip_phae_kung",
     "kind": "tip",
     "text": "エビアレルギーは、タイ語だと「エビに負ける」🦐\n\nแพ้กุ้ง phɛ́ɛ kûng＝エビアレルギー\nแพ้ถั่ว phɛ́ɛ thùa＝豆・ナッツのアレルギー\n\nแพ้ phɛ́ɛ は「負ける」。あとに食べ物を置くと「〜のアレルギーがある」になります。",
-    "text_en": "In Thai, a shrimp allergy is \"losing to shrimp\"🦐\n\nแพ้กุ้ง phɛ́ɛ kûng＝allergic to shrimp\nแพ้ถั่ว phɛ́ɛ thùa＝allergic to beans or nuts\n\nแพ้ phɛ́ɛ means \"to lose.\" Put a food after it and it means \"allergic to ~.\""
+    "text_en": "In Thai, a shrimp allergy is \"losing to shrimp\"🦐\n\nแพ้กุ้ง phɛ́ɛ kûng＝allergic to shrimp\nแพ้ถั่ว phɛ́ɛ thùa＝allergic to beans or nuts\n\nแพ้ phɛ́ɛ means \"to lose.\" Put a food after it and it means \"allergic to ~.\"",
+    "youtube_first": true
   },
   {
     "id": "tip_laa_kon",
@@ -1761,7 +1763,36 @@
     "id": "tip_khaai_naa",
     "kind": "tip",
     "text": "「顔を売る」は、タイ語だと「恥をかく」😳\n\nขายหน้า khǎai nâa＝恥をかく\nขายหน้ามาก khǎai nâa mâak＝すごく恥をかいた\n\nขาย khǎai は「売る」、หน้า nâa は「顔」。日本語の「顔を売る」は名前を広めることですが、タイ語では面目を失うことです。",
-    "text_en": "In Thai, \"selling your face\" means embarrassing yourself😳\n\nขายหน้า khǎai nâa＝lose face\nขายหน้ามาก khǎai nâa mâak＝so embarrassing\n\nขาย khǎai means \"sell\" and หน้า nâa means \"face.\" It's close to \"losing face\" in English."
+    "text_en": "In Thai, \"selling your face\" means embarrassing yourself😳\n\nขายหน้า khǎai nâa＝lose face\nขายหน้ามาก khǎai nâa mâak＝so embarrassing\n\nขาย khǎai means \"sell\" and หน้า nâa means \"face.\" It's close to \"losing face\" in English.",
+    "youtube_first": true
+  },
+  {
+    "id": "tip_rot_fai",
+    "kind": "tip",
+    "text": "タイ語で「火の車」は電車🚆\n\nรถไฟ rót fai＝電車（車＋火）\nไฟฟ้า fai fáa＝電気（火＋空）\n\n日本語の「火の車」はお金に困ること。タイ語ではただの電車です。",
+    "text_en": "In Thai, a train is a \"fire car\"🚆\n\nรถไฟ rót fai＝train (car + fire)\nไฟฟ้า fai fáa＝electricity (fire + sky)\n\nไฟ fai means \"fire.\" A train is a \"fire car,\" and electricity is \"sky fire.\"",
+    "youtube_first": true
+  },
+  {
+    "id": "tip_chaang",
+    "kind": "tip",
+    "text": "修理を頼んだら、ゾウが来る話🐘\n\nช่าง châang＝職人・修理屋さん\nช้าง cháang＝ゾウ\n\n違いは声調だけ。ช่าง châang は下がる音、ช้าง cháang は高い音です。",
+    "text_en": "Call a repairman, get an elephant🐘\n\nช่าง châang＝repairman, craftsman\nช้าง cháang＝elephant\n\nOnly the tone differs. ช่าง châang falls, and ช้าง cháang is high.",
+    "youtube_first": true
+  },
+  {
+    "id": "tip_day_planets",
+    "kind": "tip",
+    "text": "タイ語の曜日、日本語と同じ星の名前🪐\n\nวันจันทร์ wan jan＝月曜（月）\nวันพุธ wan phút＝水曜（水星）\nวันอาทิตย์ wan aa-thít＝日曜（太陽）\n\n7つとも日本語と同じ星。วัน wan は「日」です。",
+    "text_en": "Thai weekdays are named after planets🪐\n\nวันจันทร์ wan jan＝Monday (moon)\nวันพุธ wan phút＝Wednesday (Mercury)\nวันอาทิตย์ wan aa-thít＝Sunday (sun)\n\nJust like Monday and Sunday in English, every Thai weekday is named after a heavenly body. วัน wan means \"day.\"",
+    "youtube_first": true
+  },
+  {
+    "id": "tip_wan_phut_haircut",
+    "kind": "tip",
+    "text": "タイの床屋は、水曜日が休み💇\n\nวันพุธ wan phút＝水曜日\nตัดผม tàt phǒm＝髪を切る\n\n水曜日に髪を切ると縁起が悪いとされ、水曜に休む床屋が多いです。",
+    "text_en": "Thai barbershops close on Wednesdays💇\n\nวันพุธ wan phút＝Wednesday\nตัดผม tàt phǒm＝get a haircut\n\nCutting your hair on a Wednesday is considered bad luck, so many barbers take that day off.",
+    "youtube_first": true
   },
   {
     "id": "tip_tit",
@@ -1863,7 +1894,8 @@
     "id": "tip_sii_soo",
     "kind": "tip",
     "text": "タイの「馬の耳に念仏」は、水牛に楽器を聴かせる🐃\n\nสีซอให้ควายฟัง\nsǐi sɔɔ hâi khwaai fang\n\nซอ sɔɔ はタイの弦楽器、ควาย khwaai は水牛。言っても無駄という意味です。相手を見下す言い方なので、人に直接言わないように。",
-    "text_en": "Thai for \"talking to a brick wall\": playing the fiddle to a buffalo🐃\n\nสีซอให้ควายฟัง\nsǐi sɔɔ hâi khwaai fang\n\nซอ sɔɔ is a Thai fiddle and ควาย khwaai is a water buffalo. It means your advice is wasted. It looks down on the listener, so don't say it to anyone's face."
+    "text_en": "Thai for \"talking to a brick wall\": playing the fiddle to a buffalo🐃\n\nสีซอให้ควายฟัง\nsǐi sɔɔ hâi khwaai fang\n\nซอ sɔɔ is a Thai fiddle and ควาย khwaai is a water buffalo. It means your advice is wasted. It looks down on the listener, so don't say it to anyone's face.",
+    "youtube_first": true
   },
   {
     "id": "tip_khii_chaang",

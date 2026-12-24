@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -752,15 +753,12 @@ class L10nEn extends L10n {
 
   @override
   String lifetimeMigrationCancelNote(String store) {
-    String _temp0 = intl.Intl.selectLogic(
-      store,
-      {
-        'android':
-            'After switching, turn off monthly auto-renewal in your Google Play subscriptions. Otherwise, monthly billing will continue.',
-        'other':
-            'After switching, turn off monthly auto-renewal in your App Store account settings. Otherwise, monthly billing will continue.',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(store, {
+      'android':
+          'After switching, turn off monthly auto-renewal in your Google Play subscriptions. Otherwise, monthly billing will continue.',
+      'other':
+          'After switching, turn off monthly auto-renewal in your App Store account settings. Otherwise, monthly billing will continue.',
+    });
     return '$_temp0';
   }
 
@@ -1093,29 +1091,23 @@ class L10nEn extends L10n {
 
   @override
   String paywallMonthlyToLifetimeNote(String store) {
-    String _temp0 = intl.Intl.selectLogic(
-      store,
-      {
-        'android':
-            'Buying the lifetime plan does not automatically cancel your current subscription. Cancel it separately in your Google Play subscriptions.',
-        'other':
-            'Buying the lifetime plan does not automatically cancel your current subscription. Cancel it separately in your App Store account settings.',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(store, {
+      'android':
+          'Buying the lifetime plan does not automatically cancel your current subscription. Cancel it separately in your Google Play subscriptions.',
+      'other':
+          'Buying the lifetime plan does not automatically cancel your current subscription. Cancel it separately in your App Store account settings.',
+    });
     return '$_temp0';
   }
 
   @override
   String paywallLegal(String store) {
-    String _temp0 = intl.Intl.selectLogic(
-      store,
-      {
-        'android':
-            'Your subscription renews automatically at the same price unless you cancel before the next renewal date. You can manage or cancel it in your Google Play subscriptions.',
-        'other':
-            'Your subscription renews automatically. You can cancel up to 24 hours before the period ends. Renewals are charged within 24 hours of the period ending, and you can manage or cancel from your App Store account settings.',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(store, {
+      'android':
+          'Your subscription renews automatically at the same price unless you cancel before the next renewal date. You can manage or cancel it in your Google Play subscriptions.',
+      'other':
+          'Your subscription renews automatically. You can cancel up to 24 hours before the period ends. Renewals are charged within 24 hours of the period ending, and you can manage or cancel from your App Store account settings.',
+    });
     return '$_temp0';
   }
 
@@ -1172,29 +1164,23 @@ class L10nEn extends L10n {
 
   @override
   String paywallChangeToYearlyNote(String store) {
-    String _temp0 = intl.Intl.selectLogic(
-      store,
-      {
-        'android':
-            'You\'ll switch to the yearly plan right away and be charged the yearly price. The unused part of your monthly plan is added to your yearly plan.',
-        'other':
-            'You\'ll switch to the yearly plan right away. Apple refunds the unused part of your monthly plan.',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(store, {
+      'android':
+          'You\'ll switch to the yearly plan right away and be charged the yearly price. The unused part of your monthly plan is added to your yearly plan.',
+      'other':
+          'You\'ll switch to the yearly plan right away. Apple refunds the unused part of your monthly plan.',
+    });
     return '$_temp0';
   }
 
   @override
   String paywallChangeToMonthlyNote(String store) {
-    String _temp0 = intl.Intl.selectLogic(
-      store,
-      {
-        'android':
-            'You\'ll switch to the monthly plan right away. You won\'t be charged until your paid yearly period ends, then it renews monthly.',
-        'other':
-            'You\'ll switch to the monthly plan when your current yearly plan ends. Until then, you keep the yearly plan.',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(store, {
+      'android':
+          'You\'ll switch to the monthly plan right away. You won\'t be charged until your paid yearly period ends, then it renews monthly.',
+      'other':
+          'You\'ll switch to the monthly plan when your current yearly plan ends. Until then, you keep the yearly plan.',
+    });
     return '$_temp0';
   }
 
@@ -1621,15 +1607,12 @@ class L10nEn extends L10n {
 
   @override
   String pronunciationSpeechNoAssetHow(String store) {
-    String _temp0 = intl.Intl.selectLogic(
-      store,
-      {
-        'android':
-            'Download Thai speech recognition with the button below to enable it.',
-        'other':
-            'Add the Thai keyboard under Settings → General → Keyboard, then turn on Dictation at the bottom of the same screen. After that, stay on Wi‑Fi for a few minutes and record again.',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(store, {
+      'android':
+          'Download Thai speech recognition with the button below to enable it.',
+      'other':
+          'Add the Thai keyboard under Settings → General → Keyboard, then turn on Dictation at the bottom of the same screen. After that, stay on Wi‑Fi for a few minutes and record again.',
+    });
     return '$_temp0';
   }
 
@@ -1723,7 +1706,10 @@ class L10nEn extends L10n {
 
   @override
   String pronunciationSegmentUnaspirated(
-      String word, String label, String aspirated) {
+    String word,
+    String label,
+    String aspirated,
+  ) {
     return 'Say the $label in \"$word\" with no puff of air — with air it sounds like $aspirated.';
   }
 
@@ -1890,13 +1876,10 @@ class L10nEn extends L10n {
 
   @override
   String errStoreUnavailable(String store) {
-    String _temp0 = intl.Intl.selectLogic(
-      store,
-      {
-        'android': 'Couldn\'t reach Google Play',
-        'other': 'Couldn\'t reach the App Store',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(store, {
+      'android': 'Couldn\'t reach Google Play',
+      'other': 'Couldn\'t reach the App Store',
+    });
     return '$_temp0';
   }
 
@@ -3790,6 +3773,51 @@ class L10nEn extends L10n {
   @override
   String get loadTip_khaaiNaa_point =>
       'ขาย khǎai means \"sell\" and หน้า nâa means \"face.\" It\'s close to \"losing face\" in English.';
+
+  @override
+  String get loadTip_rotFai_head => 'In Thai, a train is a \"fire car\"';
+
+  @override
+  String get loadTip_rotFai_thai =>
+      'รถไฟ rót fai＝train (car + fire)\nไฟฟ้า fai fáa＝electricity (fire + sky)';
+
+  @override
+  String get loadTip_rotFai_point =>
+      'ไฟ fai means \"fire.\" A train is a \"fire car,\" and electricity is \"sky fire.\"';
+
+  @override
+  String get loadTip_chaang_head => 'Call a repairman, get an elephant';
+
+  @override
+  String get loadTip_chaang_thai =>
+      'ช่าง châang＝repairman, craftsman\nช้าง cháang＝elephant';
+
+  @override
+  String get loadTip_chaang_point =>
+      'Only the tone differs. ช่าง châang falls, and ช้าง cháang is high.';
+
+  @override
+  String get loadTip_dayPlanets_head => 'Thai weekdays are named after planets';
+
+  @override
+  String get loadTip_dayPlanets_thai =>
+      'วันจันทร์ wan jan＝Monday (moon)\nวันพุธ wan phút＝Wednesday (Mercury)\nวันอาทิตย์ wan aa-thít＝Sunday (sun)';
+
+  @override
+  String get loadTip_dayPlanets_point =>
+      'Just like Monday and Sunday in English, every Thai weekday is named after a heavenly body. วัน wan means \"day.\"';
+
+  @override
+  String get loadTip_wanPhutHaircut_head =>
+      'Thai barbershops close on Wednesdays';
+
+  @override
+  String get loadTip_wanPhutHaircut_thai =>
+      'วันพุธ wan phút＝Wednesday\nตัดผม tàt phǒm＝get a haircut';
+
+  @override
+  String get loadTip_wanPhutHaircut_point =>
+      'Cutting your hair on a Wednesday is considered bad luck, so many barbers take that day off.';
 
   @override
   String get loadTip_tit_head =>
