@@ -82,27 +82,12 @@ var relationKO = map[string]string{
 	"女性":          "화자는 여성",
 }
 
-// relationEN は関係の表記の英語。
-var relationEN = map[string]string{
-	"自分より目上":      "the listener is senior to the speaker",
-	"自分と対等":       "the listener is the speaker's equal",
-	"自分より目下":      "the listener is junior to the speaker",
-	"家族や恋人のように近い": "they are as close as family or partners",
-	"顔見知り程度":      "they are acquaintances",
-	"ほとんど面識がない":   "they barely know each other",
-	"男性":          "the speaker is male",
-	"女性":          "the speaker is female",
-}
-
-func koreanRelation(relation string) string  { return relationIn(relationKO, relation) }
-func englishRelation(relation string) string { return relationIn(relationEN, relation) }
-
-// relationIn は「地位／親しさ／性別」を table の言語にする。表に無い部分は落とす。
-func relationIn(table map[string]string, relation string) string {
+// koreanRelation は「地位／親しさ／性別」を韓国語にする。表に無い部分は落とす。
+func koreanRelation(relation string) string {
 	var parts []string
 	for _, part := range strings.Split(relation, "／") {
-		if s := table[part]; s != "" {
-			parts = append(parts, s)
+		if ko := relationKO[part]; ko != "" {
+			parts = append(parts, ko)
 		}
 	}
 	return strings.Join(parts, ", ")
@@ -184,14 +169,9 @@ var translationTexts = map[lang.Lang]translationText{
 	},
 	lang.EN: {
 		system: translationSystemEN,
-		// 丁寧な依頼と、省略された聞き手の取り違えに効く（2026-12-25、20文のスモーク）。
-		// 関係が場面と合わない文では人の指し方がずれたので、食い違うときは本文と場面を優先させる。
-		relation: func(r string) string {
-			if r = englishRelation(r); r == "" {
-				return ""
-			}
-			return "Speaker and listener: " + r + ". If this conflicts with thai_text or context.usage_scenarios, follow those"
-		},
+		// 関係は渡さない。記録が場面と合わない文で人の指し方がずれ（父に言う文が your dad）、
+		// 「食い違えば本文と場面を優先」と添えても直らなかった（2026-12-25）。
+		relation:   func(string) string { return "" },
 		name:       func(n DramaName) string { return n.En },
 		namesLabel: "Character names (Thai = English)",
 		namesNote:  "Do not replace pronouns or forms of address in thai_text with these names",
