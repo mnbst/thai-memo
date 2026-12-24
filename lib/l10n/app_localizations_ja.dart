@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -719,12 +718,15 @@ class L10nJa extends L10n {
 
   @override
   String lifetimeMigrationCancelNote(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android':
-          '移行後、月額の自動更新はお客様ご自身で停止してください（Google Playの定期購入の設定）。停止しないと月額の請求が続きます。',
-      'other':
-          '移行後、月額の自動更新はお客様ご自身で停止してください（App Storeのアカウント設定）。停止しないと月額の請求が続きます。',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android':
+            '移行後、月額の自動更新はお客様ご自身で停止してください（Google Playの定期購入の設定）。停止しないと月額の請求が続きます。',
+        'other':
+            '移行後、月額の自動更新はお客様ご自身で停止してください（App Storeのアカウント設定）。停止しないと月額の請求が続きます。',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1031,23 +1033,29 @@ class L10nJa extends L10n {
 
   @override
   String paywallMonthlyToLifetimeNote(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android':
-          '買い切りの購入後も、現在のサブスクリプションは自動では解約されません。Google Playの定期購入の設定から解約してください。',
-      'other':
-          '買い切りの購入後も、現在のサブスクリプションは自動では解約されません。App Storeのアカウント設定から解約してください。',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android':
+            '買い切りの購入後も、現在のサブスクリプションは自動では解約されません。Google Playの定期購入の設定から解約してください。',
+        'other':
+            '買い切りの購入後も、現在のサブスクリプションは自動では解約されません。App Storeのアカウント設定から解約してください。',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String paywallLegal(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android':
-          'サブスクリプションは自動更新です。次の更新日の前までにキャンセルしない限り、同じ料金で自動的に更新されます。管理・キャンセルはGoogle Playの定期購入の設定から行えます。',
-      'other':
-          'サブスクリプションは自動更新です。期間終了24時間前までにキャンセルできます。更新料金は終了24時間以内に請求され、管理・キャンセルはApp Storeのアカウント設定から行えます。',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android':
+            'サブスクリプションは自動更新です。次の更新日の前までにキャンセルしない限り、同じ料金で自動的に更新されます。管理・キャンセルはGoogle Playの定期購入の設定から行えます。',
+        'other':
+            'サブスクリプションは自動更新です。期間終了24時間前までにキャンセルできます。更新料金は終了24時間以内に請求され、管理・キャンセルはApp Storeのアカウント設定から行えます。',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1098,19 +1106,25 @@ class L10nJa extends L10n {
 
   @override
   String paywallChangeToYearlyNote(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android': 'すぐに年額プランへ切り替わり、年額の料金が請求されます。月額の残り期間ぶんは、年額プランの期間に上乗せされます。',
-      'other': 'すぐに年額プランへ切り替わります。月額の残り期間の料金は、Appleが日割りで返金します。',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android': 'すぐに年額プランへ切り替わり、年額の料金が請求されます。月額の残り期間ぶんは、年額プランの期間に上乗せされます。',
+        'other': 'すぐに年額プランへ切り替わります。月額の残り期間の料金は、Appleが日割りで返金します。',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String paywallChangeToMonthlyNote(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android': 'すぐに月額プランへ切り替わります。お支払い済みの年額の期間が終わるまでは請求されず、そのあと月額で更新されます。',
-      'other': '今の年額プランの期限が来たら、月額プランへ切り替わります。それまでは年額プランのままご利用いただけます。',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android': 'すぐに月額プランへ切り替わります。お支払い済みの年額の期間が終わるまでは請求されず、そのあと月額で更新されます。',
+        'other': '今の年額プランの期限が来たら、月額プランへ切り替わります。それまでは年額プランのままご利用いただけます。',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1516,11 +1530,14 @@ class L10nJa extends L10n {
 
   @override
   String pronunciationSpeechNoAssetHow(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android': '下のボタンからタイ語の音声認識をダウンロードすると使えるようになります。',
-      'other':
-          '「設定」→「一般」→「キーボード」でタイ語のキーボードを追加し、同じ画面の一番下にある「音声入力」をオンにすると使えるようになります。オンにしたら Wi‑Fi につないで数分待ってから、もう一度録音してください。',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android': '下のボタンからタイ語の音声認識をダウンロードすると使えるようになります。',
+        'other':
+            '「設定」→「一般」→「キーボード」でタイ語のキーボードを追加し、同じ画面の一番下にある「音声入力」をオンにすると使えるようになります。オンにしたら Wi‑Fi につないで数分待ってから、もう一度録音してください。',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1608,10 +1625,7 @@ class L10nJa extends L10n {
 
   @override
   String pronunciationSegmentUnaspirated(
-    String word,
-    String label,
-    String aspirated,
-  ) {
+      String word, String label, String aspirated) {
     return '「$word」の $label は息を出さずに出す。息が漏れると $aspirated に聞こえる';
   }
 
@@ -1770,10 +1784,13 @@ class L10nJa extends L10n {
 
   @override
   String errStoreUnavailable(String store) {
-    String _temp0 = intl.Intl.selectLogic(store, {
-      'android': 'Google Playに接続できませんでした',
-      'other': 'App Storeに接続できませんでした',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      store,
+      {
+        'android': 'Google Playに接続できませんでした',
+        'other': 'App Storeに接続できませんでした',
+      },
+    );
     return '$_temp0';
   }
 
@@ -3523,6 +3540,71 @@ class L10nJa extends L10n {
 
   @override
   String get loadTip_wanPhutHaircut_point => '水曜日に髪を切ると縁起が悪いとされ、水曜に休む床屋が多いです。';
+
+  @override
+  String get loadTip_noItadakimasu_head => 'タイ語には「いただきます」が無い';
+
+  @override
+  String get loadTip_noItadakimasu_thai =>
+      'กินข้าวกัน kin khâaw kan＝ご飯にしよう\nอร่อยไหม à-rɔ̀i mǎi＝おいしい？';
+
+  @override
+  String get loadTip_noItadakimasu_point =>
+      '食べる前に決まった一言を言う習慣はありません。代わりに「ご飯にしよう」と声をかけたり、食べながら「おいしい？」と聞いたりします。';
+
+  @override
+  String get loadTip_sawatdiiAllDay_head => 'タイ語のあいさつは、朝も昼も夜も1つ';
+
+  @override
+  String get loadTip_sawatdiiAllDay_thai =>
+      'สวัสดี sà-wàt-dii＝おはよう・こんにちは・こんばんは・さようなら';
+
+  @override
+  String get loadTip_sawatdiiAllDay_point =>
+      'สวัสดีตอนเช้า sà-wàt-dii tɔɔn cháao（おはようございます）という言い方もありますが、ふだんの会話ではほとんど使いません。';
+
+  @override
+  String get loadTip_askAge_head => 'タイ人が初対面で年齢を聞くのは、呼び方を決めるため';
+
+  @override
+  String get loadTip_askAge_thai =>
+      'อายุเท่าไร aa-yú thâo-rai＝何歳？\nพี่ phîi＝年上の人\nน้อง nɔ́ɔng＝年下の人';
+
+  @override
+  String get loadTip_askAge_point =>
+      '失礼な質問ではありません。相手を พี่ phîi と呼ぶか น้อง nɔ́ɔng と呼ぶかが、年齢で決まるからです。';
+
+  @override
+  String get loadTip_noKhun_head => 'タイ語の会話では「あなた」をあまり使わない';
+
+  @override
+  String get loadTip_noKhun_thai =>
+      'พี่ phîi＝（年上の相手に）あなた\nน้อง nɔ́ɔng＝（年下の相手に）あなた';
+
+  @override
+  String get loadTip_noKhun_point =>
+      '相手は名前やニックネーム、พี่ phîi・น้อง nɔ́ɔng で呼びます。คุณ khun（あなた）を多用するのは、学習者にありがちな不自然さです。';
+
+  @override
+  String get loadTip_selfNickname_head => 'タイでは大人も、自分のことを名前で呼ぶ';
+
+  @override
+  String get loadTip_selfNickname_thai => 'นิดหิวแล้ว nít hǐu lɛ́ɛw＝ニット、お腹すいた';
+
+  @override
+  String get loadTip_selfNickname_point =>
+      '特に女性は、ฉัน chǎn（私）の代わりに自分のニックネームをよく使います。日本だと子どもっぽく聞こえますが、タイでは大人でも普通です。';
+
+  @override
+  String get loadTip_jaiYen_head => '「心が冷たい」は、タイ語だと褒め言葉';
+
+  @override
+  String get loadTip_jaiYen_thai =>
+      'ใจเย็น jai yen＝落ち着いている（心＋冷たい）\nใจร้อน jai rɔ́ɔn＝短気（心＋熱い）';
+
+  @override
+  String get loadTip_jaiYen_point =>
+      '日本語の「冷たい人」とは逆で、ใจเย็น jai yen は穏やかな人への褒め言葉です。';
 
   @override
   String get loadTip_tit_head => '渋滞も、ドラマにハマるのも、タイ語では「くっつく」';

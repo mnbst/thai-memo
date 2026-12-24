@@ -1795,6 +1795,48 @@
     "youtube_first": true
   },
   {
+    "id": "tip_no_itadakimasu",
+    "kind": "tip",
+    "text": "タイ語には「いただきます」が無い🍚\n\nกินข้าวกัน kin khâaw kan＝ご飯にしよう\nอร่อยไหม à-rɔ̀i mǎi＝おいしい？\n\n食べる前に決まった一言を言う習慣はありません。代わりに「ご飯にしよう」と声をかけたり、食べながら「おいしい？」と聞いたりします。",
+    "text_en": "Thai has no \"itadakimasu\"🍚\n\nกินข้าวกัน kin khâaw kan＝Let's eat\nอร่อยไหม à-rɔ̀i mǎi＝Is it good?\n\nThere's no set phrase to say before a meal, like Japanese \"itadakimasu.\" People just say \"let's eat,\" or ask \"is it good?\" while eating.",
+    "tiktok_first": true
+  },
+  {
+    "id": "tip_sawatdii_all_day",
+    "kind": "tip",
+    "text": "タイ語のあいさつは、朝も昼も夜も1つ🌞\n\nสวัสดี sà-wàt-dii＝おはよう・こんにちは・こんばんは・さようなら\n\nสวัสดีตอนเช้า sà-wàt-dii tɔɔn cháao（おはようございます）という言い方もありますが、ふだんの会話ではほとんど使いません。",
+    "text_en": "One Thai greeting covers morning, noon, and night🌞\n\nสวัสดี sà-wàt-dii＝good morning / hello / good evening / goodbye\n\nสวัสดีตอนเช้า sà-wàt-dii tɔɔn cháao (good morning) exists, but you'll rarely hear it in everyday conversation.",
+    "tiktok_first": true
+  },
+  {
+    "id": "tip_ask_age",
+    "kind": "tip",
+    "text": "タイ人が初対面で年齢を聞くのは、呼び方を決めるため🎂\n\nอายุเท่าไร aa-yú thâo-rai＝何歳？\nพี่ phîi＝年上の人\nน้อง nɔ́ɔng＝年下の人\n\n失礼な質問ではありません。相手を พี่ phîi と呼ぶか น้อง nɔ́ɔng と呼ぶかが、年齢で決まるからです。",
+    "text_en": "Thais ask your age to know what to call you🎂\n\nอายุเท่าไร aa-yú thâo-rai＝How old are you?\nพี่ phîi＝someone older\nน้อง nɔ́ɔng＝someone younger\n\nIt's not a rude question. Whether to call someone พี่ phîi or น้อง nɔ́ɔng depends on who's older.",
+    "tiktok_first": true
+  },
+  {
+    "id": "tip_no_khun",
+    "kind": "tip",
+    "text": "タイ語の会話では「あなた」をあまり使わない🙋\n\nพี่ phîi＝（年上の相手に）あなた\nน้อง nɔ́ɔng＝（年下の相手に）あなた\n\n相手は名前やニックネーム、พี่ phîi・น้อง nɔ́ɔng で呼びます。คุณ khun（あなた）を多用するのは、学習者にありがちな不自然さです。",
+    "text_en": "Thais rarely say \"you\" in conversation🙋\n\nพี่ phîi＝\"you\" (to someone older)\nน้อง nɔ́ɔng＝\"you\" (to someone younger)\n\nPeople use names, nicknames, or พี่ phîi and น้อง nɔ́ɔng instead. Overusing คุณ khun (\"you\") is a common learner mistake.",
+    "tiktok_first": true
+  },
+  {
+    "id": "tip_self_nickname",
+    "kind": "tip",
+    "text": "タイでは大人も、自分のことを名前で呼ぶ😊\n\nนิดหิวแล้ว nít hǐu lɛ́ɛw＝ニット、お腹すいた\n\n特に女性は、ฉัน chǎn（私）の代わりに自分のニックネームをよく使います。日本だと子どもっぽく聞こえますが、タイでは大人でも普通です。",
+    "text_en": "Thai adults call themselves by name, too😊\n\nนิดหิวแล้ว nít hǐu lɛ́ɛw＝\"Nit's hungry\" (= I'm hungry)\n\nWomen especially often use their own nickname instead of ฉัน chǎn (I). It may sound childish in English, but it's normal for Thai adults.",
+    "tiktok_first": true
+  },
+  {
+    "id": "tip_jai_yen",
+    "kind": "tip",
+    "text": "「心が冷たい」は、タイ語だと褒め言葉🧊\n\nใจเย็น jai yen＝落ち着いている（心＋冷たい）\nใจร้อน jai rɔ́ɔn＝短気（心＋熱い）\n\n日本語の「冷たい人」とは逆で、ใจเย็น jai yen は穏やかな人への褒め言葉です。",
+    "text_en": "In Thai, a \"cold heart\" is a compliment🧊\n\nใจเย็น jai yen＝calm (heart + cold)\nใจร้อน jai rɔ́ɔn＝short-tempered (heart + hot)\n\nUnlike \"cold-hearted\" in English, ใจเย็น jai yen praises someone calm and patient.",
+    "tiktok_first": true
+  },
+  {
     "id": "tip_tit",
     "kind": "tip",
     "text": "渋滞も、ドラマにハマるのも、タイ語では「くっつく」🚥\n\nรถติด rót tìt＝渋滞している\nติดซีรีส์ tìt sii-rîi＝ドラマにハマっている\n\nติด tìt は「くっつく」。車が動けないのも、ドラマから離れられないのも同じ語です。",

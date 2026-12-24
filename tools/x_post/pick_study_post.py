@@ -141,6 +141,10 @@ def load_posts(kind: str | None = None) -> list[dict]:
         ):
             # flutter の --dart-define はカンマで値を区切ってしまう。
             errors.append(f"{pid}: 画像の見出しにカンマは使えない")
+        if "tiktok_first" in post and (
+            post.get("kind") not in ("tip", "guide") or post["tiktok_first"] is not True
+        ):
+            errors.append(f"{pid}: tiktok_first は Tips・ガイドだけで、値は true")
         if "youtube_first" in post and (
             post.get("kind") not in ("tip", "guide") or post["youtube_first"] is not True
         ):
@@ -309,6 +313,10 @@ def main() -> int:
     candidates = drop_recent(
         candidates, state.get("history", []), datetime.now(timezone.utc)
     )
+    # TikTok は、タイ人も「そうそう」と言える文（tiktok_first）を今の巡で先に出す（2026-12-25 から）。
+    # 視聴者の1〜2割はタイで、伸びた回ほどタイの割合が高かった。
+    if args.platform == "tiktok":
+        candidates = [p for p in candidates if p.get("tiktok_first")] or candidates
     rng = random.Random(args.seed or None)
     picked = rng.choice(candidates)
     # 機能紹介は、選んだ機能の中から書き出しの型を均等に選ぶ。

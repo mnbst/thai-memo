@@ -222,6 +222,8 @@ TikTok（@daily_thai4）は日本語だけ（2026-11-29 に英語から切り替
 | 例文（1日1回、Terraform の `tiktok_daily_schedule`） | `<日付>_<枠>_ja_post.mp4`（「こんな時なんて言う？」の動画、9:16）。ワークフローの `platform=tiktok`（tiktok ジョブ）が日本語のコーパスから選び、置けたら `x_post/tiktok/posted.json` に記録して重ねない（日本語の X・YouTube とも重ねない） |
 | Tips かガイド（同じ tiktok ジョブ、1日おきに交互） | `<日付>_<tip|guide>_*`: 日本語の文字カード画像（`tip_card_screenshot.dart`。見出しは Tips / Guide）と説明文。置けたら同じ記録に積む |
 
+`study_posts.json` で `tiktok_first: true` を付けた文は、TikTok だけ今の巡で先に出す（2026-12-25 から。タイ人も「そうそう」と言える、タイ語・タイの習慣の話）。
+
 Tips・ガイドの英語の文は `study_posts.json` の `text_en`（Codex が書いた）。
 カード画像には絵文字のフォントが無いので、絵文字は落とす（説明文には残る）。
 
