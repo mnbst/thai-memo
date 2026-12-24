@@ -505,8 +505,7 @@ const (
 // QuizScoreBand はまとめクイズのスコア枠で見る rank の範囲 [low, high] を返す。
 //
 // スコアの後ろ QuizScoreBehind 〜 前 QuizScoreAhead。下端は測定値を下回らず、
-// 上端は key_word の帯（KeyWordBand）を超えない。語彙テストの上限に届いた人は
-// key_word の前方を広げて伸ばしているので、スコア枠の上端もそこまで取る。
+// 上端は key_word の帯（KeyWordBand）を超えない。
 func QuizScoreBand(userData map[string]any, now time.Time) (low, high int) {
 	tested, _, _ := EstimateRange(userData, now)
 	current := max(intField(userData, "estimated_vocab", 0), tested)
@@ -519,9 +518,6 @@ func QuizScoreBand(userData map[string]any, now time.Time) (low, high int) {
 	_, kwHigh := KeyWordBand(intField(userData, "estimated_vocab", 0), tested)
 	if limit >= 0 {
 		kwHigh = min(kwHigh, limit)
-	}
-	if tested >= TestStages[len(TestStages)-1].High {
-		return low, kwHigh
 	}
 	return low, min(current+QuizScoreAhead, kwHigh)
 }
