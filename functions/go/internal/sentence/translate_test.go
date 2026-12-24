@@ -97,6 +97,7 @@ func TestEnglishTranslatedSeparately(t *testing.T) {
 	for _, want := range []string{
 		"thai_text: เค้กกินข้าว", "context.usage_scenarios: Cake tells Phop.",
 		"context.speaker_self_words: เค้ก", "เค้ก = Cake",
+		"Speaker and listener: the listener is the speaker's equal, they are acquaintances",
 	} {
 		if !strings.Contains(second.prompt, want) {
 			t.Errorf("訳の呼び出しに %q が無い:\n%s", want, second.prompt)
@@ -244,11 +245,14 @@ func TestKoreanTranslatedSeparately(t *testing.T) {
 	}
 }
 
-func TestKoreanRelationCoversAllValues(t *testing.T) {
+func TestRelationCoversAllValues(t *testing.T) {
 	for _, values := range [][]string{relationStatuses, relationIntimacy, relationSpeakers} {
 		for _, v := range values {
 			if relationKO[v] == "" {
 				t.Errorf("%q の韓国語が無い", v)
+			}
+			if relationEN[v] == "" {
+				t.Errorf("%q の英語が無い", v)
 			}
 		}
 	}

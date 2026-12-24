@@ -53,7 +53,7 @@ const translationSystemEN = `How to write translation (write it in English)
 const translationSystemKO = `translation 작성법 (한국어로 쓴다)
 1. thai_text 전체의 뜻을 파악해, 같은 장면에서 한국어 모어 화자가 말할 자연스러운 한 문장으로 쓴다. thai_text의 어순을 따라가지 않는다. 단어를 하나씩 번역해 늘어놓지 않는다
 2. 시제·완료·진행·예정을 나타내는 말은 한국어의 시제·어미로 나타낸다. 그런 말이 thai_text에 없으면 현재형으로 쓴다
-3. 문장의 공손함은 translation 문장 끝의 어미로 나타낸다. 공손한 문말 조사(ครับ/ค่ะ 등)가 있는 문장은 해요체, 반말 문장은 반말로 쓴다. 문말 조사를 단어로 번역하지 않는다.
+3. 문장의 공손함은 translation 문장 끝의 어미로 나타낸다. 공손한 문말 조사(ครับ/ค่ะ 등)가 있는 문장은 해요체, 그런 조사나 공손한 의뢰 표현이 없는 문장은, 상대가 손윗사람이거나 화자가 자신을 พี่로 불러도 반말로 쓴다. 문말 조사를 단어로 번역하지 않는다.
 4. 품사명·문법 용어(조사·분류사 등)를 translation에 쓰지 않는다. 대응하는 한국어가 없는 말(어기의 문말 조사·분류사)은 번역하지 않고 뺀다. 의문은 한국어 의문문 형태로 쓴다
 5. thai_text에 대응하는 말이 없는 요소를 translation에 넣지 않는다. 절과 절을 잇는 이유·역접, 의지나 권유의 어미, 빈도나 습관(항상·매번), 장소나 소속의 한정, 추론을 나타내는 접속이 이에 해당한다
 6. context.usage_scenarios와 화자와 청자에 쓰여 있어도 thai_text에 없는 것은 더하지 않는다
@@ -82,12 +82,27 @@ var relationKO = map[string]string{
 	"女性":          "화자는 여성",
 }
 
-// koreanRelation は「地位／親しさ／性別」を韓国語にする。表に無い部分は落とす。
-func koreanRelation(relation string) string {
+// relationEN は関係の表記の英語。
+var relationEN = map[string]string{
+	"自分より目上":      "the listener is senior to the speaker",
+	"自分と対等":       "the listener is the speaker's equal",
+	"自分より目下":      "the listener is junior to the speaker",
+	"家族や恋人のように近い": "they are as close as family or partners",
+	"顔見知り程度":      "they are acquaintances",
+	"ほとんど面識がない":   "they barely know each other",
+	"男性":          "the speaker is male",
+	"女性":          "the speaker is female",
+}
+
+func koreanRelation(relation string) string  { return relationIn(relationKO, relation) }
+func englishRelation(relation string) string { return relationIn(relationEN, relation) }
+
+// relationIn は「地位／親しさ／性別」を table の言語にする。表に無い部分は落とす。
+func relationIn(table map[string]string, relation string) string {
 	var parts []string
 	for _, part := range strings.Split(relation, "／") {
-		if ko := relationKO[part]; ko != "" {
-			parts = append(parts, ko)
+		if s := table[part]; s != "" {
+			parts = append(parts, s)
 		}
 	}
 	return strings.Join(parts, ", ")
@@ -169,8 +184,13 @@ var translationTexts = map[lang.Lang]translationText{
 	},
 	lang.EN: {
 		system: translationSystemEN,
-		// 英語は関係で訳が変わらないので渡さない。
-		relation:   func(string) string { return "" },
+		// 丁寧な依頼と、省略された聞き手の取り違えに効く（2026-12-25、20文のスモーク）。
+		relation: func(r string) string {
+			if r = englishRelation(r); r == "" {
+				return ""
+			}
+			return "Speaker and listener: " + r
+		},
 		name:       func(n DramaName) string { return n.En },
 		namesLabel: "Character names (Thai = English)",
 		namesNote:  "Do not replace pronouns or forms of address in thai_text with these names",
