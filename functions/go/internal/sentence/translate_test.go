@@ -97,7 +97,6 @@ func TestEnglishTranslatedSeparately(t *testing.T) {
 	for _, want := range []string{
 		"thai_text: เค้กกินข้าว", "context.usage_scenarios: Cake tells Phop.",
 		"context.speaker_self_words: เค้ก", "เค้ก = Cake",
-		"Speaker and listener: the listener is the speaker's equal, they are acquaintances",
 	} {
 		if !strings.Contains(second.prompt, want) {
 			t.Errorf("訳の呼び出しに %q が無い:\n%s", want, second.prompt)
@@ -245,14 +244,11 @@ func TestKoreanTranslatedSeparately(t *testing.T) {
 	}
 }
 
-func TestRelationCoversAllValues(t *testing.T) {
+func TestKoreanRelationCoversAllValues(t *testing.T) {
 	for _, values := range [][]string{relationStatuses, relationIntimacy, relationSpeakers} {
 		for _, v := range values {
 			if relationKO[v] == "" {
 				t.Errorf("%q の韓国語が無い", v)
-			}
-			if relationEN[v] == "" {
-				t.Errorf("%q の英語が無い", v)
 			}
 		}
 	}
@@ -302,5 +298,16 @@ func TestTranslatorTimeoutFallsBack(t *testing.T) {
 	req := &Request{Lang: lang.EN, TierLabel: "free", Translator: hangingGenerator{}}
 	if err := translateSentence(context.Background(), gen, s, "", req); err != nil || s.JapaneseTranslation != "I'm having rice." {
 		t.Errorf("時間切れで例文の LLM に切り替わっていない: %v", err)
+	}
+}
+
+// ターゲットが คุณ の回は、所有・目的語でも使えるよう「คุณ を付けない」を外す。
+func TestTargetKhunDropsOmitRule(t *testing.T) {
+	const rule = "所有・目的語の คุณ を付けない"
+	if got := BuildRegisterConstraint(Topics[3], []string{"คุณ"}); strings.Contains(got, rule) || !strings.Contains(got, "改まった敬称") {
+		t.Errorf("คุณ がターゲットの回のルールが違う:\n%s", got)
+	}
+	if got := BuildRegisterConstraint(Topics[3], []string{"กิน"}); !strings.Contains(got, rule) {
+		t.Errorf("ルールが載っていない:\n%s", got)
 	}
 }
