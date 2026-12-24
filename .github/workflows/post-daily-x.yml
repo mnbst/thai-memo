@@ -324,12 +324,11 @@ jobs:
             # ${{ inputs.dry_run && '--dry-run' || '' }}
 
 
-  # TikTok 用（@daily_thai4、日本語。投稿はしない）。Drive に置くもの:
-  #  - 例文: 「こんな時なんて言う？」の 9:16 の縦動画（YouTube の19時と同じ形式で、例文は別。BGM なし）
-  #  - Tips かガイド（1日おきに交互）: 日本語の文字カード画像と説明文
-  # 洗い替え: 例文の動画を置けたら、前の日の分はゴミ箱へ移す（Drive に残るのは最新の1日分）。
-  # 置けたら x_post/tiktok/posted.json に記録して、同じものを重ねない（例文は日本語の X・YouTube とも重ねない）。
-  # 例文の動画は日本語だけ。TIKTOK_LANG を en に戻すときは、前の動画（tiktok_video_screenshot.dart の約1分の版）に戻す。
+  # TikTok 用（@daily_thai4、日本語。投稿はしない）。Drive に置くのは Tips かガイド（1日おきに交互）の
+  # 日本語の文字カード画像と説明文だけ。例文の動画（「こんな時なんて言う？」）は 2026-12-25 に止めた
+  # （11/29〜12/24 の視聴数の中央値が、Tips・ガイド 307 に対して例文 134 だった）。
+  # 洗い替え: 置けたら、前の日の分はゴミ箱へ移す（Drive に残るのは最新の1日分）。
+  # 置けたら x_post/tiktok/posted.json に記録して、同じものを重ねない。
   tiktok:
     if: inputs.platform == 'tiktok'
     runs-on: ubuntu-latest
@@ -380,26 +379,9 @@ jobs:
       - name: Fetch fonts
         run: tools/x_post/fetch_fonts.sh
 
-      - name: Pick sentence
-        env:
-          THEMES: ${{ inputs.themes }}
-          SLOT: ${{ inputs.slot }}
-        run: |
-          python tools/x_post/pick_sentence.py \
-            --project "$GCP_PROJECT" --out "$OUT_DIR" \
-            --seed "$(date -u +%F)-$SLOT-tiktok-$TIKTOK_LANG" --themes "$THEMES" --slot "$SLOT" \
-            --platform tiktok --lang "$TIKTOK_LANG" --tz "$TIKTOK_TZ" --style scene
-
-      # TikTok は BGM を付けない。
-      - name: Render video
-        run: |
-          tools/x_post/fetch_fonts.sh --emoji
-          python tools/x_post/build_scene_short.py --out "$OUT_DIR" --opening scene
-
-      # Tips かガイドを1日おきに交互に。作れなくても例文の動画は置く。
+      # Tips かガイドを1日おきに交互に。
       - name: Pick and render tip or guide
         id: study
-        continue-on-error: true
         run: |
           KIND=tip; [ $(( 10#$(TZ=$TIKTOK_TZ date +%j) % 2 )) = 1 ] && KIND=guide
           echo "kind=$KIND" >> "$GITHUB_OUTPUT"
@@ -419,25 +401,15 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tiktok-${{ env.TIKTOK_LANG }}-media
-          path: |
-            ${{ env.OUT_DIR }}/post.mp4
-            ${{ env.OUT_DIR }}/text.txt
-            ${{ env.STUDY_DIR }}/media/
+          path: ${{ env.STUDY_DIR }}/media/
           retention-days: 7
 
       - name: Upload to Google Drive
         if: ${{ !inputs.dry_run }}
         env:
           GOOGLE_DRIVE_UPLOAD: ${{ steps.drive_secrets.outputs.GOOGLE_DRIVE_UPLOAD }}
-          SLOT: ${{ inputs.slot }}
         run: |
-          PREFIX="$(TZ=$TIKTOK_TZ date +%F)_${SLOT:-$(TZ=$TIKTOK_TZ date +%H%M)}_$TIKTOK_LANG"
-          python tools/x_post/upload_to_drive.py --prefix "$PREFIX" --replace \
-            --record "$OUT_DIR" --project "$GCP_PROJECT" --lang "$TIKTOK_LANG" \
-            "$OUT_DIR/post.mp4"
-          if [ "${{ steps.study.outcome }}" = success ]; then
-            python tools/x_post/upload_to_drive.py \
-              --prefix "$(TZ=$TIKTOK_TZ date +%F)_${{ steps.study.outputs.kind }}" \
-              --record "$STUDY_DIR" --project "$GCP_PROJECT" --lang "$TIKTOK_LANG" \
-              "$STUDY_DIR"/media/*
-          fi
+          python tools/x_post/upload_to_drive.py --replace \
+            --prefix "$(TZ=$TIKTOK_TZ date +%F)_${{ steps.study.outputs.kind }}" \
+            --record "$STUDY_DIR" --project "$GCP_PROJECT" --lang "$TIKTOK_LANG" \
+            "$STUDY_DIR"/media/*

@@ -2,7 +2,7 @@
 
 `@everydaythai775` に毎日の例文を自動投稿する。手で出していた
 「今日のタイ語＋アプリ画面のスクショ」を、アプリを操作する縦動画1本にして出す。
-TikTok（@daily_thai4）用は別の例文で「こんな時なんて言う？」の動画を作り、Google Drive に置く（下記「TikTok 用の素材」）。
+TikTok（@daily_thai4）用は Tips・ガイドのカード画像を作り、Google Drive に置く（下記「TikTok 用の素材」。例文の動画は 2026-12-25 に止めた）。
 
 ## 流れ
 
@@ -215,12 +215,13 @@ X は例文・読み・訳だけの画面で、お手本を2回聞いて終わ�
 ## TikTok 用の素材（Google Drive）
 
 TikTok（@daily_thai4）は日本語だけ（2026-11-29 に英語から切り替え。ワークフローの `TIKTOK_LANG`）。Drive のフォルダ（`issue_drive_token.py` が作る）へ置く。
-洗い替えで、残るのは最新の1日分だけ。その日の例文の動画を置けたら、前の日の分をゴミ箱へ移す（`upload_to_drive.py --replace`）。
+洗い替えで、残るのは最新の1日分だけ。その日の分を置けたら、前の日の分をゴミ箱へ移す（`upload_to_drive.py --replace`）。
 
 | 枠 | 置くもの |
 | --- | --- |
-| 例文（1日1回、Terraform の `tiktok_daily_schedule`） | `<日付>_<枠>_ja_post.mp4`（「こんな時なんて言う？」の動画、9:16）。ワークフローの `platform=tiktok`（tiktok ジョブ）が日本語のコーパスから選び、置けたら `x_post/tiktok/posted.json` に記録して重ねない（日本語の X・YouTube とも重ねない） |
-| Tips かガイド（同じ tiktok ジョブ、1日おきに交互） | `<日付>_<tip|guide>_*`: 日本語の文字カード画像（`tip_card_screenshot.dart`。見出しは Tips / Guide）と説明文。置けたら同じ記録に積む |
+| Tips かガイド（1日1回、Terraform の `tiktok_daily_schedule`。ワークフローの `platform=tiktok`（tiktok ジョブ）、1日おきに交互） | `<日付>_<tip|guide>_*`: 日本語の文字カード画像（`tip_card_screenshot.dart`。見出しは Tips / Guide）と説明文。置けたら `x_post/tiktok/posted.json` に記録して重ねない |
+
+例文の動画（「こんな時なんて言う？」、9:16）は 2026-12-25 に止めた。11/29〜12/24 の視聴数の中央値が Tips・ガイド 307、例文 134 だった。視聴者はどの回も日本が7〜9割で、タイが5〜21%（伸びた回ほどタイが多い）。
 
 Tips・ガイドの英語の文は `study_posts.json` の `text_en`（Codex が書いた）。
 カード画像には絵文字のフォントが無いので、絵文字は落とす（説明文には残る）。
