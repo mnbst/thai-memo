@@ -212,6 +212,38 @@ def refresh_metrics(
     return fetch_metrics(stale)
 
 
+# YouTube 向け Tips の案（2026-12-25。まだ study_posts.json に入れていない16本）。
+# 伸びた回の傾向：見出しにタイ文字が無い／タイ文字を読んだり音を聞き分けたりしなくても日本語で分かる／
+# 1本で完結したオチか、一言で言えるコツがある（文字の形・発音の聞き分け・文の組み立ての回は伸びなかった）。
+# 足すときは text_en と読み込み中 tips（lib/l10n/app_*.arb の loadTip_*）も同じ文言で作り、youtube_first を付ける。
+# タイ語は出す前にネイティブに確かめる。同じ時に出した #1 rot_fai・#11 chaang・#17 day_planets・
+# #19 wan_phut_haircut は追加済み。
+# YOUTUBE_TIP_IDEAS = [
+#     # 語の成り立ちがオチ
+#     {"id": "tip_mae_thap", "text": "タイ語の「将軍」は「軍のお母さん」🪖\n\nแม่น้ำ mɛ̂ɛ náam＝川（母＋水）\nแม่ทัพ mɛ̂ɛ tháp＝将軍（母＋軍）\n\nแม่ mɛ̂ɛ（母）は「いちばん大きいもの・まとめ役」にも付きます。"},
+#     {"id": "tip_luuk_khaa", "text": "タイ語で「お客さん」は「商売の子ども」🛍\n\nลูกค้า lûuk kháa＝お客さん（子＋商売）\nลูกน้อง lûuk nɔ́ɔng＝部下（子＋弟妹）\n\nลูก lûuk（子）は、下につく人にも付きます。"},
+#     {"id": "tip_naa_rak", "text": "タイ語の「かわいい」は「愛したくなる」🥰\n\nน่ารัก nâa rák＝かわいい（愛する）\nน่ากิน nâa kin＝おいしそう（食べる）\nน่าเบื่อ nâa bʉ̀a＝つまらない（飽きる）\n\nน่า nâa＋動詞で「〜したくなる」。3つめだけ残念です。"},
+#     {"id": "tip_jai_dii_dii_jai", "text": "「優しい」と「うれしい」は、並びを逆にしただけ🔄\n\nใจดี jai dii＝優しい（心＋良い）\nดีใจ dii jai＝うれしい（良い＋心）\n\n心が良い人は優しく、心が良くなるとうれしい。"},
+#     {"id": "tip_khao_jai", "text": "タイ語の「わかる」は「心に入る」💡\n\nเข้าใจ khâo jai＝わかる（入る＋心）\nเข้าใจผิด khâo jai phìt＝誤解（間違って心に入る）"},
+#     {"id": "tip_tuu_yen", "text": "タイ語の「冷蔵庫」は「冷たい戸棚」🧊\n\nตู้เย็น tûu yen＝冷蔵庫（戸棚＋冷たい）\nตู้เสื้อผ้า tûu sʉ̂a-phâa＝クローゼット（戸棚＋服）\n\n箱型のものは、だいたい ตู้ tûu です。"},
+#     {"id": "tip_phii_suea", "text": "タイ語の「チョウチョ」は「服のおばけ」🦋\n\nผี phǐi＝おばけ\nผีเสื้อ phǐi sʉ̂a＝チョウ（おばけ＋服）"},
+#     {"id": "tip_mue_thue", "text": "タイ語の「スマホ」は「手で持つ」📱\n\nมือถือ mʉʉ thʉ̌ʉ＝携帯電話（手＋持つ）\n\n正式には โทรศัพท์มือถือ（手で持つ電話）。会話では後ろ半分だけで通じます。"},
+#     # 同じ語・似た音がオチ
+#     {"id": "tip_taa", "text": "タイ語では「目」と「おじいちゃん」が同じ単語👀\n\nตา taa＝目／母方の祖父\nยาย yaai＝母方の祖母"},
+#     {"id": "tip_chaa", "text": "タイ語で「お茶」と「しびれる」は同じ単語🍵\n\nชา chaa＝お茶\nมือชา mʉʉ chaa＝手がしびれる"},
+#     {"id": "tip_maeo", "text": "タイ語の「猫」は、鳴き声そのまま🐱\n\nแมว mɛɛo＝猫\nตุ๊กแก túk-kɛɛ＝トッケイ（大きいヤモリ）\n\n夜に「トッケー」と鳴くヤモリも、鳴き声が名前です。"},
+#     {"id": "tip_muu_muu", "text": "タイ語で「楽勝」は「豚」🐷\n\nหมูๆ mǔu mǔu＝楽勝（豚）\nกล้วยๆ klûai klûai＝簡単（バナナ）\n\nタイ語では、ちょろいものの代表が豚とバナナです。"},
+#     {"id": "tip_ai_tim", "text": "タイ語の「アイス」は「アイティム」🍦\n\nไอติม ai-tim＝アイス（会話）\nไอศกรีม ai-sà-kriim＝アイスクリーム（正式）"},
+#     # 日本語と比べる・ルールが1つだけ
+#     {"id": "tip_naa_naa", "text": "「面の皮が厚い」は、タイ語でも同じ😤\n\nหน้าหนา nâa nǎa＝厚かましい（顔が厚い）\nหน้าบาง nâa baang＝恥ずかしがり（顔が薄い）"},
+#     {"id": "tip_khun_name", "text": "タイ語の「〜さん」は、名前の前に付ける🙋\n\nคุณทาโร่ khun taa-rôo＝タローさん\n\n日本語と逆。"},
+#     # 文化
+#     {"id": "tip_anthem", "text": "タイでは1日2回、みんなが立ち止まる🇹🇭\n\nเพลงชาติ phleeng châat＝国歌\n\n朝8時と夕方6時、駅や公園で国歌が流れると、その場で立ち止まります。"},
+# ]
+# 既存の文で同じ型（印を付ければ YouTube に回せる）：tip_thong・tip_kin_yaa・tip_duu_moo・tip_puu・tip_klai・
+# tip_diao_suay・tip_kaphrao・tip_som_tam・tip_mai_mai・tip_tone_suay・tip_kin_khaaw。
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--project")
