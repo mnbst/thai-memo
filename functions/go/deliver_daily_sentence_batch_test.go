@@ -12,6 +12,7 @@ import (
 
 	"github.com/mnbst/thai-memo/functions/go/internal/dailysentence"
 	"github.com/mnbst/thai-memo/functions/go/internal/lang"
+	"github.com/mnbst/thai-memo/functions/go/internal/sentence"
 )
 
 // batchUserData は配信条件を満たす user doc（golden の「配信する」ケースと同じ形）。
@@ -117,7 +118,7 @@ func TestConsumedSentenceQuotaCountsSets(t *testing.T) {
 // sentence_id は5本セットを知らない旧版が見るので、1本目の doc ID を残す。
 func TestBuildNotificationSetData(t *testing.T) {
 	msg := buildNotification("tok", "set1", 5,
-		map[string]any{"key_word": "กิน", "thai_text": "ฉันกินข้าว"}, "ja", "", 7, 0, "2026-12-01")
+		map[string]any{"key_word": "กิน", "thai_text": "ฉันกินข้าว"}, "ja", "", 7, 0, "2026-12-01", false)
 	want := map[string]string{
 		"type":           "daily_sentence",
 		"sentence_id":    "set1",
@@ -133,7 +134,7 @@ func TestBuildNotificationSetData(t *testing.T) {
 // iOS は Notification Service Extension が絵を付けるので mutable-content を立てる。
 func TestBuildNotificationMascot(t *testing.T) {
 	msg := buildNotification("tok", "set1", 5,
-		map[string]any{"key_word": "กิน", "thai_text": "ฉันกินข้าว"}, "ja", "", 21, 0, "2026-12-01")
+		map[string]any{"key_word": "กิน", "thai_text": "ฉันกินข้าว"}, "ja", "", 21, 0, "2026-12-01", false)
 	if msg.Notification.Title != "おつかれ！" {
 		t.Fatalf("title = %q", msg.Notification.Title)
 	}
@@ -204,9 +205,58 @@ func TestBuildNotificationHoliday(t *testing.T) {
 		{"en", "2027-01-01", 0, "🎉 Happy New Year"},
 		{"ja", "2026-12-26", 0, "おつかれ！"},
 	} {
-		msg := buildNotification("tok", "set1", 5, sentence, tc.l, "", 21, tc.misses, tc.date)
+		msg := buildNotification("tok", "set1", 5, sentence, tc.l, "", 21, tc.misses, tc.date, false)
 		if msg.Notification.Title != tc.want {
 			t.Errorf("%s %s: title = %q, want %q", tc.l, tc.date, msg.Notification.Title, tc.want)
+		}
+	}
+}
+
+// TestBuildNotificationReview は初見の文が無い日の通知が復習の形になることを確かめる。
+// 訳は伏せ、呼び戻しより優先し、祝日のタイトルには譲る。Data に印を載せる。
+func TestBuildNotificationReview(t *testing.T) {
+	sentence := map[string]any{
+		"key_word": "กิน", "thai_text": "ฉันกินข้าว", "pronunciation": "chǎn kin khâaw",
+		"japanese_translation": "私はご飯を食べる",
+	}
+	msg := buildNotification("tok", "set1", 5, sentence, "ja", "", 21, 2, "2026-12-01", true)
+	if msg.Notification.Title != "これ、覚えてる？" {
+		t.Fatalf("title = %q", msg.Notification.Title)
+	}
+	wantBody := "ฉันกินข้าว\n（chǎn kin khâaw）\n→ 意味、思い出せる？"
+	if msg.Notification.Body != wantBody || msg.Android.Notification.Body != wantBody {
+		t.Fatalf("body = %q", msg.Notification.Body)
+	}
+	if !strings.HasSuffix(msg.Notification.ImageURL, "/notif/betta_surprised.png") {
+		t.Fatalf("image = %q", msg.Notification.ImageURL)
+	}
+	if msg.Data["notif_format"] != "review" {
+		t.Fatalf("data = %v", msg.Data)
+	}
+	if got := buildNotification("tok", "set1", 5, sentence, "en", "", 21, 0, "2026-12-25", true); got.Notification.Title != "🎄 Merry Christmas" {
+		t.Fatalf("holiday title = %q", got.Notification.Title)
+	}
+}
+
+// TestIsReviewSet は1本目が出し直しで、未出語だけで作る版のときだけ復習の形にすることを確かめる。
+func TestIsReviewSet(t *testing.T) {
+	newer := map[string]any{"app_version": "1.4.29"}
+	older := map[string]any{"app_version": "1.4.28"}
+	fresh := &sentence.Produced{}
+	reused := &sentence.Produced{Reuse: &sentence.Reuse{}}
+	for _, tc := range []struct {
+		name     string
+		user     map[string]any
+		produced []*sentence.Produced
+		want     bool
+	}{
+		{"全部既出", newer, []*sentence.Produced{reused, reused}, true},
+		{"初見あり", newer, []*sentence.Produced{fresh, reused}, false},
+		{"旧版", older, []*sentence.Produced{reused}, false},
+		{"空", newer, nil, false},
+	} {
+		if got := isReviewSet(tc.user, tc.produced); got != tc.want {
+			t.Errorf("%s: got %v, want %v", tc.name, got, tc.want)
 		}
 	}
 }
