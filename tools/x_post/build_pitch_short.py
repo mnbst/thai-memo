@@ -82,7 +82,7 @@ def main() -> int:
     print("線: " + " / ".join(f"{s['th']} {s['cap']}" for s in lines["syl"]) + f"（{voice}）")
 
     hook_len = synth(client, out / "hook.wav", join_scene(item["hook"]), JA_VOICE, JA_RATE)
-    ja_len = synth(client, out / "ja.wav", item["ja"], JA_VOICE, JA_RATE)
+    ja_len = synth(client, out / "ja.wav", item["ja"], JA_VOICE, 1.0)
     word_lens = [synth(client, out / f"word{i}.wav", w["word"], voice, 1.0)
                  for i, w in enumerate(item["words"])]
     ffmpeg("-i", str(out / "thai.wav"), "-af", f"atempo={SLOW}", str(out / "slow.wav"))
