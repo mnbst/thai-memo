@@ -26,7 +26,7 @@ from playwright.sync_api import sync_playwright
 
 from build_scene_short import FPS, JA_RATE, JA_VOICE, SIGN_SECONDS, ffmpeg, load_item, synth
 from build_video import build
-from pick_sentence import join_scene
+from pick_sentence import scene_title, title_lines
 from pitch import PitchError, split_syllables, tone_lines
 from synth_tts import FEMALE_VOICES, MALE_VOICES, choose_voice
 
@@ -81,7 +81,7 @@ def main() -> int:
         return 1
     print("線: " + " / ".join(f"{s['th']} {s['tone']} {s['width']:.2f}秒" for s in lines) + f"（{voice}）")
 
-    hook_len = synth(client, out / "hook.wav", join_scene(item["hook"]), JA_VOICE, JA_RATE)
+    hook_len = synth(client, out / "hook.wav", scene_title(item["hook"]), JA_VOICE, JA_RATE)
     ja_len = synth(client, out / "ja.wav", item["ja"], JA_VOICE, 1.0)
     word_lens = [synth(client, out / f"word{i}.wav", w["word"], voice, 1.0)
                  for i, w in enumerate(item["words"])]
@@ -105,7 +105,7 @@ def main() -> int:
     count = round((sign + SIGN_SECONDS) * FPS)
 
     data = {
-        "syl": lines, "emoji": item["emoji"], "hook": item["hook"], "ja": item["ja"],
+        "syl": lines, "emoji": item["emoji"], "hook": title_lines(item["hook"]), "ja": item["ja"],
         "kana": item["kana"], "roman": item["roman"],
         "words": item["words"],
         "plays": [[first, 1], [slow, SLOW], [again, 1]],
