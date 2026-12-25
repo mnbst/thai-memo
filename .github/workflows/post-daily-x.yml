@@ -10,7 +10,7 @@ name: Post Daily Sentence to X
 # 例文の X 投稿だけ（Tips・ガイド・機能紹介と Threads は日本語だけ）。枠は Terraform の x_post_en_slots。
 # platform=tiktok は投稿せず、例文の縦動画（YouTube と同じ形式。9:16）と Tips・ガイドのカード画像を Google Drive に置く（tiktok ジョブ。
 # 枠は Terraform の tiktok_daily）。WIF がこのファイルに限られるので、ワークフローは分けずにジョブで分ける。
-# platform=youtube の例文は、声の上がり下がりを線で見せる縦動画（build_pitch_short.py。X と別の文。枠は Terraform の youtube_post_slots）。
+# platform=youtube の例文は、声調を線で見せる縦動画（build_pitch_short.py。X と別の文。枠は Terraform の youtube_post_slots）。
 # kind=study は Tips かガイド（日替わり）。YouTube は Tips・ガイドのカード画像を数秒の静止画動画にして出す。
 
 on:
@@ -244,7 +244,7 @@ jobs:
         continue-on-error: true
         run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r tools/x_post/requirements-pitch.txt
 
-      # YouTube の例文: 場面→声の上がり下がりの線→訳→ゆっくり→単語ごとの意味→もう一度。
+      # YouTube の例文: 場面→声調の線→訳→ゆっくり→単語ごとの意味→もう一度。
       # 線を出せなければ、線の無い「場面→タイ語・読み・訳→単語ごとの意味」の動画にする。
       - name: Render sentence short
         if: env.KIND == 'sentence' && env.PLATFORM == 'youtube'
@@ -342,7 +342,7 @@ jobs:
 
 
   # TikTok 用（@daily_thai4、日本語。投稿はしない）。Drive に置くのは Tips かガイド（1日おきに交互）の
-  # 日本語の文字カード画像と説明文、それに声の上がり下がりを線で見せる例文の動画。
+  # 日本語の文字カード画像と説明文、それに声調を線で見せる例文の動画。
   # 例文の動画は 2026-12-25 に一度止め（11/29〜12/24 の視聴数の中央値が Tips・ガイド 307、例文 134）、
   # 線の付いた形に替えて再開した。例文が作れなくても Tips・ガイドは置く。
   # 洗い替え: 置けたら、前の日の分はゴミ箱へ移す（Drive に残るのは最新の1日分）。

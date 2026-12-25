@@ -1,10 +1,13 @@
-"""読み上げ音声から、音節ごとの声の高さの線を作る（build_pitch_short.py 用）。
+"""例文の音節ごとに、声調を表す直線と言葉を作る（build_pitch_short.py 用）。
+
+線は声調ごとに決まった直線で、読み上げの実際の高さではない（文の中では声調が崩れ、実際の
+高さを描くと習った声調と違って見えるため）。音声からは、音節の時刻と長さだけを取る。
 
 音節の切れ目は、タイ語の音声認識モデル（AIResearch.in.th の wav2vec2-large-xlsr-53-th、
 CC BY-SA 4.0）に例文の文字を順に当てはめて決める。アプリの発音採点（lib/core/pronunciation）の
 切れ目は声調のお手本に合わせる方式で、普通の速さの読み上げでは最大0.2秒ずれた（2026-12-25 に3本で比較）。
 
-当てはまりが悪い・声の高さが取れないときは PitchError。呼び出し側は線の無い動画に切り替える。
+当てはまりが悪いときは PitchError。呼び出し側は線の無い動画に切り替える。
 """
 
 from __future__ import annotations
@@ -12,6 +15,7 @@ from __future__ import annotations
 import difflib
 import json
 import re
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 
@@ -27,10 +31,20 @@ STEP = 0.005
 # 聞き取った文字と例文の一致の下限と、音節ごとの当てはまり（対数確率の平均）の下限。
 MIN_MATCH = 0.75
 MIN_SCORE = -4.0
-MIN_SYLLABLE = 0.06  # 秒
-MIN_VOICED = 6  # コマ（30ms）
-MOVE = 1.5  # 半音。これ以上動いたら「上げる」「下げる」と言う
-MAX_JUMP = 5  # 半音。隣のコマとこれ以上離れたら読み違いとみなす
+MIN_SYLLABLE = 0.04  # 秒
+MIN_WIDTH = 0.08  # 秒。線の横の長さの下限（短い音節の線が点にならないように）
+
+# 声調の名前、まねする動きの言葉、直線の始まりと終わりの高さ（0=低い、1=高い）。
+# 高声と上昇声は同じ向きで、高声は真ん中より上、上昇声は真ん中より下に置く。
+TONES = {
+    "mid": ("平声", "まっすぐ", (0.5, 0.5)),
+    "low": ("低声", "低くまっすぐ", (0.08, 0.08)),
+    "falling": ("下降声", "下げる", (0.95, 0.1)),
+    "high": ("高声", "高い所で上げる", (0.6, 1.0)),
+    "rising": ("上昇声", "低い所から上げる", (0.0, 0.4)),
+}
+# ローマ字読みの声調記号（分解した結合文字）。無ければ平声。
+MARKS = {"\u0300": "low", "\u0302": "falling", "\u0301": "high", "\u030c": "rising"}
 
 
 class PitchError(Exception):
@@ -153,31 +167,16 @@ def snap(sound: parselmouth.Sound, cuts: list[float]) -> list[float]:
     return out
 
 
-def motion(line: np.ndarray, low: float, high: float) -> str:
-    """線の形から、まねする動きの言葉を付ける（line は半音、low / high は文全体の範囲）。
-
-    始まりと終わりだけで比べると、途中で大きく動く音節が「高いまま」になるので、山と谷も見る。
-    「〜まま」は、線がほぼ平らなときだけ使う。
-    """
-    start, end = line[0], line[-1]
-    peak, bottom = line.max(), line.min()
-    up_down = min(peak - start, peak - end)
-    down_up = min(start - bottom, end - bottom)
-    if max(up_down, down_up) >= MOVE:
-        return "上げて下げる" if up_down >= down_up else "下げて上げる"
-    if abs(end - start) >= MOVE:
-        return "上げる" if end > start else "下げる"
-    # 片側だけ大きく動いて少し戻る形は、大きい方の動きで言う。
-    rise = (line - np.minimum.accumulate(line)).max()
-    fall = (np.maximum.accumulate(line) - line).max()
-    if max(rise, fall) >= MOVE:
-        return "上げる" if rise > fall else "下げる"
-    place = (line.mean() - low) / max(high - low, 1.0)
-    return "高いまま" if place > 2 / 3 else "低いまま" if place < 1 / 3 else "そのまま"
+def tone_of(roman: str) -> str:
+    """ローマ字読み（1音節）の声調。"""
+    found = {MARKS[c] for c in unicodedata.normalize("NFD", roman) if c in MARKS}
+    if len(found) > 1:
+        raise PitchError(f"声調記号が2つある読み: {roman}")
+    return found.pop() if found else "mid"
 
 
-def pitch_lines(wav: Path, syllables: list[dict], male: bool) -> dict:
-    """音節ごとの声の高さの線 {syl: [{th, ro, p: [[秒, 半音]], cap}], lo, hi}。"""
+def tone_lines(wav: Path, syllables: list[dict]) -> list[dict]:
+    """音節ごとの {th, ro, tone, cap, line, width, from, to}。from / to は音声の中の秒、width は線の長さ（秒）。"""
     spans, match, score = find_syllables(wav, [s["th"] for s in syllables])
     print(f"切れ目: 聞き取りの一致 {match:.2f}、一番悪い音節 {score:.2f}")
     if match < MIN_MATCH or score < MIN_SCORE:
@@ -187,30 +186,16 @@ def pitch_lines(wav: Path, syllables: list[dict], male: bool) -> dict:
     cuts = [0.0, *snap(sound, [a for a, _ in spans[1:]]), sound.duration]
     if min(b - a for a, b in zip(cuts, cuts[1:])) < MIN_SYLLABLE:
         raise PitchError("短すぎる音節がある")
-    pitch = sound.to_pitch_ac(time_step=STEP, pitch_floor=65 if male else 110,
-                              pitch_ceiling=320 if male else 480)
-    hz, times = pitch.selected_array["frequency"], pitch.xs()
+    pitch = sound.to_pitch_ac(time_step=STEP, pitch_floor=65, pitch_ceiling=480)
+    voiced, times = pitch.selected_array["frequency"] > 0, pitch.xs()
 
-    out, lines = [], []
+    out = []
     for syllable, start, end in zip(syllables, cuts, cuts[1:]):
-        index = np.flatnonzero((times >= start) & (times < end) & (hz > 0))
-        if len(index) < MIN_VOICED:
-            raise PitchError(f"声の高さが取れない音節がある: {syllable['th']}")
-        # 途切れるか、高さが急に跳ぶ（倍の高さに読み違える）所で分け、一番長い所だけを使う。
-        jump = (np.diff(index) > 3) | (np.abs(np.diff(12 * np.log2(hz[index]))) > MAX_JUMP)
-        run = max(np.split(index, np.flatnonzero(jump) + 1), key=len)
-        if len(run) < max(MIN_VOICED, len(index) / 2):
-            raise PitchError(f"声の高さが途切れている音節がある: {syllable['th']}")
-        # 隣の音節と声が続く側は、移り変わりの15msを落とす。
-        if len(run) > 16:
-            head = 3 if run[0] > 0 and hz[run[0] - 1] > 0 else 0
-            tail = 3 if run[-1] + 1 < len(hz) and hz[run[-1] + 1] > 0 else 0
-            run = run[head:len(run) - tail]
-        line = 12 * np.log2(hz[run])
-        line = np.convolve(np.pad(line, 3, mode="edge"), np.ones(7) / 7, "valid")
-        lines.append(line)
-        out.append({**syllable, "p": [[float(t), float(v)] for t, v in zip(times[run], line)]})
-    low, high = float(min(x.min() for x in lines)), float(max(x.max() for x in lines))
-    for syllable, line in zip(out, lines):
-        syllable["cap"] = motion(line, low, high)
-    return {"syl": out, "lo": low, "hi": high}
+        # 線は声の出ている間に伸ばす（頭の子音や、語尾のあとの無音では動かさない）。
+        own = times[(times >= start) & (times < end) & voiced]
+        if len(own) and own[-1] - own[0] >= MIN_SYLLABLE:
+            start, end = float(own[0]), float(own[-1])
+        name, cap, line = TONES[tone_of(syllable["ro"])]
+        out.append({**syllable, "tone": name, "cap": cap, "line": line,
+                    "width": max(end - start, MIN_WIDTH), "from": start, "to": end})
+    return out

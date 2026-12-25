@@ -1,9 +1,9 @@
-"""例文の声の上がり下がりを線で見せる縦動画を作る（YouTube ショートの12時と TikTok の例文）。
+"""例文の声調を線で見せる縦動画を作る（YouTube ショートの12時と TikTok の例文）。
 
 pick_sentence.py --style scene が書いた <out>/sentence.json と <out>/scene.json から、
-場面 → 例文を普通の速さで（声に合わせて線が伸びる）→ 訳 → ゆっくり（「上げる」「下げる」の言葉付き）
+場面 → 例文を普通の速さで（声に合わせて線が伸びる）→ 訳 → ゆっくり（声調の名前と「上げる」「下げる」の言葉付き）
 → 単語ごとの意味 → もう一度、の縦動画（1080×1920、約20秒）を <out>/post.mp4 に作る。
-線は実際の読み上げの声の高さ（pitch.py）。教科書の声調の形ではない。
+線は声調ごとに決まった直線で、読み上げの実際の高さではない（pitch.py）。
 
 線を出せる音声が作れなければ終了コード 1。呼び出し側は build_scene_short.py の動画に切り替える。
 
@@ -27,7 +27,7 @@ from playwright.sync_api import sync_playwright
 from build_scene_short import FPS, JA_RATE, JA_VOICE, SIGN_SECONDS, ffmpeg, load_item, synth
 from build_video import build
 from pick_sentence import join_scene
-from pitch import PitchError, pitch_lines, split_syllables
+from pitch import PitchError, split_syllables, tone_lines
 from synth_tts import FEMALE_VOICES, MALE_VOICES, choose_voice
 
 HERE = Path(__file__).resolve().parent
@@ -35,7 +35,7 @@ SLOW = 0.55
 LEAD = 0.4  # 動画の頭ちょうどから鳴らすと最初の音が欠ける
 
 
-def speak_with_lines(client, out: Path, item: dict) -> tuple[str, float, dict]:
+def speak_with_lines(client, out: Path, item: dict) -> tuple[str, float, list[dict]]:
     """例文を読み上げ、線を作る。線を出せない音声なら、同じ性別の別の声で録り直す。"""
     syllables = split_syllables(item["sentence"]["word_breakdown"])
     first = choose_voice(item["sentence"])
@@ -43,7 +43,7 @@ def speak_with_lines(client, out: Path, item: dict) -> tuple[str, float, dict]:
     for voice in [first, *(v for v in family if v != first)]:
         length = synth(client, out / "thai.wav", item["thai_text"], voice, 1.0)
         try:
-            return voice, length, pitch_lines(out / "thai.wav", syllables, voice in MALE_VOICES)
+            return voice, length, tone_lines(out / "thai.wav", syllables)
         except PitchError as error:
             print(f"線を出せないので別の声にする（{voice}）: {error}", file=sys.stderr)
     raise PitchError("どの声でも線を出せない")
@@ -77,9 +77,9 @@ def main() -> int:
     try:
         voice, thai_len, lines = speak_with_lines(client, out, item)
     except PitchError as error:
-        print(f"声の上がり下がりの動画は作らない: {error}", file=sys.stderr)
+        print(f"声調の線の動画は作らない: {error}", file=sys.stderr)
         return 1
-    print("線: " + " / ".join(f"{s['th']} {s['cap']}" for s in lines["syl"]) + f"（{voice}）")
+    print("線: " + " / ".join(f"{s['th']} {s['tone']} {s['width']:.2f}秒" for s in lines) + f"（{voice}）")
 
     hook_len = synth(client, out / "hook.wav", join_scene(item["hook"]), JA_VOICE, JA_RATE)
     ja_len = synth(client, out / "ja.wav", item["ja"], JA_VOICE, 1.0)
@@ -105,7 +105,7 @@ def main() -> int:
     count = round((sign + SIGN_SECONDS) * FPS)
 
     data = {
-        **lines, "emoji": item["emoji"], "hook": item["hook"], "ja": item["ja"],
+        "syl": lines, "emoji": item["emoji"], "hook": item["hook"], "ja": item["ja"],
         "words": item["words"],
         "plays": [[first, 1], [slow, SLOW], [again, 1]],
         "T": {"cut": cut, "ja": ja, "words": words, "back": back, "sign": sign},

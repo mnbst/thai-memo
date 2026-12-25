@@ -17,7 +17,8 @@ body{width:1080px;height:1920px;overflow:hidden;background:#fff6dc;color:#10205c
 #ro{font-family:LA;font-size:44px;color:#5a678f;margin:4px auto 0;white-space:nowrap;display:table}
 svg{display:block;margin:44px auto 0;background:#fff;border-radius:40px}
 #ja{display:inline-block;margin-top:44px;background:#012ce0;color:#fff;border-radius:44px;padding:26px 54px 34px;font-size:64px;white-space:nowrap}
-#cap{font-size:84px;color:#e5484d;margin-top:44px;height:120px}
+#cap{font-size:76px;color:#e5484d;margin-top:44px;height:120px;white-space:nowrap}
+#cap span{font-size:46px;color:#fff;background:#e5484d;border-radius:18px;padding:6px 24px 12px;margin-right:26px;vertical-align:10px}
 #sign{position:absolute;z-index:1;top:1440px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:16px;font-size:38px}
 #sign img{width:56px;border-radius:13px}
 #sign .su{width:120px;border-radius:0;margin:-20px 0}
@@ -43,21 +44,16 @@ svg{display:block;margin:44px auto 0;background:#fff;border-radius:40px}
 const $=id=>document.getElementById(id),clamp=x=>Math.max(0,Math.min(1,x));
 // 少し行き過ぎて戻る出方
 const pop=x=>{x=clamp(x);return 1+2.2*(x-1)**3+1.2*(x-1)**2};
-const W=940,H=620,GRAY='#9aa3c0',BLUE='#012ce0',RED='#e5484d',GAP=64,LEFT=130;  // 左は「高い」「低い」の文字の分をあける
+const W=940,H=620,GRAY='#9aa3c0',BLUE='#012ce0',RED='#e5484d',GAP=52,LEFT=130;  // 左は「高い」「低い」の文字の分をあける
 let D;
-const from=s=>s.p[0][0],to=s=>s.p[s.p.length-1][0];
-// 声が続いていても音節の間は GAP px 以上空ける（横の縮尺をその分つめる）
+// 線の横の長さは、読み上げの音節の長さに合わせる。声調ごとに決まった直線が、声に合わせて左から伸びる
 function lay(){
-  const gap=(i,k)=>Math.max(GAP,(from(D.syl[i])-to(D.syl[i-1]))*k);
-  const wide=k=>D.syl.reduce((a,s,i)=>a+(to(s)-from(s))*k+(i?gap(i,k):0),0);
-  let a=0,b=5000;
-  for(let i=0;i<50;i++){const m=(a+b)/2;if(wide(m)>W-LEFT-50)b=m;else a=m}
-  let x=LEFT;
-  D.syl.forEach((s,i)=>{if(i)x+=gap(i,a);s.x=x;s.k=a;x+=(to(s)-from(s))*a});
+  const n=D.syl.length,room=W-LEFT-50-GAP*(n-1),all=D.syl.reduce((a,s)=>a+s.width,0),unit=Math.min(900,room/all);
+  let x=LEFT+(room-all*unit)/2;
+  for(const s of D.syl){s.x=x;s.w=s.width*unit;x+=s.w+GAP}
 }
-const X=(s,t)=>s.x+(t-from(s))*s.k;
-const Y=v=>H-130-(v-D.lo)/Math.max(D.hi-D.lo,1)*(H-230);
-const line=(s,p)=>p.map((a,i)=>(i?'L':'M')+X(s,a[0]).toFixed(1)+' '+Y(a[1]).toFixed(1)).join('');
+const X=(s,k)=>s.x+s.w*k,Y=(s,k)=>H-130-(s.line[0]+(s.line[1]-s.line[0])*k)*(H-230);
+const path=(s,k)=>`M${X(s,0)} ${Y(s,0)}L${X(s,k)} ${Y(s,k)}`;
 const add=(p,c,s)=>{const e=document.createElement('div');e.className=c;e.textContent=s;p.append(e);return e};
 const node=(name,attrs,text)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',name);
   for(const k in attrs)e.setAttribute(k,attrs[k]);if(text)e.textContent=text;$('g').append(e);return e};
@@ -81,10 +77,10 @@ async function setup(d){
   node('text',{x:36,y:H-100,'font-size':32,fill:'#5a678f'},'低い');
   const pen={'stroke-width':22,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'};
   for(const s of d.syl){
-    node('path',{...pen,d:line(s,s.p),stroke:GRAY,opacity:.22});
+    node('path',{...pen,d:path(s,1),stroke:GRAY,opacity:.22});
     s.path=node('path',pen);
     s.dot=node('circle',{r:25,fill:RED});
-    s.label=node('text',{x:(X(s,from(s))+X(s,to(s)))/2,y:H-38,'text-anchor':'middle','font-family':'TH','font-size':d.syl.length>6?38:46},s.th);
+    s.label=node('text',{x:X(s,.5),y:H-38,'text-anchor':'middle','font-family':'TH','font-size':d.syl.length>6?38:46},s.th);
   }
   await Promise.all([...document.fonts].map(f=>f.load()));
   for(const e of $('hook').children)fit(e,940,40);
@@ -113,17 +109,18 @@ function seek(t){
   let u=-1,slow=false;
   for(const [at,rate] of D.plays)if(t>=at){u=(t-at)*rate;slow=rate<1}
   // 今の音節: 声が次の音節に入るまで
-  let c=-1;D.syl.forEach((s,i)=>{if(u>=from(s)-.02)c=i});
-  const over=u>to(D.syl[D.syl.length-1])+.06;
+  let c=-1;D.syl.forEach((s,i)=>{if(u>=s.from-.02)c=i});
+  const over=u>D.syl[D.syl.length-1].to+.06;
   D.syl.forEach((s,i)=>{
-    const on=i===c&&!over,done=over||i<c,p=s.p.filter(a=>a[0]<=u);
-    s.path.setAttribute('d',p.length>1?line(s,p):'');s.path.setAttribute('stroke',on?RED:BLUE);
-    s.dot.style.display=on&&p.length?'block':'none';
-    if(p.length){const [x,y]=p[p.length-1];s.dot.setAttribute('cx',X(s,x));s.dot.setAttribute('cy',Y(y))}
+    const on=i===c&&!over,done=over||i<c,k=clamp((u-s.from)/(s.to-s.from));
+    s.path.setAttribute('d',k>0?path(s,k):'');s.path.setAttribute('stroke',on?RED:BLUE);
+    s.dot.style.display=on?'block':'none';
+    s.dot.setAttribute('cx',X(s,k));s.dot.setAttribute('cy',Y(s,k));
     s.label.setAttribute('fill',on?RED:done?BLUE:GRAY);
     $('th').children[i].className=on?'on':done?'done':'';
   });
   $('ja').style.visibility=t>=T.ja?'visible':'hidden';
-  $('cap').textContent=slow&&c>=0&&!over?D.syl[c].cap:'';
+  const cap=slow&&c>=0&&!over?D.syl[c]:null;$('cap').replaceChildren();
+  if(cap)for(const [n,s] of [['span',cap.tone],['b',cap.cap]]){const e=document.createElement(n);e.textContent=s;$('cap').append(e)}
 }
 </script>

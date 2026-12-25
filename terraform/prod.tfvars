@@ -60,7 +60,7 @@ threads_post_enabled = false
 
 # YouTube Shorts。2026-11-19 開始。
 # 9:00・19:00 は Tips のカード動画（study_posts.json の youtube_first の文。ガイドは出さない）。
-# 12時は、声の上がり下がりを線で見せる例文の動画（build_pitch_short.py）。前の形の例文の動画
+# 12時は、声調を線で見せる例文の動画（build_pitch_short.py）。前の形の例文の動画
 # （「こんな時なんて言う？」）は再生がカード動画の1/5〜1/10 だったので 2026-12-25 に止めた。
 youtube_post_slots = {
   "0900" = { schedule = "0 9 * * *", kind = "tip" }
