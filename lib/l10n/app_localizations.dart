@@ -5845,7 +5845,7 @@ abstract class L10n {
   /// No description provided for @loadTip_paiToo_head.
   ///
   /// In ja, this message translates to:
-  /// **'「高すぎる」は แพงไป phɛɛng pai'**
+  /// **'「高すぎる」は、タイ語だと「高い 行く」'**
   String get loadTip_paiToo_head;
 
   /// No description provided for @loadTip_paiToo_thai.
@@ -6223,7 +6223,7 @@ abstract class L10n {
   /// No description provided for @loadTip_wanPhutHaircut_head.
   ///
   /// In ja, this message translates to:
-  /// **'タイの床屋は、水曜日が休み'**
+  /// **'髪を切りに行ったら、床屋が閉まっている。タイの水曜あるある'**
   String get loadTip_wanPhutHaircut_head;
 
   /// No description provided for @loadTip_wanPhutHaircut_thai.
@@ -6421,7 +6421,7 @@ abstract class L10n {
   /// No description provided for @loadTip_thaanNii_head.
   ///
   /// In ja, this message translates to:
-  /// **'「ここで食べる？」と「おうちに帰る？」を聞かれる'**
+  /// **'タイの食堂で「家に帰る？」と聞かれたら、持ち帰りのこと'**
   String get loadTip_thaanNii_head;
 
   /// No description provided for @loadTip_thaanNii_thai.
@@ -6493,7 +6493,7 @@ abstract class L10n {
   /// No description provided for @loadTip_allMember_head.
   ///
   /// In ja, this message translates to:
-  /// **'タイのセブンのレジでよく聞かれる、謎のひとこと'**
+  /// **'タイのセブンのレジで「メンバー？」と聞かれて固まる'**
   String get loadTip_allMember_head;
 
   /// No description provided for @loadTip_allMember_thai.
