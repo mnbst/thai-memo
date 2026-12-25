@@ -14,7 +14,7 @@ name: Post Daily Sentence to X
 # kind=study は Tips かガイド（日替わり）。YouTube は Tips・ガイドのカード画像を数秒の静止画動画にして出す。
 
 on:
-  # 毎朝 07:00 JST に Cloud Scheduler（terraform/main.tf の post_daily_x）が
+  # 毎朝 08:00 JST に Cloud Scheduler（terraform/main.tf の post_daily_x）が
   # workflow_dispatch で起動する。GitHub の schedule は遅延・欠落が多いため使わない。
   workflow_dispatch:
     inputs:
