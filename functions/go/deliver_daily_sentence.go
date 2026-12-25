@@ -499,12 +499,21 @@ func isZeroValue(v any) bool {
 // タイトルは届く時間帯（現地の hour）のスースーのひとことにし、スースーの絵を
 // 付ける。Android はそのまま絵が出る。iOS は mutable-content を立てておき、
 // アプリの Notification Service Extension が絵を付ける（無い版では文字だけ）。
+//
+// review が真（初見の文が無く、1本目が既出例文の出し直し）なら、時間帯や
+// 呼び戻しのひとことの代わりに復習の形（dailysentence.ReviewNotification）にする。
+// 祝日のタイトルはそれより優先する。
 func buildNotification(
 	token, setID string, setSize int, sentenceData map[string]any, l lang.Lang,
-	bodyArm string, hour, misses int, localDate string,
+	bodyArm string, hour, misses int, localDate string, review bool,
 ) *messaging.Message {
-	_, body := dailysentence.BuildNotificationTextForArm(sentenceData, setSize, l, bodyArm)
-	title, imageURL := dailysentence.MascotNotification(hour, l, fbapp.ProjectID(), misses)
+	var title, body, imageURL string
+	if review {
+		title, body, imageURL = dailysentence.ReviewNotification(sentenceData, l, fbapp.ProjectID())
+	} else {
+		_, body = dailysentence.BuildNotificationTextForArm(sentenceData, setSize, l, bodyArm)
+		title, imageURL = dailysentence.MascotNotification(hour, l, fbapp.ProjectID(), misses)
+	}
 	if h := dailysentence.HolidayTitle(localDate, l); h != "" {
 		title = h
 	}
@@ -517,6 +526,10 @@ func buildNotification(
 	// 通知本文 A/B の群。クライアントは通知タップを GA4 に送るときに添える。
 	if bodyArm != "" {
 		data["body_arm"] = bodyArm
+	}
+	// 復習の形で送った印。タップ率を通常の通知と分けて見るために載せる。
+	if review {
+		data["notif_format"] = "review"
 	}
 	return &messaging.Message{
 		Token:        token,
@@ -704,14 +717,16 @@ func (d *deliverer) deliverOne(
 
 	// 通知本文の A/B テスト。場面が無い文は両群とも訳になるので実験から外す。
 	bodyArm := testerNotifBodyArm(dailysentence.NotifBodyArm(uid, now), userData)
-	if dailysentence.UsageScene(sentenceData[0]) == "" {
+	// 初見の文が無い日の復習の形は訳を出さないので、これも実験から外す。
+	review := isReviewSet(userData, p.Produced)
+	if review || dailysentence.UsageScene(sentenceData[0]) == "" {
 		bodyArm = ""
 	}
 	// key_word とその意味を通知に載せるため、整形済みの1本目を渡す。
 	msg := buildNotification(token, setID, size, sentenceData[0],
 		lang.Resolve(userData["app_language"]), bodyArm,
 		dailysentence.LocalHour(userData["timezone"], now),
-		dailysentence.NotifyMisses(userData), localDate)
+		dailysentence.NotifyMisses(userData), localDate, review)
 	if _, err := d.Notifier.Send(ctx, msg); err != nil {
 		if messaging.IsUnregistered(err) {
 			log.Printf("daily_sentence: token unregistered, rolling back %s", uid)
@@ -745,6 +760,14 @@ func (d *deliverer) deliverOne(
 		}
 	}
 	return ""
+}
+
+// isReviewSet は初見の文が無いセットか。未出語の文は既出例文より前に並ぶので
+// （sentence.ProduceBatch）、1本目が出し直しならセット全部が既出。
+// 既出かどうかを見分けられるのは未出語だけで作る版（UsesUnseenOnly）だけなので、
+// それより前の版には従来の通知を出す。
+func isReviewSet(userData map[string]any, produced []*sentence.Produced) bool {
+	return sentence.UsesUnseenOnly(userData) && len(produced) > 0 && produced[0].Reuse != nil
 }
 
 // logNotifBodyResult は前回の配信が通知本文 A/B テスト（notif_body_ab.go）に

@@ -90,6 +90,45 @@ func BuildNotificationTextForArm(
 	return title, strings.Join(lines, "\n")
 }
 
+// 初見の文が無い日（セットの1本目が本人の既出例文の出し直し）の通知の文言。
+// 同じ文がまた届いたと見えないよう、復習の問いかけにして訳を伏せる。
+// タップでクイズから始まることもあるので、タップ後のことには触れない。
+var reviewTitle = map[lang.Lang]string{
+	lang.JA: "これ、覚えてる？",
+	lang.EN: "Remember this one?",
+	lang.KO: "이거 기억나?",
+}
+
+var reviewPrompt = map[lang.Lang]string{
+	lang.JA: "意味、思い出せる？",
+	lang.EN: "Can you recall the meaning?",
+	lang.KO: "뜻이 생각나?",
+}
+
+// ReviewNotification は復習の形の通知のタイトル・本文・絵のURLを返す。
+// 本文は タイ文 / 発音 / 問いかけ の3行（訳の行を問いかけに置き換える）。
+func ReviewNotification(
+	sentence map[string]any, l lang.Lang, projectID string,
+) (title, body, imageURL string) {
+	title, ok := reviewTitle[l]
+	if !ok {
+		title = reviewTitle[lang.JA]
+	}
+	prompt, ok := reviewPrompt[l]
+	if !ok {
+		prompt = reviewPrompt[lang.JA]
+	}
+	lines := make([]string, 0, 3)
+	if thai := trimmedField(sentence, "thai_text"); thai != "" {
+		lines = append(lines, thai)
+	}
+	if pron := trimmedField(sentence, "pronunciation"); pron != "" {
+		lines = append(lines, "（"+pron+"）")
+	}
+	lines = append(lines, "→ "+prompt)
+	return title, strings.Join(lines, "\n"), mascotImageBase(projectID) + "betta_surprised.png"
+}
+
 func trimmedField(m map[string]any, key string) string {
 	s, _ := m[key].(string)
 	return strings.TrimSpace(s)
