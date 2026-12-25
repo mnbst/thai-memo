@@ -8,9 +8,9 @@ name: Post Daily Sentence to X
 # x_post_extra_slots で決める。
 # lang は投稿するアカウントの言語（ja: @everydaythai775 / en: @daily_thai11）。en は
 # 例文の X 投稿だけ（Tips・ガイド・機能紹介と Threads は日本語だけ）。枠は Terraform の x_post_en_slots。
-# platform=tiktok は投稿せず、「こんな時なんて言う？」の縦動画（YouTube と同じ形式。9:16）を1本作って Google Drive に置く（tiktok ジョブ。
+# platform=tiktok は投稿せず、例文の縦動画（YouTube と同じ形式。9:16）と Tips・ガイドのカード画像を Google Drive に置く（tiktok ジョブ。
 # 枠は Terraform の tiktok_daily）。WIF がこのファイルに限られるので、ワークフローは分けずにジョブで分ける。
-# platform=youtube の例文は「こんな時なんて言う？」の縦動画（build_scene_short.py。X と別の文。枠は Terraform の youtube_post_slots）。
+# platform=youtube の例文は、声調を線で見せる縦動画（build_pitch_short.py。X と別の文。枠は Terraform の youtube_post_slots）。
 # kind=study は Tips かガイド（日替わり）。YouTube は Tips・ガイドのカード画像を数秒の静止画動画にして出す。
 
 on:
@@ -36,7 +36,7 @@ on:
         options: [sentence, tip, guide, study, feature, nuance]
         default: sentence
       platform:
-        description: '投稿先（x / youtube: Shorts / tiktok: Drive に日本語の例文動画を置くだけ）'
+        description: '投稿先（x / youtube: Shorts / tiktok: Drive に例文動画とカード画像を置くだけ）'
         type: choice
         # threads は止めている。
         options: [x, youtube, tiktok]
@@ -52,7 +52,7 @@ concurrency:
   # 言語が違えば記録も別なので並べてよい。
   group: post-daily-${{ inputs.lang || 'ja' }}-${{ inputs.slot || github.run_id }}
   cancel-in-progress: false
-  # 12:00 の枠は X・YouTube・TikTok の3本が同じグループに入る（起動は 12:00・12:05・12:10 にずらしてある）。既定（single）は待ち1本までで、
+  # 12:00 の枠は X・YouTube・TikTok の3本が同じグループに入る（起動は 11:50 YouTube・12:00 X・12:10 TikTok にずらしてある）。既定（single）は待ち1本までで、
   # 3本目が来ると待っていた方が消えるので、全部待たせる。
   queue: max
 
@@ -229,12 +229,29 @@ jobs:
             --seed "$(date -u +%F)-$SLOT-$PLATFORM-$LANG_CODE" --out "$OUT_DIR/bgm.mp3" \
             ${{ env.KIND == 'sentence' && '--prefix x_post/bgm_pop/ --rotate' || '' }}
 
-      # YouTube の例文: 場面を読む→タイ語・読み・訳（日本語でも読む）→単語ごとの意味。問いかけは省く。
-      - name: Render scene short
+      # 音節の切れ目を出すモデル（約1.2GB。pitch.py）。毎回落とさない。
+      - name: Cache Thai speech model
+        if: env.KIND == 'sentence' && env.PLATFORM == 'youtube'
+        continue-on-error: true
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/huggingface
+          key: thai-wav2vec2-3155938c  # pitch.py の REVISION と揃える
+
+      # 入れられなくても、線の無い動画で出す。
+      - name: Install pitch dependencies
+        if: env.KIND == 'sentence' && env.PLATFORM == 'youtube'
+        continue-on-error: true
+        run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r tools/x_post/requirements-pitch.txt
+
+      # YouTube の例文: 場面→声調の線→訳→ゆっくり→単語ごとの意味→もう一度。
+      # 線を出せなければ、線の無い「場面→タイ語・読み・訳→単語ごとの意味」の動画にする。
+      - name: Render sentence short
         if: env.KIND == 'sentence' && env.PLATFORM == 'youtube'
         run: |
           tools/x_post/fetch_fonts.sh --emoji
-          python tools/x_post/build_scene_short.py --out "$OUT_DIR" --bgm "$OUT_DIR/bgm.mp3" --opening scene
+          timeout 600 python tools/x_post/build_pitch_short.py --out "$OUT_DIR" --bgm "$OUT_DIR/bgm.mp3" ||
+            python tools/x_post/build_scene_short.py --out "$OUT_DIR" --bgm "$OUT_DIR/bgm.mp3" --opening scene
 
       # 画面の録画は読み上げの尺に合わせるので、音声を先に作る。
       # 例文・読み・訳だけの画面でお手本を2回聞く動画（4:5。9:16 はタイムラインで縦に長すぎた）。約1分は
@@ -325,8 +342,9 @@ jobs:
 
 
   # TikTok 用（@daily_thai4、日本語。投稿はしない）。Drive に置くのは Tips かガイド（1日おきに交互）の
-  # 日本語の文字カード画像と説明文だけ。例文の動画（「こんな時なんて言う？」）は 2026-12-25 に止めた
-  # （11/29〜12/24 の視聴数の中央値が、Tips・ガイド 307 に対して例文 134 だった）。
+  # 日本語の文字カード画像と説明文、それに声調を線で見せる例文の動画。
+  # 例文の動画は 2026-12-25 に一度止め（11/29〜12/24 の視聴数の中央値が Tips・ガイド 307、例文 134）、
+  # 線の付いた形に替えて再開した。例文が作れなくても Tips・ガイドは置く。
   # 洗い替え: 置けたら、前の日の分はゴミ箱へ移す（Drive に残るのは最新の1日分）。
   # 置けたら x_post/tiktok/posted.json に記録して、同じものを重ねない。
   tiktok:
@@ -397,11 +415,48 @@ jobs:
             --dart-define=X_POST_LANG=$TIKTOK_LANG
           cp "$TEXT" "$STUDY_DIR/media/caption_$TIKTOK_LANG.txt"
 
+      # 例文の動画。ここから先の失敗では、Tips・ガイドを置くのを止めない。
+      - name: Pick sentence
+        id: sentence
+        continue-on-error: true
+        run: |
+          python tools/x_post/pick_sentence.py \
+            --project "$GCP_PROJECT" --out "$OUT_DIR" \
+            --seed "$(date -u +%F)-tiktok-sentence" --slot "${{ inputs.slot }}" \
+            --platform tiktok --lang "$TIKTOK_LANG" --tz "$TIKTOK_TZ" --style scene
+
+      # 音節の切れ目を出すモデル（約1.2GB。pitch.py）。毎回落とさない。
+      - name: Cache Thai speech model
+        if: steps.sentence.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/huggingface
+          key: thai-wav2vec2-3155938c  # pitch.py の REVISION と揃える
+
+      # 入れられなくても、線の無い動画で出す。
+      - name: Install pitch dependencies
+        if: steps.sentence.outcome == 'success'
+        continue-on-error: true
+        run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r tools/x_post/requirements-pitch.txt
+
+      - name: Render sentence video
+        id: video
+        if: steps.sentence.outcome == 'success'
+        continue-on-error: true
+        run: |
+          tools/x_post/fetch_fonts.sh --emoji
+          timeout 600 python tools/x_post/build_pitch_short.py --out "$OUT_DIR" ||
+            python tools/x_post/build_scene_short.py --out "$OUT_DIR" --opening scene
+
       - name: Upload media as artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tiktok-${{ env.TIKTOK_LANG }}-media
-          path: ${{ env.STUDY_DIR }}/media/
+          path: |
+            ${{ env.STUDY_DIR }}/media/
+            ${{ env.OUT_DIR }}/post.mp4
+            ${{ env.OUT_DIR }}/text.txt
           retention-days: 7
 
       - name: Upload to Google Drive
@@ -413,3 +468,14 @@ jobs:
             --prefix "$(TZ=$TIKTOK_TZ date +%F)_${{ steps.study.outputs.kind }}" \
             --record "$STUDY_DIR" --project "$GCP_PROJECT" --lang "$TIKTOK_LANG" \
             "$STUDY_DIR"/media/*
+
+      # Tips・ガイドを置けなかった日も、例文は置く。
+      - name: Upload sentence video to Google Drive
+        if: ${{ !cancelled() && !inputs.dry_run && steps.video.outcome == 'success' }}
+        env:
+          GOOGLE_DRIVE_UPLOAD: ${{ steps.drive_secrets.outputs.GOOGLE_DRIVE_UPLOAD }}
+        run: |
+          python tools/x_post/upload_to_drive.py --replace \
+            --prefix "$(TZ=$TIKTOK_TZ date +%F)_sentence" \
+            --record "$OUT_DIR" --project "$GCP_PROJECT" --lang "$TIKTOK_LANG" \
+            "$OUT_DIR/post.mp4" "$OUT_DIR/text.txt"

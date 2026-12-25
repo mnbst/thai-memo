@@ -1700,7 +1700,13 @@ tools/x_post/build_nuance_short.py
 語の使い方（study_posts.json の short）から YouTube ショートを作る（問いかけ→✕→○ネイティブ音声→使い分け→アプリの5場面、TTS は Chirp3-HD）。
 
 tools/x_post/build_scene_short.py / scene_short.html
-「こんな時なんて言う？」の縦動画（YouTube の19時と TikTok の例文）。pick_sentence.py --style scene の例文（3〜6語）から、タイ語・読み・訳（日本語でも読む）→単語ごとの意味→学習単語の解説を Chrome でコマ撮りする（--opening で冒頭を ask=場面＋問いかけ / scene=場面だけ / none=いきなり例文 から選ぶ）。
+「こんな時なんて言う？」の縦動画（build_pitch_short.py が線を出せなかったときの代わり）。pick_sentence.py --style scene の例文（3〜6語）から、タイ語・読み・訳（日本語でも読む）→単語ごとの意味→学習単語の解説を Chrome でコマ撮りする（--opening で冒頭を ask=場面＋問いかけ / scene=場面だけ / none=いきなり例文 から選ぶ）。
+
+tools/x_post/build_pitch_short.py / pitch_short.html
+例文の声調を線で見せる縦動画（YouTube の12時と TikTok の例文）。線を出せなければ build_scene_short.py に切り替える。
+
+tools/x_post/pitch.py
+読み上げ音声から音節の切れ目（タイ語の音声認識モデル）を出し、声調の線を作る（上の動画用。依存は requirements-pitch.txt）。
 
 tools/x_post/slot_claim.py
 同じ日の同じ枠を1回しか出さないための印（YouTube と TikTok 用の Drive）。
@@ -1715,7 +1721,7 @@ tools/x_post/build_quiz.py
 動画の確認クイズ（単語→意味の4択）を例文の単語分解から作る。ダミーは同じ例文のほかの語の意味。
 
 tools/x_post/upload_to_drive.py
-TikTok 用の素材（日本語の例文の動画、Tips かガイドの日本語の画像と説明文。tiktok ジョブが1日1回）を Google Drive のフォルダに置く。--replace で前の日の分をゴミ箱へ移す（洗い替え）。--record で TikTok の投稿済みに記録する。
+TikTok 用の素材（例文の動画、Tips かガイドの日本語の画像と説明文。tiktok ジョブが1日1回）を Google Drive のフォルダに置く。--replace で前の日の分をゴミ箱へ移す（洗い替え）。--record で TikTok の投稿済みに記録する。
 
 tools/x_post/issue_drive_token.py
 Drive に置くための OAuth（drive.file）を本人のアカウントで許可し、フォルダを作って secret google-drive-upload に入れる。

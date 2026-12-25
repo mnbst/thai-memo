@@ -37,6 +37,7 @@ from google.cloud import secretmanager, storage
 from requests_oauthlib import OAuth1Session
 
 from pick_study_post import TWEET_LIMIT, weighted_length
+from kana import to_kana
 from platforms import LANGS, PLATFORMS, post_id, posted_object
 
 # premium と同じ静的コーパスと、運用中に貯めたプール（CorpusBank と同じ2本）。
@@ -1278,6 +1279,8 @@ def main() -> int:
             print("確認済みの例文が無いので動画を作らない", file=sys.stderr)
             return 1
         sound = sound_only(reviewed_only(corpus), SCENE_WORDS)
+        # 動画の読みはカナで出すので、カナにできない綴り（S-N-S、khráp/khá など）の文は使わない。
+        sound = [s for s in sound if to_kana(s.get("pronunciation") or "")]
     else:
         sound = sound_only(reviewed_only(corpus))
 

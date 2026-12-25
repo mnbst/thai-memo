@@ -1,0 +1,139 @@
+"""例文の声調を線で見せる縦動画を作る（YouTube ショートの12時と TikTok の例文）。
+
+pick_sentence.py --style scene が書いた <out>/sentence.json と <out>/scene.json から、
+場面 → 例文を普通の速さで（声に合わせて線が伸びる）→ 訳 → ゆっくり（声調の名前と「上げる」「下げる」の言葉付き）
+→ 単語ごとの意味 → もう一度、の縦動画（1080×1920、約20秒）を <out>/post.mp4 に作る。
+線は声調ごとに決まった直線で、読み上げの実際の高さではない（pitch.py）。
+
+線を出せる音声が作れなければ終了コード 1。呼び出し側は build_scene_short.py の動画に切り替える。
+
+  python tools/x_post/build_pitch_short.py --out build/x_post --bgm build/x_post/bgm.mp3
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
+from pathlib import Path
+
+from google.cloud import texttospeech
+from playwright.sync_api import sync_playwright
+
+from build_scene_short import FPS, JA_RATE, JA_VOICE, SIGN_SECONDS, ffmpeg, load_item, synth
+from build_video import build
+from pick_sentence import join_scene
+from pitch import PitchError, split_syllables, tone_lines
+from synth_tts import FEMALE_VOICES, MALE_VOICES, choose_voice
+
+HERE = Path(__file__).resolve().parent
+SLOW = 0.55
+LEAD = 0.4  # 動画の頭ちょうどから鳴らすと最初の音が欠ける
+
+
+def speak_with_lines(client, out: Path, item: dict) -> tuple[str, float, list[dict]]:
+    """例文を読み上げ、線を作る。線を出せない音声なら、同じ性別の別の声で録り直す。"""
+    syllables = split_syllables(item["sentence"]["word_breakdown"])
+    first = choose_voice(item["sentence"])
+    family = MALE_VOICES if first in MALE_VOICES else FEMALE_VOICES
+    for voice in [first, *(v for v in family if v != first)]:
+        length = synth(client, out / "thai.wav", item["thai_text"], voice, 1.0)
+        try:
+            return voice, length, tone_lines(out / "thai.wav", syllables)
+        except PitchError as error:
+            print(f"線を出せないので別の声にする（{voice}）: {error}", file=sys.stderr)
+    raise PitchError("どの声でも線を出せない")
+
+
+def shoot(job: tuple[int, int, int, str, dict]) -> None:
+    """worker 本おきのコマを撮る。"""
+    offset, workers, count, frames, data = job
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel="chrome")
+        page = browser.new_page(viewport={"width": 1080, "height": 1920})
+        page.goto((HERE / "pitch_short.html").as_uri())
+        page.evaluate("d => setup(d)", data)
+        for i in range(offset, count, workers):
+            page.evaluate("t => seek(t)", i / FPS)
+            page.screenshot(path=f"{frames}/frame_{i:04d}.png")
+        browser.close()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", type=Path, default=Path("build/x_post"))
+    parser.add_argument("--bgm", type=Path)
+    args = parser.parse_args()
+    out: Path = args.out
+    shutil.rmtree(out / "frames", ignore_errors=True)
+    (out / "frames").mkdir(parents=True)
+
+    item = load_item(out)
+    client = texttospeech.TextToSpeechClient()
+    try:
+        voice, thai_len, lines = speak_with_lines(client, out, item)
+    except PitchError as error:
+        print(f"声調の線の動画は作らない: {error}", file=sys.stderr)
+        return 1
+    print("線: " + " / ".join(f"{s['th']} {s['tone']} {s['width']:.2f}秒" for s in lines) + f"（{voice}）")
+
+    hook_len = synth(client, out / "hook.wav", join_scene(item["hook"]), JA_VOICE, JA_RATE)
+    ja_len = synth(client, out / "ja.wav", item["ja"], JA_VOICE, 1.0)
+    word_lens = [synth(client, out / f"word{i}.wav", w["word"], voice, 1.0)
+                 for i, w in enumerate(item["words"])]
+    ffmpeg("-i", str(out / "thai.wav"), "-af", f"atempo={SLOW}", str(out / "slow.wav"))
+    # 切り替わりの「ポン」
+    ffmpeg("-f", "lavfi", "-i",
+           "aevalsrc='0.25*exp(-9*t)*(sin(2*PI*1047*t)+0.6*sin(2*PI*1568*t))':d=0.6:s=44100",
+           str(out / "pop.wav"))
+
+    cut = LEAD + hook_len + 0.1
+    first = cut + 0.3
+    ja = first + thai_len + 0.05
+    slow = ja + ja_len + 0.3
+    words, t = [], slow + thai_len / SLOW + 0.1
+    for length in word_lens:
+        words.append(t)
+        t += max(length + 0.45, 1.0)  # 意味を読む間
+    back = t + 0.1
+    again = back + 0.2
+    sign = again + thai_len + 0.05
+    count = round((sign + SIGN_SECONDS) * FPS)
+
+    data = {
+        "syl": lines, "emoji": item["emoji"], "hook": item["hook"], "ja": item["ja"],
+        "kana": item["kana"], "roman": item["roman"],
+        "words": item["words"],
+        "plays": [[first, 1], [slow, SLOW], [again, 1]],
+        "T": {"cut": cut, "ja": ja, "words": words, "back": back, "sign": sign},
+    }
+    workers = min(4, os.cpu_count() or 1)
+    # Linux の既定の fork は、TTS の通信（gRPC）を持ったまま複製されて固まることがある。
+    with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as pool:
+        list(pool.map(shoot, [(i, workers, count, str(out / "frames"), data)
+                              for i in range(workers)]))
+
+    audio = [("hook.wav", LEAD), ("pop.wav", cut), ("thai.wav", first), ("ja.wav", ja),
+             ("slow.wav", slow), ("thai.wav", again)]
+    audio += [(f"word{i}.wav", at + 0.15) for i, at in enumerate(words)]
+    (out / "frames.json").write_text(json.dumps({
+        "fps": FPS, "count": count,
+        "audio": [{"file": f, "at_ms": round(at * 1000)} for f, at in audio],
+    }))
+    final = build(out, out, "tiktok", out / "post.mp4", args.bgm)
+    selection = out / "selection.json"
+    if final and selection.exists():
+        # 履歴に残し、線の無い動画と再生回数を比べられるようにする。
+        chosen = json.loads(selection.read_text(encoding="utf-8"))
+        selection.write_text(json.dumps({**chosen, "video": "pitch"}, ensure_ascii=False),
+                             encoding="utf-8")
+    print(f"{final}（{count / FPS:.1f}秒）")
+    return 0 if final else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

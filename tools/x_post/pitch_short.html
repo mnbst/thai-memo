@@ -1,0 +1,126 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:JA;src:url(fonts/NotoSansJP-Bold.otf)}
+@font-face{font-family:TH;src:url(../../google_fonts/NotoSansThai-Bold.ttf)}
+@font-face{font-family:LA;src:url(../../google_fonts/NotoSans-SemiBold.ttf)}
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#fff6dc;color:#10205c;font-family:JA,TH;text-align:center}
+/* 下の約400pxと右端はショートのボタンと題名に隠れるので、文字は上から中ほどに置く */
+.s{position:absolute;inset:0;padding:230px 70px 0}
+#app{position:absolute;top:150px;left:90px;font-size:32px;opacity:.35}
+#h{padding-top:430px;font-size:92px;line-height:1.4}
+#emoji{font-size:230px;line-height:1.2;margin-bottom:50px;font-family:"Apple Color Emoji","Noto Color Emoji"}
+#hook div{white-space:nowrap;display:table;margin:0 auto}
+#th{font-family:TH;font-size:128px;line-height:1.55;white-space:nowrap;color:#9aa3c0;display:inline-block}
+#th .on{color:#e5484d}
+#th .done{color:#012ce0}
+#ro{font-family:LA,JA;font-size:44px;color:#5a678f;margin:4px auto 0;white-space:nowrap;display:table}
+svg{display:block;margin:44px auto 0;background:#fff;border-radius:40px}
+#ja{display:inline-block;margin-top:44px;background:#012ce0;color:#fff;border-radius:44px;padding:26px 54px 34px;font-size:64px;white-space:nowrap}
+#cap{font-size:76px;color:#e5484d;margin-top:44px;height:120px;white-space:nowrap}
+#cap span{font-size:46px;color:#fff;background:#e5484d;border-radius:18px;padding:6px 24px 12px;margin-right:26px;vertical-align:10px}
+#sign{position:absolute;z-index:1;top:1440px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:16px;font-size:38px}
+#sign img{width:56px;border-radius:13px}
+#sign .su{width:120px;border-radius:0;margin:-20px 0}
+#sign .name{display:flex;align-items:center;gap:16px}
+#w{padding-top:210px}
+#rows{width:900px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.row{display:flex;align-items:center;background:#fff;border:6px solid #fff;border-radius:36px;padding:6px 36px 16px;text-align:left}
+.row.key{border-color:#ffd83d}
+.row>div{flex:1.35;min-width:0}
+.row>div:first-child{flex:1}
+.row .t{font-family:TH;font-size:84px;line-height:1.4;color:#012ce0;white-space:nowrap;display:table}
+.row .r{font-family:LA,JA;font-size:34px;white-space:nowrap;color:#5a678f;display:table}
+.row .m{font-size:52px;line-height:1.35}
+.row .n{font-size:36px;color:#5a678f}
+.row .k{display:inline-block;background:#ffd83d;border-radius:14px;padding:2px 16px 6px;font-size:32px;margin-bottom:8px}
+</style>
+<div id="app">まいにちタイ語</div>
+<div id="sign"><img class="su" src="../../assets/mascot/betta_cheer.png"><div class="name"><img src="../../assets/appicon.png">まいにちタイ語</div></div>
+<div class="s" id="h"><div id="emoji"></div><div id="hook"></div></div>
+<div class="s" id="a"><div id="th"></div><div id="ro"></div><svg id="g" width="940" height="620"></svg><div id="ja"></div><div id="cap"></div></div>
+<div class="s" id="w"><div id="rows"></div></div>
+<script>
+const $=id=>document.getElementById(id),clamp=x=>Math.max(0,Math.min(1,x));
+// 少し行き過ぎて戻る出方
+const pop=x=>{x=clamp(x);return 1+2.2*(x-1)**3+1.2*(x-1)**2};
+const W=940,H=620,GRAY='#9aa3c0',BLUE='#012ce0',RED='#e5484d',GAP=52,LEFT=130;  // 左は「高い」「低い」の文字の分をあける
+let D;
+// 線の横の長さは、読み上げの音節の長さに合わせる。声調ごとに決まった直線が、声に合わせて左から伸びる
+function lay(){
+  const n=D.syl.length,room=W-LEFT-50-GAP*(n-1),all=D.syl.reduce((a,s)=>a+s.width,0),unit=Math.min(900,room/all);
+  let x=LEFT+(room-all*unit)/2;
+  for(const s of D.syl){s.x=x;s.w=s.width*unit;x+=s.w+GAP}
+}
+const X=(s,k)=>s.x+s.w*k,Y=(s,k)=>H-130-(s.line[0]+(s.line[1]-s.line[0])*k)*(H-230);
+const path=(s,k)=>`M${X(s,0)} ${Y(s,0)}L${X(s,k)} ${Y(s,k)}`;
+const add=(p,c,s)=>{const e=document.createElement('div');e.className=c;e.textContent=s;p.append(e);return e};
+const node=(name,attrs,text)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',name);
+  for(const k in attrs)e.setAttribute(k,attrs[k]);if(text)e.textContent=text;$('g').append(e);return e};
+const fit=(e,max,min)=>{let s=parseFloat(getComputedStyle(e).fontSize);while(e.offsetWidth>max&&s>min)e.style.fontSize=(s-=2)+'px'};
+async function setup(d){
+  D=d;lay();
+  $('emoji').textContent=d.emoji;
+  d.hook.forEach(s=>add($('hook'),'',s));
+  d.syl.forEach(s=>{const e=document.createElement('span');e.textContent=s.th;$('th').append(e)});
+  $('ro').textContent=d.kana||d.roman;  // カナにできない綴りだけローマ字
+  $('ja').textContent=d.ja;
+  d.words.forEach(w=>{
+    const row=add($('rows'),'row'+(w.key?' key':''),''),l=add(row,'',''),m=add(row,'','');
+    add(l,'t',w.word);add(l,'r',w.kana||w.roman);
+    if(w.key)add(m,'k','きょうの単語');
+    // 「です・ます（男性用丁寧語）」は補足を小さく2行目に
+    const [,main,sub]=w.meaning.match(/^(.+?)(?:（(.+)）)?$/);
+    add(m,'m',main);if(sub)add(m,'n',sub);
+  });
+  node('text',{x:36,y:56,'font-size':32,fill:'#5a678f'},'高い');
+  node('text',{x:36,y:H-100,'font-size':32,fill:'#5a678f'},'低い');
+  const pen={'stroke-width':22,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'};
+  for(const s of d.syl){
+    node('path',{...pen,d:path(s,1),stroke:GRAY,opacity:.22});
+    s.path=node('path',pen);
+    s.dot=node('circle',{r:25,fill:RED});
+    s.label=node('text',{x:X(s,.5),y:H-38,'text-anchor':'middle','font-family':'TH','font-size':d.syl.length>6?38:46},s.th);
+  }
+  await Promise.all([...document.fonts].map(f=>f.load()));
+  for(const e of $('hook').children)fit(e,940,40);
+  fit($('th'),940,60);fit($('ro'),940,24);fit($('ja'),940,34);
+  if($('ja').offsetWidth>940)$('ja').style.whiteSpace='normal';
+  // 長い語や読みが意味の欄に重ならないように縮める
+  for(const e of document.querySelectorAll('.row .t,.row .r'))fit(e,e.parentNode.clientWidth-16,20);
+  // 語が多いときは、一覧を縮めてボタンに隠れない高さに収める
+  const r=$('rows');
+  for(let z=1;z>.55&&r.getBoundingClientRect().height>1180;){z-=.02;r.style.zoom=z;r.style.width=900/z+'px'}
+  await Promise.all([...document.images].map(i=>i.decode()));
+}
+function seek(t){
+  const T=D.T,now=t<T.cut?'h':t>=T.words[0]&&t<T.back?'w':'a',end=t>=T.sign;
+  for(const id of ['h','a','w'])$(id).style.display=id===now?'block':'none';
+  $('app').style.display=now==='h'||end?'none':'block';
+  $('sign').style.display=end?'flex':'none';
+  $('sign').style.transform=`scale(${.7+.3*pop((t-T.sign)/.3)})`;
+  if(now==='h')return;
+  if(now==='w'){
+    [...$('rows').children].forEach((e,i)=>{const x=(t-T.words[i])/.28;
+      e.style.opacity=clamp(x*2.5);e.style.transform=`scale(${.7+.3*pop(x)})`});
+    return;
+  }
+  // 今どの再生の何秒目か
+  let u=-1,slow=false;
+  for(const [at,rate] of D.plays)if(t>=at){u=(t-at)*rate;slow=rate<1}
+  // 今の音節: 声が次の音節に入るまで
+  let c=-1;D.syl.forEach((s,i)=>{if(u>=s.from-.02)c=i});
+  const over=u>D.syl[D.syl.length-1].to+.06;
+  D.syl.forEach((s,i)=>{
+    const on=i===c&&!over,done=over||i<c,k=clamp((u-s.from)/(s.to-s.from));
+    s.path.setAttribute('d',k>0?path(s,k):'');s.path.setAttribute('stroke',on?RED:BLUE);
+    s.dot.style.display=on?'block':'none';
+    s.dot.setAttribute('cx',X(s,k));s.dot.setAttribute('cy',Y(s,k));
+    s.label.setAttribute('fill',on?RED:done?BLUE:GRAY);
+    $('th').children[i].className=on?'on':done?'done':'';
+  });
+  $('ja').style.visibility=t>=T.ja?'visible':'hidden';
+  const cap=slow&&c>=0&&!over?D.syl[c]:null;$('cap').replaceChildren();
+  if(cap)for(const [n,s] of [['span',cap.tone],['b',cap.cap]]){const e=document.createElement(n);e.textContent=s;$('cap').append(e)}
+}
+</script>

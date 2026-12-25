@@ -1,0 +1,5 @@
+# 例文動画の声調の線（pitch.py）。torch は CPU 版を使う（ワークフローで入れ方を指定）。
+torch==2.8.0
+transformers>=4.55,<5
+numpy>=1.26
+praat-parselmouth>=0.4.5
