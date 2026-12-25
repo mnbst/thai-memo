@@ -3312,7 +3312,7 @@ class L10nJa extends L10n {
   String get loadTip_penInto_point => '別のものに変わるときの「〜に」です。';
 
   @override
-  String get loadTip_paiToo_head => '「高すぎる」は แพงไป phɛɛng pai';
+  String get loadTip_paiToo_head => '「高すぎる」は、タイ語だと「高い 行く」';
 
   @override
   String get loadTip_paiToo_thai =>
@@ -3532,7 +3532,7 @@ class L10nJa extends L10n {
   String get loadTip_dayPlanets_point => '7つとも日本語と同じ星。วัน wan は「日」です。';
 
   @override
-  String get loadTip_wanPhutHaircut_head => 'タイの床屋は、水曜日が休み';
+  String get loadTip_wanPhutHaircut_head => '髪を切りに行ったら、床屋が閉まっている。タイの水曜あるある';
 
   @override
   String get loadTip_wanPhutHaircut_thai =>
@@ -3651,7 +3651,7 @@ class L10nJa extends L10n {
       'ท่าน thâan は「〜名様」にあたる丁寧な言い方。自分たちの人数は คน khon（〜人）で答えます。';
 
   @override
-  String get loadTip_thaanNii_head => '「ここで食べる？」と「おうちに帰る？」を聞かれる';
+  String get loadTip_thaanNii_head => 'タイの食堂で「家に帰る？」と聞かれたら、持ち帰りのこと';
 
   @override
   String get loadTip_thaanNii_thai =>
@@ -3694,7 +3694,7 @@ class L10nJa extends L10n {
   String get loadTip_waanPercent_point => '甘さを％で選べるお店があります。数字だけで答えればOK。';
 
   @override
-  String get loadTip_allMember_head => 'タイのセブンのレジでよく聞かれる、謎のひとこと';
+  String get loadTip_allMember_head => 'タイのセブンのレジで「メンバー？」と聞かれて固まる';
 
   @override
   String get loadTip_allMember_thai =>
