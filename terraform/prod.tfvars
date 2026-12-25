@@ -55,11 +55,12 @@ tiktok_daily_schedule = "10 12 * * *"
 threads_post_enabled = false
 
 # YouTube Shorts。2026-11-19 開始。
-# 2026-12-25 から 9:00 の Tips のカード動画だけ（study_posts.json の youtube_first の文。ガイドは出さない）。
+# 2026-12-25 から 9:00 と 19:00 の Tips のカード動画だけ（study_posts.json の youtube_first の文。ガイドは出さない）。
 # 例文の動画（「こんな時なんて言う？」）は再生がカード動画の1/5〜1/10 だったので止め、
 # カード動画も 12:05 から 9:00 に移した（X の枠と重ならない）。
 youtube_post_slots = {
   "0900" = { schedule = "0 9 * * *", kind = "tip" }
+  "1900" = { schedule = "0 19 * * *", kind = "tip" }
 }
 
 # 配信の鍵は GitHub の prod 環境（Environment secrets）にある。
