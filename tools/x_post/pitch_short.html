@@ -19,6 +19,7 @@ body{width:1080px;height:1920px;overflow:hidden;background:#fff6dc;color:#10205c
 #ro{font-family:LA,JA;font-size:44px;color:#5a678f;margin:4px auto 0;white-space:nowrap;display:table}
 svg{display:block;margin:44px auto 0;background:#fff;border-radius:40px}
 #ja{display:inline-block;margin-top:44px;background:#012ce0;color:#fff;border-radius:44px;padding:26px 54px 34px;font-size:64px;white-space:nowrap}
+#ja.long{white-space:normal;padding:26px 36px 34px;word-break:auto-phrase;text-wrap:balance;max-width:940px;line-height:1.35}
 #cap{font-size:76px;color:#e5484d;margin-top:44px;height:120px;white-space:nowrap}
 #cap span{font-size:46px;color:#fff;background:#e5484d;border-radius:18px;padding:6px 24px 12px;margin-right:26px;vertical-align:10px}
 #sign{position:absolute;z-index:1;top:1440px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:16px;font-size:38px}
@@ -40,7 +41,7 @@ svg{display:block;margin:44px auto 0;background:#fff;border-radius:40px}
 <div id="app">まいにちタイ語</div>
 <div id="sign"><img class="su" src="../../assets/mascot/betta_cheer.png"><div class="name"><img src="../../assets/appicon.png">まいにちタイ語</div></div>
 <div class="s" id="h"><div id="emoji"></div><div id="hook"></div></div>
-<div class="s" id="a"><div id="th"></div><div id="ro"></div><svg id="g" width="940" height="620"></svg><div id="ja"></div><div id="cap"></div></div>
+<div class="s" id="a"><div id="th"></div><div id="ro"></div><svg id="g" width="940" height="620"></svg><div id="ja" lang="ja"></div><div id="cap"></div></div>
 <div class="s" id="w"><div id="rows"></div></div>
 <script>
 const $=id=>document.getElementById(id),clamp=x=>Math.max(0,Math.min(1,x));
@@ -86,8 +87,9 @@ async function setup(d){
   }
   await Promise.all([...document.fonts].map(f=>f.load()));
   for(const e of $('hook').children)fit(e,940,40);
-  fit($('th'),940,60);fit($('ro'),940,24);fit($('ja'),940,34);
-  if($('ja').offsetWidth>940)$('ja').style.whiteSpace='normal';
+  fit($('th'),940,60);fit($('ro'),940,24);fit($('ja'),940,44);
+  // 1行に入らない長い訳は、言葉の切れ目で改行する
+  if($('ja').offsetWidth>940)$('ja').className='long';
   // 長い語や読みが意味の欄に重ならないように縮める
   for(const e of document.querySelectorAll('.row .t,.row .r'))fit(e,e.parentNode.clientWidth-16,20);
   // 語が多いときは、一覧を縮めてボタンに隠れない高さに収める
