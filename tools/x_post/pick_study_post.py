@@ -248,8 +248,6 @@ def refresh_metrics(
 #     # 文化
 #     {"id": "tip_anthem", "text": "タイでは1日2回、みんなが立ち止まる🇹🇭\n\nเพลงชาติ phleeng châat＝国歌\n\n朝8時と夕方6時、駅や公園で国歌が流れると、その場で立ち止まります。"},
 # ]
-# 既存の文で同じ型（印を付ければ YouTube に回せる）：tip_thong・tip_kin_yaa・tip_duu_moo・tip_puu・tip_klai・
-# tip_diao_suay・tip_kaphrao・tip_som_tam・tip_mai_mai・tip_tone_suay・tip_kin_khaaw。
 
 
 def main() -> int:
