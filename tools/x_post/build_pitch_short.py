@@ -106,6 +106,7 @@ def main() -> int:
 
     data = {
         "syl": lines, "emoji": item["emoji"], "hook": item["hook"], "ja": item["ja"],
+        "kana": item["kana"], "roman": item["roman"],
         "words": item["words"],
         "plays": [[first, 1], [slow, SLOW], [again, 1]],
         "T": {"cut": cut, "ja": ja, "words": words, "back": back, "sign": sign},

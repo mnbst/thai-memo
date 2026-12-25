@@ -151,8 +151,11 @@ def snap(sound: parselmouth.Sound, cuts: list[float]) -> list[float]:
     level = sound.to_intensity(minimum_pitch=150, time_step=STEP)
     times, values = level.xs(), level.values[0]
     out = []
-    for cut in cuts:
-        near = np.flatnonzero(np.abs(times - cut) <= 0.08)
+    edges = [0.0, *cuts, sound.duration]
+    for before, cut, after in zip(edges, cuts, edges[2:]):
+        # 短い音節をつぶさないよう、隣の切れ目までの4割より先へは動かさない。
+        near = np.flatnonzero((times >= cut - min(0.08, 0.4 * (cut - before)))
+                              & (times <= cut + min(0.08, 0.4 * (after - cut))))
         if len(near):
             low = near[np.argmin(values[near])]
             here = np.interp(cut, times, values)

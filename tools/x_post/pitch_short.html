@@ -14,7 +14,7 @@ body{width:1080px;height:1920px;overflow:hidden;background:#fff6dc;color:#10205c
 #th{font-family:TH;font-size:128px;line-height:1.55;white-space:nowrap;color:#9aa3c0;display:inline-block}
 #th .on{color:#e5484d}
 #th .done{color:#012ce0}
-#ro{font-family:LA;font-size:44px;color:#5a678f;margin:4px auto 0;white-space:nowrap;display:table}
+#ro{font-family:LA,JA;font-size:44px;color:#5a678f;margin:4px auto 0;white-space:nowrap;display:table}
 svg{display:block;margin:44px auto 0;background:#fff;border-radius:40px}
 #ja{display:inline-block;margin-top:44px;background:#012ce0;color:#fff;border-radius:44px;padding:26px 54px 34px;font-size:64px;white-space:nowrap}
 #cap{font-size:76px;color:#e5484d;margin-top:44px;height:120px;white-space:nowrap}
@@ -63,11 +63,11 @@ async function setup(d){
   $('emoji').textContent=d.emoji;
   d.hook.forEach(s=>add($('hook'),'',s));
   d.syl.forEach(s=>{const e=document.createElement('span');e.textContent=s.th;$('th').append(e)});
-  $('ro').textContent=d.syl.map(s=>s.ro).join(' ');
+  $('ro').textContent=d.kana||d.roman;  // カナにできない綴りだけローマ字
   $('ja').textContent=d.ja;
   d.words.forEach(w=>{
     const row=add($('rows'),'row'+(w.key?' key':''),''),l=add(row,'',''),m=add(row,'','');
-    add(l,'t',w.word);add(l,'r',[w.kana,w.roman].filter(Boolean).join('　'));
+    add(l,'t',w.word);add(l,'r',w.kana||w.roman);
     if(w.key)add(m,'k','きょうの単語');
     // 「です・ます（男性用丁寧語）」は補足を小さく2行目に
     const [,main,sub]=w.meaning.match(/^(.+?)(?:（(.+)）)?$/);
