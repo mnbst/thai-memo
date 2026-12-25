@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import difflib
 import json
-import re
 import unicodedata
 from functools import lru_cache
 from pathlib import Path
@@ -22,7 +21,7 @@ from pathlib import Path
 import numpy as np
 import parselmouth
 
-from kana import syllable_kana
+from syllables import PitchError, split_syllables  # noqa: F401 - 呼び出し側は pitch から読む
 
 MODEL = "airesearch/wav2vec2-large-xlsr-53-th"
 # 変えたら post-daily-x.yml のキャッシュの key も変える。
@@ -47,26 +46,6 @@ TONES = {
 }
 # ローマ字読みの声調記号（分解した結合文字）。無ければ平声。
 MARKS = {"\u0300": "low", "\u0302": "falling", "\u0301": "high", "\u030c": "rising"}
-
-
-class PitchError(Exception):
-    """線を出せるだけの確かさが無い。"""
-
-
-def split_syllables(words: list[dict]) -> list[dict]:
-    """単語分解を音節（タイ文字・ローマ字・画面に出す読み）に分ける。head は語の頭の音節。"""
-    out = []
-    for w in words:
-        romans = [r for r in re.split(r"[\s-]+", w["pronunciation"]) if r]
-        thai = w.get("syllables") or []
-        if not thai or len(thai) != len(romans):
-            raise PitchError(f"音節の数が読みと合わない: {w['word']}")
-        # 画面の読みはカナ。カナにできない綴りの語だけローマ字。
-        kana = [k for part in w["pronunciation"].split() for k in syllable_kana(part)]
-        reads = kana if len(kana) == len(romans) else romans
-        out += [{"th": t, "ro": r, "read": k, "head": i == 0}
-                for i, (t, r, k) in enumerate(zip(thai, romans, reads))]
-    return out
 
 
 @lru_cache(maxsize=1)
@@ -186,7 +165,7 @@ def tone_of(roman: str) -> str:
 
 def tone_lines(wav: Path, syllables: list[dict]) -> list[dict]:
     """音節ごとの {th, ro, tone, cap, line, width, from, to}。from / to は音声の中の秒、width は線の長さ（秒）。"""
-    spans, match, score = find_syllables(wav, [s["th"] for s in syllables])
+    spans, match, score = find_syllables(wav, [s["say"] for s in syllables])
     print(f"切れ目: 聞き取りの一致 {match:.2f}、一番悪い音節 {score:.2f}")
     if match < MIN_MATCH or score < MIN_SCORE:
         raise PitchError(f"音声と文の当てはまりが悪い（一致 {match:.2f}、音節 {score:.2f}）")

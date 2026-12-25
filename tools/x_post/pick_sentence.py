@@ -38,6 +38,7 @@ from requests_oauthlib import OAuth1Session
 
 from pick_study_post import TWEET_LIMIT, weighted_length
 from kana import to_kana
+from syllables import can_draw
 from platforms import LANGS, PLATFORMS, post_id, posted_object
 
 # premium と同じ静的コーパスと、運用中に貯めたプール（CorpusBank と同じ2本）。
@@ -1291,7 +1292,8 @@ def main() -> int:
             return 1
         sound = sound_only(reviewed_only(corpus), SCENE_WORDS)
         # 動画の読みはカナで出すので、カナにできない綴り（S-N-S、khráp/khá など）の文は使わない。
-        sound = [s for s in sound if to_kana(s.get("pronunciation") or "")]
+        # 声調の線を音節ごとに引けない文（文字に書かれない母音がある สบาย など）も使わない。
+        sound = [s for s in sound if to_kana(s.get("pronunciation") or "") and can_draw(s)]
     else:
         sound = sound_only(reviewed_only(corpus))
 

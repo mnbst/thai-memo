@@ -147,11 +147,12 @@ variable "x_post_themes" {
 }
 
 variable "x_post_extra_slots" {
-  description = "朝の投稿に加える X 投稿の枠。キーはジョブ名の接尾辞、schedule は JST の cron、themes は x_post_themes と同じ書式、kind は sentence（例文）/ tip / guide / feature（機能紹介）/ nuance（語の使い方）。"
+  description = "朝の投稿に加える X 投稿の枠。キーはジョブ名の接尾辞、schedule は JST の cron、themes は x_post_themes と同じ書式、kind は sentence（例文）/ tip / guide / feature（機能紹介）/ nuance（語の使い方）。style は例文の動画（空: 例文・読み・訳 / pitch: 声調の線を付けたタイ語の読み上げだけ）。"
   type = map(object({
     schedule = string
     themes   = optional(string, "")
     kind     = optional(string, "sentence")
+    style    = optional(string, "")
   }))
   default = {}
 }
