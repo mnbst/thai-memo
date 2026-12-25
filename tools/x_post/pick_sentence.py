@@ -745,6 +745,17 @@ def scene_question(lines: list[str]) -> str:
     return join_scene(lines).rstrip("。") + "、" + SCENE_ASK
 
 
+def title_lines(lines: list[str]) -> list[str]:
+    """動画の最初の画面。「〜とき」を「〜ときの／タイ語」にして、次にタイ語が来ると分かるようにする。"""
+    return [*lines[:-1], lines[-1] + "の", "タイ語"] if lines[-1].endswith("とき") else lines
+
+
+def scene_title(lines: list[str]) -> str:
+    """読み上げ・題名・説明文に使う「〜ときのタイ語」。"""
+    text = join_scene(lines)
+    return text.rstrip("。") + "のタイ語" if lines[-1].endswith("とき") else text
+
+
 def scene_problem(place: str, want: str, sentence: dict, theme: str) -> str:
     """ショートの書き出しが決まりに合わない理由。合えば空。"""
     for name, value, limit in (
@@ -1352,7 +1363,7 @@ def main() -> int:
     if scene_style:
         hook_type = SCENE_HOOK_TYPE
         scene = generate_scene(key, picked, theme)
-        generated = scene_question(scene["hook"]) if scene else ""
+        generated = scene_title(scene["hook"]) if scene else ""
         # 書き出しが作れなければ、訳を見せてタイ語を問う形にする。
         (out / "scene.json").write_text(
             json.dumps(

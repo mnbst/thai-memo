@@ -33,7 +33,7 @@ from playwright.sync_api import sync_playwright
 
 from build_video import build
 from kana import to_kana
-from pick_sentence import GRAMMAR_MARKERS, SCENE_ASK, join_scene, scene_question
+from pick_sentence import GRAMMAR_MARKERS, SCENE_ASK, scene_question, scene_title, title_lines
 from synth_tts import choose_voice
 
 HERE = Path(__file__).resolve().parent
@@ -171,7 +171,8 @@ def main() -> int:
     voice = choose_voice(item["sentence"])
     opening = args.opening
     if opening == "scene":
-        item["ask"], item["voice"] = [], join_scene(item["hook"])
+        item["ask"], item["voice"] = [], scene_title(item["hook"])
+        item["hook"] = title_lines(item["hook"])
     # 動画の頭ちょうどから鳴らすと再生側で最初の音（อัน の「ア」）が欠けるので、少し待つ。
     lead = 0.0 if opening == "ask" else 0.4
 

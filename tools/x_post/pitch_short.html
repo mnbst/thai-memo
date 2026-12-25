@@ -11,6 +11,8 @@ body{width:1080px;height:1920px;overflow:hidden;background:#fff6dc;color:#10205c
 #h{padding-top:430px;font-size:92px;line-height:1.4}
 #emoji{font-size:230px;line-height:1.2;margin-bottom:50px;font-family:"Apple Color Emoji","Noto Color Emoji"}
 #hook div{white-space:nowrap;display:table;margin:0 auto}
+/* 「〜ときの／タイ語」の「タイ語」 */
+#hook .lang{color:#012ce0;font-size:170px;line-height:1.35;margin-top:10px}
 #th{font-family:TH;font-size:128px;line-height:1.55;white-space:nowrap;color:#9aa3c0;display:inline-block}
 #th .on{color:#e5484d}
 #th .done{color:#012ce0}
@@ -61,7 +63,7 @@ const fit=(e,max,min)=>{let s=parseFloat(getComputedStyle(e).fontSize);while(e.o
 async function setup(d){
   D=d;lay();
   $('emoji').textContent=d.emoji;
-  d.hook.forEach(s=>add($('hook'),'',s));
+  d.hook.forEach(s=>add($('hook'),s==='タイ語'?'lang':'',s));
   d.syl.forEach(s=>{const e=document.createElement('span');e.textContent=s.th;$('th').append(e)});
   $('ro').textContent=d.kana||d.roman;  // カナにできない綴りだけローマ字
   $('ja').textContent=d.ja;
