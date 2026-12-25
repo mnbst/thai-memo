@@ -11,6 +11,8 @@ name: Post Daily Sentence to X
 # platform=tiktok は投稿せず、例文の縦動画（YouTube と同じ形式。9:16）と Tips・ガイドのカード画像を Google Drive に置く（tiktok ジョブ。
 # 枠は Terraform の tiktok_daily）。WIF がこのファイルに限られるので、ワークフローは分けずにジョブで分ける。
 # platform=youtube の例文は、声調を線で見せる縦動画（build_pitch_short.py。X と別の文。枠は Terraform の youtube_post_slots）。
+# style=pitch（X の例文だけ）は、YouTube と同じ短い文で、声調の線を付けてタイ語を読み上げるだけの動画（4:5）。
+# 場面は本文の書き出し、訳は本文、単語の意味はリプライに書く。枠ごとに Terraform の x_post_extra_slots の style で決める。
 # kind=study は Tips かガイド（日替わり）。YouTube は Tips・ガイドのカード画像を数秒の静止画動画にして出す。
 
 on:
@@ -41,6 +43,10 @@ on:
         # threads は止めている。
         options: [x, youtube, tiktok]
         default: x
+      style:
+        description: 'X の例文の動画（空: 例文・読み・訳の動画 / pitch: 声調の線を付けたタイ語の読み上げだけ）'
+        type: string
+        default: ''
       lang:
         description: 'アカウントの言語（ja / en）'
         type: choice
@@ -69,6 +75,8 @@ env:
   KIND: ${{ inputs.kind || 'sentence' }}
   PLATFORM: ${{ inputs.platform || 'x' }}
   LANG_CODE: ${{ inputs.lang || 'ja' }}
+  # 声調の線を付けたタイ語の読み上げだけの動画を X に出すか。
+  X_PITCH: ${{ inputs.style == 'pitch' && (inputs.platform || 'x') == 'x' && (inputs.kind || 'sentence') == 'sentence' }}
   # アカウントの鍵の接尾辞。API Key / Secret（アプリ）は共通で、Access Token だけ言語ごと。
   # 枠・曜日の時間帯。英語アカウントは米国西部（Scheduler の x_post_en_slots も同じ）。
   POST_TZ: ${{ (inputs.lang || 'ja') == 'en' && 'America/Los_Angeles' || 'Asia/Tokyo' }}
@@ -172,7 +180,7 @@ jobs:
             --project "$GCP_PROJECT" --out "$OUT_DIR" \
             --seed "$(date -u +%F)-$SLOT-$PLATFORM-$LANG_CODE" --themes "$THEMES" --slot "$SLOT" \
             --platform "$PLATFORM" --lang "$LANG_CODE" --tz "$POST_TZ" \
-            ${{ env.PLATFORM == 'youtube' && '--style scene' || '' }}
+            ${{ (env.PLATFORM == 'youtube' || env.X_PITCH == 'true') && '--style scene' || '' }}
 
       - name: Pick tip or guide
         id: study
@@ -211,8 +219,30 @@ jobs:
             --dart-define=H=12000 \
             --dart-define=OUT="$OUT_DIR/image_1.png"
 
+      # 音節の切れ目を出すモデル（約1.2GB。pitch.py）。毎回落とさない。
+      - name: Cache Thai speech model
+        if: env.KIND == 'sentence' && (env.PLATFORM == 'youtube' || env.X_PITCH == 'true')
+        continue-on-error: true
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/huggingface
+          key: thai-wav2vec2-3155938c  # pitch.py の REVISION と揃える
+
+      # 入れられなくても、線の無い動画で出す。
+      - name: Install pitch dependencies
+        if: env.KIND == 'sentence' && (env.PLATFORM == 'youtube' || env.X_PITCH == 'true')
+        continue-on-error: true
+        run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r tools/x_post/requirements-pitch.txt
+
+      # X の style=pitch。線を出せなければ、下のいつもの X の動画にする。
+      - name: Render pitch video for X
+        id: x_pitch
+        if: env.X_PITCH == 'true'
+        continue-on-error: true
+        run: timeout 600 python tools/x_post/build_pitch_short.py --out "$OUT_DIR" --format x
+
       - name: Synthesize pronunciation
-        if: env.KIND == 'sentence' && env.PLATFORM != 'youtube'
+        if: env.KIND == 'sentence' && env.PLATFORM != 'youtube' && steps.x_pitch.outcome != 'success'
         run: |
           python tools/x_post/synth_tts.py \
             --sentence "$OUT_DIR/sentence.json" --out "$OUT_DIR"
@@ -229,21 +259,6 @@ jobs:
             --seed "$(date -u +%F)-$SLOT-$PLATFORM-$LANG_CODE" --out "$OUT_DIR/bgm.mp3" \
             ${{ env.KIND == 'sentence' && '--prefix x_post/bgm_pop/ --rotate' || '' }}
 
-      # 音節の切れ目を出すモデル（約1.2GB。pitch.py）。毎回落とさない。
-      - name: Cache Thai speech model
-        if: env.KIND == 'sentence' && env.PLATFORM == 'youtube'
-        continue-on-error: true
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/huggingface
-          key: thai-wav2vec2-3155938c  # pitch.py の REVISION と揃える
-
-      # 入れられなくても、線の無い動画で出す。
-      - name: Install pitch dependencies
-        if: env.KIND == 'sentence' && env.PLATFORM == 'youtube'
-        continue-on-error: true
-        run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r tools/x_post/requirements-pitch.txt
-
       # YouTube の例文: 場面→声調の線→訳→ゆっくり→単語ごとの意味→もう一度。
       # 線を出せなければ、線の無い「場面→タイ語・読み・訳→単語ごとの意味」の動画にする。
       - name: Render sentence short
@@ -257,7 +272,7 @@ jobs:
       # 例文・読み・訳だけの画面でお手本を2回聞く動画（4:5。9:16 はタイムラインで縦に長すぎた）。約1分は
       # 長すぎるとみて短くした（2026-12-20。TikTok は約1分のまま）。
       - name: Render video
-        if: env.KIND == 'sentence' && env.PLATFORM != 'youtube'
+        if: env.KIND == 'sentence' && env.PLATFORM != 'youtube' && steps.x_pitch.outcome != 'success'
         run: |
           AUDIO_MS=$(ffprobe -v error -show_entries format=duration \
             -of csv=p=0 "$OUT_DIR/audio.mp3" | awk '{printf "%d", $1 * 1000}')

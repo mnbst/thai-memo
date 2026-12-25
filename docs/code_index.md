@@ -1708,6 +1708,9 @@ tools/x_post/build_pitch_short.py / pitch_short.html
 tools/x_post/pitch.py
 読み上げ音声から音節の切れ目（タイ語の音声認識モデル）を出し、声調の線を作る（上の動画用。依存は requirements-pitch.txt）。
 
+tools/x_post/syllables.py
+例文の単語分解を声調の線の音節に分ける（ๆ は前の音節で当てはめる）。線を引けない文の判定（pick_sentence.py 用）。
+
 tools/x_post/slot_claim.py
 同じ日の同じ枠を1回しか出さないための印（YouTube と TikTok 用の Drive）。
 
