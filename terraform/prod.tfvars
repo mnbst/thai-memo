@@ -59,12 +59,12 @@ tiktok_daily_schedule = "10 12 * * *"
 threads_post_enabled = false
 
 # YouTube Shorts。2026-11-19 開始。
-# 2026-12-25 から 9:00・12:05・19:00 の Tips のカード動画だけ（study_posts.json の youtube_first の文。ガイドは出さない）。
-# 例文の動画（「こんな時なんて言う？」）は再生がカード動画の1/5〜1/10 だったので止め、
-# 何が受けるかを早く見るため、カード動画を1日3本にした。12時は TikTok（12:10）とずらす。
+# 9:00・19:00 は Tips のカード動画（study_posts.json の youtube_first の文。ガイドは出さない）。
+# 12時は、声の上がり下がりを線で見せる例文の動画（build_pitch_short.py）。前の形の例文の動画
+# （「こんな時なんて言う？」）は再生がカード動画の1/5〜1/10 だったので 2026-12-25 に止めた。
 youtube_post_slots = {
   "0900" = { schedule = "0 9 * * *", kind = "tip" }
-  "1200" = { schedule = "5 12 * * *", kind = "tip" }
+  "1200" = { schedule = "50 11 * * *", kind = "sentence" } # 動画作りに数分かかるので、12時に出るよう早めに起動する
   "1900" = { schedule = "0 19 * * *", kind = "tip" }
 }
 

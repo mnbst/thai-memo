@@ -1,4 +1,4 @@
-"""「こんな時なんて言う？」の縦動画を作る（YouTube ショートの19時と TikTok の例文）。
+"""「こんな時なんて言う？」の縦動画を作る（build_pitch_short.py が線を出せなかったときの代わり）。
 
 pick_sentence.py --style scene が書いた <out>/sentence.json と <out>/scene.json から、
 場面の問いかけ → 画面を切り替えてタイ語・読み・訳 → 単語ごとの意味 → 文をもう一度
