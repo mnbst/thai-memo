@@ -63,13 +63,21 @@ def _syllable(roman: str) -> str:
     return out + {"n": "ン", "ng": "ン", "m": "ム", None: ""}[final]
 
 
+def syllable_kana(word: str) -> list[str]:
+    """1語の読みを音節ごとのカナにする。読めない綴りがあれば空。"""
+    parts = [_syllable(s) for s in word.split("-") if s]
+    if not all(parts):
+        return []
+    for i in range(1, len(parts)):
+        # キット＋トゥン は「キッ＋トゥン」、ヤン＋ンガイ は「ヤン＋ガイ」
+        if parts[i - 1].endswith("ット") and parts[i].startswith("ト"):
+            parts[i - 1] = parts[i - 1][:-1]
+        elif parts[i - 1].endswith("ン") and parts[i].startswith("ン"):
+            parts[i] = parts[i][1:]
+    return parts
+
+
 def to_kana(roman: str) -> str:
     """「khɔ̌ɔ ìik jaan khráp」→「コー イーク ジャーン クラップ」。"""
-    words = []
-    for word in roman.split():
-        parts = [_syllable(s) for s in word.split("-") if s]
-        if not parts or not all(parts):
-            return ""
-        # キット＋トゥン は「キットゥン」、ヤン＋ンガイ は「ヤンガイ」
-        words.append("".join(parts).replace("ットト", "ット").replace("ンン", "ン"))
-    return " ".join(words)
+    words = ["".join(syllable_kana(word)) for word in roman.split()]
+    return " ".join(words) if all(words) else ""
