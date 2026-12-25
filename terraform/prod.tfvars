@@ -64,7 +64,7 @@ threads_post_enabled = false
 # （「こんな時なんて言う？」）は再生がカード動画の1/5〜1/10 だったので 2026-12-25 に止めた。
 youtube_post_slots = {
   "0900" = { schedule = "0 9 * * *", kind = "tip" }
-  "1200" = { schedule = "50 11 * * *", kind = "sentence" } # 動画作りに数分かかるので、12時に出るよう早めに起動する
+  "1200" = { schedule = "56 11 * * *", kind = "sentence" } # 動画作りに3分ほどかかるので、12時に出るよう早めに起動する
   "1900" = { schedule = "0 19 * * *", kind = "tip" }
 }
 

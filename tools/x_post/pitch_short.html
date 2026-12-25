@@ -14,11 +14,12 @@ body{width:1080px;height:1920px;overflow:hidden;background:#fff6dc;color:#10205c
 /* 「〜ときの／タイ語」の「タイ語」 */
 #hook .lang{color:#012ce0;font-size:170px;line-height:1.35;margin-top:10px}
 #th{font-family:TH;font-size:128px;line-height:1.55;white-space:nowrap;color:#9aa3c0;display:inline-block}
-#th .on{color:#e5484d}
-#th .done{color:#012ce0}
-#ro{font-family:LA,JA;font-size:44px;color:#5a678f;margin:4px auto 0;white-space:nowrap;display:table}
+#th .on,#ro .on{color:#e5484d}
+#th .done,#ro .done{color:#012ce0}
+#ro{font-family:LA,JA;font-size:44px;color:#9aa3c0;margin:4px auto 0;white-space:nowrap;width:fit-content}
 svg{display:block;margin:44px auto 0;background:#fff;border-radius:40px}
 #ja{display:inline-block;margin-top:44px;background:#012ce0;color:#fff;border-radius:44px;padding:26px 54px 34px;font-size:64px;white-space:nowrap}
+#ja.long{white-space:normal;padding:26px 36px 34px;word-break:auto-phrase;text-wrap:balance;max-width:940px;line-height:1.35}
 #cap{font-size:76px;color:#e5484d;margin-top:44px;height:120px;white-space:nowrap}
 #cap span{font-size:46px;color:#fff;background:#e5484d;border-radius:18px;padding:6px 24px 12px;margin-right:26px;vertical-align:10px}
 #sign{position:absolute;z-index:1;top:1440px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:16px;font-size:38px}
@@ -40,7 +41,7 @@ svg{display:block;margin:44px auto 0;background:#fff;border-radius:40px}
 <div id="app">まいにちタイ語</div>
 <div id="sign"><img class="su" src="../../assets/mascot/betta_cheer.png"><div class="name"><img src="../../assets/appicon.png">まいにちタイ語</div></div>
 <div class="s" id="h"><div id="emoji"></div><div id="hook"></div></div>
-<div class="s" id="a"><div id="th"></div><div id="ro"></div><svg id="g" width="940" height="620"></svg><div id="ja"></div><div id="cap"></div></div>
+<div class="s" id="a"><div id="th"></div><div id="ro"></div><svg id="g" width="940" height="620"></svg><div id="ja" lang="ja"></div><div id="cap"></div></div>
 <div class="s" id="w"><div id="rows"></div></div>
 <script>
 const $=id=>document.getElementById(id),clamp=x=>Math.max(0,Math.min(1,x));
@@ -65,7 +66,8 @@ async function setup(d){
   $('emoji').textContent=d.emoji;
   d.hook.forEach(s=>add($('hook'),s==='タイ語'?'lang':'',s));
   d.syl.forEach(s=>{const e=document.createElement('span');e.textContent=s.th;$('th').append(e)});
-  $('ro').textContent=d.kana||d.roman;  // カナにできない綴りだけローマ字
+  // 読みも音節ごとに分けて、声に合わせて色を付ける
+  d.syl.forEach((s,i)=>{if(i&&s.head)$('ro').append(' ');s.mark=document.createElement('span');s.mark.textContent=s.read;$('ro').append(s.mark)});
   $('ja').textContent=d.ja;
   d.words.forEach(w=>{
     const row=add($('rows'),'row'+(w.key?' key':''),''),l=add(row,'',''),m=add(row,'','');
@@ -86,8 +88,9 @@ async function setup(d){
   }
   await Promise.all([...document.fonts].map(f=>f.load()));
   for(const e of $('hook').children)fit(e,940,40);
-  fit($('th'),940,60);fit($('ro'),940,24);fit($('ja'),940,34);
-  if($('ja').offsetWidth>940)$('ja').style.whiteSpace='normal';
+  fit($('th'),940,60);fit($('ro'),940,24);fit($('ja'),940,44);
+  // 1行に入らない長い訳は、言葉の切れ目で改行する
+  if($('ja').offsetWidth>940)$('ja').className='long';
   // 長い語や読みが意味の欄に重ならないように縮める
   for(const e of document.querySelectorAll('.row .t,.row .r'))fit(e,e.parentNode.clientWidth-16,20);
   // 語が多いときは、一覧を縮めてボタンに隠れない高さに収める
@@ -119,7 +122,7 @@ function seek(t){
     s.dot.style.display=on?'block':'none';
     s.dot.setAttribute('cx',X(s,k));s.dot.setAttribute('cy',Y(s,k));
     s.label.setAttribute('fill',on?RED:done?BLUE:GRAY);
-    $('th').children[i].className=on?'on':done?'done':'';
+    $('th').children[i].className=s.mark.className=on?'on':done?'done':'';
   });
   $('ja').style.visibility=t>=T.ja?'visible':'hidden';
   const cap=slow&&c>=0&&!over?D.syl[c]:null;$('cap').replaceChildren();

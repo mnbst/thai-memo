@@ -22,6 +22,8 @@ from pathlib import Path
 import numpy as np
 import parselmouth
 
+from kana import syllable_kana
+
 MODEL = "airesearch/wav2vec2-large-xlsr-53-th"
 # 変えたら post-daily-x.yml のキャッシュの key も変える。
 REVISION = "3155938c549b23eee16b1d4b55dcb161b7fe4bcf"
@@ -52,14 +54,18 @@ class PitchError(Exception):
 
 
 def split_syllables(words: list[dict]) -> list[dict]:
-    """単語分解を音節（タイ文字とローマ字）に分ける。"""
+    """単語分解を音節（タイ文字・ローマ字・画面に出す読み）に分ける。head は語の頭の音節。"""
     out = []
     for w in words:
         romans = [r for r in re.split(r"[\s-]+", w["pronunciation"]) if r]
         thai = w.get("syllables") or []
         if not thai or len(thai) != len(romans):
             raise PitchError(f"音節の数が読みと合わない: {w['word']}")
-        out += [{"th": t, "ro": r} for t, r in zip(thai, romans)]
+        # 画面の読みはカナ。カナにできない綴りの語だけローマ字。
+        kana = [k for part in w["pronunciation"].split() for k in syllable_kana(part)]
+        reads = kana if len(kana) == len(romans) else romans
+        out += [{"th": t, "ro": r, "read": k, "head": i == 0}
+                for i, (t, r, k) in enumerate(zip(thai, romans, reads))]
     return out
 
 
