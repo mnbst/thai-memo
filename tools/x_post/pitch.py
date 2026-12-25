@@ -29,6 +29,7 @@ MIN_MATCH = 0.75
 MIN_SCORE = -4.0
 MIN_SYLLABLE = 0.06  # 秒
 MIN_VOICED = 6  # コマ（30ms）
+MOVE = 1.5  # 半音。これ以上動いたら「上げる」「下げる」と言う
 MAX_JUMP = 5  # 半音。隣のコマとこれ以上離れたら読み違いとみなす
 
 
@@ -153,18 +154,26 @@ def snap(sound: parselmouth.Sound, cuts: list[float]) -> list[float]:
 
 
 def motion(line: np.ndarray, low: float, high: float) -> str:
-    """線の形から、まねする動きの言葉を付ける（line は半音、low / high は文全体の範囲）。"""
-    start, end, bottom = line[0], line[-1], line.min()
-    if start - bottom > 2 and end - bottom > 3:
-        return "沈めて上げる"
-    if end - start > 2:
-        return "上げる"
-    if start - end > 2:
-        return "下げる"
-    middle = (low + high) / 2
-    if line.mean() > middle + 1.5:
-        return "高いまま"
-    return "低いまま" if line.mean() < middle - 1.5 else "そのまま"
+    """線の形から、まねする動きの言葉を付ける（line は半音、low / high は文全体の範囲）。
+
+    始まりと終わりだけで比べると、途中で大きく動く音節が「高いまま」になるので、山と谷も見る。
+    「〜まま」は、線がほぼ平らなときだけ使う。
+    """
+    start, end = line[0], line[-1]
+    peak, bottom = line.max(), line.min()
+    up_down = min(peak - start, peak - end)
+    down_up = min(start - bottom, end - bottom)
+    if max(up_down, down_up) >= MOVE:
+        return "上げて下げる" if up_down >= down_up else "下げて上げる"
+    if abs(end - start) >= MOVE:
+        return "上げる" if end > start else "下げる"
+    # 片側だけ大きく動いて少し戻る形は、大きい方の動きで言う。
+    rise = (line - np.minimum.accumulate(line)).max()
+    fall = (np.maximum.accumulate(line) - line).max()
+    if max(rise, fall) >= MOVE:
+        return "上げる" if rise > fall else "下げる"
+    place = (line.mean() - low) / max(high - low, 1.0)
+    return "高いまま" if place > 2 / 3 else "低いまま" if place < 1 / 3 else "そのまま"
 
 
 def pitch_lines(wav: Path, syllables: list[dict], male: bool) -> dict:
