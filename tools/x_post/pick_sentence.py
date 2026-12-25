@@ -55,7 +55,7 @@ SETTLE_DAYS = 3
 FETCH_LIMIT = 100
 
 # テーマ選び。枠ごとに、投稿がこの数に届いていないテーマがあれば先に試す。
-EXPLORE_POSTS = 3
+EXPLORE_POSTS = 5
 # 試し終えたあとも、この割合は抽選して偏りを避ける。
 EXPLORE_RATE = 0.2
 # 曜日の補正をかけるのに要る件数。

@@ -610,8 +610,9 @@ resource "google_cloud_scheduler_job" "post_daily_x" {
   region      = var.region
   description = "X への毎日投稿ワークフローを起動する"
 
-  # 07:00 JST。ほかの枠は x_post_extra_slots。
-  schedule  = "0 7 * * *"
+  # 08:00 JST（2026-12-25 に 07:00 から移した。X の反応は7時台より8時台が多い）。
+  # 過去の投稿と比べられるよう、枠の名前は 0700 のまま。ほかの枠は x_post_extra_slots。
+  schedule  = "0 8 * * *"
   time_zone = "Asia/Tokyo"
 
   attempt_deadline = "30s"
