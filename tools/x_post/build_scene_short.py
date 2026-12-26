@@ -64,18 +64,18 @@ def voiced(wav: bytes) -> tuple[float, bool]:
     return sum(x > -35 for x in levels) / 50, not levels or max(levels[-2:]) < -30
 
 
-def synth(client, path: Path, text: str, voice: str, rate: float) -> float:
+def synth(client, path: Path, text: str, voice: str, rate: float, count: int = TAKES) -> float:
     """読み上げを書き出し、前後の無音を除いた長さ（秒）を返す。
 
     Chirp3-HD は「มี」のような1語だけの短い文で、約2割がほぼ無音で返る（2026-12-16 に測定）。
     声が短すぎるか途中で切れていれば録り直し、それでも駄目なら SPARE_VOICE で読む。
     同じ文でも頭の約0.3秒（อันนี้ の「อัน」）が抜けて返ることがあるので（2026-12-22 に8回中2回）、
-    使える録音を TAKES 回集め、声の一番長いものを使う。
+    使える録音を count 回集め、声の一番長いものを使う。
     """
     # 欠けた音は声がほぼ0秒。ครับ のように元から短い語（0.15〜0.2秒）は通す。
     shortest = 0.1 if len(text) <= 8 else 0.03 * len(text)
     takes: list[tuple[float, bytes]] = []
-    for attempt in range(SYNTH_ATTEMPTS + TAKES):
+    for attempt in range(SYNTH_ATTEMPTS + count):
         spare = attempt >= SYNTH_ATTEMPTS + len(takes)
         if spare and takes:
             break
@@ -93,7 +93,7 @@ def synth(client, path: Path, text: str, voice: str, rate: float) -> float:
         length, finished = voiced(raw)
         if length >= shortest and (finished or spare):
             takes.append((length, raw))
-            if len(takes) == TAKES or spare:
+            if len(takes) == count or spare:
                 break
             continue
         print(f"読み上げが欠けたので録り直す: {text}（{name}、声 {length:.2f}秒）", file=sys.stderr)
