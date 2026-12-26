@@ -389,6 +389,18 @@ def record_followers(client: tweepy.Client, project: str, lang: str) -> None:
         print(f"フォロワー数を記録できず: {error}", file=sys.stderr)
 
 
+# 声調の線の動画（build_pitch_short.py --format x）を付けた投稿の、書き出しに足す言葉。
+TONE_NOTE = "（声調解説付き）"
+
+
+def with_tone_note(text: str, out: Path) -> str:
+    """線の動画を作れたとき（selection.json の video が pitch）だけ、書き出しの👇の前に足す。"""
+    if _read_json(out / "selection.json", {}).get("video") != "pitch":
+        return text
+    hook, line, rest = text.partition("\n")
+    return hook.removesuffix("👇").rstrip() + TONE_NOTE + "👇" + line + rest
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--project", required=True)
@@ -408,7 +420,7 @@ def main() -> int:
     args = parser.parse_args()
 
     out = Path(args.out)
-    text = (out / "text.txt").read_text(encoding="utf-8")
+    text = with_tone_note((out / "text.txt").read_text(encoding="utf-8"), out)
     key = (out / "key.txt").read_text(encoding="utf-8").strip()
     theme_file = out / "theme.txt"
     answer_file = out / "reply.txt"
