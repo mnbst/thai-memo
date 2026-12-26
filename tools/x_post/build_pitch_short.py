@@ -1,4 +1,4 @@
-"""例文の声調を線で見せる縦動画を作る（YouTube ショートの12時・19時と TikTok の例文）。
+"""例文の声調を線で見せる縦動画を作る（YouTube ショートの12時・19時）。
 
 pick_sentence.py --style scene が書いた <out>/sentence.json と <out>/scene.json から、
 場面 → 例文を普通の速さで（声に合わせて線が伸びる）→ 訳 → ゆっくり（声調の名前と「上げる」「下げる」の言葉付き）

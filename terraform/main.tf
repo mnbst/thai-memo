@@ -716,7 +716,7 @@ resource "google_cloud_scheduler_job" "post_daily_x_en" {
   depends_on = [google_project_service.required_apis]
 }
 
-# TikTok 用の素材（日本語の例文の縦動画）を1日1回作って Drive に置く（post-daily-x.yml の
+# TikTok 用の素材（Tips かガイドのカード画像）を1日1回作って Drive に置く（post-daily-x.yml の
 # tiktok ジョブ。投稿はしない）。var.tiktok_daily_schedule が空なら作らない。
 resource "google_cloud_scheduler_job" "tiktok_daily" {
   count = nonsensitive(var.github_dispatch_token != "") && var.tiktok_daily_schedule != "" ? 1 : 0
