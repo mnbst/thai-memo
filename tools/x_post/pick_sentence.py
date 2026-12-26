@@ -1558,12 +1558,15 @@ def main() -> int:
     (out / "sentence.json").write_text(
         json.dumps(picked, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    # 日本語の X は意味当て。ほかは場面の型のまま。
+    # 日本語の X は、声調の線の動画の枠も含めて意味当て。ほかは場面の型のまま。
     hook_type = "hidden" if args.platform == "x" and lang == "ja" else "scene"
     scene_fallback = ""
     if scene_style:
-        hook_type = SCENE_HOOK_TYPE
-        scene = generate_scene(key, picked, theme, lang)
+        # X の動画（build_pitch_short.py --format x）はタイ語と線だけで、場面も解説も出さない。
+        in_video = hook_type != "hidden"
+        if in_video:
+            hook_type = SCENE_HOOK_TYPE
+        scene = generate_scene(key, picked, theme, lang) if in_video else None
         generated = scene_title(scene["hook"], lang) if scene else ""
         # 書き出しが作れなければ、テーマの決まり文句にする（形は同じ「〜ときのタイ語」）。
         if not scene:
@@ -1573,18 +1576,18 @@ def main() -> int:
         (out / "scene.json").write_text(
             json.dumps(
                 # 解説は線の無い動画（日本語だけ）で使う。
-                {"lang": lang, "point": generate_point(key, picked) if lang == "ja" else []}
+                {"lang": lang, "point": generate_point(key, picked) if in_video and lang == "ja" else []}
                 | scene,
                 ensure_ascii=False,
             ),
             encoding="utf-8",
         )
-    elif hook_type == "hidden":
+    if hook_type == "hidden":
         shown = sum(h.get("hook_type") == "hidden" for h in history)
         generated = generate_hidden_hook(
             key, picked, theme, HIDDEN_HOOKS[shown % len(HIDDEN_HOOKS)]
         )
-    else:
+    elif not scene_style:
         generated = generate_hook(
             key, picked, theme, lang, top_hooks_section(history, now, lang)
         )
