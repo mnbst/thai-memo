@@ -3462,7 +3462,8 @@ class L10nJa extends L10n {
       'รถไฟ rót fai＝電車（車＋火）\nไฟฟ้า fai fáa＝電気（火＋空）';
 
   @override
-  String get loadTip_rotFai_point => '日本語の「火の車」はお金に困ること。タイ語ではただの電車です。';
+  String get loadTip_rotFai_point =>
+      '日本語の「火の車」はお金に困ること。タイ語ではただの電車です。中国語の「火車」も列車のことです。';
 
   @override
   String get loadTip_chaang_head => '修理を頼んだら、ゾウが来る話';
@@ -3492,7 +3493,8 @@ class L10nJa extends L10n {
       'วันพุธ wan phút＝水曜日\nตัดผม tàt phǒm＝髪を切る';
 
   @override
-  String get loadTip_wanPhutHaircut_point => '水曜日に髪を切ると縁起が悪いとされ、水曜に休む床屋が多いです。';
+  String get loadTip_wanPhutHaircut_point =>
+      '水曜日に髪を切ると縁起が悪いとされ、今も水曜に休む床屋があります。昔、王族が水曜に髪を切っていたから、という説もあります。';
 
   @override
   String get loadTip_noItadakimasu_head => 'タイ語には「いただきます」が無い';
@@ -3536,7 +3538,7 @@ class L10nJa extends L10n {
 
   @override
   String get loadTip_noKhun_point =>
-      '相手は名前やニックネーム、พี่ phîi・น้อง nɔ́ɔng で呼びます。คุณ khun（あなた）を多用するのは、学習者にありがちな不自然さです。';
+      '相手は名前やニックネーム、พี่ phîi・น้อง nɔ́ɔng で呼びます。相手が分かっていれば、「あなた」にあたる言葉ごと省くことも多いです。';
 
   @override
   String get loadTip_selfNickname_head => 'タイでは大人も、自分のことを名前で呼ぶ';

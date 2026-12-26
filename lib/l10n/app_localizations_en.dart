@@ -3744,7 +3744,7 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_rotFai_point =>
-      'ไฟ fai means \"fire.\" A train is a \"fire car,\" and electricity is \"sky fire.\"';
+      'ไฟ fai means \"fire.\" A train is a \"fire car,\" and electricity is \"sky fire.\" Chinese also calls a train a \"fire car\" (火車).';
 
   @override
   String get loadTip_chaang_head => 'Call a repairman, get an elephant';
@@ -3770,7 +3770,7 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_wanPhutHaircut_head =>
-      'Thai barbershops close on Wednesdays';
+      'Why some Thai barbershops close on Wednesdays';
 
   @override
   String get loadTip_wanPhutHaircut_thai =>
@@ -3778,7 +3778,7 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_wanPhutHaircut_point =>
-      'Cutting your hair on a Wednesday is considered bad luck, so many barbers take that day off.';
+      'Cutting your hair on a Wednesday is considered bad luck, so some barbers still take that day off. One story says it was the day royals had their hair cut.';
 
   @override
   String get loadTip_noItadakimasu_head => 'Thai has no \"itadakimasu\"';
@@ -3824,7 +3824,7 @@ class L10nEn extends L10n {
 
   @override
   String get loadTip_noKhun_point =>
-      'People use names, nicknames, or พี่ phîi and น้อง nɔ́ɔng instead. Overusing คุณ khun (\"you\") is a common learner mistake.';
+      'People use names, nicknames, or พี่ phîi and น้อง nɔ́ɔng instead. When it\'s clear who you mean, the word for \"you\" is often dropped altogether.';
 
   @override
   String get loadTip_selfNickname_head =>
