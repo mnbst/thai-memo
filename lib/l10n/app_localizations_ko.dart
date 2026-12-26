@@ -3355,7 +3355,7 @@ class L10nKo extends L10n {
 
   @override
   String get loadTip_rotFai_point =>
-      'ไฟ fai 는 \'불\'. 기차는 \'불의 차\', 전기는 \'하늘의 불\'이에요.';
+      'ไฟ fai 는 \'불\'. 기차는 \'불의 차\', 전기는 \'하늘의 불\'이에요. 중국어로도 기차는 \'火車(불의 차)\'예요.';
 
   @override
   String get loadTip_chaang_head => '수리공을 불렀는데 코끼리가 오는 이야기';
@@ -3378,7 +3378,7 @@ class L10nKo extends L10n {
   String get loadTip_dayPlanets_point => '7개 모두 한국어와 같은 별이에요. วัน wan 은 \'날\'.';
 
   @override
-  String get loadTip_wanPhutHaircut_head => '태국 이발소는 수요일에 쉰다';
+  String get loadTip_wanPhutHaircut_head => '태국에는 수요일에 쉬는 이발소가 있다';
 
   @override
   String get loadTip_wanPhutHaircut_thai =>
@@ -3386,7 +3386,7 @@ class L10nKo extends L10n {
 
   @override
   String get loadTip_wanPhutHaircut_point =>
-      '수요일에 머리를 자르면 운이 나쁘다고 여겨서, 수요일에 쉬는 이발소가 많아요.';
+      '수요일에 머리를 자르면 운이 나쁘다고 여겨서, 지금도 수요일에 쉬는 이발소가 있어요. 옛날에 왕족이 수요일에 머리를 잘랐기 때문이라는 설도 있어요.';
 
   @override
   String get loadTip_noItadakimasu_head => '태국어에는 \'잘 먹겠습니다\'가 없다';
@@ -3430,7 +3430,7 @@ class L10nKo extends L10n {
 
   @override
   String get loadTip_noKhun_point =>
-      '상대는 이름이나 닉네임, พี่ phîi・น้อง nɔ́ɔng 으로 불러요. คุณ khun(당신)을 자주 쓰는 건 학습자에게 흔한 부자연스러움이에요.';
+      '상대는 이름이나 닉네임, พี่ phîi・น้อง nɔ́ɔng 으로 불러요. 누구인지 분명하면 \'당신\'에 해당하는 말을 아예 생략하는 경우도 많아요.';
 
   @override
   String get loadTip_selfNickname_head => '태국에서는 어른도 자기를 이름으로 부른다';

@@ -6115,7 +6115,7 @@ abstract class L10n {
   /// No description provided for @loadTip_rotFai_point.
   ///
   /// In ja, this message translates to:
-  /// **'日本語の「火の車」はお金に困ること。タイ語ではただの電車です。'**
+  /// **'日本語の「火の車」はお金に困ること。タイ語ではただの電車です。中国語の「火車」も列車のことです。'**
   String get loadTip_rotFai_point;
 
   /// No description provided for @loadTip_chaang_head.
@@ -6169,7 +6169,7 @@ abstract class L10n {
   /// No description provided for @loadTip_wanPhutHaircut_point.
   ///
   /// In ja, this message translates to:
-  /// **'水曜日に髪を切ると縁起が悪いとされ、水曜に休む床屋が多いです。'**
+  /// **'水曜日に髪を切ると縁起が悪いとされ、今も水曜に休む床屋があります。昔、王族が水曜に髪を切っていたから、という説もあります。'**
   String get loadTip_wanPhutHaircut_point;
 
   /// No description provided for @loadTip_noItadakimasu_head.
@@ -6241,7 +6241,7 @@ abstract class L10n {
   /// No description provided for @loadTip_noKhun_point.
   ///
   /// In ja, this message translates to:
-  /// **'相手は名前やニックネーム、พี่ phîi・น้อง nɔ́ɔng で呼びます。คุณ khun（あなた）を多用するのは、学習者にありがちな不自然さです。'**
+  /// **'相手は名前やニックネーム、พี่ phîi・น้อง nɔ́ɔng で呼びます。相手が分かっていれば、「あなた」にあたる言葉ごと省くことも多いです。'**
   String get loadTip_noKhun_point;
 
   /// No description provided for @loadTip_selfNickname_head.
