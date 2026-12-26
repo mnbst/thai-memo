@@ -47,9 +47,22 @@ body.x{height:1350px}
 .row .m{font-size:52px;line-height:1.35}
 .row .n{font-size:36px;color:#5a678f}
 .row .k{display:inline-block;background:#ffd83d;border-radius:14px;padding:2px 16px 6px;font-size:32px;margin-bottom:8px}
+.c{position:absolute;inset:0;overflow:hidden;z-index:5;display:none;background:#22355a}
+.c .live{position:absolute;left:118px;top:759px;width:845px}
+.c img.shot{position:absolute;left:0;top:120px;width:1080px}
+#end{background:#012ce0;color:#fff;padding-top:200px}
+#end .m{width:330px;display:block;margin:0 auto -34px}
+#end .i{width:260px;border-radius:62px;border:8px solid #fff;box-shadow:0 14px 50px #0006}
+#end .n{font-size:118px;line-height:1.3;margin-top:30px;white-space:nowrap}
+#end .f{display:inline-block;background:#ffd83d;color:#10205c;border-radius:26px;font-size:62px;padding:8px 40px 18px;margin-top:22px}
+#end .q{width:860px;margin:64px auto 0;background:#fff;color:#10205c;border-radius:70px;height:140px;display:flex;align-items:center;gap:28px;padding:0 48px;font-size:62px}
+#end .q svg{margin:0;border-radius:0;flex:none}
+#end .st{font-size:46px;margin-top:34px}
 </style>
 <div id="app"></div>
 <div id="sign"><img class="su" src="../../assets/mascot/betta_cheer.png"><div class="name"><img src="../../assets/appicon.png"><span id="name"></span></div></div>
+<div id="cta"></div>
+<div class="c" id="end"><img class="m" src="../../assets/mascot/betta_cheer.png"><img class="i" src="../../assets/appicon.png"><div class="n">まいにちタイ語</div><div class="f">無料ではじめられる</div><div class="q"><svg width="66" height="66" viewBox="0 0 66 66"><circle cx="27" cy="27" r="20" fill="none" stroke="#5a678f" stroke-width="8"/><path d="M42 42L60 60" stroke="#5a678f" stroke-width="8" stroke-linecap="round"/></svg><span id="typed"></span></div><div class="st">App Store・Google Play で検索</div></div>
 <div class="s" id="h"><div id="emoji"></div><div id="hook"></div></div>
 <div class="s" id="a"><div id="th"></div><div id="ro"></div><svg id="g" width="940" height="620"></svg><div id="ja"></div><div id="cap"></div></div>
 <div class="s" id="w"><div id="rows"></div></div>
@@ -109,6 +122,7 @@ async function setup(d){
   // 語が多いときは、一覧を縮めてボタンに隠れない高さに収める
   const r=$('rows');
   for(let z=1;z>.55&&r.getBoundingClientRect().height>1180;){z-=.02;r.style.zoom=z;r.style.width=900/z+'px'}
+  for(const c of d.T.cta||[])if(c.image){const e=add($('cta'),'c',''),i=new Image();i.className='shot';i.src=c.image;e.append(i);c.el=e;if(c.live){const v=document.createElement('canvas');v.className='live';v.width=844;v.height=1163;e.append(v);c.cv=v;c.fr=await Promise.all(Array.from({length:c.live.count},async(_,k)=>{const m=new Image();m.src=`${c.live.dir}/${String(k+1).padStart(3,'0')}.jpg`;await m.decode();return m}))}}else c.el=$('end');
   await Promise.all([...document.images].map(i=>i.decode()));
 }
 function seek(t){
@@ -117,6 +131,19 @@ function seek(t){
   $('app').style.display=now==='h'||end?'none':'block';
   $('sign').style.display=end?'flex':'none';
   $('sign').style.transform=`scale(${.7+.3*pop((t-T.sign)/.3)})`;
+  let ad=false;
+  (T.cta||[]).forEach((c,i)=>{
+    const x=(t-c.at)/.35,next=T.cta[i+1],on=x>=0&&(!next||t<next.at+.35);
+    c.el.style.display=on?'block':'none';if(!on)return;
+    if(x>=1)ad=true;
+    c.el.style.zIndex=5+i;
+    c.el.style.transform=`translateX(${1080*(1-clamp(x))**3}px)`;
+    // 動く画面は録画のコマを出す。静止画は、止まって見えないようゆっくり寄る
+    if(c.live)c.cv.getContext('2d').drawImage(c.fr[Math.max(0,Math.min(c.live.count-1,Math.floor((t-c.at-.3)*30)))],0,0);
+    else if(c.image)c.el.firstChild.style.transform=`scale(${1+.012*Math.max(0,t-c.at)})`;
+    else{const w='まいにちタイ語';$('typed').textContent=w.slice(0,Math.max(0,Math.floor((t-c.at-.9)/.13)))||'\u00a0'}
+  });
+  if(ad)return;
   if(now==='h')return;
   if(now==='w'){
     [...$('rows').children].forEach((e,i)=>{const x=(t-T.words[i])/.28;
