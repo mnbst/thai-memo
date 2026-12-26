@@ -62,7 +62,7 @@ body.x{height:1350px}
 <div id="app"></div>
 <div id="sign"><img class="su" src="../../assets/mascot/betta_cheer.png"><div class="name"><img src="../../assets/appicon.png"><span id="name"></span></div></div>
 <div id="cta"></div>
-<div class="c" id="end"><img class="m" src="../../assets/mascot/betta_cheer.png"><img class="i" src="../../assets/appicon.png"><div class="n">まいにちタイ語</div><div class="f">無料ではじめられる</div><div class="q"><svg width="66" height="66" viewBox="0 0 66 66"><circle cx="27" cy="27" r="20" fill="none" stroke="#5a678f" stroke-width="8"/><path d="M42 42L60 60" stroke="#5a678f" stroke-width="8" stroke-linecap="round"/></svg><span id="typed"></span></div><div class="st">App Store・Google Play で検索</div></div>
+<div class="c" id="end"><img class="m" src="../../assets/mascot/betta_cheer.png"><img class="i" src="../../assets/appicon.png"><div class="n"></div><div class="f"></div><div class="q"><svg width="66" height="66" viewBox="0 0 66 66"><circle cx="27" cy="27" r="20" fill="none" stroke="#5a678f" stroke-width="8"/><path d="M42 42L60 60" stroke="#5a678f" stroke-width="8" stroke-linecap="round"/></svg><span id="typed"></span></div><div class="st"></div></div>
 <div class="s" id="h"><div id="emoji"></div><div id="hook"></div></div>
 <div class="s" id="a"><div id="th"></div><div id="ro"></div><svg id="g" width="940" height="620"></svg><div id="ja"></div><div id="cap"></div></div>
 <div class="s" id="w"><div id="rows"></div></div>
@@ -122,7 +122,7 @@ async function setup(d){
   // 語が多いときは、一覧を縮めてボタンに隠れない高さに収める
   const r=$('rows');
   for(let z=1;z>.55&&r.getBoundingClientRect().height>1180;){z-=.02;r.style.zoom=z;r.style.width=900/z+'px'}
-  for(const c of d.T.cta||[])if(c.image){const e=add($('cta'),'c',''),i=new Image();i.className='shot';i.src=c.image;e.append(i);c.el=e;if(c.live){const v=document.createElement('canvas');v.className='live';v.width=844;v.height=1163;e.append(v);c.cv=v;c.fr=await Promise.all(Array.from({length:c.live.count},async(_,k)=>{const m=new Image();m.src=`${c.live.dir}/${String(k+1).padStart(3,'0')}.jpg`;await m.decode();return m}))}}else c.el=$('end');
+  for(const c of d.T.cta||[])if(c.image){const e=add($('cta'),'c',''),i=new Image();i.className='shot';i.src=c.image;e.append(i);c.el=e;if(c.live){const v=document.createElement('canvas');v.className='live';v.width=844;v.height=1163;e.append(v);c.cv=v;c.fr=await Promise.all(Array.from({length:c.live.count},async(_,k)=>{const m=new Image();m.src=`${c.live.dir}/${String(k+1).padStart(3,'0')}.jpg`;await m.decode();return m}))}}else{c.el=$('end');for(const [k,v] of [['n',d.label.app],['f',d.label.free],['st',d.label.store]])c.el.querySelector('.'+k).textContent=v}
   await Promise.all([...document.images].map(i=>i.decode()));
 }
 function seek(t){
@@ -141,7 +141,7 @@ function seek(t){
     // 動く画面は録画のコマを出す。静止画は、止まって見えないようゆっくり寄る
     if(c.live)c.cv.getContext('2d').drawImage(c.fr[Math.max(0,Math.min(c.live.count-1,Math.floor((t-c.at-.3)*30)))],0,0);
     else if(c.image)c.el.firstChild.style.transform=`scale(${1+.012*Math.max(0,t-c.at)})`;
-    else{const w='まいにちタイ語';$('typed').textContent=w.slice(0,Math.max(0,Math.floor((t-c.at-.9)/.13)))||'\u00a0'}
+    else{const w=D.label.app;$('typed').textContent=w.slice(0,Math.max(0,Math.floor((t-c.at-.9)/.13)))||'\u00a0'}
   });
   if(ad)return;
   if(now==='h')return;

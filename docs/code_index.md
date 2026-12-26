@@ -1709,7 +1709,7 @@ tools/x_post/build_scene_short.py / scene_short.html
 「こんな時なんて言う？」の縦動画（build_pitch_short.py が線を出せなかったときの代わり）。pick_sentence.py --style scene の例文（3〜6語）から、タイ語・読み・訳（日本語でも読む）→単語ごとの意味→学習単語の解説を Chrome でコマ撮りする（--opening で冒頭を ask=場面＋問いかけ / scene=場面だけ / none=いきなり例文 から選ぶ）。
 
 tools/x_post/build_pitch_short.py / pitch_short.html
-例文の声調を線で見せる縦動画（YouTube の12時・19時〈日英韓〉）。日本語は最後にアプリの紹介（CTA。発音採点の録画と枠は cta_images/）を付ける。線を出せなければ build_scene_short.py に切り替える。
+例文の声調を線で見せる縦動画（YouTube の12時〈日英韓〉）。最後にアプリの紹介（CTA。発音採点の録画と画面は cta_images/<lang>/）を付ける。線を出せなければ build_scene_short.py に切り替える。
 
 tools/x_post/pitch.py
 読み上げ音声から音節の切れ目（タイ語の音声認識モデル）を出し、声調の線を作る（上の動画用。依存は requirements-pitch.txt）。
