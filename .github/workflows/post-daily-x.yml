@@ -12,7 +12,7 @@ name: Post Daily Sentence to X
 # 枠は Terraform の tiktok_daily）。WIF がこのファイルに限られるので、ワークフローは分けずにジョブで分ける。
 # platform=youtube の例文は、声調を線で見せる縦動画（build_pitch_short.py。X と別の文。枠は Terraform の youtube_post_slots）。
 # style=pitch（X の例文だけ）は、YouTube と同じ短い文で、声調の線を付けてタイ語を読み上げるだけの動画（4:5）。
-# 場面は本文の書き出し、訳は本文、単語の意味はリプライに書く。枠ごとに Terraform の x_post_extra_slots の style で決める。
+# 本文は意味当て（「どういう意味？」）で、訳と単語の意味はリプライに書く。枠ごとに Terraform の x_post_extra_slots の style で決める。
 # YouTube の例文と Tips は lang で日本語・英語・韓国語を同じチャンネルに出す（en・ko は画面・題名・説明欄をその言語にする）。
 # kind=study は Tips かガイド（日替わり）。YouTube は Tips・ガイドのカード画像を数秒の静止画動画にして出す。
 

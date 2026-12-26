@@ -8,7 +8,7 @@ pick_sentence.py --style scene が書いた <out>/sentence.json と <out>/scene.
 訳・場面・画面の言葉は scene.json の lang（ja / en / ko）に合わせる。ja 以外の読みはローマ字。
 
 --format x は X の12時用。例文を普通の速さ → ゆっくり → もう一度、と読み上げるだけの動画（1080×1350、4:5）。
-場面・訳・単語の意味は動画に入れず、投稿の本文とリプライに書く（pick_sentence.py・post_to_x.py）。
+場面・訳・単語の意味は動画に入れない。本文は意味当てで、訳と単語の意味はリプライに書く（pick_sentence.py・post_to_x.py）。
 
 線を出せる音声が作れなければ終了コード 1。呼び出し側は線の無い動画に切り替える。
 
