@@ -43,7 +43,7 @@ class LoadingTips {
   LoadingTips._();
 
   /// 件数。表示順を決めるだけなら文言を解決する必要はない。
-  static const int count = 158;
+  static const int count = 168;
 
   /// 語彙スコアで出す Tips の上限の段階。下の段階も引き続き出す。
   static int levelFor(int vocabScore) => vocabScore >= 300
