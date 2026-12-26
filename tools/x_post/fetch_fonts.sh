@@ -18,7 +18,7 @@ for weight in Regular Bold; do
   if [ -f "$target" ]; then
     continue
   fi
-  curl -sfL -o "$target" \
+  curl -sfL --retry 2 --retry-delay 5 --retry-all-errors -o "$target" \
     "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/JP/NotoSansJP-$weight.otf"
 done
 for weight in Regular Bold; do
@@ -26,6 +26,6 @@ for weight in Regular Bold; do
   if [ -f "$target" ]; then
     continue
   fi
-  curl -sfL -o "$target" \
+  curl -sfL --retry 2 --retry-delay 5 --retry-all-errors -o "$target" \
     "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/KR/NotoSansKR-$weight.otf"
 done
