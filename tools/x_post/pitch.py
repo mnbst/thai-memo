@@ -93,16 +93,37 @@ def _align(logp: np.ndarray, targets: list[int], blank: int) -> list[tuple[int, 
     return spans
 
 
-def find_syllables(wav: Path, thai: list[str]) -> tuple[list[tuple[float, float]], float, float]:
-    """音節ごとの (始まり, 終わり) 秒と、聞き取りの一致（0〜1）、一番悪い音節の当てはまりを返す。"""
+def _listen(sound: parselmouth.Sound) -> tuple[np.ndarray, str, int]:
+    """音声認識の結果。コマごとの文字の対数確率、聞き取った文字（区切りなし）、サンプル数を返す。"""
     import torch
 
     model, extractor, vocab = _model()
-    sound = parselmouth.Sound(str(wav)).convert_to_mono().resample(RATE)
-    samples = np.pad(sound.values[0].astype(np.float32), int(PAD * RATE))
+    mono = sound.convert_to_mono().resample(RATE)
+    samples = np.pad(mono.values[0].astype(np.float32), int(PAD * RATE))
     with torch.inference_mode():
         inputs = extractor(samples, sampling_rate=RATE, return_tensors="pt").input_values
         logp = torch.log_softmax(model(inputs).logits[0], -1).numpy()
+
+    blank = model.config.pad_token_id
+    letters = {v: k for k, v in vocab.items()}
+    heard, previous = "", blank
+    for token in logp.argmax(1):
+        if token not in (previous, blank):
+            heard += letters[int(token)]
+        previous = token
+    return logp, heard.replace("|", ""), len(samples)
+
+
+def hear(wav: Path) -> str:
+    """音声から聞き取ったタイ文字。"""
+    return _listen(parselmouth.Sound(str(wav)))[1]
+
+
+def find_syllables(wav: Path, thai: list[str]) -> tuple[list[tuple[float, float]], float, float]:
+    """音節ごとの (始まり, 終わり) 秒と、聞き取りの一致（0〜1）、一番悪い音節の当てはまりを返す。"""
+    model, _, vocab = _model()
+    sound = parselmouth.Sound(str(wav))
+    logp, heard, samples = _listen(sound)
 
     blank = model.config.pad_token_id
     targets = [(vocab[c], i) for i, s in enumerate(thai) for c in s if c in vocab]
@@ -110,16 +131,9 @@ def find_syllables(wav: Path, thai: list[str]) -> tuple[list[tuple[float, float]
         raise PitchError("モデルの知らない文字だけの音節がある")
     spans = _align(logp, [t for t, _ in targets], blank)
 
-    # 聞き取り（区切りの | は比べない）
-    letters = {v: k for k, v in vocab.items()}
-    heard, previous = "", blank
-    for token in logp.argmax(1):
-        if token not in (previous, blank):
-            heard += letters[int(token)]
-        previous = token
-    match = difflib.SequenceMatcher(None, heard.replace("|", ""), "".join(thai), autojunk=False).ratio()
+    match = difflib.SequenceMatcher(None, heard, "".join(thai), autojunk=False).ratio()
 
-    second = len(samples) / RATE / len(logp)
+    second = samples / RATE / len(logp)
     edges, scores = [], []
     for i in range(len(thai)):
         own = [(span, token) for span, (token, k) in zip(spans, targets) if k == i]
@@ -164,7 +178,10 @@ def tone_of(roman: str) -> str:
 
 
 def tone_lines(wav: Path, syllables: list[dict]) -> list[dict]:
-    """音節ごとの {th, ro, tone, cap, line, width, from, to}。from / to は音声の中の秒、width は線の長さ（秒）。"""
+    """音節ごとの {th, ro, tone, cap, line, width, from, to, cut}。
+
+    from / to は声の出ている間（音声の中の秒）、width は線の長さ（秒）、cut は頭の子音も含む音節の範囲。
+    """
     spans, match, score = find_syllables(wav, [s["say"] for s in syllables])
     print(f"切れ目: 聞き取りの一致 {match:.2f}、一番悪い音節 {score:.2f}")
     if match < MIN_MATCH or score < MIN_SCORE:
@@ -179,11 +196,12 @@ def tone_lines(wav: Path, syllables: list[dict]) -> list[dict]:
 
     out = []
     for syllable, start, end in zip(syllables, cuts, cuts[1:]):
+        cut = [start, end]
         # 線は声の出ている間に伸ばす（頭の子音や、語尾のあとの無音では動かさない）。
         own = times[(times >= start) & (times < end) & voiced]
         if len(own) and own[-1] - own[0] >= MIN_SYLLABLE:
             start, end = float(own[0]), float(own[-1])
         name, cap, line = TONES[tone_of(syllable["ro"])]
         out.append({**syllable, "tone": name, "cap": cap, "line": line,
-                    "width": max(end - start, MIN_WIDTH), "from": start, "to": end})
+                    "width": max(end - start, MIN_WIDTH), "from": start, "to": end, "cut": cut})
     return out

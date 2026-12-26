@@ -21,6 +21,7 @@ import json
 import os
 import shutil
 import sys
+import time
 from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
 from pathlib import Path
@@ -31,11 +32,15 @@ from playwright.sync_api import sync_playwright
 from build_scene_short import FPS, JA_RATE, JA_VOICE, SIGN_SECONDS, ffmpeg, load_item, synth
 from build_video import build
 from pick_sentence import scene_title, title_lines
-from pitch import PitchError, split_syllables, tone_lines
+from pitch import PitchError, hear, split_syllables, tone_lines
+from syllables import REPEAT
 from synth_tts import FEMALE_VOICES, MALE_VOICES, choose_voice
 
 HERE = Path(__file__).resolve().parent
 SLOW = 0.55
+WORD_TAKES = 4  # 単語の読み上げを、1つの声で録り直す回数
+WORD_SECONDS = 120  # 録り直しに使う時間の上限（全単語の合計）。CI は動画作り全体を600秒で打ち切る
+WORD_RATE = 0.7  # 例文から切り出した単語の速さ（文の中の音は短いので少し遅くする）
 LEAD = 0.4  # 動画の頭ちょうどから鳴らすと最初の音が欠ける
 HEIGHT = {"tiktok": 1920, "x": 1350}
 NEVER = 1e9  # X の動画で出さない場面の時刻
@@ -53,6 +58,50 @@ def speak_with_lines(client, out: Path, item: dict) -> tuple[str, float, list[di
         except PitchError as error:
             print(f"線を出せないので別の声にする（{voice}）: {error}", file=sys.stderr)
     raise PitchError("どの声でも線を出せない")
+
+
+def speak_words(client, out: Path, lines: list[dict], voice: str) -> list[float]:
+    """単語を1語ずつ読み上げて <out>/word<i>.wav に書き、長さ（秒）を返す。
+
+    1語だけを Chirp3-HD に読ませると、ไม่ が「マー」になる、二重子音の2つ目が落ちるなど
+    発音が崩れることがある（2026-12-26 に測定。文の中では崩れない）。音声認識で綴りどおりに
+    聞き取れる録音が出るまで録り直し、同じ性別の別の声でも出ないか、WORD_SECONDS を過ぎたら、例文の読み上げから切り出す。
+    """
+    words: list[dict] = []
+    for s in lines:
+        if s["head"]:
+            words.append({"say": "", "th": "", "cut": list(s["cut"])})
+        words[-1]["say"] += s["say"]
+        words[-1]["th"] += s["th"]
+        words[-1]["cut"][1] = s["cut"][1]
+    deadline = time.monotonic() + WORD_SECONDS
+    return [_speak_word(client, out, out / f"word{i}.wav", w, voice, deadline)
+            for i, w in enumerate(words)]
+
+
+def _speak_word(client, out: Path, path: Path, word: dict, voice: str,
+                deadline: float) -> float:
+    family = MALE_VOICES if voice in MALE_VOICES else FEMALE_VOICES
+    # ๆ だけの語は記号の名前を読まれるので、繰り返す音のほうを渡す。
+    text = word["say"] if word["th"] == REPEAT else word["th"]
+    for name in [voice, *(v for v in family if v != voice)]:
+        for _ in range(WORD_TAKES):
+            if time.monotonic() > deadline:
+                break
+            length = synth(client, path, text, name, 1.0, count=1)
+            heard = hear(path)
+            if heard == word["say"]:
+                print(f"単語: {word['th']}（{name}）")
+                return length
+            print(f"単語の発音が違うので録り直す: {word['th']} → {heard}（{name}）", file=sys.stderr)
+    print(f"単語: {word['th']}（例文から切り出し）")
+    start, end = word["cut"]
+    length = (end - start) / WORD_RATE
+    # 前後の fade は切り口の「プツッ」を消すため
+    ffmpeg("-i", str(out / "thai.wav"), "-af",
+           f"atrim={start:.3f}:{end:.3f},asetpts=PTS-STARTPTS,atempo={WORD_RATE},"
+           f"afade=t=in:d=0.01,afade=t=out:st={max(length - 0.03, 0):.3f}:d=0.03", str(path))
+    return length
 
 
 def shoot(job: tuple[int, int, int, str, dict]) -> None:
@@ -105,8 +154,7 @@ def main() -> int:
 
     hook_len = synth(client, out / "hook.wav", scene_title(item["hook"]), JA_VOICE, JA_RATE)
     ja_len = synth(client, out / "ja.wav", item["ja"], JA_VOICE, 1.0)
-    word_lens = [synth(client, out / f"word{i}.wav", w["word"], voice, 1.0)
-                 for i, w in enumerate(item["words"])]
+    word_lens = speak_words(client, out, lines, voice)
     ffmpeg("-i", str(out / "thai.wav"), "-af", f"atempo={SLOW}", str(out / "slow.wav"))
     # 切り替わりの「ポン」
     ffmpeg("-f", "lavfi", "-i",
