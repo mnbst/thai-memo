@@ -167,7 +167,7 @@ variable "x_post_en_slots" {
 }
 
 variable "tiktok_daily_schedule" {
-  description = "TikTok 用の日本語の例文動画を作って Drive に置く時刻（日本時間 Asia/Tokyo の cron。1日1回）。空なら作らない。"
+  description = "TikTok 用の Tips・ガイドのカード画像を作って Drive に置く時刻（日本時間 Asia/Tokyo の cron。1日1回）。空なら作らない。"
   type        = string
   default     = ""
 }

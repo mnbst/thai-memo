@@ -51,7 +51,7 @@ x_post_extra_slots = {
 # }
 x_post_en_slots = {}
 
-# TikTok 用の日本語の例文動画（Drive に置くだけ）。12:10 JST。
+# TikTok 用の Tips・ガイドのカード画像（Drive に置くだけ）。12:10 JST。
 # 12:00 の枠は X・YouTube・TikTok を5分ずつずらす。同時に起動すると GitHub の順番待ち（concurrency）で
 # 止まったまま動かないことがあった（2026-12-21、X の投稿が出なかった）。
 tiktok_daily_schedule = "10 12 * * *"

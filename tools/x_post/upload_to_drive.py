@@ -12,6 +12,7 @@ issue_drive_token.py が作る）。ファイル名の頭に日付と枠を付�
 
 --replace を付けると洗い替えにする。全部置けたあと、フォルダに残っている前の日の分
 （名前が --prefix の日付で始まらないもの）をゴミ箱へ移す。置けなかったときは消さない。
+移すのは自動で置いた Tips・ガイド・例文だけで、手で置いた試し用の動画などは残す。
 
 置けなくても投稿（X）は止めない。失敗は終了コード 1 で知らせる。
 """
@@ -31,6 +32,8 @@ import requests
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 FILES_URL = "https://www.googleapis.com/drive/v3/files"
 UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable"
+# 自動で置いたファイルの名前（<日付>_<種類>_…）。洗い替えで消すのはこれだけ。
+AUTO_NAME = re.compile(r"\d{4}-\d{2}-\d{2}_(tip|guide|sentence)_")
 
 
 def access_token(config: dict) -> str:
@@ -72,7 +75,7 @@ def upload(token: str, folder_id: str, path: Path, name: str) -> str:
 
 
 def trash_old(token: str, folder_id: str, date: str) -> None:
-    """フォルダの中の、名前が date で始まらないファイルをゴミ箱へ移す。"""
+    """フォルダの中の、自動で置いた前の日の分（名前が date で始まらないもの）をゴミ箱へ移す。"""
     headers = {"Authorization": f"Bearer {token}"}
     params = {
         "q": f"'{folder_id}' in parents and trashed = false",
@@ -84,7 +87,8 @@ def trash_old(token: str, folder_id: str, date: str) -> None:
         response = requests.get(FILES_URL, headers=headers, params=params, timeout=30)
         response.raise_for_status()
         page = response.json()
-        old += [f for f in page["files"] if not f["name"].startswith(date)]
+        old += [f for f in page["files"]
+                if AUTO_NAME.match(f["name"]) and not f["name"].startswith(date)]
         if not page.get("nextPageToken"):
             break
         params["pageToken"] = page["nextPageToken"]
