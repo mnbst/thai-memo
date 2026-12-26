@@ -41,6 +41,8 @@ TAGS = {
     "ko": ["태국어", "태국어 공부", "태국어 회화", "태국어 배우기", "태국 여행", "Shorts"],
 }
 TITLE_TAILS = {"ja": " #タイ語 #Shorts", "en": " #LearnThai #Shorts", "ko": " #태국어 #Shorts"}
+# 声調の線の動画の題名の頭に付ける目印。一覧では後ろが切れるので前に置く。
+TONE_MARKS = {"ja": "【声調が見える】", "en": "See the tones: ", "ko": "[성조가 보이는 태국어] "}
 FALLBACK_TITLES = {"ja": "今日のタイ語", "en": "Thai phrase of the day", "ko": "오늘의 태국어"}
 # 説明欄の最後に付けるアプリの案内。ja 以外は流入元を分ける。
 FOOTERS = {
@@ -120,20 +122,27 @@ def fetch_youtube_metrics(video_ids: list[str]) -> dict[str, dict]:
     return result
 
 
-def build_title(text: str, thai: str, lang: str = "ja") -> str:
-    """「書き出し｜タイ語 #Shorts」。長ければタイ語を落とし、書き出しだけにする。"""
+def build_title(text: str, thai: str, lang: str = "ja", tones: bool = False) -> str:
+    """「書き出し｜タイ語 #Shorts」。長ければタイ語を落とし、書き出しだけにする。
+
+    tones は声調の線の動画。頭に目印を付ける。
+    """
     first = text.splitlines()[0] if text else ""
     # 書き出しが無い本文は1行目からタイ語になる。
     hook = first.rstrip("👇").strip() if first.endswith("👇") else ""
     # 「なんて言う？」は題名では外してタイ語を前に出す。
     hook = hook.removesuffix(SCENE_ASK).rstrip("、。")
+    mark = TONE_MARKS[lang] if tones else ""
+    if mark and lang == "ko":
+        # 目印に「태국어」が入るので、書き出しの「쓰는 태국어」は外す。
+        hook = hook.removesuffix(" 쓰는 태국어")
     tail = TITLE_TAILS[lang]
     bar = "｜" if lang == "ja" else " | "
     candidates = [f"{hook}{bar}{thai}", hook] if hook else [thai]
     for head in candidates:
-        if head and len(head + tail) <= TITLE_LIMIT:
-            return head + tail
-    return FALLBACK_TITLES[lang] + tail
+        if head and len(mark + head + tail) <= TITLE_LIMIT:
+            return mark + head + tail
+    return mark + FALLBACK_TITLES[lang] + tail
 
 
 def build_study_title(text: str, lang: str = "ja") -> str:
@@ -219,7 +228,12 @@ def main() -> int:
     if title_file.exists():
         title = title_file.read_text(encoding="utf-8").strip() + " #タイ語 #Shorts"
     else:
-        title = (build_title(text, sentence.get("thai_text", ""), args.lang) if sentence
+        # build_pitch_short.py が線の動画を作れたときだけ video: pitch を書く。
+        selection_file = out / "selection.json"
+        selection = (json.loads(selection_file.read_text(encoding="utf-8"))
+                     if selection_file.exists() else {})
+        tones = selection.get("video") == "pitch"
+        title = (build_title(text, sentence.get("thai_text", ""), args.lang, tones) if sentence
                  else build_study_title(text, args.lang))
     description = build_description(text, args.lang)
     # クレジットの要る BGM（fetch_bgm.py が書く）。
