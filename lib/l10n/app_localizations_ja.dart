@@ -1472,10 +1472,7 @@ class L10nJa extends L10n {
   String get ttsThaiVoiceInstall => 'ダウンロード';
 
   @override
-  String get pronunciationSpeechRecognized => '発音（子音・母音）：通じました';
-
-  @override
-  String get pronunciationSpeechMissing => '発音（子音・母音）：通じませんでした';
+  String get pronunciationSpeechMissing => '発音が通じませんでした';
 
   @override
   String get pronunciationServerOffer => 'ダウンロードが終わらないときは';
@@ -1583,40 +1580,31 @@ class L10nJa extends L10n {
       'Android 13 より前のバージョンでは発音（子音・母音）を判定できません。声調だけを見ています';
 
   @override
-  String get pronunciationCoachLead => '次はここを直す';
+  String get pronunciationCoachShapeMid => '高さを変えずに平らに伸ばす';
 
   @override
-  String get pronunciationCoachShapeMid => '平声は、高さを変えずに平らに伸ばす';
+  String get pronunciationCoachShapeLow => '低いところで下げ気味のまま保つ';
 
   @override
-  String get pronunciationCoachShapeLow => '低声は、低いところで下げ気味のまま保つ';
+  String get pronunciationCoachShapeFalling => '高いところから始めて最後まで下げ切る';
 
   @override
-  String get pronunciationCoachShapeFalling => '下降声は、高いところから始めて最後まで下げ切る';
+  String get pronunciationCoachShapeHigh => '真ん中より高いところから、さらに上げていく';
 
   @override
-  String get pronunciationCoachShapeHigh => '高声は、上げたところで止めずに最後まで上げ続ける';
+  String get pronunciationCoachShapeRising => '一度低く下げてから上げる';
 
   @override
-  String get pronunciationCoachShapeRising => '上昇声は、一度下げてから上げ切る';
+  String get pronunciationCoachStepRising => '低いところから出して上げる';
 
   @override
-  String get pronunciationCoachStepRising => '上昇声は、低いところから入って上げ切る';
+  String get pronunciationCoachStepUp => '直前の音節より高く出す';
 
   @override
-  String pronunciationCoachStepUp(String tone) {
-    return '$toneは、直前の音より高いところから入る';
-  }
+  String get pronunciationCoachStepSame => '直前の音節と同じくらいの高さで出す';
 
   @override
-  String pronunciationCoachStepSame(String tone) {
-    return '$toneは、直前の音と同じくらいの高さから入る';
-  }
-
-  @override
-  String pronunciationCoachStepDown(String tone) {
-    return '$toneは、直前の音より低いところから入る';
-  }
+  String get pronunciationCoachStepDown => '直前の音節より低く出す';
 
   @override
   String pronunciationCoachNotRecognized(String word) {
@@ -1685,16 +1673,6 @@ class L10nJa extends L10n {
   }
 
   @override
-  String pronunciationSummaryRecognized(int ok, int total) {
-    return '$total語中 $ok語が通じた';
-  }
-
-  @override
-  String pronunciationNextFocus(String word) {
-    return '「$word」を直そう';
-  }
-
-  @override
   String get pronunciationTierPass => '合格';
 
   @override
@@ -1704,31 +1682,6 @@ class L10nJa extends L10n {
   String pronunciationToPass(int points) {
     return 'あと$points点で合格';
   }
-
-  @override
-  String pronunciationToNative(int points) {
-    return 'あと$points点でタイ人レベル';
-  }
-
-  @override
-  String pronunciationNativeFirst(int score) {
-    return 'この例文で初めて$score点を超えました';
-  }
-
-  @override
-  String get pronunciationNativeAgain => 'この例文は達成済み';
-
-  @override
-  String get pronunciationCountCorrect => 'OK';
-
-  @override
-  String get pronunciationCountClose => '惜しい';
-
-  @override
-  String get pronunciationCountWrong => '直す';
-
-  @override
-  String get pronunciationTapWordHintDetail => '語をタップすると、お手本の聞き比べと直し方が出ます';
 
   @override
   String get pronunciationListenModelWord => 'お手本を聞く';

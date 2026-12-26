@@ -123,12 +123,13 @@ CoachingTip? coachingTipOf(
   List<String> wordTexts = const [],
   List<String> toneMarks = const [],
   List<String> romans = const [],
+  List<ThaiTone> tones = const [],
   List<SegmentPoint> Function(int wordIndex)? segmentPointsOfWord,
 }) {
   final list = scores.toList();
 
-  final tip =
-      _tipAmong(list, ToneVerdict.wrong) ?? _tipAmong(list, ToneVerdict.close);
+  final tip = _tipAmong(list, ToneVerdict.wrong, tones) ??
+      _tipAmong(list, ToneVerdict.close, tones);
   if (tip != null) return _withSyllableLabels(tip, toneMarks, romans);
 
   // 声調は通っているのに帯が赤い場合がここ。**帯が赤いのに助言が空**という
@@ -203,7 +204,11 @@ int? _sharedSyllableIndex(List<SegmentPoint> segments) {
   return first;
 }
 
-CoachingTip? _tipAmong(List<SyllableScore> scores, ToneVerdict verdict) {
+CoachingTip? _tipAmong(
+  List<SyllableScore> scores,
+  ToneVerdict verdict,
+  List<ThaiTone> tones,
+) {
   // (声調, 外し方) ごとに、件数と代表の音節を集める。
   final counts = <String, int>{};
   final firstOf = <String, SyllableScore>{};
@@ -242,9 +247,23 @@ CoachingTip? _tipAmong(List<SyllableScore> scores, ToneVerdict verdict) {
     issue: issueOf[bestKey]!,
     syllableIndex: representative.syllableIndex,
     stepUp: representative.referenceStep > 0,
-    stepFlat:
-        stepDirectionOf(representative.referenceStep) == ToneDirection.flat,
+    stepFlat: _isFlatStep(representative, tones),
   );
+}
+
+/// お手本が「直前と同じくらいの高さ」で出す音節か。
+///
+/// 採点（`rawStepAgrees`）と同じ場合分けにする。採点が上下の向きを求めた段差を
+/// 「同じくらい」と言うと、外した理由と助言が食い違う。逆に、同じ位置どうし
+/// （平声→平声など）の段差は文全体の下がりや正規化で出るだけなので、上下を言わない。
+bool _isFlatStep(SyllableScore score, List<ThaiTone> tones) {
+  final step = score.referenceStep;
+  final index = score.syllableIndex;
+  if (index <= 0 || index >= tones.length) {
+    return stepDirectionOf(step) == ToneDirection.flat;
+  }
+  return !positionsDiffer(tones[index - 1], score.tone) ||
+      step.abs() < kMinStepToCount;
 }
 
 /// この音節が外しているのはどちらの軸か。

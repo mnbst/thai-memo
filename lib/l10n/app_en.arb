@@ -710,8 +710,7 @@
   "pronunciationPermissionOpenSettings": "Open Settings",
   "ttsThaiVoiceMissing": "Your text-to-speech engine has no Thai voice. Download the voice data to hear the examples.",
   "ttsThaiVoiceInstall": "Download",
-  "pronunciationSpeechRecognized": "Consonants and vowels: recognized",
-  "pronunciationSpeechMissing": "Consonants and vowels: not recognized",
+  "pronunciationSpeechMissing": "Pronunciation not recognized",
   "pronunciationServerOffer": "If the download never finishes:",
   "pronunciationServerUse": "Check on Apple's servers",
   "pronunciationServerConsentTitle": "Check on Apple's servers?",
@@ -739,37 +738,15 @@
   "pronunciationSpeechDownloadDone": "Download finished. Record again.",
   "pronunciationSpeechDownloadScheduled": "Download scheduled. Record again when it finishes.",
   "pronunciationSpeechAndroid": "Consonant and vowel checks need Android 13+ — tones only",
-  "pronunciationCoachLead": "Fix this next",
-  "pronunciationCoachShapeMid": "Mid tone: keep it flat throughout",
-  "pronunciationCoachShapeLow": "Low tone: stay low and drift down slightly",
-  "pronunciationCoachShapeFalling": "Falling tone: start high and fall fully",
-  "pronunciationCoachShapeHigh": "High tone: keep rising to the end",
-  "pronunciationCoachShapeRising": "Rising tone: dip, then rise fully",
-  "pronunciationCoachStepRising": "Rising tone: start low, then rise fully",
-  "pronunciationCoachStepUp": "{tone}: start higher than the sound before it",
-  "@pronunciationCoachStepUp": {
-    "placeholders": {
-      "tone": {
-        "type": "String"
-      }
-    }
-  },
-  "pronunciationCoachStepSame": "{tone}: start at about the same height as the sound before",
-  "@pronunciationCoachStepSame": {
-    "placeholders": {
-      "tone": {
-        "type": "String"
-      }
-    }
-  },
-  "pronunciationCoachStepDown": "{tone}: start lower than the sound before it",
-  "@pronunciationCoachStepDown": {
-    "placeholders": {
-      "tone": {
-        "type": "String"
-      }
-    }
-  },
+  "pronunciationCoachShapeMid": "Keep it flat throughout",
+  "pronunciationCoachShapeLow": "Stay low and drift down slightly",
+  "pronunciationCoachShapeFalling": "Start high and fall fully",
+  "pronunciationCoachShapeHigh": "Start above the middle and keep rising",
+  "pronunciationCoachShapeRising": "Dip low, then rise",
+  "pronunciationCoachStepRising": "Start low, then rise",
+  "pronunciationCoachStepUp": "Say it higher than the syllable before",
+  "pronunciationCoachStepSame": "Say it at about the same height as the syllable before",
+  "pronunciationCoachStepDown": "Say it lower than the syllable before",
   "pronunciationCoachNotRecognized": "Couldn't recognize \"{word}\". Say it more clearly.",
   "@pronunciationCoachNotRecognized": {
     "placeholders": {
@@ -880,25 +857,6 @@
       }
     }
   },
-  "pronunciationSummaryRecognized": "{ok} of {total, plural, =1{1 word recognized} other{{total} words recognized}}",
-  "@pronunciationSummaryRecognized": {
-    "placeholders": {
-      "ok": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "pronunciationNextFocus": "Fix \"{word}\" next",
-  "@pronunciationNextFocus": {
-    "placeholders": {
-      "word": {
-        "type": "String"
-      }
-    }
-  },
   "pronunciationTierPass": "Passed",
   "pronunciationTierNative": "Native level",
   "pronunciationToPass": "{points} more to pass",
@@ -909,27 +867,6 @@
       }
     }
   },
-  "pronunciationToNative": "{points} more to native level",
-  "@pronunciationToNative": {
-    "placeholders": {
-      "points": {
-        "type": "int"
-      }
-    }
-  },
-  "pronunciationNativeFirst": "First time scoring {score}+ on this sentence",
-  "@pronunciationNativeFirst": {
-    "placeholders": {
-      "score": {
-        "type": "int"
-      }
-    }
-  },
-  "pronunciationNativeAgain": "Already reached on this sentence",
-  "pronunciationCountCorrect": "OK",
-  "pronunciationCountClose": "Close",
-  "pronunciationCountWrong": "Fix",
-  "pronunciationTapWordHintDetail": "Tap a word to compare with the model",
   "pronunciationListenModelWord": "Listen to the model",
 
 

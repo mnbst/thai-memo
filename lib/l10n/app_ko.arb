@@ -815,8 +815,7 @@
   "pronunciationPermissionOpenSettings": "설정 열기",
   "ttsThaiVoiceMissing": "음성 읽어주기에 태국어 음성이 설치되어 있지 않아요. 음성 데이터를 다운로드하면 모범 발음을 들을 수 있어요.",
   "ttsThaiVoiceInstall": "다운로드",
-  "pronunciationSpeechRecognized": "발음(자음·모음): 알아들을 수 있어요",
-  "pronunciationSpeechMissing": "발음(자음·모음): 알아듣기 어려워요",
+  "pronunciationSpeechMissing": "발음을 알아듣기 어려워요",
   "pronunciationServerOffer": "다운로드가 끝나지 않을 때는",
   "pronunciationServerUse": "Apple 서버에서 판정하기",
   "pronunciationServerConsentTitle": "Apple 서버에서 판정할까요?",
@@ -851,37 +850,15 @@
   "pronunciationSpeechDownloadDone": "다운로드가 끝났어요. 다시 녹음해 주세요",
   "pronunciationSpeechDownloadScheduled": "다운로드를 예약했어요. 끝나면 다시 녹음해 주세요",
   "pronunciationSpeechAndroid": "Android 13 이전 버전에서는 발음(자음·모음)을 판정할 수 없어요. 성조만 확인하고 있어요",
-  "pronunciationCoachLead": "다음에는 이 부분을 고쳐 보세요",
-  "pronunciationCoachShapeMid": "평성은 높이를 바꾸지 않고 평평하게 이어 가세요",
-  "pronunciationCoachShapeLow": "저성은 낮은 위치에서 조금 내려가는 높이를 유지하세요",
-  "pronunciationCoachShapeFalling": "하강성은 높은 위치에서 시작해 끝까지 충분히 낮추세요",
-  "pronunciationCoachShapeHigh": "고성은 올라간 위치에서 멈추지 말고 끝까지 계속 올리세요",
-  "pronunciationCoachShapeRising": "상승성은 한 번 낮춘 뒤 끝까지 올리세요",
-  "pronunciationCoachStepRising": "상승성은 낮은 위치에서 시작해 끝까지 올리세요",
-  "pronunciationCoachStepUp": "{tone}은 직전 소리보다 높은 위치에서 시작하세요",
-  "@pronunciationCoachStepUp": {
-    "placeholders": {
-      "tone": {
-        "type": "String"
-      }
-    }
-  },
-  "pronunciationCoachStepSame": "{tone}은 직전 소리와 비슷한 높이에서 시작하세요",
-  "@pronunciationCoachStepSame": {
-    "placeholders": {
-      "tone": {
-        "type": "String"
-      }
-    }
-  },
-  "pronunciationCoachStepDown": "{tone}은 직전 소리보다 낮은 위치에서 시작하세요",
-  "@pronunciationCoachStepDown": {
-    "placeholders": {
-      "tone": {
-        "type": "String"
-      }
-    }
-  },
+  "pronunciationCoachShapeMid": "높이를 바꾸지 않고 평평하게 이어 가세요",
+  "pronunciationCoachShapeLow": "낮은 위치에서 조금 내려가는 높이를 유지하세요",
+  "pronunciationCoachShapeFalling": "높은 위치에서 시작해 끝까지 충분히 낮추세요",
+  "pronunciationCoachShapeHigh": "중간보다 높은 위치에서 더 올려 가세요",
+  "pronunciationCoachShapeRising": "한 번 낮게 내린 뒤 올리세요",
+  "pronunciationCoachStepRising": "낮은 위치에서 시작해 올리세요",
+  "pronunciationCoachStepUp": "직전 음절보다 높게 내세요",
+  "pronunciationCoachStepSame": "직전 음절과 비슷한 높이로 내세요",
+  "pronunciationCoachStepDown": "직전 음절보다 낮게 내세요",
   "pronunciationCoachNotRecognized": "「{word}」을(를) 알아듣지 못했어요. 조금 더 또렷하게 말해 보세요",
   "@pronunciationCoachNotRecognized": {
     "placeholders": {
@@ -992,25 +969,6 @@
       }
     }
   },
-  "pronunciationSummaryRecognized": "{total}단어 중 {ok}단어를 알아들을 수 있었어요",
-  "@pronunciationSummaryRecognized": {
-    "placeholders": {
-      "ok": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "pronunciationNextFocus": "「{word}」을(를) 고쳐 봐요",
-  "@pronunciationNextFocus": {
-    "placeholders": {
-      "word": {
-        "type": "String"
-      }
-    }
-  },
   "pronunciationTierPass": "합격",
   "pronunciationTierNative": "태국인 수준",
   "pronunciationToPass": "합격까지 {points}점",
@@ -1021,27 +979,6 @@
       }
     }
   },
-  "pronunciationToNative": "태국인 수준까지 {points}점",
-  "@pronunciationToNative": {
-    "placeholders": {
-      "points": {
-        "type": "int"
-      }
-    }
-  },
-  "pronunciationNativeFirst": "이 예문에서 처음으로 {score}점을 넘었어요",
-  "@pronunciationNativeFirst": {
-    "placeholders": {
-      "score": {
-        "type": "int"
-      }
-    }
-  },
-  "pronunciationNativeAgain": "이미 달성한 예문이에요",
-  "pronunciationCountCorrect": "정확",
-  "pronunciationCountClose": "아쉬움",
-  "pronunciationCountWrong": "교정",
-  "pronunciationTapWordHintDetail": "단어를 누르면 모범 발음과 비교하고 교정 방법을 볼 수 있어요",
   "pronunciationListenModelWord": "모범 발음 듣기",
   "errQuizGenerationFailed": "퀴즈를 만들지 못했어요. 다시 시도해 주세요.",
   "quotaQuizReached": "오늘의 새 퀴즈는 여기까지예요.",

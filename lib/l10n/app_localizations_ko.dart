@@ -1479,10 +1479,7 @@ class L10nKo extends L10n {
   String get ttsThaiVoiceInstall => '다운로드';
 
   @override
-  String get pronunciationSpeechRecognized => '발음(자음·모음): 알아들을 수 있어요';
-
-  @override
-  String get pronunciationSpeechMissing => '발음(자음·모음): 알아듣기 어려워요';
+  String get pronunciationSpeechMissing => '발음을 알아듣기 어려워요';
 
   @override
   String get pronunciationServerOffer => '다운로드가 끝나지 않을 때는';
@@ -1591,40 +1588,31 @@ class L10nKo extends L10n {
       'Android 13 이전 버전에서는 발음(자음·모음)을 판정할 수 없어요. 성조만 확인하고 있어요';
 
   @override
-  String get pronunciationCoachLead => '다음에는 이 부분을 고쳐 보세요';
+  String get pronunciationCoachShapeMid => '높이를 바꾸지 않고 평평하게 이어 가세요';
 
   @override
-  String get pronunciationCoachShapeMid => '평성은 높이를 바꾸지 않고 평평하게 이어 가세요';
+  String get pronunciationCoachShapeLow => '낮은 위치에서 조금 내려가는 높이를 유지하세요';
 
   @override
-  String get pronunciationCoachShapeLow => '저성은 낮은 위치에서 조금 내려가는 높이를 유지하세요';
+  String get pronunciationCoachShapeFalling => '높은 위치에서 시작해 끝까지 충분히 낮추세요';
 
   @override
-  String get pronunciationCoachShapeFalling => '하강성은 높은 위치에서 시작해 끝까지 충분히 낮추세요';
+  String get pronunciationCoachShapeHigh => '중간보다 높은 위치에서 더 올려 가세요';
 
   @override
-  String get pronunciationCoachShapeHigh => '고성은 올라간 위치에서 멈추지 말고 끝까지 계속 올리세요';
+  String get pronunciationCoachShapeRising => '한 번 낮게 내린 뒤 올리세요';
 
   @override
-  String get pronunciationCoachShapeRising => '상승성은 한 번 낮춘 뒤 끝까지 올리세요';
+  String get pronunciationCoachStepRising => '낮은 위치에서 시작해 올리세요';
 
   @override
-  String get pronunciationCoachStepRising => '상승성은 낮은 위치에서 시작해 끝까지 올리세요';
+  String get pronunciationCoachStepUp => '직전 음절보다 높게 내세요';
 
   @override
-  String pronunciationCoachStepUp(String tone) {
-    return '$tone은 직전 소리보다 높은 위치에서 시작하세요';
-  }
+  String get pronunciationCoachStepSame => '직전 음절과 비슷한 높이로 내세요';
 
   @override
-  String pronunciationCoachStepSame(String tone) {
-    return '$tone은 직전 소리와 비슷한 높이에서 시작하세요';
-  }
-
-  @override
-  String pronunciationCoachStepDown(String tone) {
-    return '$tone은 직전 소리보다 낮은 위치에서 시작하세요';
-  }
+  String get pronunciationCoachStepDown => '직전 음절보다 낮게 내세요';
 
   @override
   String pronunciationCoachNotRecognized(String word) {
@@ -1693,16 +1681,6 @@ class L10nKo extends L10n {
   }
 
   @override
-  String pronunciationSummaryRecognized(int ok, int total) {
-    return '$total단어 중 $ok단어를 알아들을 수 있었어요';
-  }
-
-  @override
-  String pronunciationNextFocus(String word) {
-    return '「$word」을(를) 고쳐 봐요';
-  }
-
-  @override
   String get pronunciationTierPass => '합격';
 
   @override
@@ -1712,32 +1690,6 @@ class L10nKo extends L10n {
   String pronunciationToPass(int points) {
     return '합격까지 $points점';
   }
-
-  @override
-  String pronunciationToNative(int points) {
-    return '태국인 수준까지 $points점';
-  }
-
-  @override
-  String pronunciationNativeFirst(int score) {
-    return '이 예문에서 처음으로 $score점을 넘었어요';
-  }
-
-  @override
-  String get pronunciationNativeAgain => '이미 달성한 예문이에요';
-
-  @override
-  String get pronunciationCountCorrect => '정확';
-
-  @override
-  String get pronunciationCountClose => '아쉬움';
-
-  @override
-  String get pronunciationCountWrong => '교정';
-
-  @override
-  String get pronunciationTapWordHintDetail =>
-      '단어를 누르면 모범 발음과 비교하고 교정 방법을 볼 수 있어요';
 
   @override
   String get pronunciationListenModelWord => '모범 발음 듣기';

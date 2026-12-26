@@ -2673,16 +2673,10 @@ abstract class L10n {
   /// **'ダウンロード'**
   String get ttsThaiVoiceInstall;
 
-  /// No description provided for @pronunciationSpeechRecognized.
-  ///
-  /// In ja, this message translates to:
-  /// **'発音（子音・母音）：通じました'**
-  String get pronunciationSpeechRecognized;
-
   /// No description provided for @pronunciationSpeechMissing.
   ///
   /// In ja, this message translates to:
-  /// **'発音（子音・母音）：通じませんでした'**
+  /// **'発音が通じませんでした'**
   String get pronunciationSpeechMissing;
 
   /// No description provided for @pronunciationServerOffer.
@@ -2847,65 +2841,59 @@ abstract class L10n {
   /// **'Android 13 より前のバージョンでは発音（子音・母音）を判定できません。声調だけを見ています'**
   String get pronunciationSpeechAndroid;
 
-  /// No description provided for @pronunciationCoachLead.
-  ///
-  /// In ja, this message translates to:
-  /// **'次はここを直す'**
-  String get pronunciationCoachLead;
-
   /// No description provided for @pronunciationCoachShapeMid.
   ///
   /// In ja, this message translates to:
-  /// **'平声は、高さを変えずに平らに伸ばす'**
+  /// **'高さを変えずに平らに伸ばす'**
   String get pronunciationCoachShapeMid;
 
   /// No description provided for @pronunciationCoachShapeLow.
   ///
   /// In ja, this message translates to:
-  /// **'低声は、低いところで下げ気味のまま保つ'**
+  /// **'低いところで下げ気味のまま保つ'**
   String get pronunciationCoachShapeLow;
 
   /// No description provided for @pronunciationCoachShapeFalling.
   ///
   /// In ja, this message translates to:
-  /// **'下降声は、高いところから始めて最後まで下げ切る'**
+  /// **'高いところから始めて最後まで下げ切る'**
   String get pronunciationCoachShapeFalling;
 
   /// No description provided for @pronunciationCoachShapeHigh.
   ///
   /// In ja, this message translates to:
-  /// **'高声は、上げたところで止めずに最後まで上げ続ける'**
+  /// **'真ん中より高いところから、さらに上げていく'**
   String get pronunciationCoachShapeHigh;
 
   /// No description provided for @pronunciationCoachShapeRising.
   ///
   /// In ja, this message translates to:
-  /// **'上昇声は、一度下げてから上げ切る'**
+  /// **'一度低く下げてから上げる'**
   String get pronunciationCoachShapeRising;
 
   /// No description provided for @pronunciationCoachStepRising.
   ///
   /// In ja, this message translates to:
-  /// **'上昇声は、低いところから入って上げ切る'**
+  /// **'低いところから出して上げる'**
   String get pronunciationCoachStepRising;
 
   /// No description provided for @pronunciationCoachStepUp.
   ///
   /// In ja, this message translates to:
-  /// **'{tone}は、直前の音より高いところから入る'**
-  String pronunciationCoachStepUp(String tone);
+  /// **'直前の音節より高く出す'**
+  String get pronunciationCoachStepUp;
 
   /// No description provided for @pronunciationCoachStepSame.
   ///
   /// In ja, this message translates to:
-  /// **'{tone}は、直前の音と同じくらいの高さから入る'**
-  String pronunciationCoachStepSame(String tone);
+  /// **'直前の音節と同じくらいの高さで出す'**
+  String get pronunciationCoachStepSame;
 
   /// No description provided for @pronunciationCoachStepDown.
   ///
   /// In ja, this message translates to:
-  /// **'{tone}は、直前の音より低いところから入る'**
-  String pronunciationCoachStepDown(String tone);
+  /// **'直前の音節より低く出す'**
+  String get pronunciationCoachStepDown;
 
   /// No description provided for @pronunciationCoachNotRecognized.
   ///
@@ -2986,18 +2974,6 @@ abstract class L10n {
   /// **'「{word}」の母音は口を「イ」の形にして「ウ」と出す（ʉ）'**
   String pronunciationSegmentVowelUe(String word);
 
-  /// No description provided for @pronunciationSummaryRecognized.
-  ///
-  /// In ja, this message translates to:
-  /// **'{total}語中 {ok}語が通じた'**
-  String pronunciationSummaryRecognized(int ok, int total);
-
-  /// No description provided for @pronunciationNextFocus.
-  ///
-  /// In ja, this message translates to:
-  /// **'「{word}」を直そう'**
-  String pronunciationNextFocus(String word);
-
   /// No description provided for @pronunciationTierPass.
   ///
   /// In ja, this message translates to:
@@ -3015,48 +2991,6 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'あと{points}点で合格'**
   String pronunciationToPass(int points);
-
-  /// No description provided for @pronunciationToNative.
-  ///
-  /// In ja, this message translates to:
-  /// **'あと{points}点でタイ人レベル'**
-  String pronunciationToNative(int points);
-
-  /// No description provided for @pronunciationNativeFirst.
-  ///
-  /// In ja, this message translates to:
-  /// **'この例文で初めて{score}点を超えました'**
-  String pronunciationNativeFirst(int score);
-
-  /// No description provided for @pronunciationNativeAgain.
-  ///
-  /// In ja, this message translates to:
-  /// **'この例文は達成済み'**
-  String get pronunciationNativeAgain;
-
-  /// No description provided for @pronunciationCountCorrect.
-  ///
-  /// In ja, this message translates to:
-  /// **'OK'**
-  String get pronunciationCountCorrect;
-
-  /// No description provided for @pronunciationCountClose.
-  ///
-  /// In ja, this message translates to:
-  /// **'惜しい'**
-  String get pronunciationCountClose;
-
-  /// No description provided for @pronunciationCountWrong.
-  ///
-  /// In ja, this message translates to:
-  /// **'直す'**
-  String get pronunciationCountWrong;
-
-  /// No description provided for @pronunciationTapWordHintDetail.
-  ///
-  /// In ja, this message translates to:
-  /// **'語をタップすると、お手本の聞き比べと直し方が出ます'**
-  String get pronunciationTapWordHintDetail;
 
   /// No description provided for @pronunciationListenModelWord.
   ///

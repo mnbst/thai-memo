@@ -876,8 +876,7 @@
   "pronunciationPermissionOpenSettings": "設定を開く",
   "ttsThaiVoiceMissing": "読み上げにタイ語の音声が入っていません。音声データをダウンロードすると、お手本を聞けるようになります。",
   "ttsThaiVoiceInstall": "ダウンロード",
-  "pronunciationSpeechRecognized": "発音（子音・母音）：通じました",
-  "pronunciationSpeechMissing": "発音（子音・母音）：通じませんでした",
+  "pronunciationSpeechMissing": "発音が通じませんでした",
   "pronunciationServerOffer": "ダウンロードが終わらないときは",
   "pronunciationServerUse": "Apple のサーバーで判定する",
   "pronunciationServerConsentTitle": "Apple のサーバーで判定しますか？",
@@ -906,37 +905,15 @@
   "pronunciationSpeechDownloadDone": "ダウンロードが終わりました。もう一度録音してください",
   "pronunciationSpeechDownloadScheduled": "ダウンロードを予約しました。終わったら、もう一度録音してください",
   "pronunciationSpeechAndroid": "Android 13 より前のバージョンでは発音（子音・母音）を判定できません。声調だけを見ています",
-  "pronunciationCoachLead": "次はここを直す",
-  "pronunciationCoachShapeMid": "平声は、高さを変えずに平らに伸ばす",
-  "pronunciationCoachShapeLow": "低声は、低いところで下げ気味のまま保つ",
-  "pronunciationCoachShapeFalling": "下降声は、高いところから始めて最後まで下げ切る",
-  "pronunciationCoachShapeHigh": "高声は、上げたところで止めずに最後まで上げ続ける",
-  "pronunciationCoachShapeRising": "上昇声は、一度下げてから上げ切る",
-  "pronunciationCoachStepRising": "上昇声は、低いところから入って上げ切る",
-  "pronunciationCoachStepUp": "{tone}は、直前の音より高いところから入る",
-  "@pronunciationCoachStepUp": {
-    "placeholders": {
-      "tone": {
-        "type": "String"
-      }
-    }
-  },
-  "pronunciationCoachStepSame": "{tone}は、直前の音と同じくらいの高さから入る",
-  "@pronunciationCoachStepSame": {
-    "placeholders": {
-      "tone": {
-        "type": "String"
-      }
-    }
-  },
-  "pronunciationCoachStepDown": "{tone}は、直前の音より低いところから入る",
-  "@pronunciationCoachStepDown": {
-    "placeholders": {
-      "tone": {
-        "type": "String"
-      }
-    }
-  },
+  "pronunciationCoachShapeMid": "高さを変えずに平らに伸ばす",
+  "pronunciationCoachShapeLow": "低いところで下げ気味のまま保つ",
+  "pronunciationCoachShapeFalling": "高いところから始めて最後まで下げ切る",
+  "pronunciationCoachShapeHigh": "真ん中より高いところから、さらに上げていく",
+  "pronunciationCoachShapeRising": "一度低く下げてから上げる",
+  "pronunciationCoachStepRising": "低いところから出して上げる",
+  "pronunciationCoachStepUp": "直前の音節より高く出す",
+  "pronunciationCoachStepSame": "直前の音節と同じくらいの高さで出す",
+  "pronunciationCoachStepDown": "直前の音節より低く出す",
   "pronunciationCoachNotRecognized": "「{word}」が聞き取れませんでした。もう少しはっきり言ってみる",
   "@pronunciationCoachNotRecognized": {
     "placeholders": {
@@ -1047,25 +1024,6 @@
       }
     }
   },
-  "pronunciationSummaryRecognized": "{total}語中 {ok}語が通じた",
-  "@pronunciationSummaryRecognized": {
-    "placeholders": {
-      "ok": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "pronunciationNextFocus": "「{word}」を直そう",
-  "@pronunciationNextFocus": {
-    "placeholders": {
-      "word": {
-        "type": "String"
-      }
-    }
-  },
   "pronunciationTierPass": "合格",
   "pronunciationTierNative": "タイ人レベル",
   "pronunciationToPass": "あと{points}点で合格",
@@ -1076,27 +1034,6 @@
       }
     }
   },
-  "pronunciationToNative": "あと{points}点でタイ人レベル",
-  "@pronunciationToNative": {
-    "placeholders": {
-      "points": {
-        "type": "int"
-      }
-    }
-  },
-  "pronunciationNativeFirst": "この例文で初めて{score}点を超えました",
-  "@pronunciationNativeFirst": {
-    "placeholders": {
-      "score": {
-        "type": "int"
-      }
-    }
-  },
-  "pronunciationNativeAgain": "この例文は達成済み",
-  "pronunciationCountCorrect": "OK",
-  "pronunciationCountClose": "惜しい",
-  "pronunciationCountWrong": "直す",
-  "pronunciationTapWordHintDetail": "語をタップすると、お手本の聞き比べと直し方が出ます",
   "pronunciationListenModelWord": "お手本を聞く",
 
 

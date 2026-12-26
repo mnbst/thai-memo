@@ -1,0 +1,176 @@
+// 発音練習の結果画面。録音の代わりに合成したピッチを返し、採点から表示までを通す。
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:thai_memo/core/thai_tone_analyzer.dart';
+import 'package:thai_memo/data/datasources/local/database_helper.dart';
+import 'package:thai_memo/data/models/syllable.dart';
+import 'package:thai_memo/data/models/word_breakdown.dart';
+import 'package:thai_memo/domain/sentence_tone_spans.dart';
+import 'package:thai_memo/l10n/app_localizations.dart';
+import 'package:thai_memo/presentation/providers/pronunciation_provider.dart';
+import 'package:thai_memo/presentation/providers/remaining_quota_provider.dart';
+import 'package:thai_memo/presentation/providers/tts_provider.dart';
+import 'package:thai_memo/presentation/widgets/pronunciation_practice.dart';
+import 'package:thai_memo/services/analytics_service.dart';
+import 'package:thai_memo/services/pitch_recorder_service.dart';
+import 'package:thai_memo/services/tts_service.dart';
+
+import '../../helpers/f0_synthesizer.dart';
+
+const _thai = 'ขออีกจานครับ';
+final _words = [
+  for (final (text, roman) in const [
+    ('ขอ', 'khɔ̌ɔ'),
+    ('อีก', 'ìik'),
+    ('จาน', 'jaan'),
+    ('ครับ', 'khráp'),
+  ])
+    WordBreakdown(
+      wordText: text,
+      pronunciation: roman,
+      meaning: '',
+      syllables: [Syllable.fromText(text)],
+    ),
+];
+
+void main() {
+  final l10n = lookupL10n(const Locale('ja'));
+
+  Future<void> speak(
+    WidgetTester tester, {
+    Map<int, ThaiTone> substitutions = const {},
+    String transcript = _thai,
+  }) async {
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        ttsServiceProvider.overrideWithValue(_SilentTts()),
+        effectivePremiumProvider.overrideWithValue(true),
+        pronunciationTodayCountProvider.overrideWith((ref) async => 0),
+        pronunciationControllerProvider.overrideWith(
+          (ref, key) => PronunciationController(
+            recorder: _Recorder(substitutions, transcript),
+            database: _NoopDatabase(),
+            analytics: _NoopAnalytics(),
+            tts: _SilentTts(),
+            sentenceId: key.sentenceId,
+            scope: key.scope,
+          ),
+        ),
+      ],
+      child: MaterialApp(
+        locale: const Locale('ja'),
+        localizationsDelegates: L10n.localizationsDelegates,
+        supportedLocales: L10n.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: PronunciationPractice(
+              sentenceId: 's',
+              scope: 'detail',
+              words: _words,
+              thaiText: _thai,
+            ),
+          ),
+        ),
+      ),
+    ));
+    final hold = find.text(l10n.pronunciationHoldToSpeak);
+    final gesture = await tester.startGesture(tester.getCenter(hold));
+    await tester.pump(const Duration(milliseconds: 600));
+    await gesture.up();
+    await tester
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('全部合っていれば何も開かず、押した語だけ開く', (tester) async {
+    await speak(tester);
+    expect(find.text(l10n.pronunciationTierNative), findsOneWidget);
+    expect(find.text(l10n.pronunciationReference), findsNothing);
+
+    await tester.tap(find.text('จาน'));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.pronunciationReference), findsOneWidget);
+    expect(find.text('jaan'), findsOneWidget);
+
+    await tester.tap(find.text('จาน'));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.pronunciationReference), findsNothing);
+  });
+
+  testWidgets('声調を外した語は、比較と直し方が最初から開いている', (tester) async {
+    await speak(tester, substitutions: {1: ThaiTone.rising});
+    expect(find.text(l10n.pronunciationReference), findsOneWidget);
+    expect(find.text('ìik'), findsOneWidget);
+    expect(find.text('ìik  ${ThaiTone.low.displayName(l10n)}'), findsOneWidget);
+    expect(find.text(l10n.pronunciationSpeechMissing), findsNothing);
+  });
+
+  testWidgets('発音だけ通じなかった語は、直し方だけを出して比較は出さない', (tester) async {
+    await speak(tester, transcript: 'ขอจานครับ');
+    expect(find.text(l10n.pronunciationSpeechMissing), findsOneWidget);
+    expect(
+      find.text(l10n.pronunciationSegmentFinalK('อีก')),
+      findsOneWidget,
+    );
+    expect(find.text(l10n.pronunciationReference), findsNothing);
+  });
+}
+
+class _Recorder extends Fake implements PitchRecorderService {
+  _Recorder(this.substitutions, this.transcript);
+
+  final Map<int, ThaiTone> substitutions;
+  final String transcript;
+
+  @override
+  Future<bool> hasPermission() async => true;
+
+  @override
+  Future<void> start({VoidCallback? onLimit}) async {}
+
+  @override
+  Future<PronunciationCapture> stopAndExtract() async {
+    final spans = buildSentenceToneSpans(_words, thaiText: _thai);
+    return PronunciationCapture(
+      f0Hz: synthesizeF0(
+        tones: spans.tones,
+        shortSyllables: spans.shortSyllables,
+        syllablePoints: spans.syllablePoints,
+        substitutions: substitutions,
+        unvoicedOnsetFrames: 3,
+      ),
+      transcript: transcript,
+      transcriptAvailable: true,
+      recognitionStatus: 'ok',
+    );
+  }
+
+  @override
+  Future<void> cancel() async {}
+
+  @override
+  Future<void> dispose() async {}
+}
+
+class _NoopDatabase extends Fake implements DatabaseHelper {
+  @override
+  Future<Map<String, dynamic>?> getSpeakerPitchProfile() async => null;
+
+  @override
+  Future<double?> getBestPronunciationScore(String sentenceId) async => null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}
+
+class _SilentTts extends Fake implements TtsService {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}
+
+class _NoopAnalytics extends Fake implements AnalyticsService {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}
