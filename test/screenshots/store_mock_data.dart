@@ -24,9 +24,6 @@ String get storeThaiText => switch (storeSet) {
 /// 既定は อร่อย の2音節目、旅行は ไป、仕事は เลื่อน。
 int get storeMissedSyllable =>
     switch (storeSet) { 'travel' => 1, 'work' => 1, _ => 3 };
-int get storeMissedWord =>
-    switch (storeSet) { 'travel' => 1, 'work' => 1, _ => 2 };
-
 /// まとめクイズの穴にする語。
 String get storeBlankWord => switch (storeSet) {
       'travel' => 'โรงแรม',

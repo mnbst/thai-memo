@@ -56,7 +56,7 @@ lib/core/constants/generation_constants.dart
 日次生成上限（free/premium別クォータ値）。
 
 lib/core/constants/loading_tips.dart
-読み込み中に出す Tips 158件。語彙スコアで増える3段階（level）付き。ja・en は X の Tips（study_posts.json の kind=tip と guide_tone_shift*）と同じ文言を見出し・タイ語・要点の段落に分けたもので、文言は arb の loadTip_*（ko は別）。
+読み込み中に出す Tips 168件。語彙スコアで増える3段階（level）付き。ja・en は X の Tips（study_posts.json の kind=tip と guide_tone_shift*）と同じ文言を見出し・タイ語・要点の段落に分けたもので、文言は arb の loadTip_*（ko は別）。
 
 lib/core/constants/word_order_rules.dart
 語順ガイドの項目データ（WordOrderRule・WordOrderExample）。
@@ -230,6 +230,9 @@ test/screenshots/first_run_flow_mock_app.dart
 
 test/screenshots/vocab_test_mock_items.dart
 初回動線モックの語彙テストに出す単語（順位・単語・訳）。scripts/bank_out の写し。
+
+test/screenshots/pronunciation_result_mock_app.dart
+発音採点の結果画面（本物の PronunciationPractice）をシミュレーターに出すモック（flutter run -t、点数・例文・外し方・言語を切替）。
 
 test/screenshots/recognition_notice_mock_app.dart
 発音練習で子音・母音を判定できなかったときの案内（RecognitionNotice）を、本物の判定結果画面に載せてシミュレーターに出すモック（flutter run -t、端末・状態・ダウンロード結果・言語を切替）。
@@ -1607,6 +1610,9 @@ FirebaseAuth/Firestore/PurchaseService/AnalyticsServiceのテスト用フェイ�
 
 test/services/daily_sentence_service_test.dart
 配信セットの並び替え（daily_set_index 昇順・旧形式のdoc IDフォールバック）のテスト。
+
+test/presentation/widgets/pronunciation_result_test.dart
+発音練習の結果画面を、合成したピッチで採点から表示まで通すテスト（直す語が最初から開くか、発音ずれの表示など）。
 
 test/presentation/providers/managed_subscription_store_provider_test.dart
 購読の管理・解約ページを案内するストアの判定（有効な購読・切れた購読・買い切り）のテスト。

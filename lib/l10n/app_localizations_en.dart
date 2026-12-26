@@ -1557,12 +1557,7 @@ class L10nEn extends L10n {
   String get ttsThaiVoiceInstall => 'Download';
 
   @override
-  String get pronunciationSpeechRecognized =>
-      'Consonants and vowels: recognized';
-
-  @override
-  String get pronunciationSpeechMissing =>
-      'Consonants and vowels: not recognized';
+  String get pronunciationSpeechMissing => 'Pronunciation not recognized';
 
   @override
   String get pronunciationServerOffer => 'If the download never finishes:';
@@ -1677,44 +1672,35 @@ class L10nEn extends L10n {
       'Consonant and vowel checks need Android 13+ — tones only';
 
   @override
-  String get pronunciationCoachLead => 'Fix this next';
+  String get pronunciationCoachShapeMid => 'Keep it flat throughout';
 
   @override
-  String get pronunciationCoachShapeMid => 'Mid tone: keep it flat throughout';
+  String get pronunciationCoachShapeLow => 'Stay low and drift down slightly';
 
   @override
-  String get pronunciationCoachShapeLow =>
-      'Low tone: stay low and drift down slightly';
+  String get pronunciationCoachShapeFalling => 'Start high and fall fully';
 
   @override
-  String get pronunciationCoachShapeFalling =>
-      'Falling tone: start high and fall fully';
+  String get pronunciationCoachShapeHigh =>
+      'Start above the middle and keep rising';
 
   @override
-  String get pronunciationCoachShapeHigh => 'High tone: keep rising to the end';
+  String get pronunciationCoachShapeRising => 'Dip low, then rise';
 
   @override
-  String get pronunciationCoachShapeRising =>
-      'Rising tone: dip, then rise fully';
+  String get pronunciationCoachStepRising => 'Start low, then rise';
 
   @override
-  String get pronunciationCoachStepRising =>
-      'Rising tone: start low, then rise fully';
+  String get pronunciationCoachStepUp =>
+      'Say it higher than the syllable before';
 
   @override
-  String pronunciationCoachStepUp(String tone) {
-    return '$tone: start higher than the sound before it';
-  }
+  String get pronunciationCoachStepSame =>
+      'Say it at about the same height as the syllable before';
 
   @override
-  String pronunciationCoachStepSame(String tone) {
-    return '$tone: start at about the same height as the sound before';
-  }
-
-  @override
-  String pronunciationCoachStepDown(String tone) {
-    return '$tone: start lower than the sound before it';
-  }
+  String get pronunciationCoachStepDown =>
+      'Say it lower than the syllable before';
 
   @override
   String pronunciationCoachNotRecognized(String word) {
@@ -1783,22 +1769,6 @@ class L10nEn extends L10n {
   }
 
   @override
-  String pronunciationSummaryRecognized(int ok, int total) {
-    String _temp0 = intl.Intl.pluralLogic(
-      total,
-      locale: localeName,
-      other: '$total words recognized',
-      one: '1 word recognized',
-    );
-    return '$ok of $_temp0';
-  }
-
-  @override
-  String pronunciationNextFocus(String word) {
-    return 'Fix \"$word\" next';
-  }
-
-  @override
   String get pronunciationTierPass => 'Passed';
 
   @override
@@ -1808,32 +1778,6 @@ class L10nEn extends L10n {
   String pronunciationToPass(int points) {
     return '$points more to pass';
   }
-
-  @override
-  String pronunciationToNative(int points) {
-    return '$points more to native level';
-  }
-
-  @override
-  String pronunciationNativeFirst(int score) {
-    return 'First time scoring $score+ on this sentence';
-  }
-
-  @override
-  String get pronunciationNativeAgain => 'Already reached on this sentence';
-
-  @override
-  String get pronunciationCountCorrect => 'OK';
-
-  @override
-  String get pronunciationCountClose => 'Close';
-
-  @override
-  String get pronunciationCountWrong => 'Fix';
-
-  @override
-  String get pronunciationTapWordHintDetail =>
-      'Tap a word to compare with the model';
 
   @override
   String get pronunciationListenModelWord => 'Listen to the model';

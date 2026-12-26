@@ -374,4 +374,30 @@ void main() {
       );
     });
   });
+
+  group('入り方の助言は採点と同じ場合分けにする', () {
+    CoachingTip tip(ThaiTone previous, ThaiTone tone, double step) =>
+        coachingTipOf(
+          [
+            SyllableScore(
+              syllableIndex: 1,
+              tone: tone,
+              verdict: ToneVerdict.close,
+              stepAgrees: false,
+              referenceStep: step,
+            ),
+          ],
+          tones: [previous, tone],
+        )!;
+
+    test('同じ位置の声調どうしは、段差があっても「同じくらい」', () {
+      expect(tip(ThaiTone.mid, ThaiTone.mid, 0.7).stepAdvice,
+          CoachStepAdvice.same);
+    });
+
+    test('採点が向きを求める小さい段差は「同じくらい」と言わない', () {
+      expect(tip(ThaiTone.high, ThaiTone.low, -0.2).stepAdvice,
+          CoachStepAdvice.down);
+    });
+  });
 }
