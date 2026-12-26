@@ -1,8 +1,9 @@
-"""例文の声調を線で見せる縦動画を作る（YouTube ショートの12時・19時）。
+"""例文の声調を線で見せる縦動画を作る（YouTube ショートの12時）。
 
 pick_sentence.py --style scene が書いた <out>/sentence.json と <out>/scene.json から、
 場面 → 例文を普通の速さで（声に合わせて線が伸びる）→ 訳 → ゆっくり（声調の名前と「上げる」「下げる」の言葉付き）
 → 単語ごとの意味 → もう一度、の縦動画（1080×1920、約20秒）を <out>/post.mp4 に作る。
+最後にアプリの紹介（CTA、約16秒）を付け、合わせて約33秒になる。
 線は声調ごとに決まった直線で、読み上げの実際の高さではない（pitch.py）。
 
 訳・場面・画面の言葉は scene.json の lang（ja / en / ko）に合わせる。ja 以外の読みはローマ字。
@@ -53,6 +54,33 @@ LABELS = {
     "ja": {"app": "まいにちタイ語", "high": "高い", "low": "低い", "key": "きょうの単語", "thai": "タイ語"},
     "en": {"app": "Daily Thai", "high": "High", "low": "Low", "key": "Today's word", "thai": "Thai for"},
     "ko": {"app": "매일 태국어", "high": "높음", "low": "낮음", "key": "오늘의 단어", "thai": "태국어"},
+}
+# 動画の最後に付けるアプリの紹介。(画面の画像, 読み上げ)。画像が無い最後の1つは締めの画面
+CTA = {
+    "ja": [
+        ("cta_images/ja/score.png", "今の文、声に出して言えた？ アプリなら、声調を採点してくれるよ。"),
+        ("feature_images/07.png", "単語をタップすると、文字のしくみがわかるよ。"),
+        ("feature_images/04.png", "クイズで、覚えたか確かめよう。"),
+        ("", "「まいにちタイ語」は無料で始められるよ。アプリ名で検索してみて。"),
+    ],
+    "en": [
+        ("cta_images/en/score.png", "Can you say it out loud? The app scores your tones."),
+        ("cta_images/en/word.png", "Tap any word to see how its spelling works."),
+        ("../tiktok/shots/en/04.png", "Then take a quiz to see what you remember."),
+        ("", "Daily Thai is free to start. Just search for the app by name."),
+    ],
+    "ko": [
+        ("cta_images/ko/score.png", "방금 문장, 소리 내어 말해 봤나요? 앱이 성조를 채점해 줘요."),
+        ("cta_images/ko/word.png", "단어를 누르면 글자의 원리를 알 수 있어요."),
+        ("../tiktok/shots/ko/04.png", "외웠는지 퀴즈로 확인해 봐요."),
+        ("", "‘매일 태국어’는 무료로 시작할 수 있어요. 앱 이름으로 검색해 보세요."),
+    ],
+}
+# 締めの画面の言葉
+END_LABELS = {
+    "ja": {"free": "無料ではじめられる", "store": "App Store・Google Play で検索"},
+    "en": {"free": "Free to start", "store": "Search on App Store & Google Play"},
+    "ko": {"free": "무료로 시작", "store": "App Store・Google Play에서 검색"},
 }
 NEVER = 1e9  # X の動画で出さない場面の時刻
 
@@ -186,20 +214,40 @@ def main() -> int:
         t += max(length + 0.45, 1.0)  # 意味を読む間
     back = t + 0.1
     again = back + 0.2
-    sign = again + thai_len + 0.05
-    count = round((sign + SIGN_SECONDS) * FPS)
+    cta, cta_audio, end = add_cta(client, out, again + thai_len + 0.35, lang)
+    count = round(end * FPS)
 
     data = {
-        "format": "tiktok", "lang": lang, "label": LABELS[lang], "syl": lines, "emoji": item["emoji"],
+        "format": "tiktok", "lang": lang, "label": {**LABELS[lang], **END_LABELS[lang]}, "syl": lines, "emoji": item["emoji"],
         "hook": title_lines(item["hook"], lang), "ja": item["ja"],
         "words": item["words"],
         "plays": [[first, 1], [slow, SLOW], [again, 1]],
-        "T": {"cut": cut, "ja": ja, "words": words, "back": back, "sign": sign},
+        "T": {"cut": cut, "ja": ja, "words": words, "back": back, "sign": NEVER, "cta": cta},
     }
-    audio = [("hook.wav", LEAD), ("pop.wav", cut), ("thai.wav", first), ("ja.wav", ja),
+    audio = [*cta_audio, ("hook.wav", LEAD), ("pop.wav", cut), ("thai.wav", first), ("ja.wav", ja),
              ("slow.wav", slow), ("thai.wav", again)]
     audio += [(f"word{i}.wav", at + 0.15) for i, at in enumerate(words)]
     return render(out, data, count, audio, "tiktok", args.bgm)
+
+
+def add_cta(client, out: Path, start: float, lang: str) -> tuple[list[dict], list[tuple[str, float]], float]:
+    """アプリの紹介の場面と読み上げを作り、(場面, 音声, 終わりの時刻) を返す。"""
+    scenes, audio, t = [], [], start
+    for i, (image, text) in enumerate(CTA[lang]):
+        length = synth(client, out / f"cta{i}.wav", text, VOICES[lang], HOOK_RATES[lang])
+        scene = {"at": t, "image": image}
+        # 同じ名前の録画があれば、画像の画面の部分に重ねる（30fps）
+        live = (HERE / image).with_suffix(".mp4") if image else None
+        if live and live.exists():
+            frames = out.resolve() / f"cta{i}"
+            shutil.rmtree(frames, ignore_errors=True)
+            frames.mkdir(parents=True)
+            ffmpeg("-i", str(live), "-q:v", "2", str(frames / "%03d.jpg"))
+            scene["live"] = {"dir": frames.as_uri(), "count": len(list(frames.glob("*.jpg")))}
+        scenes.append(scene)
+        audio += [("pop.wav", t), (f"cta{i}.wav", t + 0.2)]
+        t += 0.2 + length + (0.3 if image else 1.6)  # 締めは検索の文字を読む間を取る
+    return scenes, audio, t
 
 
 def render(out: Path, data: dict, count: int, audio: list[tuple[str, float]],
@@ -220,7 +268,7 @@ def render(out: Path, data: dict, count: int, audio: list[tuple[str, float]],
     if final and selection.exists():
         # 履歴に残し、線の無い動画と再生回数を比べられるようにする。
         chosen = json.loads(selection.read_text(encoding="utf-8"))
-        selection.write_text(json.dumps({**chosen, "video": "pitch"}, ensure_ascii=False),
+        selection.write_text(json.dumps({**chosen, "video": "pitch", "cta": bool(data["T"].get("cta"))}, ensure_ascii=False),
                              encoding="utf-8")
     print(f"{final}（{count / FPS:.1f}秒）")
     return 0 if final else 1

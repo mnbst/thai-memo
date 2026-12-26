@@ -64,8 +64,8 @@ threads_post_enabled = false
 # 9:00 は Tips のカード動画（study_posts.json の youtube_first の文。ガイドは出さない）。
 # 12時は、声調を線で見せる例文の動画（build_pitch_short.py）。前の形の例文の動画
 # （「こんな時なんて言う？」）は再生がカード動画の1/5〜1/10 だったので 2026-12-25 に止めた。
-# 19時は 2026-12-26 に Tips から同じ声調の線の動画に替え、日本語・英語・韓国語を1本ずつ出す（文は別々）。
-# 同日、12時の例文と9時の Tips も3言語にした。API の投稿の上限は1日100本（2026-06 から。前は6本）。
+# 例文は12時、Tips は9時の1日1枠ずつで、それぞれ日本語・英語・韓国語を1本ずつ出す（文は別々。19時の例文は 2026-12-26 に止めた）。
+# API の投稿の上限は1日100本（2026-06 から。前は6本）。
 youtube_post_slots = {
   "0900"    = { schedule = "0 9 * * *", kind = "tip" }
   "0900-en" = { schedule = "1 9 * * *", kind = "tip", lang = "en" }
@@ -73,9 +73,6 @@ youtube_post_slots = {
   "1200"    = { schedule = "56 11 * * *", kind = "sentence" } # 動画作りに3分ほどかかるので、12時に出るよう早めに起動する
   "1200-en" = { schedule = "57 11 * * *", kind = "sentence", lang = "en" }
   "1200-ko" = { schedule = "58 11 * * *", kind = "sentence", lang = "ko" }
-  "1900"    = { schedule = "56 18 * * *", kind = "sentence" }
-  "1900-en" = { schedule = "57 18 * * *", kind = "sentence", lang = "en" }
-  "1900-ko" = { schedule = "58 18 * * *", kind = "sentence", lang = "ko" }
 }
 
 # 配信の鍵は GitHub の prod 環境（Environment secrets）にある。
