@@ -29,8 +29,15 @@ const double postPixelRatio = 3;
 /// 日本語グリフのフォールバック先。tools/x_post/fonts に置く。
 const String _jpFamily = 'NotoSansJP';
 
+/// ハングルのフォールバック先（YouTube の韓国語の Tips）。
+const String _krFamily = 'NotoSansKR';
+
 /// 発音表記の IPA（ʉ ɔ など）はタイ語フォントに無いので NotoSans へ落とす。
-const List<String> _fallbacks = ['NotoSans_regular', _jpFamily];
+const List<String> _fallbacks = [
+  'NotoSans_regular',
+  _jpFamily,
+  _krFamily,
+];
 
 /// フォントを読み、投稿する例文を読み込む。
 Future<ThaiSentence> preparePostSentence(String sentencePath) async {
@@ -176,6 +183,7 @@ Future<void> loadPostFonts() async {
   // アイコンは flutter_test の既定フォントには入っていない。SDK 同梱を読む。
   await load('MaterialIcons', _materialIconsCandidates(), firstOnly: true);
   await load(_jpFamily, ['tools/x_post/fonts/NotoSansJP-Regular.otf']);
+  await load(_krFamily, ['tools/x_post/fonts/NotoSansKR-Regular.otf']);
   // 声調記号（— ^ / など）は fontFamily: 'monospace' で描く。テストには
   // 無いので、記号を持つ NotoSans を同じ名前で読ませる（無いと豆腐になる）。
   await load('monospace', ['google_fonts/NotoSans-Regular.ttf']);

@@ -44,6 +44,19 @@ TONES = {
     "high": ("高声", "高い所で上げる", (0.6, 1.0)),
     "rising": ("上昇声", "低い所から上げる", (0.0, 0.4)),
 }
+# 画面に出す声調の名前と動きの言葉（日本語は TONES）。韓国語の名前はアプリ（app_ko.arb の tone*）と同じ。
+TONES_L10N = {
+    "en": {
+        "mid": ("Mid", "keep it flat"), "low": ("Low", "flat and low"),
+        "falling": ("Falling", "drop it"), "high": ("High", "rise, up high"),
+        "rising": ("Rising", "rise from low"),
+    },
+    "ko": {
+        "mid": ("평성", "평평하게"), "low": ("저성", "낮고 평평하게"),
+        "falling": ("하강성", "내리기"), "high": ("고성", "높은 데서 올리기"),
+        "rising": ("상승성", "낮은 데서 올리기"),
+    },
+}
 # ローマ字読みの声調記号（分解した結合文字）。無ければ平声。
 MARKS = {"\u0300": "low", "\u0302": "falling", "\u0301": "high", "\u030c": "rising"}
 
@@ -177,7 +190,7 @@ def tone_of(roman: str) -> str:
     return found.pop() if found else "mid"
 
 
-def tone_lines(wav: Path, syllables: list[dict]) -> list[dict]:
+def tone_lines(wav: Path, syllables: list[dict], lang: str = "ja") -> list[dict]:
     """音節ごとの {th, ro, tone, cap, line, width, from, to, cut}。
 
     from / to は声の出ている間（音声の中の秒）、width は線の長さ（秒）、cut は頭の子音も含む音節の範囲。
@@ -201,7 +214,9 @@ def tone_lines(wav: Path, syllables: list[dict]) -> list[dict]:
         own = times[(times >= start) & (times < end) & voiced]
         if len(own) and own[-1] - own[0] >= MIN_SYLLABLE:
             start, end = float(own[0]), float(own[-1])
-        name, cap, line = TONES[tone_of(syllable["ro"])]
+        tone = tone_of(syllable["ro"])
+        name, cap, line = TONES[tone]
+        name, cap = TONES_L10N.get(lang, {}).get(tone, (name, cap))
         out.append({**syllable, "tone": name, "cap": cap, "line": line,
                     "width": max(end - start, MIN_WIDTH), "from": start, "to": end, "cut": cut})
     return out

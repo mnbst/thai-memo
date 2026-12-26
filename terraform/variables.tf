@@ -179,11 +179,12 @@ variable "threads_post_enabled" {
 }
 
 variable "youtube_post_slots" {
-  description = "YouTube Shorts（日本語）の投稿枠。キーは枠（JST の HHMM、ジョブ名の接尾辞にもなる）、schedule は JST の cron、themes は x_post_themes と同じ書式。kind は sentence（「こんな時なんて言う？」の動画）、study（Tips かガイドのカード動画、日替わり）。鍵（youtube-upload）を入れてから足す。"
+  description = "YouTube Shorts の投稿枠。キーは枠（JST の HHMM。同じ枠に別の言語を出すときは 1900-en のように続ける。ジョブ名の接尾辞にもなる）、lang は ja / en / ko（ja 以外は例文と Tips だけ）、schedule は JST の cron、themes は x_post_themes と同じ書式。kind は sentence（声調の線の例文の動画）、study（Tips かガイドのカード動画、日替わり）。鍵（youtube-upload）を入れてから足す。"
   type = map(object({
     schedule = string
     themes   = optional(string, "")
     kind     = optional(string, "sentence")
+    lang     = optional(string, "ja")
   }))
   default = {}
 }

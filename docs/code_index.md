@@ -1703,7 +1703,7 @@ tools/x_post/build_scene_short.py / scene_short.html
 「こんな時なんて言う？」の縦動画（build_pitch_short.py が線を出せなかったときの代わり）。pick_sentence.py --style scene の例文（3〜6語）から、タイ語・読み・訳（日本語でも読む）→単語ごとの意味→学習単語の解説を Chrome でコマ撮りする（--opening で冒頭を ask=場面＋問いかけ / scene=場面だけ / none=いきなり例文 から選ぶ）。
 
 tools/x_post/build_pitch_short.py / pitch_short.html
-例文の声調を線で見せる縦動画（YouTube の12時と TikTok の例文）。線を出せなければ build_scene_short.py に切り替える。
+例文の声調を線で見せる縦動画（YouTube の12時・19時〈日英韓〉と TikTok の例文）。線を出せなければ build_scene_short.py に切り替える。
 
 tools/x_post/pitch.py
 読み上げ音声から音節の切れ目（タイ語の音声認識モデル）を出し、声調の線を作る（上の動画用。依存は requirements-pitch.txt）。
@@ -1745,7 +1745,7 @@ tools/x_post/issue_youtube_token.py
 YouTube 投稿用の OAuth の鍵を作り、secret youtube-upload に入れる。
 
 tools/x_post/platforms.py
-投稿先（X / Threads / TikTok〈Drive に置いた分〉/ YouTube）と言語（ja / en）ごとの投稿済み記録の置き場所と、履歴の投稿IDの取り出し。
+投稿先（X / Threads / TikTok〈Drive に置いた分〉/ YouTube）と言語（ja / en / ko）ごとの投稿済み記録の置き場所と、履歴の投稿IDの取り出し。
 
 tools/x_post/install_ffmpeg.sh
 ランナーに ffmpeg を入れる。Ubuntu の apt ソースが抜けたランナーでは公式アーカイブを足して入れ直す。

@@ -800,7 +800,7 @@ resource "google_cloud_scheduler_job" "post_daily_threads" {
   depends_on = [google_project_service.required_apis]
 }
 
-# YouTube Shorts への投稿枠（日本語の例文の縦動画。X と別の文を選ぶ。kind=study は Tips・ガイドのカード動画）。
+# YouTube Shorts への投稿枠（例文の縦動画。lang で日英韓。X と別の文を選ぶ。kind=study は Tips・ガイドのカード動画）。
 # 鍵（youtube-upload）を入れてから var.youtube_post_slots に足す。
 resource "google_cloud_scheduler_job" "post_daily_youtube" {
   for_each = nonsensitive(var.github_dispatch_token != "") ? var.youtube_post_slots : {}
@@ -824,7 +824,7 @@ resource "google_cloud_scheduler_job" "post_daily_youtube" {
     uri         = "https://api.github.com/repos/${var.github_repo}/actions/workflows/post-daily-x.yml/dispatches"
     body = base64encode(jsonencode({
       ref    = "main"
-      inputs = { themes = each.value.themes, kind = each.value.kind, slot = each.key, platform = "youtube" }
+      inputs = { themes = each.value.themes, kind = each.value.kind, slot = split("-", each.key)[0], platform = "youtube", lang = each.value.lang }
     }))
 
     headers = {

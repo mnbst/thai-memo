@@ -14,8 +14,9 @@ x_post/<lang>/ に分け、候補はその言語のコーパス。
 <out>/selection.json に書く。実際に投稿できたかは post_to_x.py が確かめてから
 posted.json を更新する。
 
---style scene は「こんな時なんて言う？」のショート（build_scene_short.py）用。短い文（SCENE_WORDS）
+--style scene は声調の線のショート（build_pitch_short.py）用。短い文（SCENE_WORDS）
 だけから選び、動画の書き出し2行と絵文字を <out>/scene.json に書く。
+英語は確認済みの短い文がほとんど無いので、日本語の確認済みの文から選び、選んだ1件を英訳する。
 """
 
 from __future__ import annotations
@@ -214,10 +215,12 @@ FALLBACK_HOOKS = {
         "タイ文化": "A phrase for Thai culture",
         "あいさつ": "A Thai greeting to use today",
     },
+    "ko": {},
 }
 DEFAULT_HOOK = {
     "ja": "タイで話す時のひとこと",
     "en": "A phrase to use in Thailand",
+    "ko": "태국에서 쓰는 한마디",
 }
 
 
@@ -460,6 +463,107 @@ SCENE_CHECK_PROMPT = """動画の書き出しの日本語を校正する。
 好みの言い換えや、場面が細かくないことは理由にしない。書き出しは「〜とき。」で終わる決まりなので、せりふに直さない。
 
 出力は JSON で {{"ok": true か false, "problem": "直し方"}}。"""
+# 英語・韓国語のショートの書き出し。組み立ては title_lines / scene_title。
+SCENE_PROMPT_L10N = {
+    "en": """Write the opening of a short video that teaches one Thai sentence to English speakers.
+Pick what the speaker is doing ("want") and the situation ("place"). The opening is assembled as "Thai for <want> <place>".
+
+Thai: {thai}
+Translation: {translation}
+Usage (may be in Japanese): {usage}
+
+want: what the speaker of the sentence is doing, as an -ing phrase in lowercase. At most {want_max} characters
+- OK: "asking for less spice", "turning down a ride", "thanking a friend", "bragging about your idol"
+place: where, when, or to whom, as a short phrase that follows "want" naturally. Lowercase. At most {place_max} characters
+- OK: "at a food stall", "in a taxi", "before an exam", "when you're lost"
+Rules:
+- The speaker is the one who says the sentence. Never swap speaker and listener
+- Match the actual purpose of the sentence. Do not invent facts that are not in it or in the usage
+- Natural, simple English when read aloud. Do not copy the translation
+- No Thai script, emoji, or punctuation (apostrophes are fine). Do not write "Thai"
+- emoji: exactly two emoji for the scene (first an object or place, second a face)
+
+Output JSON: {{"place": "...", "want": "...", "emoji": "..."}}""",
+    "ko": """한국어 화자에게 태국어 한 문장을 알려 주는 쇼츠의 첫 문구를 만든다.
+문장을 말하는 사람의 "상황"(place)과 "하려는 말"(want)을 고른다. 문구는 "<place> <want> 때 쓰는 태국어"로 조립한다.
+
+태국어: {thai}
+한국어 번역: {translation}
+사용 상황: {usage}
+
+place: 때・장소・상대 중 하나. {place_max}자 이내. 뒤의 want 와 자연스럽게 이어지는 형태
+- 좋은 예: "노점에서", "택시에서", "시험 전에", "친구에게"
+want: 말하는 사람이 하려는 것. {want_max}자 이내. 반드시 "때" 앞에 오는 관형형(-ㄹ/-을)으로 끝낸다. "때"는 쓰지 않는다
+- 좋은 예: "덜 맵게 부탁할", "약속을 미루고 싶을", "고맙다고 할", "길을 물어볼"
+규칙:
+- 말하는 사람과 듣는 사람을 바꾸지 않는다
+- 문장의 실제 목적에 맞춘다. 문장이나 사용 상황에 없는 사실을 만들지 않는다
+- 이어서 읽었을 때 조사와 어미가 자연스러운 한국어로 쓴다. 번역을 그대로 옮기지 않는다
+- 태국 문자・이모지・문장 부호를 넣지 않는다
+- emoji 는 상황에 맞는 이모지 정확히 2개(첫째는 사물이나 장소, 둘째는 얼굴)
+
+출력은 JSON: {{"place": "...", "want": "...", "emoji": "..."}}""",
+}
+SCENE_BL_NOTE_L10N = {
+    "en": "- Never name the drama or its characters. The scene must make sense to people who do not know the drama\n",
+    "ko": "- 작품명과 등장인물 이름을 쓰지 않는다. 드라마를 모르는 사람도 이해할 상황으로 쓴다\n",
+}
+SCENE_CHECK_PROMPT_L10N = """次の{language}は、タイ語の一文を教える動画の題名。{language}の話し手の目で校正する。
+
+題名: {opening}
+この場面で言う文: {translation}
+
+次のどれかに当てはまれば ok を false にし、problem に直し方を短く書く。当てはまらなければ ok は true、problem は空。
+- 文法や語のつながりがおかしい、または{language}の話し手がふつう言わない組み合わせ
+- 言う文の目的と合わない、または言う人と言われる人が逆
+好みの言い換えは理由にしない。題名の形（{tail}）は決まりなので直さない。
+
+出力は JSON で {{"ok": true か false, "problem": "直し方"}}。"""
+LANGUAGE_NAMES = {"ja": "日本語", "en": "英語", "ko": "韓国語"}
+# 題名の決まった部分。
+SCENE_TAILS = {"en": "先頭の Thai for", "ko": "末尾の 때 쓰는 태국어"}
+# 書き出しの (place, want) の上限の字数。
+SCENE_LIMITS_L10N = {"en": (24, 28), "ko": (10, 14)}
+# 書き出しが作れなかったとき。
+SCENE_FALLBACK_HOOKS = {
+    "ja": {
+        "タイ旅行": ["タイ旅行で話すとき"],
+        "タイ生活": ["タイで暮らすとき"],
+        "恋愛": ["恋人と話すとき"],
+        "仕事": ["職場で話すとき"],
+        "BLドラマ": ["ドラマみたいに話すとき"],
+        "推し活": ["推しの話をするとき"],
+        "趣味": ["趣味の話をするとき"],
+        "学校": ["学校で話すとき"],
+        "タイ文化": ["タイの文化にふれるとき"],
+        "あいさつ": ["あいさつするとき"],
+    },
+    "en": {},
+    "ko": {},
+}
+DEFAULT_SCENE_HOOK = {"ja": ["タイで話すとき"], "en": ["everyday conversations"], "ko": ["일상에서 말할 때"]}
+# 日本語の確認済みの文を英語にする。
+TRANSLATE_PROMPT = """Translate a Thai sentence and its word list into English for Thai learners. The Japanese was checked by a human; use it to fix the intended sense.
+
+Thai: {thai}
+Japanese: {translation}
+Usage: {usage}
+Words, in order:
+{words}
+
+- translation: natural spoken English that keeps the meaning, tone and level of politeness. No added information
+- meanings: one entry per word, same order and same count ({count}). The meaning in this sentence, at most 24 characters, lowercase except names and "I". No Thai script
+- For particles, give the function: "polite (male)", "question", "softener"
+
+Output JSON: {{"translation": "...", "meanings": ["...", ...]}}"""
+TRANSLATE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "translation": {"type": "string"},
+        "meanings": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["translation", "meanings"],
+}
 SCENE_CHECK_SCHEMA = {
     "type": "object",
     "properties": {"ok": {"type": "boolean"}, "problem": {"type": "string"}},
@@ -475,6 +579,8 @@ SCENE_PLACE_MAX = 10
 SCENE_WANT_MAX = 11
 # 数え間違いで落とさないよう、検査は少し緩める。
 SCENE_SLACK = 4
+# 何度考えさせても長いとき、文字を小さくして使ってよい緩さ（2026-12-26 の YouTube は長いだけで決まり文句になった）。
+SCENE_SPARE_SLACK = 8
 SCENE_ASK = "なんて言う？"
 # 字数の決まりで落ちやすいので、ほかの書き出しより多めに考え直させる。
 SCENE_ATTEMPTS = 5
@@ -596,7 +702,7 @@ def gemini_key(project: str) -> str:
         return ""
 
 
-def ask_gemini(key: str, prompt: str, schema: dict) -> dict:
+def ask_gemini(key: str, prompt: str, schema: dict, max_tokens: int = 256) -> dict:
     response = requests.post(
         GEMINI_ENDPOINT.format(model=GEMINI_MODEL),
         headers={"x-goog-api-key": key},
@@ -605,7 +711,7 @@ def ask_gemini(key: str, prompt: str, schema: dict) -> dict:
             "generationConfig": {
                 "temperature": 0.7,
                 # 思考は使わず、出力の上限で費用を抑える。
-                "maxOutputTokens": 256,
+                "maxOutputTokens": max_tokens,
                 "thinkingConfig": {"thinkingLevel": "minimal"},
                 "responseMimeType": "application/json",
                 "responseSchema": schema,
@@ -624,11 +730,16 @@ def ask_hook(key: str, prompt: str) -> str:
     return hook.splitlines()[0].rstrip("👇").strip() if hook else ""
 
 
-def scene_select_prompt(theme: str) -> str:
+def scene_select_prompt(theme: str, lang: str = "ja") -> str:
     """ショートの例文を選ばせるプロンプト。BLドラマは基準を1つ足す。"""
+    prompt = SCENE_SELECT_PROMPT
+    if lang != "ja":
+        name = LANGUAGE_NAMES[lang]
+        prompt = (prompt.replace("日本語話者", f"{name}話者").replace("する日本人", f"する{name}話者")
+                  .replace("日本語訳", "訳"))
     if theme != "BLドラマ":
-        return SCENE_SELECT_PROMPT
-    return SCENE_SELECT_PROMPT.replace("\n候補:", SCENE_BL_SELECT_NOTE + "\n候補:", 1)
+        return prompt
+    return prompt.replace("\n候補:", SCENE_BL_SELECT_NOTE + "\n候補:", 1)
 
 
 def choose_with_gemini(
@@ -746,25 +857,31 @@ def scene_question(lines: list[str]) -> str:
     return join_scene(lines).rstrip("。") + "、" + SCENE_ASK
 
 
-def title_lines(lines: list[str]) -> list[str]:
+def title_lines(lines: list[str], lang: str = "ja") -> list[str]:
     """動画の最初の画面。「〜とき」を「〜ときの／タイ語」にして、次にタイ語が来ると分かるようにする。"""
+    if lang == "en":
+        return ["Thai for", *lines]
+    if lang == "ko":
+        return [*lines[:-1], lines[-1] + " 쓰는", "태국어"]
     return [*lines[:-1], lines[-1] + "の", "タイ語"] if lines[-1].endswith("とき") else lines
 
 
-def scene_title(lines: list[str]) -> str:
+def scene_title(lines: list[str], lang: str = "ja") -> str:
     """読み上げ・題名・説明文に使う「〜ときのタイ語」。"""
+    if lang != "ja":
+        return " ".join(title_lines(lines, lang))
     text = join_scene(lines)
     return text.rstrip("。") + "のタイ語" if lines[-1].endswith("とき") else text
 
 
-def scene_problem(place: str, want: str, sentence: dict, theme: str) -> str:
+def scene_problem(place: str, want: str, sentence: dict, theme: str, slack: int = SCENE_SLACK) -> str:
     """ショートの書き出しが決まりに合わない理由。合えば空。"""
     for name, value, limit in (
         ("place", place, SCENE_PLACE_MAX), ("want", want, SCENE_WANT_MAX)
     ):
         if not value:
             return f"{name} が空"
-        if len(value) > limit + SCENE_SLACK:
+        if len(value) > limit + slack:
             return f"{name} が{len(value)}字で{limit}字を超えた。細かい説明を削って短い言葉にする"
         if _THAI.search(value) or re.search(r"[、。，？?！!…「」👇#\n]", value):
             return f"{name} にタイ文字か記号が入った"
@@ -781,11 +898,67 @@ def scene_problem(place: str, want: str, sentence: dict, theme: str) -> str:
     return bl_clue_problem(place + want) if theme == "BLドラマ" else ""
 
 
-def check_scene(key: str, lines: list[str], sentence: dict) -> str:
-    """書き出しの日本語の崩れを Gemini に見直させる。問題が無いか、見直せなければ空。"""
-    prompt = SCENE_CHECK_PROMPT.format(
-        opening=join_scene(lines), translation=sentence["japanese_translation"]
+def scene_problem_l10n(place: str, want: str, sentence: dict, theme: str, lang: str) -> str:
+    """英語・韓国語の書き出しが決まりに合わない理由。合えば空。"""
+    for name, value, limit in zip(("place", "want"), (place, want), SCENE_LIMITS_L10N[lang]):
+        if not value:
+            return f"{name}: empty"
+        if len(value) > limit + SCENE_SLACK:
+            return f"{name}: {len(value)} characters, over the limit of {limit}"
+        if _THAI.search(value) or re.search(r"[.,?!:;\"#\n]", value):
+            return f"{name}: contains Thai script or punctuation"
+    if lang == "en" and not re.match(r"[a-z]\w*ing\b", want):
+        return "want: must start with a lowercase -ing verb"
+    if lang == "en" and re.search(r"\bthai\b", f"{want} {place}", re.IGNORECASE):
+        return 'do not write "Thai"'
+    # 関係形の語尾（-ㄹ/-을）。ハングル1字の終声が ㄹ かを見る。
+    if lang == "ko" and (ord(want[-1]) - 0xAC00) % 28 != 8:
+        return "want: -ㄹ/-을 로 끝나지 않는다"
+    if sentence["japanese_translation"].rstrip(".!?").lower() in want.lower():
+        return "want: copies the translation"
+    return bl_clue_problem(f"{place} {want}") if theme == "BLドラマ" else ""
+
+
+def translate_sentence(key: str, sentence: dict) -> dict | None:
+    """日本語の訳と単語の意味を英語に替える。訳せなければ None。"""
+    words = sentence["word_breakdown"]
+    prompt = TRANSLATE_PROMPT.format(
+        thai=sentence["thai_text"],
+        translation=sentence["japanese_translation"],
+        usage=(sentence.get("context") or {}).get("usage_scenarios") or "-",
+        words="\n".join(f"- {w['word']}: {w['meaning']}" for w in words),
+        count=len(words),
     )
+    for _ in range(HOOK_ATTEMPTS):
+        try:
+            answer = ask_gemini(key, prompt, TRANSLATE_SCHEMA, max_tokens=512)
+            text = str(answer["translation"]).strip()
+            meanings = [str(m).strip() for m in answer["meanings"]]
+        except (requests.RequestException, KeyError, IndexError, ValueError, TypeError) as error:
+            print(f"Gemini の英訳に失敗: {error}", file=sys.stderr)
+            continue
+        if (text and len(meanings) == len(words) and all(meanings)
+                and not re.search(r"[\u0e00-\u0e7f\u3040-\u30ff\u4e00-\u9fff]", " ".join([text, *meanings]))):
+            return {
+                **sentence,
+                "japanese_translation": text,
+                "word_breakdown": [{**w, "meaning": m} for w, m in zip(words, meanings)],
+            }
+        print(f"英訳をやり直す: {text} / {meanings}", file=sys.stderr)
+    return None
+
+
+def check_scene(key: str, lines: list[str], sentence: dict, lang: str = "ja") -> str:
+    """書き出しの言葉の崩れを Gemini に見直させる。問題が無いか、見直せなければ空。"""
+    if lang == "ja":
+        prompt = SCENE_CHECK_PROMPT.format(
+            opening=join_scene(lines), translation=sentence["japanese_translation"]
+        )
+    else:
+        prompt = SCENE_CHECK_PROMPT_L10N.format(
+            language=LANGUAGE_NAMES[lang], opening=scene_title(lines, lang),
+            translation=sentence["japanese_translation"], tail=SCENE_TAILS[lang],
+        )
     try:
         answer = ask_gemini(key, prompt, SCENE_CHECK_SCHEMA)
     except (requests.RequestException, KeyError, IndexError, ValueError) as error:
@@ -794,25 +967,27 @@ def check_scene(key: str, lines: list[str], sentence: dict) -> str:
     return "" if answer.get("ok") else str(answer.get("problem") or "日本語が不自然")
 
 
-def generate_scene(key: str, sentence: dict, theme: str) -> dict | None:
+def generate_scene(key: str, sentence: dict, theme: str, lang: str = "ja") -> dict | None:
     """ショートの書き出し2行と絵文字を Gemini に考えさせる。最後まで合わなければ None。"""
     if not key:
         return None
-    prompt = SCENE_PROMPT.format(
+    place_max, want_max = SCENE_LIMITS_L10N.get(lang, (SCENE_PLACE_MAX, SCENE_WANT_MAX))
+    prompt = SCENE_PROMPT_L10N.get(lang, SCENE_PROMPT).format(
         thai=sentence["thai_text"],
         translation=sentence["japanese_translation"],
         usage=(sentence.get("context") or {}).get("usage_scenarios") or "-",
-        place_max=SCENE_PLACE_MAX,
-        want_max=SCENE_WANT_MAX,
+        place_max=place_max,
+        want_max=want_max,
     )
     if theme == "BLドラマ":
-        prompt = prompt.replace("- emoji は", SCENE_BL_NOTE + "- emoji は", 1)
+        prompt = prompt.replace(
+            "- emoji", SCENE_BL_NOTE_L10N.get(lang, SCENE_BL_NOTE) + "- emoji", 1)
     note = ""
     spare = None  # 決まりには合うが、見直しで指摘された書き出し。最後まで通らなければこれを使う。
     for _ in range(SCENE_ATTEMPTS):
         try:
             answer = ask_gemini(key, prompt + note, SCENE_SCHEMA)
-            place, want = (str(answer[k]).strip().rstrip("、。") for k in ("place", "want"))
+            place, want = (str(answer[k]).strip().rstrip("、。.") for k in ("place", "want"))
             # 「友達と」で止まると want につながらないので補う。
             if place.endswith("と"):
                 place += "話していて"
@@ -822,15 +997,25 @@ def generate_scene(key: str, sentence: dict, theme: str) -> dict | None:
         except (requests.RequestException, KeyError, IndexError, ValueError, TypeError) as error:
             print(f"Gemini の書き出しに失敗: {error}", file=sys.stderr)
             continue
-        problem = scene_problem(place, want.removesuffix("とき"), sentence, theme)
-        if not problem:
+        if lang == "ja":
+            problem = scene_problem(place, want.removesuffix("とき"), sentence, theme)
             lines = [place, want.removesuffix("とき") + "とき"]
-            problem = check_scene(key, lines, sentence)
+        else:
+            want = want.removesuffix("때").rstrip() if lang == "ko" else want
+            problem = scene_problem_l10n(place, want, sentence, theme, lang)
+            lines = [want, place] if lang == "en" else [place, want + " 때"]
+        if not problem:
+            problem = check_scene(key, lines, sentence, lang)
             if not problem:
                 return {"hook": lines, "emoji": emoji}
             spare = spare or {"hook": lines, "emoji": emoji}
+        elif lang == "ja" and not scene_problem(
+            place, want.removesuffix("とき"), sentence, theme, SCENE_SPARE_SLACK
+        ):
+            spare = spare or {"hook": lines, "emoji": emoji}
         print(f"書き出しを考え直させる: {place}／{want} {emoji}（{problem}）", file=sys.stderr)
-        note = RETRY_NOTE["ja"].format(hook=f"{place}／{want}", problem=problem)
+        note = RETRY_NOTE["en" if lang == "en" else "ja"].format(
+            hook=f"{place}／{want}", problem=problem)
     return spare
 
 
@@ -1238,14 +1423,17 @@ def main() -> int:
         "--style",
         choices=("app", "scene"),
         default="app",
-        help="scene は「こんな時なんて言う？」のショート用（日本語だけ）",
+        help="scene は声調の線のショート用",
     )
     args = parser.parse_args()
     lang = args.lang
     scene_style = args.style == "scene"
-    if scene_style and lang != "ja":
-        print("--style scene は日本語だけ", file=sys.stderr)
+    if lang == "ko" and not scene_style:
+        print("韓国語は --style scene だけ", file=sys.stderr)
         return 1
+    # 英語のショートは、日本語の確認済みの文から選んで英訳する。
+    translate = scene_style and lang == "en"
+    corpus_lang = "ja" if translate else lang
 
     themes = [t.strip() for t in args.themes.split(",") if t.strip()] or list(
         THEMES
@@ -1267,6 +1455,11 @@ def main() -> int:
             if p != args.platform
         )
     )
+    # YouTube は全言語を同じチャンネルに出すので、ほかの言語で出した文も外す。
+    if args.platform == "youtube":
+        for other in LANGS:
+            if other != lang:
+                posted |= set(load_json(bucket, posted_object("youtube", other), {}).get("posted", []))
     now = datetime.now(ZoneInfo(args.tz))
     slot = args.slot or f"{now.hour:02d}00"
     weekday = now.weekday()
@@ -1275,13 +1468,13 @@ def main() -> int:
     corpus = list(
         {
             sentence_key(s): s
-            for name in reversed(corpus_objects(lang))
+            for name in reversed(corpus_objects(corpus_lang))
             for s in load_json(bucket, name, [])
         }.values()
     )
     if not corpus:
         print(
-            f"コーパスが無い: gs://{bucket.name}/{corpus_objects(lang)}",
+            f"コーパスが無い: gs://{bucket.name}/{corpus_objects(corpus_lang)}",
             file=sys.stderr,
         )
         return 1
@@ -1336,7 +1529,7 @@ def main() -> int:
     shortlist = rng.sample(candidates, min(SELECT_CANDIDATES, len(candidates)))
     chosen = (
         choose_with_gemini(
-            key, shortlist, theme, lang, scene_select_prompt(theme) if scene_style else ""
+            key, shortlist, theme, lang, scene_select_prompt(theme, corpus_lang) if scene_style else ""
         )
         if key
         else None
@@ -1353,6 +1546,11 @@ def main() -> int:
     picked["created_at"] = now.isoformat()
     # UVM 由来の内部フィールドは投稿画面に出ないので落とす。
     picked = {k: v for k, v in picked.items() if _serializable(v)}
+    if translate:
+        picked = translate_sentence(key, picked) if key else None
+        if not picked:
+            print("英訳できないので動画を作らない", file=sys.stderr)
+            return 1
     picked = localize_pos(picked, lang)
 
     out = Path(args.out)
@@ -1362,20 +1560,21 @@ def main() -> int:
     )
     # 日本語の X は意味当て。ほかは場面の型のまま。
     hook_type = "hidden" if args.platform == "x" and lang == "ja" else "scene"
+    scene_fallback = ""
     if scene_style:
         hook_type = SCENE_HOOK_TYPE
-        scene = generate_scene(key, picked, theme)
-        generated = scene_title(scene["hook"]) if scene else ""
-        # 書き出しが作れなければ、訳を見せてタイ語を問う形にする。
+        scene = generate_scene(key, picked, theme, lang)
+        generated = scene_title(scene["hook"], lang) if scene else ""
+        # 書き出しが作れなければ、テーマの決まり文句にする（形は同じ「〜ときのタイ語」）。
+        if not scene:
+            scene = {"hook": SCENE_FALLBACK_HOOKS[lang].get(theme, DEFAULT_SCENE_HOOK[lang]),
+                     "emoji": SCENE_EMOJI}
+        scene_fallback = scene_title(scene["hook"], lang)
         (out / "scene.json").write_text(
             json.dumps(
-                {"point": generate_point(key, picked)}
-                | (scene or {
-                    "hook": ["タイ語でなんて言う？", f"「{picked['japanese_translation']}」"],
-                    "ask": ["答えは…"],
-                    "voice": f"{picked['japanese_translation']} タイ語でなんて言う？",
-                    "emoji": SCENE_EMOJI,
-                }),
+                # 解説は線の無い動画（日本語だけ）で使う。
+                {"lang": lang, "point": generate_point(key, picked) if lang == "ja" else []}
+                | scene,
                 ensure_ascii=False,
             ),
             encoding="utf-8",
@@ -1390,7 +1589,7 @@ def main() -> int:
             key, picked, theme, lang, top_hooks_section(history, now, lang)
         )
     hidden = hook_type == "hidden"
-    fallback = HIDDEN_FALLBACK_HOOK if hidden else ""
+    fallback = HIDDEN_FALLBACK_HOOK if hidden else scene_fallback
     text = build_text(picked, generated or fallback, theme, lang, hidden)
     if hidden:
         (out / "reply.txt").write_text(hidden_reply(picked), encoding="utf-8")

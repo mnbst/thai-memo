@@ -20,6 +20,7 @@ from pathlib import Path
 
 import requests
 
+from platforms import LANGS
 from pick_sentence import SCENE_ASK
 from slot_claim import claim, release
 
@@ -34,7 +35,37 @@ TITLE_LIMIT = 100
 JST = timezone(timedelta(hours=9))
 # YouTube の「教育」カテゴリ。
 CATEGORY_EDUCATION = "27"
-TAGS = ["タイ語", "タイ語勉強", "タイ語学習", "タイ語会話", "タイ旅行", "Shorts"]
+TAGS = {
+    "ja": ["タイ語", "タイ語勉強", "タイ語学習", "タイ語会話", "タイ旅行", "Shorts"],
+    "en": ["Thai language", "learn Thai", "Thai phrases", "speak Thai", "Thailand travel", "Shorts"],
+    "ko": ["태국어", "태국어 공부", "태국어 회화", "태국어 배우기", "태국 여행", "Shorts"],
+}
+TITLE_TAILS = {"ja": " #タイ語 #Shorts", "en": " #LearnThai #Shorts", "ko": " #태국어 #Shorts"}
+FALLBACK_TITLES = {"ja": "今日のタイ語", "en": "Thai phrase of the day", "ko": "오늘의 태국어"}
+# 説明欄の最後に付けるアプリの案内。ja 以外は流入元を分ける。
+FOOTERS = {
+    "ja": [
+        "📱 毎日1文、タイ語の例文が届くアプリ「まいにちタイ語」",
+        "単語分解・発音採点・クイズで、タイ文字が読めなくても始められます。",
+        APP_URL,
+        "",
+        "#タイ語 #タイ語勉強 #タイ語学習 #Shorts",
+    ],
+    "en": [
+        "📱 Daily Thai: an app that sends you one Thai sentence a day",
+        "Word breakdowns, pronunciation scoring and quizzes. No Thai script needed to start.",
+        f"{APP_URL}_en",
+        "",
+        "#LearnThai #ThaiLanguage #ThaiPhrases #Shorts",
+    ],
+    "ko": [
+        "📱 매일 태국어 예문 하나가 도착하는 앱 ‘매일 태국어’",
+        "단어 풀이, 발음 채점, 퀴즈로 태국 문자를 몰라도 시작할 수 있어요.",
+        f"{APP_URL}_ko",
+        "",
+        "#태국어 #태국어공부 #태국어회화 #Shorts",
+    ],
+}
 
 
 def access_token(config: dict) -> str:
@@ -89,60 +120,51 @@ def fetch_youtube_metrics(video_ids: list[str]) -> dict[str, dict]:
     return result
 
 
-def build_title(text: str, thai: str) -> str:
+def build_title(text: str, thai: str, lang: str = "ja") -> str:
     """「書き出し｜タイ語 #Shorts」。長ければタイ語を落とし、書き出しだけにする。"""
     first = text.splitlines()[0] if text else ""
     # 書き出しが無い本文は1行目からタイ語になる。
     hook = first.rstrip("👇").strip() if first.endswith("👇") else ""
     # 「なんて言う？」は題名では外してタイ語を前に出す。
     hook = hook.removesuffix(SCENE_ASK).rstrip("、。")
-    tail = " #タイ語 #Shorts"
-    candidates = [f"{hook}｜{thai}", hook] if hook else [thai]
+    tail = TITLE_TAILS[lang]
+    bar = "｜" if lang == "ja" else " | "
+    candidates = [f"{hook}{bar}{thai}", hook] if hook else [thai]
     for head in candidates:
         if head and len(head + tail) <= TITLE_LIMIT:
             return head + tail
-    return f"今日のタイ語{tail}"
+    return FALLBACK_TITLES[lang] + tail
 
 
-def build_study_title(text: str) -> str:
+def build_study_title(text: str, lang: str = "ja") -> str:
     """Tips・ガイドは本文の1段落目（見出し）をタイトルにする。"""
-    tail = " #タイ語 #Shorts"
+    tail = TITLE_TAILS[lang]
     head = text.strip().split("\n\n")[0].replace("\n", " ").strip()
     limit = TITLE_LIMIT - len(tail)
     if len(head) > limit:
         head = head[: limit - 1] + "…"
-    return (head or "タイ語のコツ") + tail
+    return (head or FALLBACK_TITLES[lang]) + tail
 
 
-def build_description(text: str) -> str:
+def build_description(text: str, lang: str = "ja") -> str:
     """X と同じ本文（タイ語・読み・訳）のあとにアプリの案内を足す。"""
     lines = text.splitlines()
     # 1行目の書き出しはタイトルに入れたので、本文からは外す。
     if lines and lines[0].endswith("👇"):
         lines = lines[1:]
     body = "\n".join(lines).strip()
-    return "\n".join(
-        [
-            body,
-            "",
-            "📱 毎日1文、タイ語の例文が届くアプリ「まいにちタイ語」",
-            "単語分解・発音採点・クイズで、タイ文字が読めなくても始められます。",
-            APP_URL,
-            "",
-            "#タイ語 #タイ語勉強 #タイ語学習 #Shorts",
-        ]
-    )
+    return "\n".join([body, "", *FOOTERS[lang]])
 
 
-def upload(token: str, video: Path, title: str, description: str) -> str:
+def upload(token: str, video: Path, title: str, description: str, lang: str = "ja") -> str:
     """resumable で動画を上げ、動画 ID を返す。"""
     metadata = {
         "snippet": {
             "title": title,
             "description": description,
-            "tags": TAGS,
+            "tags": TAGS[lang],
             "categoryId": CATEGORY_EDUCATION,
-            "defaultLanguage": "ja",
+            "defaultLanguage": lang,
             "defaultAudioLanguage": "th",
         },
         "status": {
@@ -177,6 +199,7 @@ def main() -> int:
     parser.add_argument("--out", default="build/x_post")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--slot", default="", help="投稿の枠（1900 など）。同じ日の同じ枠は1本だけ出す。空なら確かめない")
+    parser.add_argument("--lang", choices=LANGS, default="ja", help="題名と説明欄の言語。ja 以外は例文と Tips だけ")
     args = parser.parse_args()
 
     out = Path(args.out)
@@ -196,9 +219,9 @@ def main() -> int:
     if title_file.exists():
         title = title_file.read_text(encoding="utf-8").strip() + " #タイ語 #Shorts"
     else:
-        title = (build_title(text, sentence.get("thai_text", "")) if sentence
-                 else build_study_title(text))
-    description = build_description(text)
+        title = (build_title(text, sentence.get("thai_text", ""), args.lang) if sentence
+                 else build_study_title(text, args.lang))
+    description = build_description(text, args.lang)
     # クレジットの要る BGM（fetch_bgm.py が書く）。
     credit_file = out / "bgm_credit.txt"
     if credit_file.exists():
@@ -213,10 +236,12 @@ def main() -> int:
         return 1
     token = access_token(config)
     slot = f"youtube/{datetime.now(JST):%Y-%m-%d}_{args.slot}" if args.slot else ""
+    if slot and args.lang != "ja":
+        slot += f"_{args.lang}"
     if slot and not claim(args.project, slot):
         return 0
     try:
-        video_id = upload(token, video, title, description)
+        video_id = upload(token, video, title, description, args.lang)
     except requests.HTTPError:
         # 断られたときは出ていないので枠を戻す。応答が無いとき（時間切れなど）は出ているかも
         # しれないので戻さない。YouTube Studio で確かめてから出し直す。
@@ -229,7 +254,7 @@ def main() -> int:
     from post_to_x import record_post
 
     record_post(args.project, out, key, text, {"post_id": video_id},
-                platform="youtube", lang="ja")
+                platform="youtube", lang=args.lang)
     return 0
 
 

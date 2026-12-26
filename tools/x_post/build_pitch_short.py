@@ -1,9 +1,11 @@
-"""例文の声調を線で見せる縦動画を作る（YouTube ショートの12時と TikTok の例文）。
+"""例文の声調を線で見せる縦動画を作る（YouTube ショートの12時・19時と TikTok の例文）。
 
 pick_sentence.py --style scene が書いた <out>/sentence.json と <out>/scene.json から、
 場面 → 例文を普通の速さで（声に合わせて線が伸びる）→ 訳 → ゆっくり（声調の名前と「上げる」「下げる」の言葉付き）
 → 単語ごとの意味 → もう一度、の縦動画（1080×1920、約20秒）を <out>/post.mp4 に作る。
 線は声調ごとに決まった直線で、読み上げの実際の高さではない（pitch.py）。
+
+訳・場面・画面の言葉は scene.json の lang（ja / en / ko）に合わせる。ja 以外の読みはローマ字。
 
 --format x は X の12時用。例文を普通の速さ → ゆっくり → もう一度、と読み上げるだけの動画（1080×1350、4:5）。
 場面・訳・単語の意味は動画に入れず、投稿の本文とリプライに書く（pick_sentence.py・post_to_x.py）。
@@ -43,6 +45,15 @@ WORD_SECONDS = 120  # 録り直しに使う時間の上限（全単語の合計�
 WORD_RATE = 0.7  # 例文から切り出した単語の速さ（文の中の音は短いので少し遅くする）
 LEAD = 0.4  # 動画の頭ちょうどから鳴らすと最初の音が欠ける
 HEIGHT = {"tiktok": 1920, "x": 1350}
+# 場面と訳を読む声
+VOICES = {"ja": JA_VOICE, "en": "en-US-Chirp3-HD-Aoede", "ko": "ko-KR-Chirp3-HD-Aoede"}
+HOOK_RATES = {"ja": JA_RATE, "en": 1.1, "ko": 1.15}
+# 画面の固定の言葉
+LABELS = {
+    "ja": {"app": "まいにちタイ語", "high": "高い", "low": "低い", "key": "きょうの単語", "thai": "タイ語"},
+    "en": {"app": "Daily Thai", "high": "High", "low": "Low", "key": "Today's word", "thai": "Thai for"},
+    "ko": {"app": "매일 태국어", "high": "높음", "low": "낮음", "key": "오늘의 단어", "thai": "태국어"},
+}
 NEVER = 1e9  # X の動画で出さない場面の時刻
 
 
@@ -54,7 +65,10 @@ def speak_with_lines(client, out: Path, item: dict) -> tuple[str, float, list[di
     for voice in [first, *(v for v in family if v != first)]:
         length = synth(client, out / "thai.wav", item["thai_text"], voice, 1.0)
         try:
-            return voice, length, tone_lines(out / "thai.wav", syllables)
+            lines = tone_lines(out / "thai.wav", syllables, item["lang"])
+            if item["lang"] != "ja":
+                lines = [{**s, "read": s["ro"]} for s in lines]
+            return voice, length, lines
         except PitchError as error:
             print(f"線を出せないので別の声にする（{voice}）: {error}", file=sys.stderr)
     raise PitchError("どの声でも線を出せない")
@@ -130,6 +144,7 @@ def main() -> int:
     (out / "frames").mkdir(parents=True)
 
     item = load_item(out)
+    lang = item["lang"]
     client = texttospeech.TextToSpeechClient()
     try:
         voice, thai_len, lines = speak_with_lines(client, out, item)
@@ -145,15 +160,15 @@ def main() -> int:
         again = slow + thai_len / SLOW + 0.4
         sign = again + thai_len + 0.3
         data = {
-            "format": "x", "syl": lines, "emoji": "", "hook": [], "ja": "", "words": [],
+            "format": "x", "lang": lang, "label": LABELS[lang], "syl": lines, "emoji": "", "hook": [], "ja": "", "words": [],
             "plays": [[first, 1], [slow, SLOW], [again, 1]],
             "T": {"cut": 0, "ja": NEVER, "words": [NEVER], "back": NEVER, "sign": sign},
         }
         audio = [("thai.wav", first), ("slow.wav", slow), ("thai.wav", again)]
         return render(out, data, round((sign + SIGN_SECONDS) * FPS), audio, "x", None)
 
-    hook_len = synth(client, out / "hook.wav", scene_title(item["hook"]), JA_VOICE, JA_RATE)
-    ja_len = synth(client, out / "ja.wav", item["ja"], JA_VOICE, 1.0)
+    hook_len = synth(client, out / "hook.wav", scene_title(item["hook"], lang), VOICES[lang], HOOK_RATES[lang])
+    ja_len = synth(client, out / "ja.wav", item["ja"], VOICES[lang], 1.0)
     word_lens = speak_words(client, out, lines, voice)
     ffmpeg("-i", str(out / "thai.wav"), "-af", f"atempo={SLOW}", str(out / "slow.wav"))
     # 切り替わりの「ポン」
@@ -175,7 +190,8 @@ def main() -> int:
     count = round((sign + SIGN_SECONDS) * FPS)
 
     data = {
-        "format": "tiktok", "syl": lines, "emoji": item["emoji"], "hook": title_lines(item["hook"]), "ja": item["ja"],
+        "format": "tiktok", "lang": lang, "label": LABELS[lang], "syl": lines, "emoji": item["emoji"],
+        "hook": title_lines(item["hook"], lang), "ja": item["ja"],
         "words": item["words"],
         "plays": [[first, 1], [slow, SLOW], [again, 1]],
         "T": {"cut": cut, "ja": ja, "words": words, "back": back, "sign": sign},
