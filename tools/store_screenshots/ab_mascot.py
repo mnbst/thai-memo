@@ -82,7 +82,7 @@ def main():
     Image.open(SHOTS / "raw/iphone/ja/08_word_dialog.png").convert("RGB").crop((62, 1165, 1258, 1950)).save(tmp / "spell.png")
     Image.open(SHOTS / "raw/iphone/ja/02_detail.png").convert("RGB").crop((60, 400, 1260, 945)).save(tmp / "sentence.png")
     Image.open(SHOTS / "raw/iphone/ja/08_word.png").convert("RGB").crop((60, 580, 1260, 1600)).save(tmp / "words.png")
-    Image.open(SHOTS / "raw/iphone/ja/03_pronunciation.png").convert("RGB").crop((60, 1150, 1260, 2560)).save(tmp / "pron.png")
+    Image.open(SHOTS / "raw/iphone/ja/03_pronunciation.png").convert("RGB").crop((60, 1115, 1260, 2465)).save(tmp / "pron.png")
     for device in base.DEVICES:
         cur = lambda i: Image.open(SHOTS / "out" / device / "ja" / f"{i:02}.png").convert("RGB")
         firsts = {
