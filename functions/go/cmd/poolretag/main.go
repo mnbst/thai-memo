@@ -11,6 +11,7 @@
 //	GCLOUD_PROJECT=thai-memo-prod go run ./cmd/poolretag -lang en -tier free -labels en -skip skip_en.json -write
 //	GCLOUD_PROJECT=thai-memo-prod go run ./cmd/poolretag -lang ja -lexicon-only -out diff.json   # pos_lexicon.json の語だけ
 //	GCLOUD_PROJECT=thai-memo-prod go run ./cmd/poolretag -lang ja -nonstandard-only -write       # タガーに無いラベルだけ
+//	GCLOUD_PROJECT=thai-memo-prod go run ./cmd/poolretag -lang ja -only 'พี่*,น้อง*' -out diff.json # 指定の語だけ
 package main
 
 import (
@@ -86,6 +87,12 @@ func highConfidence(word, meaning, tag string, l lang.Lang) bool {
 		return true
 	case fixedPOSWords[word]:
 		return true
+	case word == "พี่":
+		// 人を指す代名詞と、兄・姉の名詞を前後で分ける（2026-12-27。プール ja で代名詞→名詞に戻る語は 0）。
+		return true
+	case (strings.HasPrefix(word, "พี่") || strings.HasPrefix(word, "น้อง")) && tag == "固有名詞":
+		// พี่เจน 等の呼称＋名前。
+		return true
 	case lexiconWord(word):
 		return true
 	}
@@ -111,6 +118,35 @@ var fixedPOSWords = map[string]bool{
 // タガーに無いラベル（プール確認で入った「文末詞」「受益標識」等）は確度によらず必ずタガーの品詞にする。
 // nonstandardOnly ならそれだけを変える（2026-11-17）。
 // exclude の語は（標準外のラベルを除き）付け直さない。
+// onlyWords は -only の語だけを付け直すときの判定（nil なら全語）。
+var onlyWords func(word string) bool
+
+// parseOnly は -only の値を判定にする。末尾が * の語は前方一致（พี่* は พี่เจน も含む）。
+func parseOnly(v string) func(string) bool {
+	if v == "" {
+		return nil
+	}
+	exact, prefix := map[string]bool{}, []string{}
+	for _, w := range strings.Split(v, ",") {
+		if p, ok := strings.CutSuffix(w, "*"); ok && p != "" {
+			prefix = append(prefix, p)
+		} else if w != "" {
+			exact[w] = true
+		}
+	}
+	return func(word string) bool {
+		if exact[word] {
+			return true
+		}
+		for _, p := range prefix {
+			if strings.HasPrefix(word, p) {
+				return true
+			}
+		}
+		return false
+	}
+}
+
 func retag(pool []sentence.Sentence, skip, exclude map[string]bool, l, labels lang.Lang, lexiconOnly, nonstandardOnly bool) ([]change, error) {
 	changes := []change{}
 	for n := range pool {
@@ -129,6 +165,9 @@ func retag(pool []sentence.Sentence, skip, exclude map[string]bool, l, labels la
 		for i := range s.WordBreakdown {
 			w := &s.WordBreakdown[i]
 			tag, ok := tags[i]
+			if onlyWords != nil && !onlyWords(w.Word) {
+				continue
+			}
 			if !thainlp.IsPOSLabel(w.GrammaticalRole) {
 				if !ok || w.Word == "" {
 					tag = "その他"
@@ -174,7 +213,9 @@ func main() {
 	lexiconOnly := flag.Bool("lexicon-only", false, "pos_lexicon.json の語と同綴語だけを付け直す")
 	excludeWords := flag.String("exclude", "", "付け直さない語（カンマ区切り。例: ของ）")
 	nonstandardOnly := flag.Bool("nonstandard-only", false, "タガーに無いラベル（文末詞 等）だけをタガーの品詞にする")
+	only := flag.String("only", "", "この語だけを付け直す（カンマ区切り。末尾 * は前方一致。例: พี่*,น้อง*）")
 	flag.Parse()
+	onlyWords = parseOnly(*only)
 
 	l, ok := lang.Parse(*langCode)
 	if !ok {
