@@ -136,11 +136,12 @@ def load_item(out: Path) -> dict:
     scene = json.loads((out / "scene.json").read_text(encoding="utf-8"))
     words = [
         {"word": w["word"], "roman": w["pronunciation"], "kana": to_kana(w["pronunciation"]),
-         "meaning": re.sub(r"^（(.*)）$", r"\1", w["meaning"]),
+         "meaning": re.sub(r"^[（(]([^（）()]*)[）)]$", r"\1", w["meaning"]),
          "key": w["word"] == sentence["key_word"]}
         for w in sentence["word_breakdown"]
     ]
     return {
+        "lang": "ja",
         "ask": [SCENE_ASK],
         "voice": scene_question(scene["hook"]),
         **scene,
@@ -167,6 +168,9 @@ def main() -> int:
     (out / "frames").mkdir(parents=True)
 
     item = load_item(out)
+    if item["lang"] != "ja":
+        print("線の無い動画は日本語だけ", file=sys.stderr)
+        return 1
     thai = item["thai_text"]
     voice = choose_voice(item["sentence"])
     opening = args.opening

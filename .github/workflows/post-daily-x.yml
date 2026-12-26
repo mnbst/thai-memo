@@ -13,6 +13,7 @@ name: Post Daily Sentence to X
 # platform=youtube の例文は、声調を線で見せる縦動画（build_pitch_short.py。X と別の文。枠は Terraform の youtube_post_slots）。
 # style=pitch（X の例文だけ）は、YouTube と同じ短い文で、声調の線を付けてタイ語を読み上げるだけの動画（4:5）。
 # 場面は本文の書き出し、訳は本文、単語の意味はリプライに書く。枠ごとに Terraform の x_post_extra_slots の style で決める。
+# YouTube の例文と Tips は lang で日本語・英語・韓国語を同じチャンネルに出す（en・ko は画面・題名・説明欄をその言語にする）。
 # kind=study は Tips かガイド（日替わり）。YouTube は Tips・ガイドのカード画像を数秒の静止画動画にして出す。
 
 on:
@@ -48,9 +49,9 @@ on:
         type: string
         default: ''
       lang:
-        description: 'アカウントの言語（ja / en）'
+        description: '言語（ja / en / ko。ko は YouTube だけ）'
         type: choice
-        options: [ja, en]
+        options: [ja, en, ko]
         default: ja
 
 concurrency:
@@ -79,7 +80,7 @@ env:
   X_PITCH: ${{ inputs.style == 'pitch' && (inputs.platform || 'x') == 'x' && (inputs.kind || 'sentence') == 'sentence' }}
   # アカウントの鍵の接尾辞。API Key / Secret（アプリ）は共通で、Access Token だけ言語ごと。
   # 枠・曜日の時間帯。英語アカウントは米国西部（Scheduler の x_post_en_slots も同じ）。
-  POST_TZ: ${{ (inputs.lang || 'ja') == 'en' && 'America/Los_Angeles' || 'Asia/Tokyo' }}
+  POST_TZ: ${{ (inputs.lang || 'ja') == 'en' && inputs.platform != 'youtube' && 'America/Los_Angeles' || 'Asia/Tokyo' }}
   TOKEN_SUFFIX: ${{ (inputs.lang || 'ja') != 'ja' && format('-{0}', inputs.lang) || '' }}
 
 jobs:
@@ -95,9 +96,9 @@ jobs:
           echo "main 以外（$GITHUB_REF）からは起動できない。WIF の条件で GCP の認証が通らない"
           exit 1
       - name: Check inputs
-        if: env.LANG_CODE != 'ja' && (env.KIND != 'sentence' || env.PLATFORM != 'x')
+        if: env.LANG_CODE != 'ja' && (env.PLATFORM == 'youtube' && env.KIND != 'sentence' && env.KIND != 'tip' || env.PLATFORM == 'x' && (env.KIND != 'sentence' || env.LANG_CODE != 'en'))
         run: |
-          echo "lang=$LANG_CODE は例文の X 投稿だけ（kind=$KIND platform=$PLATFORM）"
+          echo "ja 以外は、X は英語の例文だけ、YouTube は例文と Tips だけ（lang=$LANG_CODE kind=$KIND platform=$PLATFORM）"
           exit 1
       - name: Check inputs (YouTube)
         if: env.PLATFORM == 'youtube' && env.KIND == 'feature'
@@ -201,7 +202,7 @@ jobs:
           echo "kind=$STUDY_KIND" >> "$GITHUB_OUTPUT"
           python tools/x_post/pick_study_post.py \
             --project "$GCP_PROJECT" --out "$OUT_DIR" --kind "$STUDY_KIND" \
-            --platform "$PLATFORM"
+            --platform "$PLATFORM" --lang "$LANG_CODE"
 
       # ガイドはアプリのガイド画面から、該当する欄（Card）だけを切り出して貼る。
       # 描けなくても本文だけで出す。
@@ -260,7 +261,7 @@ jobs:
             ${{ env.KIND == 'sentence' && '--prefix x_post/bgm_pop/ --rotate' || '' }}
 
       # YouTube の例文: 場面→声調の線→訳→ゆっくり→単語ごとの意味→もう一度。
-      # 線を出せなければ、線の無い「場面→タイ語・読み・訳→単語ごとの意味」の動画にする。
+      # 線を出せなければ、線の無い「場面→タイ語・読み・訳→単語ごとの意味」の動画にする（日本語だけ。en・ko はその日は出さない）。
       - name: Render sentence short
         if: env.KIND == 'sentence' && env.PLATFORM == 'youtube'
         run: |
@@ -306,7 +307,7 @@ jobs:
             --dart-define=TIP_LABEL=$LABEL \
             --dart-define=X_POST_LANG=$LANG_CODE
           python tools/x_post/build_card_video.py --card "$OUT_DIR/card.png" \
-            --text "$OUT_DIR/text.txt" --out "$OUT_DIR/post.mp4" --bgm "$OUT_DIR/bgm.mp3"
+            --text "$OUT_DIR/text.txt" --out "$OUT_DIR/post.mp4" --bgm "$OUT_DIR/bgm.mp3" --lang "$LANG_CODE"
 
       - name: Upload media as artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -339,7 +340,7 @@ jobs:
           SLOT: ${{ inputs.slot }}
         run: |
           python tools/x_post/post_to_youtube.py \
-            --project "$GCP_PROJECT" --out "$OUT_DIR" --slot "$SLOT" \
+            --project "$GCP_PROJECT" --out "$OUT_DIR" --slot "$SLOT" --lang "$LANG_CODE" \
             ${{ inputs.dry_run && '--dry-run' || '' }}
 
       # Threads は止めている。

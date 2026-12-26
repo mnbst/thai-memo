@@ -376,7 +376,8 @@
     "text": "タイ人に「キレイ」と言ったつもりが「ついてないね」になる話😇\n\nสวย sǔai（上がる）＝美しい\nซวย suai（平ら）＝ついてない\n\n違いは声調だけ。褒めるときは語尾をくいっと上げて。",
     "ask": "声調がちがって通じなかったタイ語、ありますか？",
     "text_en": "Try to say \"beautiful\" and you might accidentally say \"unlucky\"😇\n\nสวย sǔai (rising)＝beautiful\nซวย suai (mid)＝unlucky\n\nThe only difference is the tone. When giving the compliment, let your pitch rise at the end.",
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "태국 사람에게 '예쁘다'고 했는데 '재수 없네'가 된 이야기😇\n\nสวย sǔai (올라감)＝예쁘다\nซวย suai (평평)＝재수 없다\n\n차이는 성조뿐이에요. 칭찬할 때는 끝을 살짝 올려 보세요."
   },
   {
     "id": "tip_mai_pen_rai",
@@ -453,7 +454,8 @@
     "kind": "tip",
     "text": "タイの「こんにちは」代わりのひとこと🍚\n\nกินข้าวหรือยัง\nkin khâaw rʉ̌ʉ yang\n＝ご飯食べた？\n\n本当に食事の誘いとは限りません。「食べたよ」なら กินแล้ว kin lɛ́ɛw で返せばOK。",
     "text_en": "A Thai alternative to saying \"How are you?\"🍚\n\nกินข้าวหรือยัง\nkin khâaw rʉ̌ʉ yang\n＝Have you eaten yet?\n\nIt isn't always a literal meal invitation. If you have eaten, simply answer กินแล้ว (kin lɛ́ɛw).",
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "태국에서 '안녕하세요' 대신 하는 한마디🍚\n\nกินข้าวหรือยัง\nkin khâaw rʉ̌ʉ yang\n＝밥 먹었어?\n\n꼭 밥을 먹자는 뜻은 아니에요. '먹었어'는 กินแล้ว kin lɛ́ɛw 라고 답하면 돼요."
   },
   {
     "id": "tip_aroi",
@@ -1086,7 +1088,8 @@
     "kind": "tip",
     "text": "「近い」と「遠い」が、声調だけの違い🗺️\n\nใกล้ klâi（下がる）＝近い\nไกล klai（平ら）＝遠い\n\n道を聞いて「ใกล้ klâi」と言われたら近い。平らに「ไกล klai」なら覚悟して。",
     "text_en": "In Thai, \"near\" and \"far\" differ only by tone🗺️\n\nใกล้ klâi (falling)＝near\nไกล klai (mid)＝far\n\nAsk for directions and hear a falling klâi? It's close. A flat klai means it's a long way.",
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "태국어 '가깝다'와 '멀다'는 성조만 달라요🗺️\n\nใกล้ klâi (내려감)＝가깝다\nไกล klai (평평)＝멀다\n\n길을 물었을 때 ใกล้ klâi 라고 하면 가까워요. 평평하게 ไกล klai 라고 하면 각오하세요."
   },
   {
     "id": "tip_khaaw",
@@ -1100,14 +1103,16 @@
     "text": "「服」を買いに行って「虎」を探す人になる🐯👕\n\nเสื้อ sʉ̂a（下がる）＝服\nเสือ sʉ̌a（上がる）＝虎\n\n違いは記号 ้ ひとつ。服屋では上から下ろすように言いましょう。",
     "text_en": "Go shopping for a \"shirt\" and end up asking for a \"tiger\"🐯👕\n\nเสื้อ sʉ̂a (falling)＝shirt\nเสือ sʉ̌a (rising)＝tiger\n\nThe only difference is one mark, ้. At a clothes shop, let your voice fall.",
     "youtube_first": true,
-    "x_first": true
+    "x_first": true,
+    "text_ko": "'옷'을 사러 갔다가 '호랑이'를 찾게 되는 이야기🐯👕\n\nเสื้อ sʉ̂a (내려감)＝옷\nเสือ sʉ̌a (올라감)＝호랑이\n\n차이는 부호 ้ 하나예요. 옷 가게에서는 위에서 아래로 내리듯 말해 보세요."
   },
   {
     "id": "tip_mai_mai",
     "kind": "tip",
     "text": "タイ人も笑う早口言葉「マイ・マイ・マイ・マイ・マイ」🔥\n\nไม้ใหม่ไม่ไหม้ไหม\nmái mài mâi mâi mǎi\n新しい木は燃えないの？\n\nไม้ mái 木／ใหม่ mài 新しい／ไม่ mâi 〜ない／ไหม้ mâi 燃える／ไหม mǎi 〜か？\n全部「マイ」、違いは声調だけ。",
     "text_en": "A Thai tongue twister that's just \"mai\" five times🔥\n\nไม้ใหม่ไม่ไหม้ไหม\nmái mài mâi mâi mǎi\nDoesn't new wood burn?\n\nไม้ mái wood／ใหม่ mài new／ไม่ mâi not／ไหม้ mâi burn／ไหม mǎi question\nAll \"mai\"—only the tones differ.",
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "태국 사람도 웃는 잰말놀이 '마이 마이 마이 마이 마이'🔥\n\nไม้ใหม่ไม่ไหม้ไหม\nmái mài mâi mâi mǎi\n새 나무는 안 타나요?\n\nไม้ mái 나무／ใหม่ mài 새롭다／ไม่ mâi 안／ไหม้ mâi 타다／ไหม mǎi ~나요?\n전부 '마이'이고, 차이는 성조뿐이에요."
   },
   {
     "id": "tip_puu",
@@ -1115,7 +1120,8 @@
     "text": "「カニ」と「おじいちゃん」は記号ひとつの差🦀👴\n\nปู puu（平ら）＝カニ\nปู่ pùu（低い）＝父方の祖父\n\nシーフード屋で ปู่ pùu と言うと、おじいちゃんを注文することに。",
     "text_en": "\"Crab\" and \"grandpa\" are one mark apart🦀👴\n\nปู puu (mid)＝crab\nปู่ pùu (low)＝grandfather (father's side)\n\nSay ปู่ at a seafood place and you're ordering grandpa.",
     "x_first": true,
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "'게'와 '할아버지'는 부호 하나 차이🦀👴\n\nปู puu (평평)＝게\nปู่ pùu (낮음)＝친할아버지\n\n해산물 식당에서 ปู่ pùu 라고 하면 할아버지를 주문하게 돼요."
   },
   {
     "id": "tip_paa",
@@ -1543,7 +1549,8 @@
     "text": "「すぐキレイになるよ」は、タイ語だと脅し文句😏\n\nเดี๋ยวก็สวยหรอก\ndǐao kɔ̂ɔ sǔai rɔ̀ɔk\n\n話し言葉の สวย sǔai には「ひどい目にあう」の意味もあり、「今に痛い目を見るよ」になります。注意しても聞かない相手に言う言葉です。",
     "text_en": "\"You'll be pretty soon\" is a threat in Thai😏\n\nเดี๋ยวก็สวยหรอก\ndǐao kɔ̂ɔ sǔai rɔ̀ɔk\n\nIn casual speech, สวย sǔai can also mean \"get into trouble,\" so this means \"You're going to regret this.\" It's said to someone who keeps ignoring a warning.",
     "x_first": true,
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "'곧 예뻐질 거야'가 태국어로는 협박😏\n\nเดี๋ยวก็สวยหรอก\ndǐao kɔ̂ɔ sǔai rɔ̀ɔk\n\n구어의 สวย sǔai 에는 '혼쭐이 나다'라는 뜻도 있어서 '그러다 큰코다친다'가 돼요. 주의를 줘도 듣지 않는 사람에게 하는 말이에요."
   },
   {
     "id": "tip_mot",
@@ -1570,7 +1577,8 @@
     "kind": "tip",
     "text": "「雨なので行かない」は、タイ語だと「私 だから 行かない」☔\n\nฝนตก ผมเลยไม่ไป\nfǒn tòk phǒm ləəi mâi pai\n雨 降る 私 だから 行かない\n＝雨なので、私は行かない\n\n「だから」の เลย ləəi は主語の後ろ、動詞の前。",
     "text_en": "\"It's raining, so I'm not going\" in Thai is \"I so not go\"☔\n\nฝนตก ผมเลยไม่ไป\nfǒn tòk phǒm ləəi mâi pai\nrain fall I so not go\n＝It's raining, so I'm not going\n\nเลย ləəi meaning \"so\" goes after the subject, before the verb.",
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "'비가 와서 안 가'는 태국어로 '나 그래서 안 가'☔\n\nฝนตก ผมเลยไม่ไป\nfǒn tòk phǒm ləəi mâi pai\n비 내리다 나 그래서 안 가다\n＝비가 와서 나는 안 가\n\n'그래서'의 เลย ləəi 는 주어 뒤, 동사 앞에 와요."
   },
   {
     "id": "tip_koo_lei",
@@ -1694,7 +1702,8 @@
     "kind": "tip",
     "text": "「高すぎる」は、タイ語だと「高い 行く」💸\n\nแพงไป phɛɛng pai＝高すぎる\nเผ็ดไป phèt pai＝辛すぎる\nเล็กไป lék pai＝小さすぎる\n\n形容詞のあとの ไป pai は「行く」ではなく「〜すぎる」。もっと強く言うなら แพงเกินไป phɛɛng kəən pai。",
     "text_en": "\"Too expensive\" is แพงไป phɛɛng pai💸\n\nแพงไป phɛɛng pai＝too expensive\nเผ็ดไป phèt pai＝too spicy\nเล็กไป lék pai＝too small\n\nAfter an adjective, ไป pai doesn't mean \"go\" but \"too\". For more emphasis: แพงเกินไป phɛɛng kəən pai.",
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "'너무 비싸다'는 태국어로 '비싸다 가다'💸\n\nแพงไป phɛɛng pai＝너무 비싸다\nเผ็ดไป phèt pai＝너무 맵다\nเล็กไป lék pai＝너무 작다\n\n형용사 뒤의 ไป pai 는 '가다'가 아니라 '너무 ~하다'예요. 더 강하게 말하려면 แพงเกินไป phɛɛng kəən pai."
   },
   {
     "id": "tip_pai_gone",
@@ -1756,14 +1765,16 @@
     "text": "「お腹が…」と言ったつもりが「妊娠してます」になる話🤰\n\nท้อง thɔ́ɔng＝お腹・妊娠している\nปวดท้อง pùat thɔ́ɔng＝お腹が痛い\n\nท้อง thɔ́ɔng だけで「妊娠している」の意味にもなります。痛いときは ปวด pùat（痛む）を前に付けて。",
     "text_en": "Try to say \"my stomach...\" and you might say \"I'm pregnant\"🤰\n\nท้อง thɔ́ɔng＝stomach, pregnant\nปวดท้อง pùat thɔ́ɔng＝to have a stomachache\n\nOn its own, ท้อง thɔ́ɔng can also mean \"pregnant.\" If it hurts, put ปวด pùat (to ache) in front.",
     "x_first": true,
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "'배가…'라고 했는데 '임신했어요'가 되는 이야기🤰\n\nท้อง thɔ́ɔng＝배・임신하다\nปวดท้อง pùat thɔ́ɔng＝배가 아프다\n\nท้อง thɔ́ɔng 만으로도 '임신했다'는 뜻이 돼요. 아플 때는 앞에 ปวด pùat(아프다)을 붙이세요."
   },
   {
     "id": "tip_phae_kung",
     "kind": "tip",
     "text": "エビアレルギーは、タイ語だと「エビに負ける」🦐\n\nแพ้กุ้ง phɛ́ɛ kûng＝エビアレルギー\nแพ้ถั่ว phɛ́ɛ thùa＝豆・ナッツのアレルギー\n\nแพ้ phɛ́ɛ は「負ける」。あとに食べ物を置くと「〜のアレルギーがある」になります。",
     "text_en": "In Thai, a shrimp allergy is \"losing to shrimp\"🦐\n\nแพ้กุ้ง phɛ́ɛ kûng＝allergic to shrimp\nแพ้ถั่ว phɛ́ɛ thùa＝allergic to beans or nuts\n\nแพ้ phɛ́ɛ means \"to lose.\" Put a food after it and it means \"allergic to ~.\"",
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "새우 알레르기는 태국어로 '새우에게 지다'🦐\n\nแพ้กุ้ง phɛ́ɛ kûng＝새우 알레르기\nแพ้ถั่ว phɛ́ɛ thùa＝콩・견과류 알레르기\n\nแพ้ phɛ́ɛ 는 '지다'예요. 뒤에 음식을 붙이면 '~ 알레르기가 있다'가 돼요."
   },
   {
     "id": "tip_laa_kon",
@@ -1790,28 +1801,32 @@
     "kind": "tip",
     "text": "「薬を飲む」は、タイ語だと「薬を食べる」💊\n\nกินยา kin yaa＝薬を飲む\nกินน้ำ kin náam＝水を飲む\n\nกิน kin は「食べる」ですが、会話では薬にも水にも使えます。「飲む」には ดื่ม dʉ̀ʉm もありますが、薬にはふつう使いません。",
     "text_en": "In Thai, you \"eat\" medicine💊\n\nกินยา kin yaa＝take medicine\nกินน้ำ kin náam＝drink water\n\nกิน kin means \"eat,\" but in conversation it works for medicine and water too. There is also ดื่ม dʉ̀ʉm (drink), but it isn't normally used for medicine.",
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "태국어로는 물도 '먹는다'💊\n\nกินยา kin yaa＝약을 먹다\nกินน้ำ kin náam＝물을 마시다\n\nกิน kin 은 '먹다'지만, 회화에서는 약에도 물에도 써요. '마시다'는 ดื่ม dʉ̀ʉm 도 있지만 약에는 보통 쓰지 않아요."
   },
   {
     "id": "tip_duu_moo",
     "kind": "tip",
     "text": "「医者に診てもらう」のつもりが「占ってもらう」になる話🔮\n\nดูหมอ duu mɔ̌ɔ＝占ってもらう\nหาหมอ hǎa mɔ̌ɔ＝医者に行く\n\nดู duu は「見る」、หมอ mɔ̌ɔ は「医者」。でも並べると占いの意味に。病院に行くときは หา hǎa（探す・訪ねる）を使います。",
     "text_en": "Try to say \"see a doctor\" and you might say \"see a fortune teller\"🔮\n\nดูหมอ duu mɔ̌ɔ＝have your fortune told\nหาหมอ hǎa mɔ̌ɔ＝go to the doctor\n\nดู duu means \"look\" and หมอ mɔ̌ɔ means \"doctor,\" but together they mean fortune-telling. For a real doctor, use หา hǎa (look for, visit).",
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "'의사에게 진찰받다'라고 했는데 '점을 보다'가 되는 이야기🔮\n\nดูหมอ duu mɔ̌ɔ＝점을 보다\nหาหมอ hǎa mɔ̌ɔ＝병원에 가다\n\nดู duu 는 '보다', หมอ mɔ̌ɔ 는 '의사'예요. 그런데 합치면 점을 본다는 뜻이 돼요. 병원에 갈 때는 หา hǎa(찾다)를 쓰세요."
   },
   {
     "id": "tip_khaai_naa",
     "kind": "tip",
     "text": "「顔を売る」は、タイ語だと「恥をかく」😳\n\nขายหน้า khǎai nâa＝恥をかく\nขายหน้ามาก khǎai nâa mâak＝すごく恥をかいた\n\nขาย khǎai は「売る」、หน้า nâa は「顔」。日本語の「顔を売る」は名前を広めることですが、タイ語では面目を失うことです。",
     "text_en": "In Thai, \"selling your face\" means embarrassing yourself😳\n\nขายหน้า khǎai nâa＝lose face\nขายหน้ามาก khǎai nâa mâak＝so embarrassing\n\nขาย khǎai means \"sell\" and หน้า nâa means \"face.\" It's close to \"losing face\" in English.",
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "'얼굴을 팔다'는 태국어로 '망신을 당하다'😳\n\nขายหน้า khǎai nâa＝망신을 당하다\nขายหน้ามาก khǎai nâa mâak＝크게 망신을 당했다\n\nขาย khǎai 는 '팔다', หน้า nâa 는 '얼굴'이에요. 한국어 '얼굴이 팔리다'와도 비슷하죠."
   },
   {
     "id": "tip_rot_fai",
     "kind": "tip",
     "text": "タイ語で「火の車」は電車🚆\n\nรถไฟ rót fai＝電車（車＋火）\nไฟฟ้า fai fáa＝電気（火＋空）\n\n日本語の「火の車」はお金に困ること。タイ語ではただの電車です。",
     "text_en": "In Thai, a train is a \"fire car\"🚆\n\nรถไฟ rót fai＝train (car + fire)\nไฟฟ้า fai fáa＝electricity (fire + sky)\n\nไฟ fai means \"fire.\" A train is a \"fire car,\" and electricity is \"sky fire.\"",
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "태국어로 '불의 차'는 기차🚆\n\nรถไฟ rót fai＝기차 (차＋불)\nไฟฟ้า fai fáa＝전기 (불＋하늘)\n\nไฟ fai 는 '불'이에요. 기차는 '불의 차', 전기는 '하늘의 불'인 셈이죠."
   },
   {
     "id": "tip_chaang",
@@ -1819,21 +1834,24 @@
     "text": "修理を頼んだら、ゾウが来る話🐘\n\nช่าง châang＝職人・修理屋さん\nช้าง cháang＝ゾウ\n\n違いは声調だけ。ช่าง châang は下がる音、ช้าง cháang は高い音です。",
     "text_en": "Call a repairman, get an elephant🐘\n\nช่าง châang＝repairman, craftsman\nช้าง cháang＝elephant\n\nOnly the tone differs. ช่าง châang falls, and ช้าง cháang is high.",
     "youtube_first": true,
-    "x_first": true
+    "x_first": true,
+    "text_ko": "수리 기사를 불렀는데 코끼리가 오는 이야기🐘\n\nช่าง châang＝기술자・수리 기사\nช้าง cháang＝코끼리\n\n차이는 성조뿐이에요. ช่าง châang 은 내려가는 소리, ช้าง cháang 은 높은 소리예요."
   },
   {
     "id": "tip_day_planets",
     "kind": "tip",
     "text": "タイ語の曜日、日本語と同じ星の名前🪐\n\nวันจันทร์ wan jan＝月曜（月）\nวันพุธ wan phút＝水曜（水星）\nวันอาทิตย์ wan aa-thít＝日曜（太陽）\n\n7つとも日本語と同じ星。วัน wan は「日」です。",
     "text_en": "Thai weekdays are named after planets🪐\n\nวันจันทร์ wan jan＝Monday (moon)\nวันพุธ wan phút＝Wednesday (Mercury)\nวันอาทิตย์ wan aa-thít＝Sunday (sun)\n\nJust like Monday and Sunday in English, every Thai weekday is named after a heavenly body. วัน wan means \"day.\"",
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "태국어 요일은 한국어와 같은 별 이름🪐\n\nวันจันทร์ wan jan＝월요일 (달)\nวันพุธ wan phút＝수요일 (수성)\nวันอาทิตย์ wan aa-thít＝일요일 (해)\n\n7개 모두 한국어와 같은 별이에요. วัน wan 은 '날'이에요."
   },
   {
     "id": "tip_wan_phut_haircut",
     "kind": "tip",
     "text": "髪を切りに行ったら、床屋が閉まっている。タイの水曜あるある💇\n\nวันพุธ wan phút＝水曜日\nตัดผม tàt phǒm＝髪を切る\n\n水曜日に髪を切ると縁起が悪いとされ、水曜に休む床屋が多いです。",
     "text_en": "Thai barbershops close on Wednesdays💇\n\nวันพุธ wan phút＝Wednesday\nตัดผม tàt phǒm＝get a haircut\n\nCutting your hair on a Wednesday is considered bad luck, so many barbers take that day off.",
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "머리 자르러 갔더니 문을 닫았다. 태국의 흔한 수요일💇\n\nวันพุธ wan phút＝수요일\nตัดผม tàt phǒm＝머리를 자르다\n\n수요일에 머리를 자르면 운이 나쁘다고 여겨서, 수요일에 쉬는 이발소가 많아요."
   },
   {
     "id": "tip_no_itadakimasu",
@@ -1906,7 +1924,8 @@
     "kind": "tip",
     "text": "タイの食堂で「家に帰る？」と聞かれたら、持ち帰りのこと🍴\n\nทานนี่หรือกลับบ้าน thaan nîi rʉ̌ʉ klàp bâan 店内ですか？持ち帰りですか？\nทานนี่ thaan nîi ここで食べます\n\nกลับบ้าน klàp bâan は「家に帰る」。お店では「持ち帰り」の意味になります。",
     "text_en": "\"Eat here or go home?\" is a normal question at Thai eateries🍴\n\nทานนี่หรือกลับบ้าน thaan nîi rʉ̌ʉ klàp bâan For here or to go?\nทานนี่ thaan nîi For here\n\nกลับบ้าน klàp bâan literally means \"go home.\" When ordering food, it means \"to go.\"",
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "태국 식당에서 '집에 가요?'라고 물으면 포장이라는 뜻🍴\n\nทานนี่หรือกลับบ้าน thaan nîi rʉ̌ʉ klàp bâan 드시고 가세요, 포장이세요?\nทานนี่ thaan nîi 먹고 갈게요\n\nกลับบ้าน klàp bâan 은 '집에 가다'예요. 가게에서는 '포장'이라는 뜻이 돼요."
   },
   {
     "id": "tip_rap_naam",
@@ -1927,7 +1946,8 @@
     "text": "タイのドリンク店で聞かれる「甘さは何％？」🧋\n\nหวานกี่เปอร์เซ็นต์ wǎan kìi pəə-sen 甘さは何％にしますか？\nห้าสิบ hâa sìp 50で\n\n甘さを％で選べるお店があります。数字だけで答えればOK。",
     "text_en": "At Thai drink shops you may hear, \"How many percent sweet?\"🧋\n\nหวานกี่เปอร์เซ็นต์ wǎan kìi pəə-sen How sweet would you like it?\nห้าสิบ hâa sìp 50 (percent)\n\nSome shops let you choose the sweetness by percentage. Just answer with the number.",
     "x_first": true,
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "태국 음료 가게에서 묻는 '당도는 몇 %?'🧋\n\nหวานกี่เปอร์เซ็นต์ wǎan kìi pəə-sen 당도는 몇 %로 할까요?\nห้าสิบ hâa sìp 50이요\n\n당도를 %로 고를 수 있는 가게가 있어요. 숫자만 답하면 돼요."
   },
   {
     "id": "tip_all_member",
@@ -1935,7 +1955,8 @@
     "text": "タイのセブンのレジで「メンバー？」と聞かれて固まる🏪\n\nมีออลเมมเบอร์ไหม mii ɔɔn mem-bə̂ə mǎi オールメンバーの会員ですか？\nไม่มี mâi mii ありません\n\nออลเมมเบอร์ ɔɔn mem-bə̂ə はポイント会員のこと。旅行中なら ไม่มี mâi mii で大丈夫。",
     "text_en": "The mystery question at 7-Eleven registers in Thailand🏪\n\nมีออลเมมเบอร์ไหม mii ɔɔn mem-bə̂ə mǎi Do you have ALL Member?\nไม่มี mâi mii No, I don't\n\nออลเมมเบอร์ ɔɔn mem-bə̂ə is the store's points membership. If you're just visiting, ไม่มี mâi mii is all you need.",
     "x_first": true,
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "태국 세븐일레븐 계산대에서 '멤버?'라는 말에 얼어붙는다🏪\n\nมีออลเมมเบอร์ไหม mii ɔɔn mem-bə̂ə mǎi 올 멤버 회원이세요?\nไม่มี mâi mii 없어요\n\nออลเมมเบอร์ ɔɔn mem-bə̂ə 는 포인트 회원이에요. 여행 중이라면 ไม่มี mâi mii 라고 하면 돼요."
   },
   {
     "id": "tip_cash_scan",
@@ -1961,7 +1982,8 @@
     "kind": "tip",
     "text": "ガパオは料理名ではなく、葉っぱの名前🌿\n\nกะเพรา kà-phrao＝ホーリーバジル\nผัดกะเพรา phàt kà-phrao＝ホーリーバジル炒め\n\nผัด phàt は「炒める」。会話では กะเพรา kà-phrao だけでも、この炒め物を指します。",
     "text_en": "Kaphrao is the name of a leaf, not a dish🌿\n\nกะเพรา kà-phrao＝holy basil\nผัดกะเพรา phàt kà-phrao＝holy basil stir-fry\n\nผัด phàt means \"stir-fry.\" In conversation, กะเพรา kà-phrao alone can also mean the dish.",
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "카파오는 요리 이름이 아니라 잎 이름🌿\n\nกะเพรา kà-phrao＝홀리바질\nผัดกะเพรา phàt kà-phrao＝홀리바질 볶음\n\nผัด phàt 은 '볶다'예요. 회화에서는 กะเพรา kà-phrao 만으로도 이 볶음을 가리켜요."
   },
   {
     "id": "tip_khiao_waan",
@@ -1980,14 +2002,16 @@
     "kind": "tip",
     "text": "ソムタムの名前に、パパイヤは入っていない🥗\n\nส้มตำ sôm tam\nส้ม sôm 酸っぱい＋ตำ tam つく\n\n臼でトントンつく、酸っぱい料理という名前。青いパパイヤは มะละกอ má-lá-kɔɔ です。",
     "text_en": "There's no \"papaya\" in the name som tam🥗\n\nส้มตำ sôm tam\nส้ม sôm sour + ตำ tam pound\n\nIt's named for being sour and pounded in a mortar. Papaya is มะละกอ má-lá-kɔɔ.",
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "쏨땀이라는 이름에 파파야는 없다🥗\n\nส้มตำ sôm tam\nส้ม sôm 시다＋ตำ tam 찧다\n\n절구에 콩콩 찧는 새콤한 요리라는 이름이에요. 파파야는 มะละกอ má-lá-kɔɔ 예요."
   },
   {
     "id": "tip_sii_soo",
     "kind": "tip",
     "text": "タイの「馬の耳に念仏」は、水牛に楽器を聴かせる🐃\n\nสีซอให้ควายฟัง\nsǐi sɔɔ hâi khwaai fang\n\nซอ sɔɔ はタイの弦楽器、ควาย khwaai は水牛。言っても無駄という意味です。相手を見下す言い方なので、人に直接言わないように。",
     "text_en": "Thai for \"talking to a brick wall\": playing the fiddle to a buffalo🐃\n\nสีซอให้ควายฟัง\nsǐi sɔɔ hâi khwaai fang\n\nซอ sɔɔ is a Thai fiddle and ควาย khwaai is a water buffalo. It means your advice is wasted. It looks down on the listener, so don't say it to anyone's face.",
-    "youtube_first": true
+    "youtube_first": true,
+    "text_ko": "태국의 '쇠귀에 경 읽기'는 물소에게 악기 들려주기🐃\n\nสีซอให้ควายฟัง\nsǐi sɔɔ hâi khwaai fang\n\nซอ sɔɔ 는 태국의 현악기, ควาย khwaai 는 물소예요. 말해 봐야 소용없다는 뜻이에요. 상대를 얕보는 말이니 직접 하지는 마세요."
   },
   {
     "id": "tip_khii_chaang",

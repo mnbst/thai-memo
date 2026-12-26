@@ -155,6 +155,8 @@ def load_posts(kind: str | None = None) -> list[dict]:
             errors.append(f"{pid}: youtube_first は Tips・ガイドだけで、値は true")
         if post.get("kind") in ("tip", "guide") and not post.get("text_en"):
             errors.append(f"{pid}: 英語版（text_en）が無い")
+        if post.get("youtube_first") and not post.get("text_ko"):
+            errors.append(f"{pid}: youtube_first には韓国語版（text_ko）が要る")
         image_file = post.get("image_file")
         if post.get("kind") == "feature" and not image_file:
             errors.append(f"{pid}: 機能紹介なのに image_file が無い")
@@ -287,12 +289,12 @@ def main() -> int:
         if not posts:
             print(f"{args.kind}: youtube_first の文が無い", file=sys.stderr)
             return 1
-    # TikTok の英語は、英語の文がある投稿から選ぶ。記録も英語（x_post/en/tiktok/）。
+    # 日本語以外は、その言語の文がある投稿から選ぶ。記録も言語ごと（x_post/<lang>/）。
     lang = args.lang
-    if lang == "en":
-        posts = [p for p in posts if p.get("text_en")]
+    if lang != "ja":
+        posts = [p for p in posts if p.get(f"text_{lang}")]
         if not posts:
-            print(f"{args.kind}: 英語の文が無い", file=sys.stderr)
+            print(f"{args.kind}: {lang} の文が無い", file=sys.stderr)
             return 1
     bucket = storage.Client(project=args.project).bucket(
         f"{args.project}-uvm-data"
@@ -338,7 +340,11 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     # 体験を聞く一言は日本語の X だけ。ほかの投稿先とアプリは本文を揃える。
     ask = picked.get("ask", "") if args.platform == "x" and lang == "ja" else ""
-    (out / "text.txt").write_text(build_text(variant, ask), encoding="utf-8")
+    text = build_text(variant, ask)
+    # YouTube は言語ごとに別の動画なので、本文そのものをその言語にする。
+    if args.platform == "youtube" and lang != "ja":
+        text = picked[f"text_{lang}"].rstrip()
+    (out / "text.txt").write_text(text, encoding="utf-8")
     if ask:
         (out / "selection.json").write_text(json.dumps({"ask": True}), encoding="utf-8")
     if variant["hook"]:
