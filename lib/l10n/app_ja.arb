@@ -2518,6 +2518,6 @@
   "whatsNewKindImprovement": "改善",
   "whatsNewKindBugFix": "不具合修正",
   "whatsNewOk": "OK",
-  "whatsNew1442StreakTitle": "連続学習日数",
-  "whatsNew1442StreakBody": "連続日数が正しく反映されるように修正しました。"
+  "whatsNew1450StreakTitle": "連続記録がつながりやすく",
+  "whatsNew1450StreakBody": "1日休んでも、翌日の12時までに1問解けば連続記録が続きます（7日に1回まで）。"
 }

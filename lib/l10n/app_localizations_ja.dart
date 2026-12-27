@@ -5369,8 +5369,9 @@ class L10nJa extends L10n {
   String get whatsNewOk => 'OK';
 
   @override
-  String get whatsNew1442StreakTitle => '連続学習日数';
+  String get whatsNew1450StreakTitle => '連続記録がつながりやすく';
 
   @override
-  String get whatsNew1442StreakBody => '連続日数が正しく反映されるように修正しました。';
+  String get whatsNew1450StreakBody =>
+      '1日休んでも、翌日の12時までに1問解けば連続記録が続きます（7日に1回まで）。';
 }

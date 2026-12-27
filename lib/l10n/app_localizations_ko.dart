@@ -5263,8 +5263,9 @@ class L10nKo extends L10n {
   String get whatsNewOk => '확인';
 
   @override
-  String get whatsNew1442StreakTitle => '연속 학습일';
+  String get whatsNew1450StreakTitle => '연속 기록을 더 쉽게 이어가요';
 
   @override
-  String get whatsNew1442StreakBody => '연속 학습일이 올바르게 반영되도록 수정했어요.';
+  String get whatsNew1450StreakBody =>
+      '하루 쉬어도 다음 날 낮 12시까지 1문제를 풀면 연속 기록이 이어져요(7일에 1번까지).';
 }

@@ -10,13 +10,13 @@ import '../../presentation/widgets/whats_new_dialog.dart';
 /// リリースごとに version と items を書き換える。出さないリリースは
 /// version を古いままにしておけばよい。
 WhatsNew currentWhatsNew(L10n l10n) => WhatsNew(
-      version: '1.4.42',
+      version: '1.4.50',
       items: [
         WhatsNewItem(
-          kind: WhatsNewKind.bugFix,
+          kind: WhatsNewKind.improvement,
           icon: Icons.local_fire_department_outlined,
-          title: l10n.whatsNew1442StreakTitle,
-          body: l10n.whatsNew1442StreakBody,
+          title: l10n.whatsNew1450StreakTitle,
+          body: l10n.whatsNew1450StreakBody,
         ),
       ],
     );
