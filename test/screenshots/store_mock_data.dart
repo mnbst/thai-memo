@@ -21,9 +21,10 @@ String get storeThaiText => switch (storeSet) {
     };
 
 /// 発音練習で「惜しい」にする音節（文頭からの番号）と、その音節を含む語の番号。
-/// 既定は อร่อย の2音節目、旅行は ไป、仕事は เลื่อน。
+/// 既定は เลย、旅行は ไป、仕事は เลื่อน。
 int get storeMissedSyllable =>
-    switch (storeSet) { 'travel' => 1, 'work' => 1, _ => 3 };
+    switch (storeSet) { 'travel' => 1, 'work' => 1, _ => 4 };
+
 /// まとめクイズの穴にする語。
 String get storeBlankWord => switch (storeSet) {
       'travel' => 'โรงแรม',
@@ -85,7 +86,8 @@ Map<String, dynamic> storeSentenceJson(String lang) {
       word(
         'อร่อย',
         'à-rɔ̀i',
-        ['อ', 'ร่อย'],
+        // サーバーと同じく、2音で読む綴りも1つのまとまりで渡す。
+        ['อร่อย'],
         ['おいしい', 'delicious', '맛있다'],
         ['形容詞', 'adjective', '형용사'],
         notes: [
@@ -163,7 +165,11 @@ Map<String, dynamic> _travelSentence(String lang, _T t, _Word word) => {
         '이 호텔까지 데려다주실 수 있나요?',
       ),
       'word_breakdown': [
-        word('ช่วย', 'chûai', ['ช่วย'], ['〜してください（依頼）', 'please (asking for help)', '~해 주세요(부탁)'],
+        word(
+            'ช่วย',
+            'chûai',
+            ['ช่วย'],
+            ['〜してください（依頼）', 'please (asking for help)', '~해 주세요(부탁)'],
             ['動詞', 'verb', '동사']),
         word('ไป', 'pai', ['ไป'], ['行く', 'to go', '가다'], ['動詞', 'verb', '동사']),
         word(
@@ -184,13 +190,21 @@ Map<String, dynamic> _travelSentence(String lang, _T t, _Word word) => {
             ['名詞', 'noun', '명사']),
         word('นี้', 'níi', ['นี้'], ['この', 'this', '이'],
             ['限定詞', 'determiner', '관형사']),
-        word('หน่อย', 'nɔ̀i', ['หน่อย'], ['ちょっと（頼みをやわらげる）', 'a little (softens a request)', '좀(부탁을 부드럽게)'],
+        word(
+            'หน่อย',
+            'nɔ̀i',
+            ['หน่อย'],
+            ['ちょっと（頼みをやわらげる）', 'a little (softens a request)', '좀(부탁을 부드럽게)'],
             ['副詞', 'adverb', '부사']),
         word('ได้', 'dâai', ['ได้'], ['できる', 'can', '할 수 있다'],
             ['助動詞', 'auxiliary verb', '조동사']),
         word('ไหม', 'mǎi', ['ไหม'], ['〜か？（疑問）', '(question marker)', '~까?(의문)'],
             ['疑問詞', 'question particle', '의문 조사']),
-        word('ครับ', 'khráp', ['ครับ'], ['（丁寧・男性）', '(polite, male speaker)', '(공손, 남성)'],
+        word(
+            'ครับ',
+            'khráp',
+            ['ครับ'],
+            ['（丁寧・男性）', '(polite, male speaker)', '(공손, 남성)'],
             ['文末詞', 'sentence-final particle', '문말 조사']),
       ],
       'context': {
@@ -250,7 +264,11 @@ Map<String, dynamic> _workSentence(String lang, _T t, _Word word) => {
         '회의를 오후 3시로 미뤄도 될까요?',
       ),
       'word_breakdown': [
-        word('ขอ', 'khɔ̌ɔ', ['ขอ'], ['〜させてください（お願い）', 'may I, please', '~하게 해 주세요(부탁)'],
+        word(
+            'ขอ',
+            'khɔ̌ɔ',
+            ['ขอ'],
+            ['〜させてください（お願い）', 'may I, please', '~하게 해 주세요(부탁)'],
             ['動詞', 'verb', '동사']),
         word(
           'เลื่อน',
@@ -266,7 +284,11 @@ Map<String, dynamic> _workSentence(String lang, _T t, _Word word) => {
         ),
         word('ประชุม', 'prà-chum', ['ประ', 'ชุม'], ['会議', 'meeting', '회의'],
             ['名詞', 'noun', '명사']),
-        word('เป็น', 'pen', ['เป็น'], ['〜に（変える先）', 'to (the new time)', '~로(바꿀 대상)'],
+        word(
+            'เป็น',
+            'pen',
+            ['เป็น'],
+            ['〜に（変える先）', 'to (the new time)', '~로(바꿀 대상)'],
             ['前置詞', 'preposition', '전치사']),
         word('บ่าย', 'bàai', ['บ่าย'], ['午後', 'afternoon', '오후'],
             ['名詞', 'noun', '명사']),
@@ -276,13 +298,18 @@ Map<String, dynamic> _workSentence(String lang, _T t, _Word word) => {
             ['助動詞', 'auxiliary verb', '조동사']),
         word('ไหม', 'mǎi', ['ไหม'], ['〜か？（疑問）', '(question marker)', '~까?(의문)'],
             ['疑問詞', 'question particle', '의문 조사']),
-        word('ครับ', 'khráp', ['ครับ'], ['（丁寧・男性）', '(polite, male speaker)', '(공손, 남성)'],
+        word(
+            'ครับ',
+            'khráp',
+            ['ครับ'],
+            ['（丁寧・男性）', '(polite, male speaker)', '(공손, 남성)'],
             ['文末詞', 'sentence-final particle', '문말 조사']),
       ],
       'context': {
         'topic': GenerationConstants.topics[2],
         'style': t('職場での丁寧な頼み', 'Polite request at work', '직장에서의 공손한 부탁'),
-        'emotion': t('ていねい・少し申し訳なさ', 'Polite, a little apologetic', '공손함, 약간 미안함'),
+        'emotion':
+            t('ていねい・少し申し訳なさ', 'Polite, a little apologetic', '공손함, 약간 미안함'),
         'usage_scenarios': t(
           '上司や取引先に、予定していた会議を午後3時に変えてほしいと頼むとき。',
           'Asking your boss or a client to move a scheduled meeting to 3 p.m.',
@@ -327,7 +354,8 @@ Map<String, dynamic> _workQuiz(_T t) => {
     };
 
 /// 復習タブで画面に映る語（語彙ランクの大きい順）。p が 0 の語は「見ただけ」。
-const List<(String, int, String, String, String, String, double)> _reviewWords = [
+const List<(String, int, String, String, String, String, double)> _reviewWords =
+    [
   ('ค่อย', 650, 'khɔ̂i', 'だんだん', 'gradually', '점점', 0),
   ('นักเรียน', 648, 'nák-rian', '生徒', 'student', '학생', 0.42),
   ('ป้า', 647, 'pâa', 'おば', 'aunt', '이모', 0),
@@ -377,14 +405,34 @@ List<VocabEntry> storeVocabEntries(String lang) {
 /// 例文の一覧・語の詳細に並べる別の例文（タイ語・読み・ja・en・ko）。
 /// 先頭の2つは「อร่อย」を含み、語の詳細に元の例文と一緒に並ぶ。
 const List<(String, String, String, String, String)> _moreSentences = [
-  ('ส้มตำจานนี้อร่อยที่สุด', 'sôm-tam jaan níi à-rɔ̀i thîi-sùt',
-      'このソムタムが一番おいしい。', 'This som tam is the best.', '이 쏨땀이 제일 맛있어.'),
-  ('แม่ทำกับข้าวอร่อยทุกวัน', 'mɛ̂ɛ tham kàp-khâao à-rɔ̀i thúk wan',
-      '母は毎日おいしいご飯を作る。', 'Mom cooks delicious food every day.', '엄마는 매일 맛있는 밥을 해.'),
-  ('พรุ่งนี้ไปทะเลกันไหม', 'phrûng-níi pai thá-lee kan mǎi',
-      '明日、海に行かない？', 'Want to go to the beach tomorrow?', '내일 바다 갈래?'),
-  ('ขอโทษที่มาสายนะ', 'khɔ̌ɔ-thôot thîi maa sǎai ná',
-      '遅れてごめんね。', 'Sorry I\'m late.', '늦어서 미안해.'),
+  (
+    'ส้มตำจานนี้อร่อยที่สุด',
+    'sôm-tam jaan níi à-rɔ̀i thîi-sùt',
+    'このソムタムが一番おいしい。',
+    'This som tam is the best.',
+    '이 쏨땀이 제일 맛있어.'
+  ),
+  (
+    'แม่ทำกับข้าวอร่อยทุกวัน',
+    'mɛ̂ɛ tham kàp-khâao à-rɔ̀i thúk wan',
+    '母は毎日おいしいご飯を作る。',
+    'Mom cooks delicious food every day.',
+    '엄마는 매일 맛있는 밥을 해.'
+  ),
+  (
+    'พรุ่งนี้ไปทะเลกันไหม',
+    'phrûng-níi pai thá-lee kan mǎi',
+    '明日、海に行かない？',
+    'Want to go to the beach tomorrow?',
+    '내일 바다 갈래?'
+  ),
+  (
+    'ขอโทษที่มาสายนะ',
+    'khɔ̌ɔ-thôot thîi maa sǎai ná',
+    '遅れてごめんね。',
+    'Sorry I\'m late.',
+    '늦어서 미안해.'
+  ),
 ];
 
 /// [base]（元の例文）をもとに、本文と訳だけ替えた例文を作る。
@@ -406,7 +454,8 @@ String storeSearchQuery(String lang) => _pick(lang, 'おいしい', 'delicious',
 
 /// 語の詳細に出す語（อร่อย）。
 VocabEntry storeWordEntry(ThaiSentence base, String lang) => VocabEntry(
-      progress: const VocabWord(word: 'อร่อย', rank: 612, p: 0.72, answered: true),
+      progress:
+          const VocabWord(word: 'อร่อย', rank: 612, p: 0.72, answered: true),
       pronunciation: 'à-rɔ̀i',
       meaning: _pick(lang, 'おいしい', 'delicious', '맛있다'),
       sentences: [base, ...storeMoreSentences(base, lang).take(2)],

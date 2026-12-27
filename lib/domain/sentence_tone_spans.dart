@@ -9,6 +9,7 @@
 import '../core/pronunciation/segment_coach.dart';
 import '../core/pronunciation/tone_contour.dart';
 import '../core/thai_tone_analyzer.dart';
+import '../data/models/syllable.dart';
 import '../data/models/word_breakdown.dart';
 
 /// 1語が占める音節の範囲。
@@ -129,15 +130,46 @@ class SentenceToneSpans {
 /// **数が合わないまま前から詰めてはいけない。** 1つずれるだけで、助言が
 /// 別の音節を名指しする。出せないときは出さない方がまだ良い。
 List<String> _romansOf(String pronunciation, int syllableCount) {
-  final parts = pronunciation
-      .split('-')
-      .map((p) => p.trim())
-      .where((p) => p.isNotEmpty)
-      .toList();
+  final parts = _romanParts(pronunciation);
   if (parts.length != syllableCount) {
     return List.filled(syllableCount, '');
   }
   return parts;
+}
+
+List<String> _romanParts(String pronunciation) =>
+    pronunciation.split(RegExp(r'[\s-]+')).where((p) => p.isNotEmpty).toList();
+
+/// ローマ字の声調記号（à â á ǎ）と声調。発音表記は合成済みの文字と結合文字の両方がある。
+final Map<RegExp, ThaiTone> _romanToneMarks = {
+  RegExp('[àèìòùǹ\u0300]'): ThaiTone.low,
+  RegExp('[âêîôû\u0302]'): ThaiTone.falling,
+  RegExp('[áéíóúḿń\u0301]'): ThaiTone.high,
+  RegExp('[ǎěǐǒǔ\u030C]'): ThaiTone.rising,
+};
+
+/// 声調記号が無ければ null。
+ThaiTone? _toneOfRoman(String roman) {
+  for (final entry in _romanToneMarks.entries) {
+    if (entry.key.hasMatch(roman)) return entry.value;
+  }
+  return null;
+}
+
+/// 音節の声調。発音表記の声調記号を、綴りからの判定（[Syllable.tone]）より優先する。
+///
+/// 綴りからの判定は、読みが不規則な語（ก็）や黙字のある語（บัตร・พันธ์）を誤る。
+/// 画面に出す発音表記ともずれるので、表記のほうに合わせる。
+/// 判定できない音節（ๆ・タイ文字以外）は、採点対象外のまま残す。
+///
+/// 記号の無い表記は平声とみなす。ただし綴りに声調記号（่ ้ ๊ ๋）がある音節は
+/// 平声にならないので、表記の記号が抜けたものとして綴りからの判定を残す。
+ThaiTone _toneOf(Syllable syllable, String roman) {
+  final spelled = toneFromName(syllable.tone);
+  if (spelled == ThaiTone.unknown || roman.isEmpty) return spelled;
+  final marked = _toneOfRoman(roman);
+  if (marked != null) return marked;
+  return toneMarkCharOf(syllable.toneMark).isEmpty ? ThaiTone.mid : spelled;
 }
 
 /// 節の切れ目とみなす文字。
@@ -188,6 +220,10 @@ SentenceToneSpans buildSentenceToneSpans(
   final clauseStarts = <int>[];
 
   final breakBefore = _wordsAfterClauseBreak(words, thaiText);
+  // 声調記号がどこにも無い発音表記は、平声ではなく記号を省いた表記とみなす。
+  final romanHasTones = words.any(
+    (w) => _romanToneMarks.keys.any((mark) => mark.hasMatch(w.pronunciation)),
+  );
   // 音節を持たない語は飛ばすので、切れ目は**次に音節を持つ語**まで持ち越す。
   var pendingBreak = false;
 
@@ -207,7 +243,14 @@ SentenceToneSpans buildSentenceToneSpans(
       start: tones.length,
       length: syllables.length,
     ));
-    tones.addAll(syllables.map((s) => toneFromName(s.tone)));
+    final wordRomans = _romansOf(word.pronunciation, syllables.length);
+    // 2音で読む1つのまとまり（สบาย sà-baai）は、本体である最後の音の声調にする。
+    final parts = _romanParts(word.pronunciation);
+    final toneRomans =
+        syllables.length == 1 && parts.isNotEmpty ? [parts.last] : wordRomans;
+    for (var k = 0; k < syllables.length; k++) {
+      tones.add(_toneOf(syllables[k], romanHasTones ? toneRomans[k] : ''));
+    }
     // 死音節は末子音で切られるため、短母音でなくても動きが完了しない。
     short.addAll(syllables.map(
       (s) => s.hasShortVowel == true || s.syllableType == 'dead',
@@ -229,7 +272,7 @@ SentenceToneSpans buildSentenceToneSpans(
           '/${s.syllableType == "dead" ? "死" : "生"}]',
     ));
     marks.addAll(syllables.map((s) => toneMarkCharOf(s.toneMark)));
-    romans.addAll(_romansOf(word.pronunciation, syllables.length));
+    romans.addAll(wordRomans);
     segments.addAll(syllables.map(
       (s) => SegmentSyllable(
         text: s.text,
