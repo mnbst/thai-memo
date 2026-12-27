@@ -26,8 +26,7 @@ WordBreakdown _word(String text, List<String>? tones) => WordBreakdown(
       syllables: tones?.map((t) => _syllable(t)).toList(),
     );
 
-WordBreakdown _wordWith(String text, List<Syllable> syllables) =>
-    WordBreakdown(
+WordBreakdown _wordWith(String text, List<Syllable> syllables) => WordBreakdown(
       wordText: text,
       pronunciation: '',
       meaning: '',
@@ -47,6 +46,86 @@ WordBreakdown _wordWithPronunciation(
     );
 
 void main() {
+  group('buildSentenceToneSpans - 発音表記の声調', () {
+    List<ThaiTone> tonesOf(List<(String, String, List<String>)> words) =>
+        buildSentenceToneSpans([
+          for (final (text, roman, syllables) in words)
+            WordBreakdown(
+              wordText: text,
+              pronunciation: roman,
+              meaning: '',
+              syllables: syllables.map(Syllable.fromText).toList(),
+            ),
+        ]).tones;
+
+    test('綴りからの判定が誤る語は、発音表記の声調にする', () {
+      expect(
+        tonesOf([
+          ('ก็', 'kɔ̂ɔ', ['ก็']),
+          ('หมอ', 'mɔ̌ɔ', ['หมอ']),
+          ('บัตร', 'bàt', ['บัตร']),
+          ('สัมพันธ์', 'sǎm-phan', ['สัม', 'พันธ์']),
+          ('ไลฟ์', 'lái', ['ไลฟ์']),
+        ]),
+        [
+          ThaiTone.falling,
+          ThaiTone.rising,
+          ThaiTone.low,
+          ThaiTone.rising,
+          ThaiTone.mid,
+          ThaiTone.high,
+        ],
+      );
+    });
+
+    test('2音で読む1つのまとまりは、最後の音の声調にする', () {
+      expect(
+        tonesOf([
+          ('อร่อย', 'à-rɔ̀i', ['อร่อย']),
+          ('ขนม', 'khà-nǒm', ['ขนม']),
+          ('สบาย', 'sà-baai', ['สบาย']),
+          ('แสดง', 'sà-dɛɛng', ['แสดง']),
+        ]),
+        [ThaiTone.low, ThaiTone.rising, ThaiTone.mid, ThaiTone.mid],
+      );
+    });
+
+    test('音節の数が合わない語は、綴りから判定する', () {
+      expect(
+        tonesOf([
+          ('สุขภาพ', 'sùk-khà-phâap', ['สุข', 'ภาพ']),
+        ]),
+        [ThaiTone.low, ThaiTone.falling],
+      );
+    });
+
+    test('発音表記が空白で区切られていても、音節をずらさない', () {
+      final tones = tonesOf([
+        ('ไม่สบายตัว', 'mâi sà-baai-tuua', ['ไม่', 'สบาย', 'ตัว']),
+      ]);
+      expect(tones.first, ThaiTone.falling);
+      expect(tones.last, ThaiTone.mid);
+    });
+
+    test('声調記号の無い発音表記では、綴りから判定する', () {
+      expect(
+        tonesOf([
+          ('ข้าว', 'khaaw', ['ข้าว']),
+        ]),
+        [ThaiTone.falling],
+      );
+    });
+
+    test('ๆ は採点対象外のまま', () {
+      expect(
+        tonesOf([
+          ('แน่ๆ', 'nɛ̂ɛ-nɛ̂ɛ', ['แน่', 'ๆ']),
+        ]),
+        [ThaiTone.falling, ThaiTone.unknown],
+      );
+    });
+  });
+
   group('buildSentenceToneSpans - 音節ごとのローマ字', () {
     test('音節数と一致すれば音節へ割り当てる', () {
       final spans = buildSentenceToneSpans([
