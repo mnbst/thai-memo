@@ -5770,8 +5770,9 @@ class L10nEn extends L10n {
   String get whatsNewOk => 'OK';
 
   @override
-  String get whatsNew1442StreakTitle => 'Study streak';
+  String get whatsNew1450StreakTitle => 'Easier to keep your streak';
 
   @override
-  String get whatsNew1442StreakBody => 'Your streak is now counted correctly.';
+  String get whatsNew1450StreakBody =>
+      'Miss a day? Answer 1 question by noon the next day and your streak continues (once every 7 days).';
 }

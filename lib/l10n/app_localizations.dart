@@ -9550,17 +9550,17 @@ abstract class L10n {
   /// **'OK'**
   String get whatsNewOk;
 
-  /// No description provided for @whatsNew1442StreakTitle.
+  /// No description provided for @whatsNew1450StreakTitle.
   ///
   /// In ja, this message translates to:
-  /// **'連続学習日数'**
-  String get whatsNew1442StreakTitle;
+  /// **'連続記録がつながりやすく'**
+  String get whatsNew1450StreakTitle;
 
-  /// No description provided for @whatsNew1442StreakBody.
+  /// No description provided for @whatsNew1450StreakBody.
   ///
   /// In ja, this message translates to:
-  /// **'連続日数が正しく反映されるように修正しました。'**
-  String get whatsNew1442StreakBody;
+  /// **'1日休んでも、翌日の12時までに1問解けば連続記録が続きます（7日に1回まで）。'**
+  String get whatsNew1450StreakBody;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
