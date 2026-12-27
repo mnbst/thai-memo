@@ -6,8 +6,8 @@
 メタデータ credit に表記を入れておくと、<out の場所>/bgm_credit.txt に書き出し、post_to_youtube.py が説明欄に足す。
 
 曲は種（日付と枠）から決める。同じ日の枠で偏らないよう、種のハッシュで選ぶ。
---prefix x_post/bgm_pop/ --rotate は「こんな時なんて言う？」用のポップな曲。日ごとに順番をまぜて
-全曲を一巡させ、同じ曲を続けない。
+--prefix x_post/bgm_pop/ --rotate は例文の動画用のポップな曲。順番をまぜて
+全曲を一巡させ、同じ曲がなるべく続かないようにする。
 
 取れなくても動画は作る（BGM なしになるだけ）ので、失敗しても終了コードは 0。
 
@@ -27,10 +27,12 @@ from google.cloud import storage
 
 PREFIX = "x_post/bgm/"
 JST = timezone(timedelta(hours=9))
+# 例文の動画は3〜4日おき（terraform/prod.tfvars の youtube_post_slots）。日ごとに進めると曲が偏る。
+ROTATE_DAYS = 3
 
 
 def rotate(count: int, day: int) -> int:
-    """day 日目の曲の番号。一巡ごとに順番をまぜ、巡の変わり目でも同じ曲を続けない。"""
+    """day 番目の曲の番号。一巡ごとに順番をまぜ、巡の変わり目でも同じ曲を続けない。"""
     last = None
     cycle, pos = divmod(day, count)
     for c in (cycle - 1, cycle):
@@ -64,7 +66,7 @@ def main() -> int:
             print("BGM が置かれていないので付けない", file=sys.stderr)
             return 0
         index = int(hashlib.sha256(args.seed.encode()).hexdigest(), 16)
-        blob = blobs[rotate(len(blobs), datetime.now(JST).date().toordinal()) if args.rotate
+        blob = blobs[rotate(len(blobs), datetime.now(JST).date().toordinal() // ROTATE_DAYS) if args.rotate
                      else index % len(blobs)]
         args.out.parent.mkdir(parents=True, exist_ok=True)
         blob.download_to_filename(str(args.out))

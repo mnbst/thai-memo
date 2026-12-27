@@ -193,7 +193,7 @@ jobs:
           X_ACCESS_TOKEN: ${{ steps.secrets.outputs.X_ACCESS_TOKEN }}
           X_ACCESS_TOKEN_SECRET: ${{ steps.secrets.outputs.X_ACCESS_TOKEN_SECRET }}
           YOUTUBE_UPLOAD: ${{ steps.youtube_secrets.outputs.YOUTUBE_UPLOAD }}
-        # study は Tips とガイドを日替わりに（TikTok と逆の日にして、毎日どちらも出す）。
+        # study は Tips とガイドを日替わりに。
         run: |
           STUDY_KIND=$KIND
           if [ "$KIND" = study ]; then
@@ -357,7 +357,7 @@ jobs:
             # ${{ inputs.dry_run && '--dry-run' || '' }}
 
 
-  # TikTok 用（@daily_thai4、日本語。投稿はしない）。Drive に置くのは Tips かガイド（1日おきに交互）の
+  # TikTok 用（@daily_thai4、日本語。投稿はしない）。Drive に置くのは Tips かガイド（2日に1回、交互）の
   # 日本語の文字カード画像と説明文だけ。
   # 例文の動画は 2026-12-25 に一度止め（11/29〜12/24 の視聴数の中央値が Tips・ガイド 307、例文 134）、
   # 線の付いた形で再開したが伸びず、2026-12-26 にまた外した。ほかの動画はその場で作って試す。
@@ -412,11 +412,11 @@ jobs:
       - name: Fetch fonts
         run: tools/x_post/fetch_fonts.sh
 
-      # Tips かガイドを1日おきに交互に。
+      # 奇数日だけ起動するので、1・5・9…日はガイド、3・7・11…日は Tips（YouTube の Tips と別の日にする）。
       - name: Pick and render tip or guide
         id: study
         run: |
-          KIND=tip; [ $(( 10#$(TZ=$TIKTOK_TZ date +%j) % 2 )) = 1 ] && KIND=guide
+          KIND=tip; [ $(( 10#$(TZ=$TIKTOK_TZ date +%d) % 4 )) = 1 ] && KIND=guide
           echo "kind=$KIND" >> "$GITHUB_OUTPUT"
           python tools/x_post/pick_study_post.py \
             --project "$GCP_PROJECT" --out "$STUDY_DIR" --kind "$KIND" \
