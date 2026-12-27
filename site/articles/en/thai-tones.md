@@ -24,11 +24,11 @@ In the romanization on this site, à is low, â is falling, á is high and ǎ is
 
 ## See the tones in real sentences
 
-Press play and the lines draw along with the voice. The first sentence has **all five tones in it**. Start with “Slow” and copy the shape of each line.
+Press play and watch the lines follow the voice. The first sentence has **all five tones in it**. Start with “Slow” and copy the shape of each line.
 
 {line:food}
 
-“Near” and “far” differ only in the tone of the first syllable.
+“Is it near?” and “Is it far?” differ only in the tone of the first syllable.
 
 {line:near}
 {line:far}

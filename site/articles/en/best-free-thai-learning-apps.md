@@ -1,5 +1,5 @@
 title: 7 Free Thai Learning Apps Compared: What You Really Get for Free
-description: Ling, Drops, ThaiPod101, Nemo, Write It! Thai, Read Thai and Daily Thai compared by what’s free, where the free version stops and what it costs to upgrade. US prices checked in December 2026.
+description: Ling, Drops, ThaiPod101, Nemo, Write It! Thai, Read Thai and Daily Thai: what’s free, where the free version stops and what it costs to upgrade. US prices checked in December 2026.
 date: 2026-12-20
 layout: cards
 
@@ -50,7 +50,7 @@ Short on time before a trip? Skip the script for now and learn a few [Thai phras
 | {icon:mainichi}Daily Thai | $3.99 | $29.99 a year<br>$34.99 once |
 | {icon:drops}Drops | $12.99 | $69.99 a year<br>$159.99 once |
 | {icon:ling}Ling | $16.99 | $89.99 a year |
-| {icon:thaipod101}ThaiPod101 | Basic from $4 | That price needs a 24-month plan |
+| {icon:thaipod101}ThaiPod101 | Basic from $4 | That price requires a 24-month plan |
 | {icon:nemo}Nemo | None | $14.99 once |
 | {icon:write-it-thai}Write It! Thai | None | $4.99 to $8.99 once |
 | {icon:read-thai}Read Thai | None | None listed |
@@ -67,7 +67,7 @@ Drops teaches words through quick, illustrated games. It covers more than 55 lan
 
 ### {icon:thaipod101}ThaiPod101
 
-ThaiPod101 offers audio and video lessons taught by teachers. You can open a free account without a credit card, and it starts with a 7-day Premium trial. After that, you keep the free lessons. In the App Store, look for Innovative Language Learning, the app that holds all of the company’s courses.
+ThaiPod101 offers audio and video lessons taught by teachers. You can open a free account without a credit card, and it starts with a 7-day Premium trial. After that, you keep the free lessons. In the App Store, look for Innovative Language Learning, the app that contains all of the company’s courses.
 
 [See it on the App Store](https://apps.apple.com/us/app/id668386019)
 
@@ -98,7 +98,7 @@ Ling is a full course with more than 200 Thai lessons covering speaking, listeni
 
 ### {icon:nemo}Nemo
 
-Nemo is a set of words and phrases recorded by native speakers, not a course with lessons. The audio is stored on your device, so it works offline. You can also record yourself and compare. Travel, food and shopping phrases are in the paid version.
+Nemo is a set of words and phrases recorded by native speakers, not a course with lessons. The audio is stored on your device, so it works offline. You can also record yourself and compare it with the native audio. Travel, food and shopping phrases are in the paid version.
 
 [See it on the App Store](https://apps.apple.com/us/app/id487076453)
 

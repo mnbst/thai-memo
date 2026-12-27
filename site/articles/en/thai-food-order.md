@@ -85,7 +85,7 @@ If you have a food allergy, don’t rely on a spoken phrase alone. Show a card w
 | Can I have the bill? | เก็บเงินด้วย | kèp ngoen dûai |
 | It’s delicious | อร่อยมาก | à-ròi mâak |
 
-เอากลับบ้าน literally means “take it home.” For the bill, you can also say เช็คบิล (chék bin), which Thai made from the English words “check” and “bill.”
+เอากลับบ้าน literally means “take it home.” For the bill, you can also say เช็คบิล (chék bin), borrowed from the English words “check” and “bill.”
 
 ## Common questions
 

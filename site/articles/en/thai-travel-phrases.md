@@ -48,7 +48,7 @@ You can also say สวัสดี when you leave.
 | I don’t understand | ไม่เข้าใจ | mâi khâo-jai |
 | Please speak slowly | พูดช้าๆ หน่อย | phûut cháa-cháa nòi |
 
-ใช่ and ไม่ใช่ confirm or correct something, as in “Are you American?” They don’t work as a yes or no to every question.
+ใช่ and ไม่ใช่ confirm or correct something, as in “Are you American?” You can’t use them to answer every yes-or-no question.
 
 Put ไม่ (mâi) before a verb or adjective to make it negative.
 
