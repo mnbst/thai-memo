@@ -62,20 +62,20 @@ tiktok_daily_schedule = "10 12 1-31/2 * *"
 threads_post_enabled = false
 
 # YouTube Shorts。2026-11-19 開始。
-# 9:00 は Tips のカード動画（study_posts.json の youtube_first の文。ガイドは出さない）。
+# Tips のカード動画（study_posts.json の youtube_first の文。ガイドは出さない）。
 # 12時は、声調を線で見せる例文の動画（build_pitch_short.py）。前の形の例文の動画
 # （「こんな時なんて言う？」）は再生がカード動画の1/5〜1/10 だったので 2026-12-25 に止めた。
-# 例文は12時、Tips は9時の1日1枠ずつで、それぞれ日本語・英語・韓国語を1本ずつ出す（文は別々。19時の例文は 2026-12-26 に止めた）。
+# 例文も Tips も12時（Tips は 2026-12-27 に9時から移した）で、それぞれ日本語・英語・韓国語を1本ずつ出す（文は別々。19時の例文は 2026-12-26 に止めた）。
 # 2026-12-27 に毎日から2日に1回へ減らし、Tips（1・5・9…29日）と例文（3・7・11…31日）を交互に出す。
 # 投稿の間隔と再生の伸びに相関は無く（YouTube 公式）、反応の弱い動画を重ねないため。月の変わり目だけ間隔や順番がずれる。
 # API の投稿の上限は1日100本（2026-06 から。前は6本）。
 youtube_post_slots = {
-  "0900"    = { schedule = "0 9 1-29/4 * *", kind = "tip" }
-  "0900-en" = { schedule = "1 9 1-29/4 * *", kind = "tip", lang = "en" }
-  "0900-ko" = { schedule = "2 9 1-29/4 * *", kind = "tip", lang = "ko" }
-  "1200"    = { schedule = "56 11 3-31/4 * *", kind = "sentence" } # 動画作りに3分ほどかかるので、12時に出るよう早めに起動する
-  "1200-en" = { schedule = "57 11 3-31/4 * *", kind = "sentence", lang = "en" }
-  "1200-ko" = { schedule = "58 11 3-31/4 * *", kind = "sentence", lang = "ko" }
+  "1200-tip"    = { schedule = "57 11 1-29/4 * *", kind = "tip" } # 動画作りに2分ほどかかる
+  "1200-tip-en" = { schedule = "58 11 1-29/4 * *", kind = "tip", lang = "en" }
+  "1200-tip-ko" = { schedule = "59 11 1-29/4 * *", kind = "tip", lang = "ko" }
+  "1200"        = { schedule = "56 11 3-31/4 * *", kind = "sentence" } # 動画作りに3分ほどかかるので、12時に出るよう早めに起動する
+  "1200-en"     = { schedule = "57 11 3-31/4 * *", kind = "sentence", lang = "en" }
+  "1200-ko"     = { schedule = "58 11 3-31/4 * *", kind = "sentence", lang = "ko" }
 }
 
 # 配信の鍵は GitHub の prod 環境（Environment secrets）にある。
