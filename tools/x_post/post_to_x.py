@@ -27,6 +27,7 @@ from google.cloud import storage
 
 from pick_study_post import TWEET_LIMIT, weighted_length
 from platforms import LANGS, post_id, posted_object
+from tone_notes import tone_notes
 
 # 投稿済みキーの保持数。バンクの規模より十分大きければ一巡を検知できる。
 POSTED_LIMIT = 5000
@@ -248,11 +249,12 @@ def word_lines(sentence: dict, pron: bool, notes: bool) -> str:
 
 def link_reply(
     key: str, sentence: dict, nuance: bool = False, answer: str = "",
-    short: bool = False,
+    explanation: str = "", short: bool = False,
 ) -> tuple[str, str]:
     """リンクのリプライの本文と計測名。例文のキーで決める（再実行しても同じになる）。
 
-    例文は「（問いかけの型なら訳）→ 単語ごとの意味 → アプリの一言とリンク」。一言は
+    例文は「（問いかけの型なら訳）→ 単語ごとの意味 → （声調の線の動画なら explanation の
+    声調と発音の解説）→ アプリの一言とリンク」。一言は
     投稿ごとに替える（同じ文の繰り返しは機械的な重複と見なされうる）。語の使い方は、
     クイズなら答え、それ以外は LINK_REPLY_NUANCE の文にリンクを付ける。
 
@@ -271,7 +273,7 @@ def link_reply(
     closing = texts[digest % len(texts)]
     words = word_lines(sentence, pron=True, notes=True)
     if short:
-        words = ""
+        words = explanation = ""
         # 280字に入るまで、意味の括弧書き → 一言 → 単語の読みの順に省く。読みは、
         # 単語と音の対応が本文の読みだけでは分からないので、最後まで残す。
         for pron, notes, tail in (
@@ -288,7 +290,7 @@ def link_reply(
             if lines and weighted_length(lines) <= TWEET_LIMIT - used:
                 words, closing = lines, tail
                 break
-    body = "\n\n".join(part for part in (answer, words, closing) if part)
+    body = "\n\n".join(part for part in (answer, words, explanation, closing) if part)
     return f"{body}\n{LINK_REPLY_URL}{campaign}", campaign
 
 
@@ -389,6 +391,23 @@ def record_followers(client: tweepy.Client, project: str, lang: str) -> None:
         print(f"フォロワー数を記録できず: {error}", file=sys.stderr)
 
 
+# 声調の線の動画（build_pitch_short.py --format x）を付けた投稿の、書き出しに足す言葉。
+TONE_NOTE = "（声調解説付き）"
+
+
+def has_tone_video(out: Path) -> bool:
+    """声調の線の動画を作れたか（selection.json の video が pitch）。"""
+    return _read_json(out / "selection.json", {}).get("video") == "pitch"
+
+
+def with_tone_note(text: str, out: Path) -> str:
+    """線の動画を作れたときだけ、書き出しの👇の前に足す。"""
+    if not has_tone_video(out):
+        return text
+    hook, line, rest = text.partition("\n")
+    return hook.removesuffix("👇").rstrip() + TONE_NOTE + "👇" + line + rest
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--project", required=True)
@@ -408,13 +427,15 @@ def main() -> int:
     args = parser.parse_args()
 
     out = Path(args.out)
-    text = (out / "text.txt").read_text(encoding="utf-8")
+    text = with_tone_note((out / "text.txt").read_text(encoding="utf-8"), out)
     key = (out / "key.txt").read_text(encoding="utf-8").strip()
     theme_file = out / "theme.txt"
     answer_file = out / "reply.txt"
+    sentence = _read_json(out / "sentence.json", {})
     reply_args = {
         "key": key,
-        "sentence": _read_json(out / "sentence.json", {}),
+        "sentence": sentence,
+        "explanation": tone_notes(sentence) if has_tone_video(out) else "",
         "nuance": theme_file.exists()
         and theme_file.read_text(encoding="utf-8").strip() == "語の使い方",
         "answer": answer_file.read_text(encoding="utf-8").strip()

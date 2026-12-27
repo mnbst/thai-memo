@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -182,6 +183,49 @@ func TestSelfRulePassedToTranslation(t *testing.T) {
 	}
 }
 
+func TestSpeakerLines(t *testing.T) {
+	names := []DramaName{{Thai: "เปรม", Ja: "プレム"}, {Thai: "เท็น", Ja: "テン"}}
+	const female = "話し手は女性。「僕」「俺」を使わない"
+	for _, c := range []struct {
+		name, words, self, relation string
+		want                        []string
+	}{
+		{"父と祖父", "อาการ ของ ปู่ พ่อ เครียด ปู่", "พ่อ", "", []string{"thai_text の人物: 「พ่อ」＝話し手自身（僕か俺）、「ปู่」＝話し手ではない人（おじいちゃん）。話し手は親、聞き手はその子ども"}},
+		{"母と子（語の性別を優先）", "แม่ ชอบ พา ลูก", "แม่", "自分より目下／男性", []string{"thai_text の人物: 「แม่」＝話し手自身（私）、「ลูก」＝子どもの意味なら聞き手（あなた・君）。話し手は親、聞き手はその子ども", female}},
+		{"人名", "เท็น สนใจ กับ เปรม", "ผม・เปรม", "", []string{"thai_text の人物: 「เปรม」＝話し手自身（僕・私・俺）、「เท็น」＝話し手ではない人（テン）"}},
+		{"性別は関係から", "พี่ ช่วย น้อง", "พี่", "自分より目下／女性", []string{"thai_text の人物: 「พี่」＝話し手自身（私）、「น้อง」＝話し手ではない人（年下の相手）", female}},
+		{"自称が2語", "พี่ เปรม ช่วย", "พี่・เปรม", "自分より目下／顔見知り程度／男性", []string{"thai_text の人物: 「พี่」＝話し手自身（僕か俺）"}},
+		{"自称が2語（逆順）", "พี่ เปรม ช่วย", "เปรม、พี่", "", []string{"thai_text の人物: 「เปรม」＝話し手自身（僕・私・俺）"}},
+		{"代名詞・本文に無い語は使わない", "ผม รัก แม่", "ผม, なし、พ่อ", "自分と対等／男性", nil},
+		{"性別の無い関係", "ฝน ตก", "", "自分と対等／顔見知り程度", nil},
+		{"親でない話し手の ลูก", "พี่ ซื้อ มะม่วง สอง ลูก", "พี่", "", []string{"thai_text の人物: 「พี่」＝話し手自身（僕・私・俺）"}},
+		{"犯罪者", "มิจฉาชีพ มา", "", "", []string{"thai_text の「มิจฉาชีพ」は犯罪で稼ぐ者の総称。詐欺の話でなければ「詐欺師」と訳さない（犯人・犯罪者・ひったくり 等、場面の犯罪に合わせる）"}},
+	} {
+		if got := speakerLines(translationTextFor(lang.JA), strings.Fields(c.words), c.self, c.relation, names); !slices.Equal(got, c.want) {
+			t.Errorf("%s:\n got %q\nwant %q", c.name, got, c.want)
+		}
+	}
+	// 英語・韓国語は人物と มิจฉาชีพ だけ（話し手の性別で訳が変わらない）。
+	cake := []DramaName{{Thai: "เค้ก", En: "Cake", Ko: "케이크"}, {Thai: "เท็น", En: "Ten", Ko: "텐"}}
+	for _, c := range []struct {
+		l                 lang.Lang
+		words, self, want string
+	}{
+		{lang.EN, "แม่ ปู่ ลูก", "แม่", `People in thai_text: "แม่" = the speaker, "ปู่" = not the speaker (Grandpa), "ลูก" = the listener (you) if it means child. The speaker is the parent and the listener is their child`},
+		{lang.EN, "เค้ก รัก เท็น", "เค้ก", `People in thai_text: "เค้ก" = the speaker, "เท็น" = not the speaker (Ten)`},
+		{lang.EN, "พี่ ช่วย น้อง", "พี่", `People in thai_text: "พี่" = the speaker, "น้อง" = not the speaker (you if the listener, otherwise a younger person)`},
+		{lang.KO, "แม่ ปู่ ลูก", "แม่", `thai_text의 인물: "แม่"=화자 자신, "ปู่"=화자가 아닌 사람(할아버지), "ลูก"=자녀라는 뜻이면 청자(너). 화자는 부모, 청자는 그 자녀`},
+		{lang.KO, "เค้ก รัก เท็น", "เค้ก", `thai_text의 인물: "เค้ก"=화자 자신, "เท็น"=화자가 아닌 사람(텐)`},
+		{lang.KO, "พี่ ช่วย น้อง", "พี่", `thai_text의 인물: "พี่"=화자 자신, "น้อง"=화자가 아닌 사람(청자면 생략, 제삼자면 손아랫사람)`},
+	} {
+		text := translationTextFor(c.l)
+		want := []string{c.want, text.crook}
+		if got := speakerLines(text, strings.Fields(c.words+" มิจฉาชีพ"), c.self, "自分より目下／女性", cake); !slices.Equal(got, want) {
+			t.Errorf("%s:\n got %q\nwant %q", c.l, got, want)
+		}
+	}
+}
+
 func TestKoreanTranslatedSeparately(t *testing.T) {
 	gen := &twoStageGenerator{translations: []string{"밥을 먹어요."}}
 	s, err := runTwoStage(gen, lang.KO)
@@ -254,5 +298,16 @@ func TestTranslatorTimeoutFallsBack(t *testing.T) {
 	req := &Request{Lang: lang.EN, TierLabel: "free", Translator: hangingGenerator{}}
 	if err := translateSentence(context.Background(), gen, s, "", req); err != nil || s.JapaneseTranslation != "I'm having rice." {
 		t.Errorf("時間切れで例文の LLM に切り替わっていない: %v", err)
+	}
+}
+
+// ターゲットが คุณ の回は、所有・目的語でも使えるよう「คุณ を付けない」を外す。
+func TestTargetKhunDropsOmitRule(t *testing.T) {
+	const rule = "所有・目的語の คุณ を付けない"
+	if got := BuildRegisterConstraint(Topics[3], []string{"คุณ"}); strings.Contains(got, rule) || !strings.Contains(got, "改まった敬称") {
+		t.Errorf("คุณ がターゲットの回のルールが違う:\n%s", got)
+	}
+	if got := BuildRegisterConstraint(Topics[3], []string{"กิน"}); !strings.Contains(got, rule) {
+		t.Errorf("ルールが載っていない:\n%s", got)
 	}
 }

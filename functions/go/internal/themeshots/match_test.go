@@ -155,3 +155,21 @@ func TestPickScenesDistinct(t *testing.T) {
 		t.Error("元の候補を書き換えない")
 	}
 }
+
+// 場面を使わない語（wordnuance.NoScene）は、近い場面があっても候補を出さない。
+func TestNoSceneWord(t *testing.T) {
+	food := sentence.Topics[1]
+	id := firstShot(t, food, "値段を聞く")
+	b := &Builder{Scenes: zScenes{"値段を聞く": 9, "shot:" + id: 9}}
+	topics := []string{food}
+	if !b.HasScene("x", topics, sentence.SceneZPinned) {
+		t.Fatal("普通の語で場面が通らない")
+	}
+	const word = "แล้วด้วย"
+	if b.HasScene(word, topics, sentence.SceneZPinned) {
+		t.Error("HasScene が true")
+	}
+	if got := b.PickScenes(word, topics, sentence.SceneZPinned, 6); len(got) > 0 {
+		t.Errorf("候補が出た: %+v", got)
+	}
+}

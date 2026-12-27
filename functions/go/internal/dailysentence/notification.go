@@ -90,6 +90,45 @@ func BuildNotificationTextForArm(
 	return title, strings.Join(lines, "\n")
 }
 
+// 初見の文が無い日（セットの1本目が本人の既出例文の出し直し）の通知の文言。
+// 同じ文がまた届いたと見えないよう、復習の問いかけにして訳を伏せる。
+// タップでクイズから始まることもあるので、タップ後のことには触れない。
+var reviewTitle = map[lang.Lang]string{
+	lang.JA: "これ、覚えてる？",
+	lang.EN: "Remember this one?",
+	lang.KO: "이거 기억나?",
+}
+
+var reviewPrompt = map[lang.Lang]string{
+	lang.JA: "意味、思い出せる？",
+	lang.EN: "Can you recall the meaning?",
+	lang.KO: "뜻이 생각나?",
+}
+
+// ReviewNotification は復習の形の通知のタイトル・本文・絵のURLを返す。
+// 本文は タイ文 / 発音 / 問いかけ の3行（訳の行を問いかけに置き換える）。
+func ReviewNotification(
+	sentence map[string]any, l lang.Lang, projectID string,
+) (title, body, imageURL string) {
+	title, ok := reviewTitle[l]
+	if !ok {
+		title = reviewTitle[lang.JA]
+	}
+	prompt, ok := reviewPrompt[l]
+	if !ok {
+		prompt = reviewPrompt[lang.JA]
+	}
+	lines := make([]string, 0, 3)
+	if thai := trimmedField(sentence, "thai_text"); thai != "" {
+		lines = append(lines, thai)
+	}
+	if pron := trimmedField(sentence, "pronunciation"); pron != "" {
+		lines = append(lines, "（"+pron+"）")
+	}
+	lines = append(lines, "→ "+prompt)
+	return title, strings.Join(lines, "\n"), mascotImageBase(projectID) + "betta_surprised.png"
+}
+
 func trimmedField(m map[string]any, key string) string {
 	s, _ := m[key].(string)
 	return strings.TrimSpace(s)
@@ -161,4 +200,40 @@ func MascotNotification(hour int, l lang.Lang, projectID string, misses int) (ti
 	default:
 		return t.night, base + "betta_happy.png"
 	}
+}
+
+// 祝日のタイトル（現地の "MM-DD" → 言語別）。その日はスースーのひとことや
+// 呼び戻しの代わりにこれを出す。絵はそのまま。
+var holidayTitle = map[string]map[lang.Lang]string{
+	"12-25": {
+		lang.JA: "🎄 メリークリスマス",
+		lang.EN: "🎄 Merry Christmas",
+		lang.KO: "🎄 메리 크리스마스",
+	},
+	"12-31": {
+		lang.JA: "✨ 良いお年を",
+		lang.EN: "✨ Have a happy New Year",
+		lang.KO: "✨ 좋은 한 해 마무리하세요",
+	},
+	"01-01": {
+		lang.JA: "🎍 あけましておめでとう",
+		lang.EN: "🎉 Happy New Year",
+		lang.KO: "🎉 새해 복 많이 받으세요",
+	},
+}
+
+// HolidayTitle は現地の日付 localDate（"YYYY-MM-DD"）が祝日ならそのタイトルを返す。
+// 祝日でなければ空文字。
+func HolidayTitle(localDate string, l lang.Lang) string {
+	if len(localDate) < 10 {
+		return ""
+	}
+	titles, ok := holidayTitle[localDate[5:10]]
+	if !ok {
+		return ""
+	}
+	if t, ok := titles[l]; ok {
+		return t
+	}
+	return titles[lang.JA]
 }

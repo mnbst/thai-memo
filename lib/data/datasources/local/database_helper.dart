@@ -21,6 +21,7 @@
 //   v7→v8: generation_tierカラム追加
 //   v8→v9: target_wordsカラム追加
 //   v9→v10: word_breakdowns.notesカラム追加
+//   v15→v16: daily_activity.rescuedカラム追加
 // =============================================================================
 
 import 'package:path/path.dart';
@@ -232,6 +233,16 @@ class DatabaseHelper {
     // Migrate from version 14 to 15: 保存済みの例文の読みを直す
     if (oldVersion < 15) {
       await _fixPronunciations(db, _pronunciationFixesV15);
+    }
+
+    // Migrate from version 15 to 16: 連続日数の救済日
+    if (oldVersion < 16) {
+      await _addColumnIfMissing(
+        db,
+        DatabaseConstants.tableDailyActivity,
+        DatabaseConstants.columnRescued,
+        'INTEGER NOT NULL DEFAULT 0',
+      );
     }
   }
 
@@ -756,7 +767,9 @@ class DatabaseHelper {
   }
 
   /// 例文を作った（受け取った）日として [date]（yyyy-MM-dd）を記録する。
-  Future<void> markGenerationDone(String date) async {
+  ///
+  /// [rescuedDate] を渡すと、その日を「休んだがつないだ日」として一緒に残す。
+  Future<void> markGenerationDone(String date, {String? rescuedDate}) async {
     final db = await database;
     // UPSERT 構文は古い Android の SQLite に無いので、挿入と更新に分ける。
     await db.transaction((txn) async {
@@ -771,16 +784,35 @@ class DatabaseHelper {
         where: '${DatabaseConstants.columnActivityDate} = ?',
         whereArgs: [date],
       );
+      if (rescuedDate == null) return;
+      await txn.insert(
+        DatabaseConstants.tableDailyActivity,
+        {DatabaseConstants.columnActivityDate: rescuedDate},
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
+      await txn.update(
+        DatabaseConstants.tableDailyActivity,
+        {DatabaseConstants.columnRescued: 1},
+        where: '${DatabaseConstants.columnActivityDate} = ?',
+        whereArgs: [rescuedDate],
+      );
     });
   }
 
   /// 例文を作った日（yyyy-MM-dd）の一覧。昇順。
-  Future<List<String>> getGenerationDates() async {
+  Future<List<String>> getGenerationDates() =>
+      _activityDates(DatabaseConstants.columnGenerationDone);
+
+  /// 休んだが連続をつないだ日（yyyy-MM-dd）の一覧。昇順。
+  Future<List<String>> getRescuedDates() =>
+      _activityDates(DatabaseConstants.columnRescued);
+
+  Future<List<String>> _activityDates(String flagColumn) async {
     final db = await database;
     final rows = await db.query(
       DatabaseConstants.tableDailyActivity,
       columns: [DatabaseConstants.columnActivityDate],
-      where: '${DatabaseConstants.columnGenerationDone} = 1',
+      where: '$flagColumn = 1',
       orderBy: '${DatabaseConstants.columnActivityDate} ASC',
     );
     return [

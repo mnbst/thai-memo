@@ -429,7 +429,7 @@ Future<void> _scrollTo(
 }
 
 /// 発音練習を開き、押したまま話して離す。録音は合成したピッチに差し替えてある。
-/// 結果が出たら惜しかった語のカーブを開き、結果が画面に収まるよう送る。
+/// 惜しかった語のカーブは最初から開いているので、結果が画面に収まるよう送るだけ。
 Future<void> _practice(WidgetTester tester, L10n l10n) async {
   await tester.tap(find.text(l10n.sentencePractice).first);
   await tester.pumpAndSettle();
@@ -439,15 +439,6 @@ Future<void> _practice(WidgetTester tester, L10n l10n) async {
   await gesture.up();
   await tester
       .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-  await tester.pumpAndSettle();
-
-  final container = ProviderScope.containerOf(
-    tester.element(find.byType(DetailScreen)),
-  );
-  container
-      .read(pronunciationControllerProvider(
-          (sentenceId: 'store-sentence', scope: 'detail')).notifier)
-      .toggleWord(storeMissedWord);
   await tester.pumpAndSettle();
   await _scrollTo(tester, find.text(l10n.pronunciationTitle));
 }

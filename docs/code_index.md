@@ -56,7 +56,7 @@ lib/core/constants/generation_constants.dart
 日次生成上限（free/premium別クォータ値）。
 
 lib/core/constants/loading_tips.dart
-読み込み中に出す Tips 158件。語彙スコアで増える3段階（level）付き。ja・en は X の Tips（study_posts.json の kind=tip と guide_tone_shift*）と同じ文言を見出し・タイ語・要点の段落に分けたもので、文言は arb の loadTip_*（ko は別）。
+読み込み中に出す Tips 168件。語彙スコアで増える3段階（level）付き。ja・en は X の Tips（study_posts.json の kind=tip と guide_tone_shift*）と同じ文言を見出し・タイ語・要点の段落に分けたもので、文言は arb の loadTip_*（ko は別）。
 
 lib/core/constants/word_order_rules.dart
 語順ガイドの項目データ（WordOrderRule・WordOrderExample）。
@@ -173,7 +173,7 @@ lib/presentation/providers/vocab_stats_provider.dart
 語彙スコア・語彙テストの受験日と測定値。users/{uid} の共有listenerから受け取る。
 
 lib/presentation/providers/streak_provider.dart
-連続日数（クイズを1問でも解いた日を数える）。端末の daily_activity に記録し、最長・直近7日・次の節目（7/14/30日）を出す。
+連続日数（クイズを1問でも解いた日を数える）。1日空いても翌日12時までに解けばつなぐ救済（7日に1回）と、その案内の予約時刻もここ。端末の daily_activity に記録し、最長・直近7日・次の節目（7/14/30日）を出す。
 
 lib/presentation/providers/remaining_quota_provider.dart
 users/{uid} を監視する唯一のlistener（userDocSnapshotProvider）。残回数・Premium・体験トライアル・語彙がこの1本を共有する。
@@ -230,6 +230,9 @@ test/screenshots/first_run_flow_mock_app.dart
 
 test/screenshots/vocab_test_mock_items.dart
 初回動線モックの語彙テストに出す単語（順位・単語・訳）。scripts/bank_out の写し。
+
+test/screenshots/pronunciation_result_mock_app.dart
+発音採点の結果画面（本物の PronunciationPractice）をシミュレーターに出すモック（flutter run -t、点数・例文・外し方・言語を切替）。
 
 test/screenshots/recognition_notice_mock_app.dart
 発音練習で子音・母音を判定できなかったときの案内（RecognitionNotice）を、本物の判定結果画面に載せてシミュレーターに出すモック（flutter run -t、端末・状態・ダウンロード結果・言語を切替）。
@@ -448,6 +451,9 @@ lib/services/tts_service.dart
 
 lib/services/sentence_audio_cache.dart
 お手本のサーバー音声（getSentenceAudio）を取って端末に保存する（30MB を超えたら最後に聞いたのが古い順に消す）。保存済みならオフラインでも鳴る。取れなければ null。
+
+lib/services/streak_rescue_notifier.dart
+連続日数の救済の案内（休んだ翌日の朝9時）を端末内通知で予約・取り消しする。サーバーは使わない。
 
 lib/services/push_notification_service.dart
 FCMトークン・タイムゾーン・配信時刻（notify_hours / notify_utc_hours と先頭の preferred_generation_hour）をusers/{uid}に登録。OSの通知許可とアプリ内設定の突き合わせも行う。
@@ -1608,6 +1614,9 @@ FirebaseAuth/Firestore/PurchaseService/AnalyticsServiceのテスト用フェイ�
 test/services/daily_sentence_service_test.dart
 配信セットの並び替え（daily_set_index 昇順・旧形式のdoc IDフォールバック）のテスト。
 
+test/presentation/widgets/pronunciation_result_test.dart
+発音練習の結果画面を、合成したピッチで採点から表示まで通すテスト（直す語が最初から開くか、発音ずれの表示など）。
+
 test/presentation/providers/managed_subscription_store_provider_test.dart
 購読の管理・解約ページを案内するストアの判定（有効な購読・切れた購読・買い切り）のテスト。
 
@@ -1664,6 +1673,9 @@ articles/（日本語）と articles/en/（英語）から記事・トップ・s
 site/make_audio.py
 layout: cards の記事のフレーズ音声（Chirp3-HD）を site/static/audio/ に作る。
 
+site/make_lines.py
+site/lines.json の例文（{line:id} で記事に出す、声調の線付きカード）の音声と音節の時刻を作る。声調の線は tools/x_post/pitch.py を使う。
+
 site/articles/
 記事の原稿（ファイル名が URL）。見出し画像は site/static/img/ に同じ名前で置く。
 
@@ -1700,7 +1712,19 @@ tools/x_post/build_nuance_short.py
 語の使い方（study_posts.json の short）から YouTube ショートを作る（問いかけ→✕→○ネイティブ音声→使い分け→アプリの5場面、TTS は Chirp3-HD）。
 
 tools/x_post/build_scene_short.py / scene_short.html
-「こんな時なんて言う？」の縦動画（YouTube の19時と TikTok の例文）。pick_sentence.py --style scene の例文（3〜6語）から、タイ語・読み・訳（日本語でも読む）→単語ごとの意味→学習単語の解説を Chrome でコマ撮りする（--opening で冒頭を ask=場面＋問いかけ / scene=場面だけ / none=いきなり例文 から選ぶ）。
+「こんな時なんて言う？」の縦動画（build_pitch_short.py が線を出せなかったときの代わり）。pick_sentence.py --style scene の例文（3〜6語）から、タイ語・読み・訳（日本語でも読む）→単語ごとの意味→学習単語の解説を Chrome でコマ撮りする（--opening で冒頭を ask=場面＋問いかけ / scene=場面だけ / none=いきなり例文 から選ぶ）。
+
+tools/x_post/build_pitch_short.py / pitch_short.html
+例文の声調を線で見せる縦動画（YouTube の12時〈日英韓〉）。最後にアプリの紹介（CTA。発音採点の録画と画面は cta_images/<lang>/）を付ける。線を出せなければ build_scene_short.py に切り替える。
+
+tools/x_post/pitch.py
+読み上げ音声から音節の切れ目（タイ語の音声認識モデル）を出し、声調の線を作る（上の動画用。依存は requirements-pitch.txt）。
+
+tools/x_post/syllables.py
+例文の単語分解を声調の線の音節に分ける（ๆ は前の音節で当てはめる）。線を引けない文の判定（pick_sentence.py 用）。
+
+tools/x_post/tone_notes.py
+例文の学習単語の声調の決まり方と発音のコツを、綴りと読みから規則で文にする（声調の線の動画を付けた X 投稿のリプライ用）。
 
 tools/x_post/slot_claim.py
 同じ日の同じ枠を1回しか出さないための印（YouTube と TikTok 用の Drive）。
@@ -1715,7 +1739,7 @@ tools/x_post/build_quiz.py
 動画の確認クイズ（単語→意味の4択）を例文の単語分解から作る。ダミーは同じ例文のほかの語の意味。
 
 tools/x_post/upload_to_drive.py
-TikTok 用の素材（日本語の例文の動画、Tips かガイドの日本語の画像と説明文。tiktok ジョブが1日1回）を Google Drive のフォルダに置く。--replace で前の日の分をゴミ箱へ移す（洗い替え）。--record で TikTok の投稿済みに記録する。
+TikTok 用の素材（Tips かガイドの日本語の画像と説明文。tiktok ジョブが1日1回）を Google Drive のフォルダに置く。--replace で前の日の分をゴミ箱へ移す（洗い替え）。--record で TikTok の投稿済みに記録する。
 
 tools/x_post/issue_drive_token.py
 Drive に置くための OAuth（drive.file）を本人のアカウントで許可し、フォルダを作って secret google-drive-upload に入れる。
@@ -1736,7 +1760,7 @@ tools/x_post/issue_youtube_token.py
 YouTube 投稿用の OAuth の鍵を作り、secret youtube-upload に入れる。
 
 tools/x_post/platforms.py
-投稿先（X / Threads / TikTok〈Drive に置いた分〉/ YouTube）と言語（ja / en）ごとの投稿済み記録の置き場所と、履歴の投稿IDの取り出し。
+投稿先（X / Threads / TikTok〈Drive に置いた分〉/ YouTube）と言語（ja / en / ko）ごとの投稿済み記録の置き場所と、履歴の投稿IDの取り出し。
 
 tools/x_post/install_ffmpeg.sh
 ランナーに ffmpeg を入れる。Ubuntu の apt ソースが抜けたランナーでは公式アーカイブを足して入れ直す。
@@ -1760,7 +1784,7 @@ scripts/tests/test_study_posts.py
 X の投稿文の検査（文字数など）と、アプリの Tips（arb）が X の文言と揃っているかのテスト。
 
 .github/workflows/post-daily-x.yml
-X / Threads / YouTube Shorts 投稿と TikTok 素材（platform=tiktok は日本語の例文動画を Drive に置く別ジョブ）のワークフロー。platform で投稿先、lang でアカウントの言語、kind で例文 / Tips / ガイドを切り替え、Cloud Scheduler が枠ごとに起動する。dry_run で投稿せず確認できる。
+X / Threads / YouTube Shorts 投稿と TikTok 素材（platform=tiktok は Tips・ガイドのカード画像を Drive に置く別ジョブ）のワークフロー。platform で投稿先、lang でアカウントの言語、kind で例文 / Tips / ガイドを切り替え、Cloud Scheduler が枠ごとに起動する。dry_run で投稿せず確認できる。
 
 ## TikTok 動画（試作）
 

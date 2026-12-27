@@ -7,6 +7,7 @@ import '../../services/quiz_stats_sync.dart';
 import '../../services/firebase_auth_service.dart';
 import '../../services/sentence_view_marker.dart';
 import '../../services/server_recognition_consent.dart';
+import '../../services/streak_rescue_notifier.dart';
 import '../../services/uvm_update_queue.dart';
 import '../../services/vocab_progress_sync.dart';
 import 'daily_set_provider.dart';
@@ -78,6 +79,8 @@ class LearningDataReset {
       // 例文ごと消えるので、既読の送信記録も持っていても使えない。
       await SentenceViewMarker.instance.clear();
       await _deleteDatabase();
+      // 消した記録の連続日数を、あとから通知しない。
+      await StreakRescueNotifier.instance.cancel();
       final prefs = await SharedPreferences.getInstance();
       if (clearPreferences) {
         await prefs.clear();

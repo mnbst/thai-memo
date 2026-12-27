@@ -2673,16 +2673,10 @@ abstract class L10n {
   /// **'ダウンロード'**
   String get ttsThaiVoiceInstall;
 
-  /// No description provided for @pronunciationSpeechRecognized.
-  ///
-  /// In ja, this message translates to:
-  /// **'発音（子音・母音）：通じました'**
-  String get pronunciationSpeechRecognized;
-
   /// No description provided for @pronunciationSpeechMissing.
   ///
   /// In ja, this message translates to:
-  /// **'発音（子音・母音）：通じませんでした'**
+  /// **'発音が通じませんでした'**
   String get pronunciationSpeechMissing;
 
   /// No description provided for @pronunciationServerOffer.
@@ -2847,65 +2841,59 @@ abstract class L10n {
   /// **'Android 13 より前のバージョンでは発音（子音・母音）を判定できません。声調だけを見ています'**
   String get pronunciationSpeechAndroid;
 
-  /// No description provided for @pronunciationCoachLead.
-  ///
-  /// In ja, this message translates to:
-  /// **'次はここを直す'**
-  String get pronunciationCoachLead;
-
   /// No description provided for @pronunciationCoachShapeMid.
   ///
   /// In ja, this message translates to:
-  /// **'平声は、高さを変えずに平らに伸ばす'**
+  /// **'高さを変えずに平らに伸ばす'**
   String get pronunciationCoachShapeMid;
 
   /// No description provided for @pronunciationCoachShapeLow.
   ///
   /// In ja, this message translates to:
-  /// **'低声は、低いところで下げ気味のまま保つ'**
+  /// **'低いところで下げ気味のまま保つ'**
   String get pronunciationCoachShapeLow;
 
   /// No description provided for @pronunciationCoachShapeFalling.
   ///
   /// In ja, this message translates to:
-  /// **'下降声は、高いところから始めて最後まで下げ切る'**
+  /// **'高いところから始めて最後まで下げ切る'**
   String get pronunciationCoachShapeFalling;
 
   /// No description provided for @pronunciationCoachShapeHigh.
   ///
   /// In ja, this message translates to:
-  /// **'高声は、上げたところで止めずに最後まで上げ続ける'**
+  /// **'真ん中より高いところから、さらに上げていく'**
   String get pronunciationCoachShapeHigh;
 
   /// No description provided for @pronunciationCoachShapeRising.
   ///
   /// In ja, this message translates to:
-  /// **'上昇声は、一度下げてから上げ切る'**
+  /// **'一度低く下げてから上げる'**
   String get pronunciationCoachShapeRising;
 
   /// No description provided for @pronunciationCoachStepRising.
   ///
   /// In ja, this message translates to:
-  /// **'上昇声は、低いところから入って上げ切る'**
+  /// **'低いところから出して上げる'**
   String get pronunciationCoachStepRising;
 
   /// No description provided for @pronunciationCoachStepUp.
   ///
   /// In ja, this message translates to:
-  /// **'{tone}は、直前の音より高いところから入る'**
-  String pronunciationCoachStepUp(String tone);
+  /// **'直前の音節より高く出す'**
+  String get pronunciationCoachStepUp;
 
   /// No description provided for @pronunciationCoachStepSame.
   ///
   /// In ja, this message translates to:
-  /// **'{tone}は、直前の音と同じくらいの高さから入る'**
-  String pronunciationCoachStepSame(String tone);
+  /// **'直前の音節と同じくらいの高さで出す'**
+  String get pronunciationCoachStepSame;
 
   /// No description provided for @pronunciationCoachStepDown.
   ///
   /// In ja, this message translates to:
-  /// **'{tone}は、直前の音より低いところから入る'**
-  String pronunciationCoachStepDown(String tone);
+  /// **'直前の音節より低く出す'**
+  String get pronunciationCoachStepDown;
 
   /// No description provided for @pronunciationCoachNotRecognized.
   ///
@@ -2986,18 +2974,6 @@ abstract class L10n {
   /// **'「{word}」の母音は口を「イ」の形にして「ウ」と出す（ʉ）'**
   String pronunciationSegmentVowelUe(String word);
 
-  /// No description provided for @pronunciationSummaryRecognized.
-  ///
-  /// In ja, this message translates to:
-  /// **'{total}語中 {ok}語が通じた'**
-  String pronunciationSummaryRecognized(int ok, int total);
-
-  /// No description provided for @pronunciationNextFocus.
-  ///
-  /// In ja, this message translates to:
-  /// **'「{word}」を直そう'**
-  String pronunciationNextFocus(String word);
-
   /// No description provided for @pronunciationTierPass.
   ///
   /// In ja, this message translates to:
@@ -3015,48 +2991,6 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'あと{points}点で合格'**
   String pronunciationToPass(int points);
-
-  /// No description provided for @pronunciationToNative.
-  ///
-  /// In ja, this message translates to:
-  /// **'あと{points}点でタイ人レベル'**
-  String pronunciationToNative(int points);
-
-  /// No description provided for @pronunciationNativeFirst.
-  ///
-  /// In ja, this message translates to:
-  /// **'この例文で初めて{score}点を超えました'**
-  String pronunciationNativeFirst(int score);
-
-  /// No description provided for @pronunciationNativeAgain.
-  ///
-  /// In ja, this message translates to:
-  /// **'この例文は達成済み'**
-  String get pronunciationNativeAgain;
-
-  /// No description provided for @pronunciationCountCorrect.
-  ///
-  /// In ja, this message translates to:
-  /// **'OK'**
-  String get pronunciationCountCorrect;
-
-  /// No description provided for @pronunciationCountClose.
-  ///
-  /// In ja, this message translates to:
-  /// **'惜しい'**
-  String get pronunciationCountClose;
-
-  /// No description provided for @pronunciationCountWrong.
-  ///
-  /// In ja, this message translates to:
-  /// **'直す'**
-  String get pronunciationCountWrong;
-
-  /// No description provided for @pronunciationTapWordHintDetail.
-  ///
-  /// In ja, this message translates to:
-  /// **'語をタップすると、お手本の聞き比べと直し方が出ます'**
-  String get pronunciationTapWordHintDetail;
 
   /// No description provided for @pronunciationListenModelWord.
   ///
@@ -5845,7 +5779,7 @@ abstract class L10n {
   /// No description provided for @loadTip_paiToo_head.
   ///
   /// In ja, this message translates to:
-  /// **'「高すぎる」は แพงไป phɛɛng pai'**
+  /// **'「高すぎる」は、タイ語だと「高い 行く」'**
   String get loadTip_paiToo_head;
 
   /// No description provided for @loadTip_paiToo_thai.
@@ -6166,6 +6100,186 @@ abstract class L10n {
   /// **'ขาย khǎai は「売る」、หน้า nâa は「顔」。日本語の「顔を売る」は名前を広めることですが、タイ語では面目を失うことです。'**
   String get loadTip_khaaiNaa_point;
 
+  /// No description provided for @loadTip_rotFai_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ語で「火の車」は電車'**
+  String get loadTip_rotFai_head;
+
+  /// No description provided for @loadTip_rotFai_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'รถไฟ rót fai＝電車（車＋火）\nไฟฟ้า fai fáa＝電気（火＋空）'**
+  String get loadTip_rotFai_thai;
+
+  /// No description provided for @loadTip_rotFai_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'日本語の「火の車」はお金に困ること。タイ語ではただの電車です。中国語の「火車」も列車のことです。'**
+  String get loadTip_rotFai_point;
+
+  /// No description provided for @loadTip_chaang_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'修理を頼んだら、ゾウが来る話'**
+  String get loadTip_chaang_head;
+
+  /// No description provided for @loadTip_chaang_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ช่าง châang＝職人・修理屋さん\nช้าง cháang＝ゾウ'**
+  String get loadTip_chaang_thai;
+
+  /// No description provided for @loadTip_chaang_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'違いは声調だけ。ช่าง châang は下がる音、ช้าง cháang は高い音です。'**
+  String get loadTip_chaang_point;
+
+  /// No description provided for @loadTip_dayPlanets_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ語の曜日、日本語と同じ星の名前'**
+  String get loadTip_dayPlanets_head;
+
+  /// No description provided for @loadTip_dayPlanets_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'วันจันทร์ wan jan＝月曜（月）\nวันพุธ wan phút＝水曜（水星）\nวันอาทิตย์ wan aa-thít＝日曜（太陽）'**
+  String get loadTip_dayPlanets_thai;
+
+  /// No description provided for @loadTip_dayPlanets_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'7つとも日本語と同じ星。วัน wan は「日」です。'**
+  String get loadTip_dayPlanets_point;
+
+  /// No description provided for @loadTip_wanPhutHaircut_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'髪を切りに行ったら、床屋が閉まっている。タイの水曜あるある'**
+  String get loadTip_wanPhutHaircut_head;
+
+  /// No description provided for @loadTip_wanPhutHaircut_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'วันพุธ wan phút＝水曜日\nตัดผม tàt phǒm＝髪を切る'**
+  String get loadTip_wanPhutHaircut_thai;
+
+  /// No description provided for @loadTip_wanPhutHaircut_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'水曜日に髪を切ると縁起が悪いとされ、今も水曜に休む床屋があります。昔、王族が水曜に髪を切っていたから、という説もあります。'**
+  String get loadTip_wanPhutHaircut_point;
+
+  /// No description provided for @loadTip_noItadakimasu_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ語には「いただきます」が無い'**
+  String get loadTip_noItadakimasu_head;
+
+  /// No description provided for @loadTip_noItadakimasu_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'กินข้าวกัน kin khâaw kan＝ご飯にしよう\nอร่อยไหม à-rɔ̀i mǎi＝おいしい？'**
+  String get loadTip_noItadakimasu_thai;
+
+  /// No description provided for @loadTip_noItadakimasu_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'食べる前に決まった一言を言う習慣はありません。代わりに「ご飯にしよう」と声をかけたり、食べながら「おいしい？」と聞いたりします。'**
+  String get loadTip_noItadakimasu_point;
+
+  /// No description provided for @loadTip_sawatdiiAllDay_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ語のあいさつは、朝も昼も夜も1つ'**
+  String get loadTip_sawatdiiAllDay_head;
+
+  /// No description provided for @loadTip_sawatdiiAllDay_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'สวัสดี sà-wàt-dii＝おはよう・こんにちは・こんばんは・さようなら'**
+  String get loadTip_sawatdiiAllDay_thai;
+
+  /// No description provided for @loadTip_sawatdiiAllDay_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'สวัสดีตอนเช้า sà-wàt-dii tɔɔn cháao（おはようございます）という言い方もありますが、ふだんの会話ではほとんど使いません。'**
+  String get loadTip_sawatdiiAllDay_point;
+
+  /// No description provided for @loadTip_askAge_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ人が初対面で年齢を聞くのは、呼び方を決めるため'**
+  String get loadTip_askAge_head;
+
+  /// No description provided for @loadTip_askAge_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'อายุเท่าไร aa-yú thâo-rai＝何歳？\nพี่ phîi＝年上の人\nน้อง nɔ́ɔng＝年下の人'**
+  String get loadTip_askAge_thai;
+
+  /// No description provided for @loadTip_askAge_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'失礼な質問ではありません。相手を พี่ phîi と呼ぶか น้อง nɔ́ɔng と呼ぶかが、年齢で決まるからです。'**
+  String get loadTip_askAge_point;
+
+  /// No description provided for @loadTip_noKhun_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイ語の会話では「あなた」をあまり使わない'**
+  String get loadTip_noKhun_head;
+
+  /// No description provided for @loadTip_noKhun_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'พี่ phîi＝（年上の相手に）あなた\nน้อง nɔ́ɔng＝（年下の相手に）あなた'**
+  String get loadTip_noKhun_thai;
+
+  /// No description provided for @loadTip_noKhun_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'相手は名前やニックネーム、พี่ phîi・น้อง nɔ́ɔng で呼びます。相手が分かっていれば、「あなた」にあたる言葉ごと省くことも多いです。'**
+  String get loadTip_noKhun_point;
+
+  /// No description provided for @loadTip_selfNickname_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイでは大人も、自分のことを名前で呼ぶ'**
+  String get loadTip_selfNickname_head;
+
+  /// No description provided for @loadTip_selfNickname_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'นิดหิวแล้ว nít hǐu lɛ́ɛw＝ニット、お腹すいた'**
+  String get loadTip_selfNickname_thai;
+
+  /// No description provided for @loadTip_selfNickname_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'特に女性は、ฉัน chǎn（私）の代わりに自分のニックネームをよく使います。日本だと子どもっぽく聞こえますが、タイでは大人でも普通です。'**
+  String get loadTip_selfNickname_point;
+
+  /// No description provided for @loadTip_jaiYen_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'「心が冷たい」は、タイ語だと褒め言葉'**
+  String get loadTip_jaiYen_head;
+
+  /// No description provided for @loadTip_jaiYen_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ใจเย็น jai yen＝落ち着いている（心＋冷たい）\nใจร้อน jai rɔ́ɔn＝短気（心＋熱い）'**
+  String get loadTip_jaiYen_thai;
+
+  /// No description provided for @loadTip_jaiYen_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'日本語の「冷たい人」とは逆で、ใจเย็น jai yen は穏やかな人への褒め言葉です。'**
+  String get loadTip_jaiYen_point;
+
   /// No description provided for @loadTip_tit_head.
   ///
   /// In ja, this message translates to:
@@ -6241,7 +6355,7 @@ abstract class L10n {
   /// No description provided for @loadTip_thaanNii_head.
   ///
   /// In ja, this message translates to:
-  /// **'「ここで食べる？」と「おうちに帰る？」を聞かれる'**
+  /// **'タイの食堂で「家に帰る？」と聞かれたら、持ち帰りのこと'**
   String get loadTip_thaanNii_head;
 
   /// No description provided for @loadTip_thaanNii_thai.
@@ -6313,7 +6427,7 @@ abstract class L10n {
   /// No description provided for @loadTip_allMember_head.
   ///
   /// In ja, this message translates to:
-  /// **'タイのセブンのレジでよく聞かれる、謎のひとこと'**
+  /// **'タイのセブンのレジで「メンバー？」と聞かれて固まる'**
   String get loadTip_allMember_head;
 
   /// No description provided for @loadTip_allMember_thai.
@@ -8830,6 +8944,36 @@ abstract class L10n {
   /// **'{target}日まで あと{count}日'**
   String streakNextMilestone(int count, int target);
 
+  /// No description provided for @streakRescuePending.
+  ///
+  /// In ja, this message translates to:
+  /// **'今日の12時までに1問解くと、連続が続きます'**
+  String get streakRescuePending;
+
+  /// No description provided for @streakRescueNoticeTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'連続記録、まだ間に合います！'**
+  String get streakRescueNoticeTitle;
+
+  /// No description provided for @streakRescueNoticeBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}日連続を続けるなら、今日の12時までに1問でOK'**
+  String streakRescueNoticeBody(int count);
+
+  /// No description provided for @streakRescueChannelName.
+  ///
+  /// In ja, this message translates to:
+  /// **'連続記録のお知らせ'**
+  String get streakRescueChannelName;
+
+  /// No description provided for @streakRescueChannelDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'1日休んだとき、連続記録をつなげる期限をお知らせします'**
+  String get streakRescueChannelDescription;
+
   /// No description provided for @streakToday.
   ///
   /// In ja, this message translates to:
@@ -9406,17 +9550,17 @@ abstract class L10n {
   /// **'OK'**
   String get whatsNewOk;
 
-  /// No description provided for @whatsNew1442StreakTitle.
+  /// No description provided for @whatsNew1450StreakTitle.
   ///
   /// In ja, this message translates to:
-  /// **'連続学習日数'**
-  String get whatsNew1442StreakTitle;
+  /// **'連続記録がつながりやすく'**
+  String get whatsNew1450StreakTitle;
 
-  /// No description provided for @whatsNew1442StreakBody.
+  /// No description provided for @whatsNew1450StreakBody.
   ///
   /// In ja, this message translates to:
-  /// **'連続日数が正しく反映されるように修正しました。'**
-  String get whatsNew1442StreakBody;
+  /// **'1日休んでも、翌日の12時までに1問解けば連続記録が続きます（7日に1回まで）。'**
+  String get whatsNew1450StreakBody;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

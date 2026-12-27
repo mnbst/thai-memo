@@ -65,6 +65,9 @@ class DatabaseConstants {
   static const String columnGenerationDone = 'generation_done';
   static const String columnQuizDone = 'quiz_done';
 
+  /// 解かなかったが、翌日の期限までに解いて連続をつないだ日。
+  static const String columnRescued = 'rescued';
+
   // ==================== Streak Stats Table ====================
   static const String tableStreakStats = 'streak_stats';
   static const String columnStreakId = 'id';
@@ -206,7 +209,8 @@ class DatabaseConstants {
     CREATE TABLE $tableDailyActivity (
       $columnActivityDate TEXT PRIMARY KEY,
       $columnGenerationDone INTEGER NOT NULL DEFAULT 0,
-      $columnQuizDone INTEGER NOT NULL DEFAULT 0
+      $columnQuizDone INTEGER NOT NULL DEFAULT 0,
+      $columnRescued INTEGER NOT NULL DEFAULT 0
     )
   ''';
 

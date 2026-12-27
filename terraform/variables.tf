@@ -147,11 +147,12 @@ variable "x_post_themes" {
 }
 
 variable "x_post_extra_slots" {
-  description = "朝の投稿に加える X 投稿の枠。キーはジョブ名の接尾辞、schedule は JST の cron、themes は x_post_themes と同じ書式、kind は sentence（例文）/ tip / guide / feature（機能紹介）/ nuance（語の使い方）。"
+  description = "朝の投稿に加える X 投稿の枠。キーはジョブ名の接尾辞、schedule は JST の cron、themes は x_post_themes と同じ書式、kind は sentence（例文）/ tip / guide / feature（機能紹介）/ nuance（語の使い方）。style は例文の動画（空: 例文・読み・訳 / pitch: 声調の線を付けたタイ語の読み上げだけ）。"
   type = map(object({
     schedule = string
     themes   = optional(string, "")
     kind     = optional(string, "sentence")
+    style    = optional(string, "")
   }))
   default = {}
 }
@@ -166,7 +167,7 @@ variable "x_post_en_slots" {
 }
 
 variable "tiktok_daily_schedule" {
-  description = "TikTok 用の日本語の例文動画を作って Drive に置く時刻（日本時間 Asia/Tokyo の cron。1日1回）。空なら作らない。"
+  description = "TikTok 用の Tips・ガイドのカード画像を作って Drive に置く時刻（日本時間 Asia/Tokyo の cron。1日1回まで。Tips とガイドは日付を4で割った余りで決まる）。空なら作らない。"
   type        = string
   default     = ""
 }
@@ -178,11 +179,12 @@ variable "threads_post_enabled" {
 }
 
 variable "youtube_post_slots" {
-  description = "YouTube Shorts（日本語）の投稿枠。キーは枠（JST の HHMM、ジョブ名の接尾辞にもなる）、schedule は JST の cron、themes は x_post_themes と同じ書式。kind は sentence（「こんな時なんて言う？」の動画）、study（Tips かガイドのカード動画、日替わり）。鍵（youtube-upload）を入れてから足す。"
+  description = "YouTube Shorts の投稿枠。キーは枠（JST の HHMM。同じ枠に別の言語・種類を出すときは 1900-en・1200-tip のように続ける。ジョブ名の接尾辞にもなる）、lang は ja / en / ko（ja 以外は例文と Tips だけ）、schedule は JST の cron、themes は x_post_themes と同じ書式。kind は sentence（声調の線の例文の動画）、study（Tips かガイドのカード動画、日替わり）。鍵（youtube-upload）を入れてから足す。"
   type = map(object({
     schedule = string
     themes   = optional(string, "")
     kind     = optional(string, "sentence")
+    lang     = optional(string, "ja")
   }))
   default = {}
 }

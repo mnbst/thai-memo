@@ -196,6 +196,8 @@ class PronunciationController extends StateNotifier<PronunciationState> {
   ///
   /// 声調（ピッチ）と発音（通じたか）は別軸の検査なので、それぞれ独立に出す。
   /// 混ぜて1つの点数にすると、学習者はどちらを直せばよいか分からなくなる。
+  ///
+  /// [initialWord] は、結果を出した時点で開いておく語を選ぶ。null なら開かない。
   Future<void> stopAndAnalyze({
     required List<ThaiTone> tones,
     required List<bool> shortSyllables,
@@ -203,6 +205,7 @@ class PronunciationController extends StateNotifier<PronunciationState> {
     required List<String> expectedWords,
     List<int> clauseStarts = const [],
     List<String> syllableLabels = const [],
+    int? Function(PronunciationResult, List<WordRecognition>)? initialWord,
   }) async {
     if (state.phase != PronunciationPhase.recording) return;
     state = const PronunciationState(phase: PronunciationPhase.analyzing);
@@ -348,6 +351,7 @@ class PronunciationController extends StateNotifier<PronunciationState> {
       recognition: recognition,
       recognitionStatus: capture.recognitionStatus,
       previousBestScore: previousBest,
+      selectedWordIndex: initialWord?.call(result, recognition),
     );
 
     if (result.isScored) {

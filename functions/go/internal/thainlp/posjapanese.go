@@ -136,6 +136,11 @@ var demonstratives = map[string]bool{"นี้": true, "นั้น": true, "�
 //   - ขา: 「足」（名詞）。pos_override は呼びかけの助詞に決めている
 //   - รอบ: 数詞・หลาย・อีก 等の後は類別詞（หลายรอบ）、สุดท้าย・ที่สอง 等の前は「回」（名詞）
 //   - ที่: เดียวกัน の前は「場所」（名詞、ทำงานที่เดียวกัน）
+//
+// 2026-12-27 プール確認:
+//   - รายงาน: สรุป・ประจำ・ฉบับ の前は「報告書」（名詞、รายงานสรุปผล）
+//   - พี่: 人を指す「あなた・私」（代名詞、ส่งให้พี่ด้วยนะ）。代名詞・数詞等が続く・มี・เป็น の後は「兄・姉」（名詞）。
+//     プールの พี่ 318語のうち、名詞にしていた 280語の大半が人を指す使い方だった
 func tagByNeighbors(words []string, result map[int]string) {
 	n := len(words)
 	tagAt := func(i int) string {
@@ -219,16 +224,30 @@ func tagByNeighbors(words []string, result map[int]string) {
 				result[i] = "副詞"
 			}
 		case "รายงาน":
-			if (i > 0 && reportMakers[words[i-1]]) || (i+1 < n && classifierFollowers[words[i+1]]) {
+			if (i > 0 && reportMakers[words[i-1]]) || (i+1 < n && (classifierFollowers[words[i+1]] || reportNounFollowers[words[i+1]])) {
 				result[i] = "名詞"
 			}
 		case "นาย":
 			if !isNominal(next) {
 				result[i] = "代名詞"
 			}
+		case "พี่":
+			if !siblingNext[next] && !(i+1 < n && words[i+1] == "ของ") && !(i > 0 && siblingBefore[words[i-1]]) {
+				result[i] = "代名詞"
+			}
 		}
 	}
 }
+
+// reportNounFollowers は直前の รายงาน が「報告書」（名詞）になる語（รายงานสรุปผล・รายงานประจำปี）。
+var reportNounFollowers = map[string]bool{"สรุป": true, "ประจำ": true, "ฉบับ": true}
+
+// siblingNext は直前の พี่ が「兄・姉」（名詞）になる品詞（พี่ผม・พี่สองคน・พี่คนโต）。
+// 名詞は入れない（พี่ใจสั่น・กับพี่ทุกวัน は人を指す）。
+var siblingNext = map[string]bool{"固有名詞": true, "代名詞": true, "数詞": true, "類別詞": true}
+
+// siblingBefore は直後の พี่ が「兄・姉」（名詞）になる語（มีพี่・เป็นพี่・คนพี่）。
+var siblingBefore = map[string]bool{"มี": true, "เป็น": true, "คน": true, "ลูก": true, "ไม่มี": true}
 
 // roundFollowers は直前の รอบ が「回・便」（名詞）になる語。
 var roundFollowers = map[string]bool{"สุดท้าย": true, "แรก": true, "ถัดไป": true, "ที่": true, "ที่สอง": true, "ที่สาม": true, "ดึก": true}
@@ -610,6 +629,9 @@ func tagCompoundHeads(p *projectPOS, words []string, still []int, result map[int
 			result[i] = "動詞"
 		case head == "อย่าง":
 			result[i] = "副詞"
+		case nameTitles[head] && !kinTails[strings.TrimPrefix(words[i], head)]:
+			// พี่เจน・น้องมิว は呼称＋名前。頭の พี่（名詞）を取らない（2026-12-27 プール確認）。
+			result[i] = "固有名詞"
 		case head == "ที่":
 			rest = append(rest, i)
 		case p.override[head] != "":
@@ -625,6 +647,17 @@ func tagCompoundHeads(p *projectPOS, words []string, still []int, result map[int
 		}
 	}
 	return rest
+}
+
+// nameTitles は名前の前に付く呼称（พี่เจน・น้องมิว）。
+var nameTitles = map[string]bool{"พี่": true, "น้อง": true}
+
+// kinTails は nameTitles の後ろに付いても名前にならない語（พี่สาว・น้องชาย・พี่เขา・พี่ๆ）。
+var kinTails = map[string]bool{
+	"": true, "ชาย": true, "สาว": true, "น้อง": true, "เขา": true, "เค้า": true, "ๆ": true,
+	"เลี้ยง": true, "ใหญ่": true, "เล็ก": true, "คนโต": true, "รหัส": true, "เขย": true, "สะใภ้": true,
+	"แมว": true, "หมา": true, "ใหม่": true, "จ่า": true, "วิน": true,
+	"ครับ": true, "คะ": true, "ค่ะ": true, "จ๊ะ": true, "จ้ะ": true, "นะ": true,
 }
 
 // InLexicon は word の品詞が pos_lexicon.json で決まっているか。

@@ -68,19 +68,6 @@ String _verdictLabel(ToneVerdict verdict, L10n l10n) {
   }
 }
 
-/// 語をタップしたときに出す「通じたか」の一行。帯には出さない。
-String? _recognitionLabel(WordRecognition recognition, L10n l10n) {
-  switch (recognition) {
-    case WordRecognition.recognized:
-      return l10n.pronunciationSpeechRecognized;
-    case WordRecognition.missing:
-      return l10n.pronunciationSpeechMissing;
-    case WordRecognition.unavailable:
-      // 判定していない。判定して駄目だったことと混同させない。
-      return null;
-  }
-}
-
 class PronunciationPractice extends ConsumerWidget {
   const PronunciationPractice({
     super.key,
@@ -211,6 +198,8 @@ class _PracticeBody extends ConsumerWidget {
             clauseStarts: spans.clauseStarts,
             syllableLabels: spans.syllableLabels,
             expectedWords: spans.words.map((w) => w.wordText).toList(),
+            initialWord: (result, recognition) =>
+                _focusWordOf(result, spans, recognition),
           );
           if (!context.mounted) return;
           ref.invalidate(pronunciationTodayCountProvider);
@@ -660,7 +649,6 @@ class _ResultView extends StatelessWidget {
     final selected = selectedWordIndex;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // 抑揚が無いときは点数を出さない。平坦に読むと中平声だけが偶然合って
         // 点数が伸びるため、数字より「何をすべきか」を返す。
@@ -677,10 +665,9 @@ class _ResultView extends StatelessWidget {
             result: result,
             previousBestScore: previousBestScore,
             recognition: recognition,
-            spans: spans,
             l10n: l10n,
           ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 20),
         _WordChips(
           result: result,
           recognition: recognition,
@@ -688,8 +675,6 @@ class _ResultView extends StatelessWidget {
           selectedWordIndex: selectedWordIndex,
           onSelectWord: onSelectWord,
         ),
-        // 判定できる端末では、色の意味は結果ヘッダの内訳が兼ねる。
-        // ここに文章を足すと同じことを二度言うだけになる。
         if (!_hasRecognition) ...[
           const SizedBox(height: 8),
           RecognitionNotice(l10n: l10n, recognitionStatus: recognitionStatus),
@@ -699,46 +684,20 @@ class _ResultView extends StatelessWidget {
           const SizedBox(height: 8),
           _ServerRecognitionBadge(l10n: l10n),
         ],
-        if (selected != null)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 10),
-              _WordContourCard(
-                word: selected < spans.words.length
-                    ? spans.words[selected]
-                    : null,
-                scores: _scoresOfWord(result, spans, selected),
-                romans: spans.syllableRomans,
-                recognition: selected < recognition.length
-                    ? recognition[selected]
-                    : WordRecognition.unavailable,
-                l10n: l10n,
-              ),
-              // 声調の直し方は初回の結果には出さない。玄人向けの細かさ
-              // なので、語をタップして自分から中を開いた人にだけ、
-              // その語の分を1つ出す。
-              if (!result.isMonotone) ...[
-                const SizedBox(height: 8),
-                _CoachCard(
-                  tip: _coachingTipOfWord(
-                    result,
-                    spans,
-                    recognition,
-                    selected,
-                  ),
-                  l10n: l10n,
-                ),
-              ],
-            ],
-          )
-        else ...[
-          const SizedBox(height: 8),
-          Text(
-            l10n.pronunciationTapWordHintDetail,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+        if (selected != null && selected < spans.words.length) ...[
+          const SizedBox(height: 16),
+          _WordDetail(
+            word: spans.words[selected],
+            scores: _scoresOfWord(result, spans, selected),
+            romans: spans.syllableRomans,
+            speechMissed: selected < recognition.length &&
+                recognition[selected] == WordRecognition.missing,
+            segments: spans.segmentPointsOfWord(selected),
+            // 平坦に読んだ回は、声調ごとの直し方より先に抑揚を付けてもらう。
+            toneTip: result.isMonotone
+                ? null
+                : _toneTipOfWord(result, spans, selected),
+            l10n: l10n,
           ),
         ],
       ],
@@ -762,10 +721,28 @@ List<ToneVerdict> _wordVerdicts(
       ),
     );
 
-/// 点数のリングと、語ごとの内訳を1行にまとめた結果の見出し。
+/// 結果が出たときに開いておく「次に直す語」。
 ///
-/// 数字だけでは「何語通じたのか」「次にどこを直すのか」が分からない。
-/// 点数・通じた語数・次の1語を、この1ブロックで返す。
+/// 「ずれている」を優先し、無ければ「惜しい」の先頭。直す語が無い回と、
+/// 点数を出さない回（失敗・抑揚なし）は null。
+int? _focusWordOf(
+  PronunciationResult result,
+  SentenceToneSpans spans,
+  List<WordRecognition> recognition,
+) {
+  if (!result.isScored || result.isMonotone) return null;
+  final verdicts = _wordVerdicts(result, spans, recognition);
+  for (final verdict in const [ToneVerdict.wrong, ToneVerdict.close]) {
+    final index = verdicts.indexOf(verdict);
+    if (index >= 0) return index;
+  }
+  return null;
+}
+
+/// 点数のリングと称号。称号に届かない回は、合格までの残りを1行だけ出す。
+///
+/// 語ごとの内訳は下のチップの色で、次に直す語は最初から開いておくことで
+/// 伝える（[_focusWordOf]）。ここに文章を並べると点数が目に入らない。
 ///
 /// 出たときに一度だけ、リングを点数まで伸ばす。80点（合格）・90点
 /// （タイ人レベル）に届いていれば、伸び切ったところで称号を出す。
@@ -776,14 +753,12 @@ class _ScoreHeader extends StatefulWidget {
     required this.result,
     required this.previousBestScore,
     required this.recognition,
-    required this.spans,
     required this.l10n,
   });
 
   final PronunciationResult result;
   final double? previousBestScore;
   final List<WordRecognition> recognition;
-  final SentenceToneSpans spans;
   final L10n l10n;
 
   @override
@@ -834,151 +809,53 @@ class _ScoreHeaderState extends State<_ScoreHeader>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final l10n = widget.l10n;
-    final spans = widget.spans;
-    final verdicts = _wordVerdicts(widget.result, spans, widget.recognition);
-
-    int countOf(ToneVerdict verdict) =>
-        verdicts.where((v) => v == verdict).length;
-    final correct = countOf(ToneVerdict.correct);
-    final close = countOf(ToneVerdict.close);
-    final wrong = countOf(ToneVerdict.wrong);
-
-    // 次に直す語は「ずれている」を優先し、無ければ「惜しい」を拾う。
-    final focusIndex = verdicts.contains(ToneVerdict.wrong)
-        ? verdicts.indexOf(ToneVerdict.wrong)
-        : verdicts.indexOf(ToneVerdict.close);
-
     final shown = widget.result.overallScore.round();
-    final goal = _goalMessage(shown, l10n);
 
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
         final t = _controller.value;
-        // 称号は伸び切った直後に下から出し、一言はその後に重ねる。
+        // 称号は伸び切った直後に下から出す。
         final badgeIn = _interval(t, 0.55, 0.75, Curves.easeOutBack);
-        final goalIn = _interval(t, 0.7, 0.85, Curves.linear);
 
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+        return Column(
           children: [
             _ScoreRing(
               score: widget.result.overallScore,
               t: t,
               tier: _tier,
               firstReach: _firstReach,
-              marker: _eligible ? _nextLine : null,
               l10n: l10n,
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (_tier != PassTier.none) ...[
-                    Opacity(
-                      opacity: badgeIn.clamp(0.0, 1.0),
-                      child: Transform.translate(
-                        offset: Offset(0, 10 * (1 - badgeIn)),
-                        child: _PassBadge(
-                          tier: _tier,
-                          prominent: _firstReach,
-                          l10n: l10n,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                  ],
-                  Text(
-                    l10n.pronunciationSummaryRecognized(
-                      correct,
-                      verdicts.length,
-                    ),
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(fontWeight: FontWeight.w700),
+            if (_tier != PassTier.none) ...[
+              const SizedBox(height: 14),
+              Opacity(
+                opacity: badgeIn.clamp(0.0, 1.0),
+                child: Transform.translate(
+                  offset: Offset(0, 14 * (1 - badgeIn)),
+                  child: _PassBadge(
+                    tier: _tier,
+                    prominent: _firstReach,
+                    l10n: l10n,
                   ),
-                  if (focusIndex >= 0) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      l10n.pronunciationNextFocus(
-                        spans.words[focusIndex].wordText,
-                      ),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                  if (goal != null) ...[
-                    const SizedBox(height: 2),
-                    Opacity(
-                      opacity: goalIn,
-                      child: Text(
-                        goal,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: _tier == PassTier.native
-                              ? scheme.onSurfaceVariant
-                              : scheme.tertiary,
-                          fontWeight:
-                              _tier == PassTier.native ? null : FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 2,
-                    children: [
-                      if (correct > 0)
-                        _CountChip(
-                          color: verdictColor(ToneVerdict.correct, scheme),
-                          label: l10n.pronunciationCountCorrect,
-                          count: correct,
-                        ),
-                      if (close > 0)
-                        _CountChip(
-                          color: verdictColor(ToneVerdict.close, scheme),
-                          label: l10n.pronunciationCountClose,
-                          count: close,
-                        ),
-                      if (wrong > 0)
-                        _CountChip(
-                          color: verdictColor(ToneVerdict.wrong, scheme),
-                          label: l10n.pronunciationCountWrong,
-                          count: wrong,
-                        ),
-                    ],
-                  ),
-                ],
+                ),
               ),
-            ),
+            ] else if (_eligible) ...[
+              // 称号を出せない端末では、届かない目標を見せないよう何も出さない。
+              const SizedBox(height: 12),
+              Text(
+                l10n.pronunciationToPass(kPassScore - shown),
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.tertiary,
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+            ],
           ],
         );
       },
     );
-  }
-
-  /// 次に目指す点数。タイ人レベルに届いていれば無い。
-  int? get _nextLine => switch (_tier) {
-        PassTier.none => kPassScore,
-        PassTier.pass => kNativeScore,
-        PassTier.native => null,
-      };
-
-  /// 次の段までの残りか、タイ人レベルに届いたことの一言。
-  /// 称号を出せない端末では、届かない目標を見せないよう何も出さない。
-  String? _goalMessage(int shown, L10n l10n) {
-    if (!_eligible) return null;
-    return switch (_tier) {
-      PassTier.none => l10n.pronunciationToPass(kPassScore - shown),
-      PassTier.pass => l10n.pronunciationToNative(kNativeScore - shown),
-      PassTier.native => _firstReach
-          ? l10n.pronunciationNativeFirst(kNativeScore)
-          : l10n.pronunciationNativeAgain,
-    };
   }
 }
 
@@ -1026,8 +903,8 @@ class _PassBadge extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: filledNative ? 12 : 10,
-        vertical: filledNative ? 4 : 2,
+        horizontal: 16,
+        vertical: 5,
       ),
       decoration: BoxDecoration(
         gradient: filledNative
@@ -1059,54 +936,20 @@ class _PassBadge extends StatelessWidget {
             native
                 ? Icons.workspace_premium_rounded
                 : Icons.check_circle_outline_rounded,
-            size: filledNative ? 18 : 15,
+            size: 18,
             color: fg,
           ),
           const SizedBox(width: 4),
           Text(
             native ? l10n.pronunciationTierNative : l10n.pronunciationTierPass,
-            style: (native ? textTheme.labelLarge : textTheme.labelMedium)
-                ?.copyWith(
+            style: textTheme.titleSmall?.copyWith(
               color: fg,
-              fontWeight: native ? FontWeight.w800 : FontWeight.w700,
+              fontWeight: FontWeight.w800,
               letterSpacing: 0.5,
             ),
           ),
         ],
       ),
-    );
-  }
-}
-
-class _CountChip extends StatelessWidget {
-  const _CountChip({
-    required this.color,
-    required this.label,
-    required this.count,
-  });
-
-  final Color color;
-  final String label;
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 7,
-          height: 7,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: 4),
-        Text(
-          '$label $count',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-        ),
-      ],
     );
   }
 }
@@ -1122,7 +965,6 @@ class _ScoreRing extends StatelessWidget {
     required this.t,
     required this.tier,
     required this.firstReach,
-    required this.marker,
     required this.l10n,
   });
 
@@ -1131,11 +973,9 @@ class _ScoreRing extends StatelessWidget {
   final PassTier tier;
   final bool firstReach;
 
-  /// 次に目指す点数の目盛り。無ければ打たない。
-  final int? marker;
   final L10n l10n;
 
-  static const _size = 62.0;
+  static const _size = 112.0;
 
   @override
   Widget build(BuildContext context) {
@@ -1170,14 +1010,14 @@ class _ScoreRing extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: native
-                  ? scheme.tertiary.withValues(alpha: 0.06 * shine)
+                  ? scheme.tertiaryContainer.withValues(alpha: shine)
                   : null,
               boxShadow: [
                 if (glow > 0)
                   BoxShadow(
                     color: scheme.tertiary.withValues(alpha: glow),
-                    blurRadius: 10 + 18 * glowPeak,
-                    spreadRadius: 2 * glowPeak,
+                    blurRadius: 16 + 28 * glowPeak,
+                    spreadRadius: 3 * glowPeak,
                   ),
               ],
             ),
@@ -1187,21 +1027,27 @@ class _ScoreRing extends StatelessWidget {
                 trackColor: scheme.outlineVariant,
                 color: scheme.tertiary,
                 shine: shine,
-                marker: marker,
-                markerColor: scheme.primary,
                 sparkle: sparkle,
               ),
               child: Center(
-                child: Text(
-                  '${shown.round()}',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: Color.lerp(
-                      scheme.onSurface,
-                      const Color(0xFFA8823C),
-                      shine,
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '${shown.round()}',
+                      style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                        fontSize: 40,
+                        height: 1,
+                        fontWeight: FontWeight.w700,
+                        color: Color.lerp(
+                          scheme.onSurface,
+                          scheme.onTertiaryContainer,
+                          shine,
+                        ),
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
-                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ),
@@ -1219,8 +1065,6 @@ class _ScoreRingPainter extends CustomPainter {
     required this.trackColor,
     required this.color,
     required this.shine,
-    required this.marker,
-    required this.markerColor,
     required this.sparkle,
   });
 
@@ -1230,15 +1074,13 @@ class _ScoreRingPainter extends CustomPainter {
 
   /// 0〜1。タイ人レベルで、太さと金の濃淡を足す量。
   final double shine;
-  final int? marker;
-  final Color markerColor;
 
   /// 0〜1。光の粒の進み。0 と 1 では描かない。
   final double sparkle;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final stroke = 5.0 + 2.5 * shine;
+    final stroke = 9.0 + 3 * shine;
     final rect = Offset(stroke / 2, stroke / 2) &
         Size(size.width - stroke, size.height - stroke);
 
@@ -1258,13 +1100,15 @@ class _ScoreRingPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
     if (shine > 0) {
-      arc.shader = SweepGradient(
+      // 円に沿って塗ると、始点と終点の色が上でぶつかって継ぎ目が見える。
+      arc.shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
         colors: [
-          Color.lerp(color, const Color(0xFFF0D58C), shine)!,
+          Color.lerp(color, const Color(0xFFE6C97F), shine)!,
           color,
           Color.lerp(color, const Color(0xFFA8823C), shine)!,
         ],
-        transform: const GradientRotation(-math.pi / 2),
       ).createShader(rect);
     } else {
       arc.color = color;
@@ -1274,27 +1118,14 @@ class _ScoreRingPainter extends CustomPainter {
     final center = size.center(Offset.zero);
     final radius = rect.width / 2;
 
-    if (marker case final line?) {
-      final angle = -math.pi / 2 + math.pi * 2 * line / 100;
-      final direction = Offset(math.cos(angle), math.sin(angle));
-      canvas.drawLine(
-        center + direction * (radius - 5),
-        center + direction * (radius + 5),
-        Paint()
-          ..color = markerColor
-          ..strokeWidth = 2.5
-          ..strokeCap = StrokeCap.round,
-      );
-    }
-
     // リングの縁から外へ飛んで消える光の粒。枠の外まで描く。
     if (sparkle > 0 && sparkle < 1) {
       final paint = Paint()..color = color.withValues(alpha: 1 - sparkle);
       for (var i = 0; i < 10; i++) {
         final angle = -math.pi / 2 + i * math.pi / 5 + 0.15;
-        final distance = radius + 4 + 12 * sparkle + (i.isEven ? 2 : -2);
+        final distance = radius + 7 + 22 * sparkle + (i.isEven ? 3.5 : -3.5);
         final p = center + Offset(math.cos(angle), math.sin(angle)) * distance;
-        final s = (i.isEven ? 4.0 : 2.6) * (1 - 0.5 * sparkle);
+        final s = (i.isEven ? 7.0 : 4.6) * (1 - 0.5 * sparkle);
         canvas.drawPath(
           Path()
             ..moveTo(p.dx, p.dy - s)
@@ -1314,8 +1145,6 @@ class _ScoreRingPainter extends CustomPainter {
       oldDelegate.color != color ||
       oldDelegate.trackColor != trackColor ||
       oldDelegate.shine != shine ||
-      oldDelegate.marker != marker ||
-      oldDelegate.markerColor != markerColor ||
       oldDelegate.sparkle != sparkle;
 }
 
@@ -1329,148 +1158,50 @@ List<SyllableScore> _scoresOfWord(
   return result.syllables.where((s) => span.contains(s.syllableIndex)).toList();
 }
 
-/// 選んだ語だけの助言を1つ選ぶ。
+/// 選んだ語の、声調の直し方を1つ選ぶ。声調が合っていれば null。
 ///
 /// 文全体で最多の外しではなく、**開いた語の中の**外しを見る。カーブと助言が
 /// 別の語を指していると、どこを直せばいいのか分からなくなる。
-CoachingTip? _coachingTipOfWord(
+CoachingTip? _toneTipOfWord(
   PronunciationResult result,
   SentenceToneSpans spans,
-  List<WordRecognition> recognition,
   int wordIndex,
-) {
-  if (wordIndex >= spans.words.length) return null;
-  final word = spans.words[wordIndex];
-  return coachingTipOf(
-    _scoresOfWord(result, spans, wordIndex),
-    // 語1つ分に切り出して渡す。助言側は語順の列として扱うので、
-    // 添字0がこの語になる。
-    recognition:
-        wordIndex < recognition.length ? [recognition[wordIndex]] : const [],
-    wordTexts: [word.wordText],
-    // 音節の表記は文全体の音節順で引く（SyllableScore.syllableIndex が全体の順）。
-    toneMarks: spans.toneMarks,
-    romans: spans.syllableRomans,
-    // 声調が合っているのに通じなかった語では、子音・母音のうち
-    // 日本語話者が外しやすい点を、観点のグループごとに1つずつ出す。
-    segmentPointsOfWord: (_) => spans.segmentPointsOfWord(wordIndex),
-  );
-}
-
-/// 次の1回で直す点を出す。直すところが無ければ何も描かない。
-///
-/// 声調は1つだけ。子音・母音は観点のグループごとに1行ずつ並べる
-/// （[SegmentGroup]）。同じ観点を並べても直せないが、観点が違えば直す場所も
-/// 違うので、末子音だけで埋まらないようにする。
-class _CoachCard extends StatelessWidget {
-  const _CoachCard({required this.tip, required this.l10n});
-
-  final CoachingTip? tip;
-  final L10n l10n;
-
-  /// 助言の本文。子音・母音は観点ごとに1行ずつ並べる。
-  List<String> _lines(CoachingTip tip) {
-    switch (tip.issue) {
-      case CoachIssue.notRecognized:
-        // どの音を外したかは分からない。グループごとに選んだ点が取れたときだけ、
-        // その音の直し方を出す。取れなければ語を名指しするだけに留める。
-        if (tip.segments.isNotEmpty) {
-          return [
-            for (final segment in tip.segments)
-              _segmentText(segment, tip.wordText ?? '', l10n),
-          ];
-        }
-        return [l10n.pronunciationCoachNotRecognized(tip.wordText ?? '')];
-      case CoachIssue.shape:
-        switch (tip.tone) {
-          case ThaiTone.mid:
-            return [l10n.pronunciationCoachShapeMid];
-          case ThaiTone.low:
-            return [l10n.pronunciationCoachShapeLow];
-          case ThaiTone.falling:
-            return [l10n.pronunciationCoachShapeFalling];
-          case ThaiTone.high:
-            return [l10n.pronunciationCoachShapeHigh];
-          case ThaiTone.rising:
-            return [l10n.pronunciationCoachShapeRising];
-          case ThaiTone.unknown:
-          case null:
-            // coachingTipOf が除外しているので到達しない。
-            return const [''];
-        }
-      case CoachIssue.step:
-        final tone = tip.tone!.displayName(l10n);
-        return [
-          switch (tip.stepAdvice) {
-            CoachStepAdvice.up => l10n.pronunciationCoachStepUp(tone),
-            CoachStepAdvice.down => l10n.pronunciationCoachStepDown(tone),
-            CoachStepAdvice.same => l10n.pronunciationCoachStepSame(tone),
-            CoachStepAdvice.riseFromLow => l10n.pronunciationCoachStepRising,
-          },
-        ];
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tip = this.tip;
-    if (tip == null) return const SizedBox.shrink();
-
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: cs.primaryContainer.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.lightbulb_outline, size: 18, color: cs.primary),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      l10n.pronunciationCoachLead,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    // ローマ字を優先する。声調記号（◌้）は表記の知識が要るが、
-                    // ローマ字は声調が母音の上に直接乗るので、どの音をどう
-                    // 動かすのかがそのまま読める。取れない語では記号に落ちる。
-                    if (_syllableLabel(tip).isNotEmpty) ...[
-                      const SizedBox(width: 6),
-                      _ToneMarkChip(label: _syllableLabel(tip)),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 2),
-                for (final line in _lines(tip))
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      line,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: cs.onSurface,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
+) =>
+    coachingTipOf(
+      _scoresOfWord(result, spans, wordIndex),
+      // 音節の表記は文全体の音節順で引く（SyllableScore.syllableIndex が全体の順）。
+      toneMarks: spans.toneMarks,
+      romans: spans.syllableRomans,
+      tones: spans.tones,
     );
+
+/// 声調の直し方の本文。声調名は見出しに出すので入れない。
+///
+/// 直前との高低で言うのは、それがその声調の出し方と矛盾しないときだけ。高声の
+/// 直後の下降声を「直前より低く」と言うと、高く始める声調なのに逆に聞こえる。
+String _toneText(CoachingTip tip, L10n l10n) {
+  final relative = switch (tip.tone) {
+    ThaiTone.falling => false,
+    ThaiTone.high => tip.stepUp,
+    _ => true,
+  };
+  if (tip.issue == CoachIssue.step && relative) {
+    return switch (tip.stepAdvice) {
+      CoachStepAdvice.up => l10n.pronunciationCoachStepUp,
+      CoachStepAdvice.down => l10n.pronunciationCoachStepDown,
+      CoachStepAdvice.same => l10n.pronunciationCoachStepSame,
+      CoachStepAdvice.riseFromLow => l10n.pronunciationCoachStepRising,
+    };
   }
+  return switch (tip.tone) {
+    ThaiTone.mid => l10n.pronunciationCoachShapeMid,
+    ThaiTone.low => l10n.pronunciationCoachShapeLow,
+    ThaiTone.falling => l10n.pronunciationCoachShapeFalling,
+    ThaiTone.high => l10n.pronunciationCoachShapeHigh,
+    ThaiTone.rising => l10n.pronunciationCoachShapeRising,
+    // coachingTipOf が除外しているので到達しない。
+    ThaiTone.unknown || null => '',
+  };
 }
 
 /// 子音・母音の直し方を1行にする。
@@ -1531,32 +1262,6 @@ String _syllableLabel(CoachingTip tip) {
   return '';
 }
 
-/// コーチングが指した音節を1つ表示する。
-class _ToneMarkChip extends StatelessWidget {
-  const _ToneMarkChip({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: cs.outlineVariant),
-      ),
-      child: Text(
-        label,
-        style: theme.textTheme.labelMedium?.copyWith(color: cs.primary),
-      ),
-    );
-  }
-}
-
 /// 語ごとの判定をチップで並べる。
 ///
 /// 判定色は面と枠に出す。3pxの帯だけでは「押せる」ことも「どの語のことか」も
@@ -1583,42 +1288,36 @@ class _WordChips extends StatelessWidget {
     final verdicts = _wordVerdicts(result, spans, recognition);
 
     return Wrap(
-      spacing: 7,
-      runSpacing: 7,
+      alignment: WrapAlignment.center,
+      spacing: 8,
+      runSpacing: 8,
       children: List.generate(spans.words.length, (index) {
-        final span = spans.words[index];
         final color = verdictColor(verdicts[index], scheme);
         final selected = selectedWordIndex == index;
 
-        return InkWell(
-          onTap: () => onSelectWord(index),
-          borderRadius: BorderRadius.circular(11),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            padding: const EdgeInsets.fromLTRB(10, 6, 10, 7),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(11),
-              color: color.withValues(alpha: selected ? 0.18 : 0.08),
-              border: Border.all(
-                color: color.withValues(alpha: selected ? 1 : 0.4),
-                width: selected ? 1.5 : 1,
+        // 判定は色だけで見せるので、読み上げには言葉で渡す。
+        return Semantics(
+          button: true,
+          selected: selected,
+          value: _verdictLabel(verdicts[index], L10n.of(context)),
+          child: InkWell(
+            onTap: () => onSelectWord(index),
+            borderRadius: BorderRadius.circular(12),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                color: color.withValues(alpha: selected ? 0.2 : 0.1),
+                border: Border.all(
+                  color: color.withValues(alpha: selected ? 1 : 0.4),
+                  width: 1.5,
+                ),
               ),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(span.wordText, style: theme.textTheme.bodyLarge),
-                // 発音表記。色で「直せ」と言われても、読み方が出ていなければ
-                // 何を直すのか分からない。
-                if (span.pronunciation.isNotEmpty)
-                  Text(
-                    span.pronunciation,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-              ],
+              child: Text(
+                spans.words[index].wordText,
+                style: theme.textTheme.titleLarge,
+              ),
             ),
           ),
         );
@@ -1858,109 +1557,217 @@ class _ServerRecognitionBadge extends StatelessWidget {
   }
 }
 
-/// 声調の形を1文字で示す。カーブだけでは「下降声」と読めないため、
-/// 音節ごとの見出しに声調名と並べて出す。
-String _toneArrow(ThaiTone tone) {
-  switch (tone) {
-    case ThaiTone.mid:
-      return '→';
-    case ThaiTone.low:
-      return '↘';
-    case ThaiTone.falling:
-      return '⤵';
-    case ThaiTone.high:
-      return '↗';
-    case ThaiTone.rising:
-      return '⤴';
-    case ThaiTone.unknown:
-      return '';
+/// 開いた語の結果。発音（子音・母音）が通じなければその直し方、声調は
+/// お手本との比較と直し方を出す。
+class _WordDetail extends StatelessWidget {
+  const _WordDetail({
+    required this.word,
+    required this.scores,
+    required this.romans,
+    required this.speechMissed,
+    required this.segments,
+    required this.toneTip,
+    required this.l10n,
+  });
+
+  final WordToneSpan word;
+  final List<SyllableScore> scores;
+  final List<String> romans;
+  final bool speechMissed;
+  final List<SegmentPoint> segments;
+  final CoachingTip? toneTip;
+  final L10n l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tip = toneTip;
+    // 声調は合っているのに線を出すと、赤い理由が声調に見える。
+    final showContour = scores.isNotEmpty &&
+        (!speechMissed ||
+            scores.any((s) =>
+                s.verdict == ToneVerdict.close ||
+                s.verdict == ToneVerdict.wrong));
+
+    return Column(
+      children: [
+        if (speechMissed)
+          _AdviceCard(
+            icon: Icons.hearing_disabled_outlined,
+            background: scheme.errorContainer,
+            foreground: scheme.onErrorContainer,
+            title: l10n.pronunciationSpeechMissing,
+            // どの音を外したかは分からない。直す点が選べなければ、語を
+            // 名指しするだけに留める。
+            lines: segments.isEmpty
+                ? [l10n.pronunciationCoachNotRecognized(word.wordText)]
+                : [
+                    for (final segment in segments)
+                      _segmentText(segment, word.wordText, l10n),
+                  ],
+            listenText: showContour ? null : word.wordText,
+          ),
+        if (showContour) ...[
+          if (speechMissed) const SizedBox(height: 10),
+          _WordContourCard(
+            word: word,
+            scores: scores,
+            romans: romans,
+            l10n: l10n,
+          ),
+        ],
+        if (tip != null) ...[
+          const SizedBox(height: 10),
+          _AdviceCard(
+            icon: Icons.lightbulb_outline,
+            background: scheme.tertiaryContainer,
+            foreground: scheme.onTertiaryContainer,
+            title: [
+              _syllableLabel(tip),
+              tip.tone?.displayName(l10n) ?? '',
+            ].where((s) => s.isNotEmpty).join('  '),
+            lines: [_toneText(tip, l10n)],
+          ),
+        ],
+      ],
+    );
   }
 }
 
-/// 選択した語のお手本カーブと自分のカーブを重ねて出す。
+/// 直し方のカード。声調は薄い金、発音は薄い赤で分ける。
+class _AdviceCard extends StatelessWidget {
+  const _AdviceCard({
+    required this.icon,
+    required this.background,
+    required this.foreground,
+    required this.title,
+    required this.lines,
+    this.listenText,
+  });
+
+  final IconData icon;
+  final Color background;
+  final Color foreground;
+  final String title;
+  final List<String> lines;
+
+  /// 比較のカードを出さないとき、ここからお手本を聞く語。
+  final String? listenText;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final listen = listenText;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 12, 16, 14),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 20, color: foreground),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: textTheme.titleSmall?.copyWith(
+                    color: foreground,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                for (final line in lines) ...[
+                  const SizedBox(height: 6),
+                  Text(line, style: textTheme.bodyMedium),
+                ],
+              ],
+            ),
+          ),
+          if (listen != null) _ListenButton(text: listen, color: foreground),
+        ],
+      ),
+    );
+  }
+}
+
+/// 語のお手本を流すボタン。
+class _ListenButton extends ConsumerWidget {
+  const _ListenButton({required this.text, this.color});
+
+  final String text;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return IconButton(
+      tooltip: L10n.of(context).pronunciationListenModelWord,
+      onPressed: () => unawaited(ref.read(ttsServiceProvider).speak(text)),
+      icon: Icon(Icons.volume_up, color: color),
+    );
+  }
+}
+
+/// お手本と自分のカーブだけを重ねて出す。
 ///
-/// 図だけでは「どこがどう違うのか」までしか分からないので、同じカードから
-/// お手本を聞けるようにする。耳で確かめられると判定に納得できる。
-class _WordContourCard extends ConsumerWidget {
+/// 音節の読みは線の真下に置き、判定は読みの色で示す。
+class _WordContourCard extends StatelessWidget {
   const _WordContourCard({
     required this.word,
     required this.scores,
     required this.romans,
-    required this.recognition,
     required this.l10n,
   });
 
-  /// 開いている語。読み上げと見出しに使う。
-  final WordToneSpan? word;
+  final WordToneSpan word;
   final List<SyllableScore> scores;
 
-  /// 文全体の音節ローマ字（[SyllableScore.syllableIndex] で引く）。
+  /// 文全体の音節順のローマ字。
   final List<String> romans;
-  final WordRecognition recognition;
   final L10n l10n;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (scores.isEmpty) return const SizedBox.shrink();
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final recognitionLabel = _recognitionLabel(recognition, l10n);
-    final text = word?.wordText ?? '';
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(12),
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        // シートの地は面とほぼ同じ色なので、枠が無いとカードに見えない。
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Expanded(
-                child: Text.rich(
-                  TextSpan(
-                    text: text,
-                    children: [
-                      if ((word?.pronunciation ?? '').isNotEmpty)
-                        TextSpan(
-                          text: '  ${word!.pronunciation}',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                    ],
-                  ),
-                  style: theme.textTheme.titleSmall,
+                child: Wrap(
+                  spacing: 16,
+                  children: [
+                    _Legend(
+                      color: scheme.outline,
+                      label: l10n.pronunciationReference,
+                    ),
+                    _Legend(
+                      color: scheme.primary,
+                      label: l10n.pronunciationYours,
+                    ),
+                  ],
                 ),
               ),
-              if (text.isNotEmpty)
-                TextButton.icon(
-                  onPressed: () => unawaited(
-                    ref.read(ttsServiceProvider).speak(text),
-                  ),
-                  icon: const Icon(Icons.volume_up, size: 18),
-                  label: Text(l10n.pronunciationListenModelWord),
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                ),
+              _ListenButton(text: word.wordText),
             ],
           ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              _LegendDot(
-                  color: scheme.outline, label: l10n.pronunciationReference),
-              const SizedBox(width: 12),
-              _LegendDot(color: scheme.primary, label: l10n.pronunciationYours),
-            ],
-          ),
-          const SizedBox(height: 8),
           SizedBox(
-            height: 80,
+            height: 96,
             width: double.infinity,
             child: CustomPaint(
               painter: _ContourPainter(
@@ -1970,61 +1777,44 @@ class _WordContourCard extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 6),
-          // 音節ごとの見出し。カーブの列と横位置を合わせる。
+          const SizedBox(height: 8),
           Row(
-            children: scores.map((score) {
-              final roman = score.syllableIndex < romans.length
-                  ? romans[score.syllableIndex]
-                  : '';
-              final arrow = _toneArrow(score.tone);
-              return Expanded(
-                child: Column(
-                  children: [
-                    if (roman.isNotEmpty)
-                      Text(
-                        roman,
-                        style: theme.textTheme.labelSmall
-                            ?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                    Text(
-                      '${score.tone.displayName(l10n)}'
-                      '${arrow.isEmpty ? '' : ' $arrow'}',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                    Text(
-                      _verdictLabel(score.verdict, l10n),
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: verdictColor(score.verdict, scheme),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
+            children: [
+              for (final (i, score) in scores.indexed) ...[
+                if (i > 0) const SizedBox(width: _ContourPainter.gap),
+                Expanded(child: _syllable(theme, score)),
+              ],
+            ],
           ),
-          // 判定は1つにまとめてあるので、どちらの軸を外したかはここで分ける。
-          if (recognitionLabel != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              recognitionLabel,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: recognition == WordRecognition.missing
-                    ? scheme.error
-                    : scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
         ],
+      ),
+    );
+  }
+
+  Widget _syllable(ThemeData theme, SyllableScore score) {
+    final roman =
+        score.syllableIndex < romans.length ? romans[score.syllableIndex] : '';
+    final verdict = _verdictLabel(score.verdict, l10n);
+    // 読みを音節に割り当てられない語では、判定の言葉を代わりに置く。
+    final label = roman.isEmpty ? verdict : roman;
+    return Text(
+      label,
+      semanticsLabel: [
+        if (roman.isNotEmpty) roman,
+        score.tone.displayName(l10n),
+        verdict,
+      ].join(' '),
+      textAlign: TextAlign.center,
+      style: theme.textTheme.titleMedium?.copyWith(
+        color: verdictColor(score.verdict, theme.colorScheme),
+        fontWeight: FontWeight.w700,
       ),
     );
   }
 }
 
-class _LegendDot extends StatelessWidget {
-  const _LegendDot({required this.color, required this.label});
+class _Legend extends StatelessWidget {
+  const _Legend({required this.color, required this.label});
 
   final Color color;
   final String label;
@@ -2034,8 +1824,15 @@ class _LegendDot extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(width: 10, height: 3, color: color),
-        const SizedBox(width: 4),
+        Container(
+          width: 16,
+          height: 4,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 6),
         Text(label, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
@@ -2060,99 +1857,70 @@ class _ContourPainter extends CustomPainter {
   /// 縦軸に取るピッチの範囲（正規化済みの単位）。
   static const double _yRange = 1.5;
 
-  /// 上下に空ける余白。範囲の端まで出た線は枠の外へ半分はみ出して切れて見える。
-  /// 線の太さ分だけ内側に寄せる。
-  static const double _yInset = 4;
+  /// 音節の間。下に並べる読みの列と揃える。
+  static const double gap = 14;
+
+  static const double _stroke = 5;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (scores.isEmpty) return;
-
-    final syllableWidth = size.width / scores.length;
-    final usableHeight = math.max(0.0, size.height - _yInset * 2);
-
-    double yOf(double value) {
-      final clamped = value.clamp(-_yRange, _yRange);
-      return _yInset + usableHeight * (0.5 - clamped / (_yRange * 2));
+    final width = (size.width - gap * (scores.length - 1)) / scores.length;
+    for (final (i, score) in scores.indexed) {
+      final left = (width + gap) * i;
+      _drawSeries(canvas, size, _smooth(score.referenceValues), left, width,
+          referenceColor);
+      _drawSeries(canvas, size, score.queryValues, left, width, userColor);
     }
+  }
 
-    // 中心線。
-    final centerPaint = Paint()
-      ..color = referenceColor.withValues(alpha: 0.25)
-      ..strokeWidth = 1;
-    canvas.drawLine(
-      Offset(0, yOf(0)),
-      Offset(size.width, yOf(0)),
-      centerPaint,
-    );
-
-    for (var i = 0; i < scores.length; i++) {
-      final left = syllableWidth * i;
-
-      // 音節の区切り線。
-      if (i > 0) {
-        canvas.drawLine(
-          Offset(left, 0),
-          Offset(left, size.height),
-          Paint()
-            ..color = referenceColor.withValues(alpha: 0.2)
-            ..strokeWidth = 1,
-        );
-      }
-
-      _drawSeries(
-        canvas,
-        scores[i].referenceValues,
-        left,
-        syllableWidth,
-        yOf,
-        Paint()
-          ..color = referenceColor
-          ..strokeWidth = 2
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round,
-      );
-      _drawSeries(
-        canvas,
-        scores[i].queryValues,
-        left,
-        syllableWidth,
-        yOf,
-        Paint()
-          ..color = userColor
-          ..strokeWidth = 2.5
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round,
-      );
-    }
+  /// お手本は録音との対応づけで同じ値が続き、階段状になる。見た目だけならす。
+  /// 両端は窓を狭めて動かさない（始まりと終わりの高さが声調の要点のため）。
+  static List<double> _smooth(List<double> values) {
+    final radius = values.length ~/ 5;
+    return [
+      for (var i = 0; i < values.length; i++)
+        () {
+          final r = math.min(radius, math.min(i, values.length - 1 - i));
+          var sum = 0.0;
+          for (var k = i - r; k <= i + r; k++) {
+            sum += values[k];
+          }
+          return sum / (2 * r + 1);
+        }(),
+    ];
   }
 
   void _drawSeries(
     Canvas canvas,
+    Size size,
     List<double> values,
     double left,
     double width,
-    double Function(double) yOf,
-    Paint paint,
+    Color color,
   ) {
     if (values.length < 2) return;
 
     // 音節1つぶんの幅に、点数によらず均等に割り付ける。録音側は
     // 対応づいたフレーム数が音節ごとに違うため、正規化した位置で描く。
+    // 端の丸みが切れないよう、線の太さの半分だけ内側に寄せる。
+    const inset = _stroke / 2;
     final path = Path();
     for (var i = 0; i < values.length; i++) {
-      final x = left + width * (i / (values.length - 1));
-      // 端が枠線と重ならないように少しだけ内側に寄せる。
-      final inset = math.min(2.0, width / 4);
-      final adjusted = left + inset + (x - left) * (width - inset * 2) / width;
-      final y = yOf(values[i]);
-      if (i == 0) {
-        path.moveTo(adjusted, y);
-      } else {
-        path.lineTo(adjusted, y);
-      }
+      final x = left + inset + (width - _stroke) * i / (values.length - 1);
+      final v = values[i].clamp(-_yRange, _yRange);
+      final y = inset + (size.height - _stroke) * (0.5 - v / (_yRange * 2));
+      i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
     }
-    canvas.drawPath(path, paint);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..strokeWidth = _stroke
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
   }
 
   @override

@@ -1,6 +1,7 @@
 title: The 5 Thai Tones Explained, with a Chart and Examples
 description: Learn the five Thai tones (mid, low, falling, high and rising) with a pitch chart, example words with audio, pairs that differ only by tone, and a simple table of Thai tone marks.
 date: 2026-12-20
+updated: 2026-12-27
 layout: cards
 
 Thai has **five tones**: mid, low, falling, high and rising. The tone is part of the word, so changing it can change the meaning. Say “maa” with a mid tone and it means “come.” With a rising tone it’s “dog,” and with a high tone it’s “horse.”
@@ -20,6 +21,25 @@ You don’t have to master all five at once. Start with **falling** and **rising
 | Rising | หมา (dog) | mǎa<br>Dip, then climb, like asking “Huh?” |
 
 In the romanization on this site, à is low, â is falling, á is high and ǎ is rising. No mark means mid.
+
+## See the tones in real sentences
+
+Press play and watch the lines follow the voice. The first sentence has **all five tones in it**. Start with “Slow” and copy the shape of each line.
+
+{line:food}
+
+“Is it near?” and “Is it far?” differ only in the tone of the first syllable.
+
+{line:near}
+{line:far}
+
+Here are a few more short sentences to try.
+
+{line:dog}
+{line:pretty}
+{line:price}
+
+The lines are simplified to show the shape of each tone. In real speech, the pitch shifts a little depending on the sounds around it.
 
 ## Words that differ only by tone
 
@@ -77,6 +97,6 @@ Yes. เข้า (khâo, “enter”) and ข้าว (khâao, “rice”) bot
 
 ### Why do I sometimes hear a different tone from the dictionary?
 
-Some common words change in everyday speech. เขา (“he” or “she”) has a rising tone in the dictionary (khǎo), but people usually say it with a high tone (kháo).
+Some common words change in everyday speech. เขา (“he” or “she”) has a rising tone in the dictionary (khǎo), but people usually say it with a high tone (kháo). The question particle ไหม works the same way: rising in the dictionary (mǎi), usually high in conversation (mái). The lines on this page show the dictionary tones.
 
 Ready to use your tones? Try these [Thai phrases for travelers](/en/thai-travel-phrases).

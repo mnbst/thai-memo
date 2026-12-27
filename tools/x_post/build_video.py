@@ -104,7 +104,7 @@ def build(out: Path, frames: Path, fmt: str, target: Path,
     ]
     result = subprocess.run(command, capture_output=True, text=True)
     if result.returncode != 0:
-        print(result.stderr[-2000:], file=sys.stderr)
+        print(f"ffmpeg が終了コード {result.returncode} で失敗した: {result.stderr[-2000:]}", file=sys.stderr)
         return None
     return target
 

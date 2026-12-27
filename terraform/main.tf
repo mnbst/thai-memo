@@ -610,8 +610,9 @@ resource "google_cloud_scheduler_job" "post_daily_x" {
   region      = var.region
   description = "X への毎日投稿ワークフローを起動する"
 
-  # 07:00 JST。ほかの枠は x_post_extra_slots。
-  schedule  = "0 7 * * *"
+  # 08:00 JST（2026-12-25 に 07:00 から移した。X の反応は7時台より8時台が多い）。
+  # 過去の投稿と比べられるよう、枠の名前は 0700 のまま。ほかの枠は x_post_extra_slots。
+  schedule  = "0 8 * * *"
   time_zone = "Asia/Tokyo"
 
   attempt_deadline = "30s"
@@ -662,7 +663,7 @@ resource "google_cloud_scheduler_job" "post_daily_x_extra" {
     uri         = "https://api.github.com/repos/${var.github_repo}/actions/workflows/post-daily-x.yml/dispatches"
     body = base64encode(jsonencode({
       ref    = "main"
-      inputs = { themes = each.value.themes, kind = each.value.kind, slot = each.key }
+      inputs = { themes = each.value.themes, kind = each.value.kind, slot = each.key, style = each.value.style }
     }))
 
     headers = {
@@ -715,7 +716,7 @@ resource "google_cloud_scheduler_job" "post_daily_x_en" {
   depends_on = [google_project_service.required_apis]
 }
 
-# TikTok 用の素材（日本語の例文の縦動画）を1日1回作って Drive に置く（post-daily-x.yml の
+# TikTok 用の素材（Tips かガイドのカード画像）を1日1回作って Drive に置く（post-daily-x.yml の
 # tiktok ジョブ。投稿はしない）。var.tiktok_daily_schedule が空なら作らない。
 resource "google_cloud_scheduler_job" "tiktok_daily" {
   count = nonsensitive(var.github_dispatch_token != "") && var.tiktok_daily_schedule != "" ? 1 : 0
@@ -799,7 +800,7 @@ resource "google_cloud_scheduler_job" "post_daily_threads" {
   depends_on = [google_project_service.required_apis]
 }
 
-# YouTube Shorts への投稿枠（日本語の例文の縦動画。X と別の文を選ぶ。kind=study は Tips・ガイドのカード動画）。
+# YouTube Shorts への投稿枠（例文の縦動画。lang で日英韓。X と別の文を選ぶ。kind=study は Tips・ガイドのカード動画）。
 # 鍵（youtube-upload）を入れてから var.youtube_post_slots に足す。
 resource "google_cloud_scheduler_job" "post_daily_youtube" {
   for_each = nonsensitive(var.github_dispatch_token != "") ? var.youtube_post_slots : {}
@@ -823,7 +824,7 @@ resource "google_cloud_scheduler_job" "post_daily_youtube" {
     uri         = "https://api.github.com/repos/${var.github_repo}/actions/workflows/post-daily-x.yml/dispatches"
     body = base64encode(jsonencode({
       ref    = "main"
-      inputs = { themes = each.value.themes, kind = each.value.kind, slot = each.key, platform = "youtube" }
+      inputs = { themes = each.value.themes, kind = each.value.kind, slot = split("-", each.key)[0], platform = "youtube", lang = each.value.lang }
     }))
 
     headers = {

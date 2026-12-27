@@ -10,8 +10,8 @@ from __future__ import annotations
 
 # tiktok は投稿せず、Drive に素材を置いた分を記録する（同じ文を重ねないため）。
 PLATFORMS = ("x", "threads", "tiktok", "youtube")
-# 投稿する言語（訳と画面の言語）。ko はアカウントができたら足す。
-LANGS = ("ja", "en")
+# 投稿する言語（訳と画面の言語）。ko は YouTube だけ（日本語と同じチャンネルに出す）。
+LANGS = ("ja", "en", "ko")
 
 # 投稿済みと履歴。X 投稿用 SA が書けるのは x_post/ の下だけなので Threads もその下に置く。
 POSTED_OBJECTS = {

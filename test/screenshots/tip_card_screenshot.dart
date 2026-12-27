@@ -55,7 +55,11 @@ void main() {
     addTearDown(tester.view.reset);
 
     // 絵文字のフォントが無く豆腐になるので、カードからは落とす（投稿文には残る）。
-    final text = _stripEmoji(File(textPath).readAsStringSync()).trim();
+    var text = _stripEmoji(File(textPath).readAsStringSync()).trim();
+    // 韓国語は単語の途中で改行しない（ハングルの間に改行を禁じる見えない文字を入れる）。
+    if (_lang == 'ko') {
+      text = text.replaceAll(RegExp(r'(?<=[가-힣])(?=[가-힣])'), '\u2060');
+    }
     final parts = text.split(RegExp(r'\n\s*\n'));
     final title = parts.first.trim();
     final body = parts.skip(1).join('\n\n').trim();

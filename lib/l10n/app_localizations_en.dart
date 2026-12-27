@@ -1557,12 +1557,7 @@ class L10nEn extends L10n {
   String get ttsThaiVoiceInstall => 'Download';
 
   @override
-  String get pronunciationSpeechRecognized =>
-      'Consonants and vowels: recognized';
-
-  @override
-  String get pronunciationSpeechMissing =>
-      'Consonants and vowels: not recognized';
+  String get pronunciationSpeechMissing => 'Pronunciation not recognized';
 
   @override
   String get pronunciationServerOffer => 'If the download never finishes:';
@@ -1677,44 +1672,35 @@ class L10nEn extends L10n {
       'Consonant and vowel checks need Android 13+ — tones only';
 
   @override
-  String get pronunciationCoachLead => 'Fix this next';
+  String get pronunciationCoachShapeMid => 'Keep it flat throughout';
 
   @override
-  String get pronunciationCoachShapeMid => 'Mid tone: keep it flat throughout';
+  String get pronunciationCoachShapeLow => 'Stay low and drift down slightly';
 
   @override
-  String get pronunciationCoachShapeLow =>
-      'Low tone: stay low and drift down slightly';
+  String get pronunciationCoachShapeFalling => 'Start high and fall fully';
 
   @override
-  String get pronunciationCoachShapeFalling =>
-      'Falling tone: start high and fall fully';
+  String get pronunciationCoachShapeHigh =>
+      'Start above the middle and keep rising';
 
   @override
-  String get pronunciationCoachShapeHigh => 'High tone: keep rising to the end';
+  String get pronunciationCoachShapeRising => 'Dip low, then rise';
 
   @override
-  String get pronunciationCoachShapeRising =>
-      'Rising tone: dip, then rise fully';
+  String get pronunciationCoachStepRising => 'Start low, then rise';
 
   @override
-  String get pronunciationCoachStepRising =>
-      'Rising tone: start low, then rise fully';
+  String get pronunciationCoachStepUp =>
+      'Say it higher than the syllable before';
 
   @override
-  String pronunciationCoachStepUp(String tone) {
-    return '$tone: start higher than the sound before it';
-  }
+  String get pronunciationCoachStepSame =>
+      'Say it at about the same height as the syllable before';
 
   @override
-  String pronunciationCoachStepSame(String tone) {
-    return '$tone: start at about the same height as the sound before';
-  }
-
-  @override
-  String pronunciationCoachStepDown(String tone) {
-    return '$tone: start lower than the sound before it';
-  }
+  String get pronunciationCoachStepDown =>
+      'Say it lower than the syllable before';
 
   @override
   String pronunciationCoachNotRecognized(String word) {
@@ -1783,22 +1769,6 @@ class L10nEn extends L10n {
   }
 
   @override
-  String pronunciationSummaryRecognized(int ok, int total) {
-    String _temp0 = intl.Intl.pluralLogic(
-      total,
-      locale: localeName,
-      other: '$total words recognized',
-      one: '1 word recognized',
-    );
-    return '$ok of $_temp0';
-  }
-
-  @override
-  String pronunciationNextFocus(String word) {
-    return 'Fix \"$word\" next';
-  }
-
-  @override
   String get pronunciationTierPass => 'Passed';
 
   @override
@@ -1808,32 +1778,6 @@ class L10nEn extends L10n {
   String pronunciationToPass(int points) {
     return '$points more to pass';
   }
-
-  @override
-  String pronunciationToNative(int points) {
-    return '$points more to native level';
-  }
-
-  @override
-  String pronunciationNativeFirst(int score) {
-    return 'First time scoring $score+ on this sentence';
-  }
-
-  @override
-  String get pronunciationNativeAgain => 'Already reached on this sentence';
-
-  @override
-  String get pronunciationCountCorrect => 'OK';
-
-  @override
-  String get pronunciationCountClose => 'Close';
-
-  @override
-  String get pronunciationCountWrong => 'Fix';
-
-  @override
-  String get pronunciationTapWordHintDetail =>
-      'Tap a word to compare with the model';
 
   @override
   String get pronunciationListenModelWord => 'Listen to the model';
@@ -3792,6 +3736,120 @@ class L10nEn extends L10n {
       'ขาย khǎai means \"sell\" and หน้า nâa means \"face.\" It\'s close to \"losing face\" in English.';
 
   @override
+  String get loadTip_rotFai_head => 'In Thai, a train is a \"fire car\"';
+
+  @override
+  String get loadTip_rotFai_thai =>
+      'รถไฟ rót fai＝train (car + fire)\nไฟฟ้า fai fáa＝electricity (fire + sky)';
+
+  @override
+  String get loadTip_rotFai_point =>
+      'ไฟ fai means \"fire.\" A train is a \"fire car,\" and electricity is \"sky fire.\" Chinese also calls a train a \"fire car\" (火車).';
+
+  @override
+  String get loadTip_chaang_head => 'Call a repairman, get an elephant';
+
+  @override
+  String get loadTip_chaang_thai =>
+      'ช่าง châang＝repairman, craftsman\nช้าง cháang＝elephant';
+
+  @override
+  String get loadTip_chaang_point =>
+      'Only the tone differs. ช่าง châang falls, and ช้าง cháang is high.';
+
+  @override
+  String get loadTip_dayPlanets_head => 'Thai weekdays are named after planets';
+
+  @override
+  String get loadTip_dayPlanets_thai =>
+      'วันจันทร์ wan jan＝Monday (moon)\nวันพุธ wan phút＝Wednesday (Mercury)\nวันอาทิตย์ wan aa-thít＝Sunday (sun)';
+
+  @override
+  String get loadTip_dayPlanets_point =>
+      'Just like Monday and Sunday in English, every Thai weekday is named after a heavenly body. วัน wan means \"day.\"';
+
+  @override
+  String get loadTip_wanPhutHaircut_head =>
+      'Why some Thai barbershops close on Wednesdays';
+
+  @override
+  String get loadTip_wanPhutHaircut_thai =>
+      'วันพุธ wan phút＝Wednesday\nตัดผม tàt phǒm＝get a haircut';
+
+  @override
+  String get loadTip_wanPhutHaircut_point =>
+      'Cutting your hair on a Wednesday is considered bad luck, so some barbers still take that day off. One story says it was the day royals had their hair cut.';
+
+  @override
+  String get loadTip_noItadakimasu_head => 'Thai has no \"itadakimasu\"';
+
+  @override
+  String get loadTip_noItadakimasu_thai =>
+      'กินข้าวกัน kin khâaw kan＝Let\'s eat\nอร่อยไหม à-rɔ̀i mǎi＝Is it good?';
+
+  @override
+  String get loadTip_noItadakimasu_point =>
+      'There\'s no set phrase to say before a meal, like Japanese \"itadakimasu.\" People just say \"let\'s eat,\" or ask \"is it good?\" while eating.';
+
+  @override
+  String get loadTip_sawatdiiAllDay_head =>
+      'One Thai greeting covers morning, noon, and night';
+
+  @override
+  String get loadTip_sawatdiiAllDay_thai =>
+      'สวัสดี sà-wàt-dii＝good morning / hello / good evening / goodbye';
+
+  @override
+  String get loadTip_sawatdiiAllDay_point =>
+      'สวัสดีตอนเช้า sà-wàt-dii tɔɔn cháao (good morning) exists, but you\'ll rarely hear it in everyday conversation.';
+
+  @override
+  String get loadTip_askAge_head =>
+      'Thais ask your age to know what to call you';
+
+  @override
+  String get loadTip_askAge_thai =>
+      'อายุเท่าไร aa-yú thâo-rai＝How old are you?\nพี่ phîi＝someone older\nน้อง nɔ́ɔng＝someone younger';
+
+  @override
+  String get loadTip_askAge_point =>
+      'It\'s not a rude question. Whether to call someone พี่ phîi or น้อง nɔ́ɔng depends on who\'s older.';
+
+  @override
+  String get loadTip_noKhun_head => 'Thais rarely say \"you\" in conversation';
+
+  @override
+  String get loadTip_noKhun_thai =>
+      'พี่ phîi＝\"you\" (to someone older)\nน้อง nɔ́ɔng＝\"you\" (to someone younger)';
+
+  @override
+  String get loadTip_noKhun_point =>
+      'People use names, nicknames, or พี่ phîi and น้อง nɔ́ɔng instead. When it\'s clear who you mean, the word for \"you\" is often dropped altogether.';
+
+  @override
+  String get loadTip_selfNickname_head =>
+      'Thai adults call themselves by name, too';
+
+  @override
+  String get loadTip_selfNickname_thai =>
+      'นิดหิวแล้ว nít hǐu lɛ́ɛw＝\"Nit\'s hungry\" (= I\'m hungry)';
+
+  @override
+  String get loadTip_selfNickname_point =>
+      'Women especially often use their own nickname instead of ฉัน chǎn (I). It may sound childish in English, but it\'s normal for Thai adults.';
+
+  @override
+  String get loadTip_jaiYen_head => 'In Thai, a \"cold heart\" is a compliment';
+
+  @override
+  String get loadTip_jaiYen_thai =>
+      'ใจเย็น jai yen＝calm (heart + cold)\nใจร้อน jai rɔ́ɔn＝short-tempered (heart + hot)';
+
+  @override
+  String get loadTip_jaiYen_point =>
+      'Unlike \"cold-hearted\" in English, ใจเย็น jai yen praises someone calm and patient.';
+
+  @override
   String get loadTip_tit_head =>
       'Traffic jams and binge-watching are both \"stuck\" in Thai';
 
@@ -5365,6 +5423,25 @@ class L10nEn extends L10n {
   }
 
   @override
+  String get streakRescuePending =>
+      'Answer 1 question by noon today to keep your streak';
+
+  @override
+  String get streakRescueNoticeTitle => 'You can still save your streak!';
+
+  @override
+  String streakRescueNoticeBody(int count) {
+    return 'Answer 1 question by noon today to keep your $count-day streak';
+  }
+
+  @override
+  String get streakRescueChannelName => 'Streak reminders';
+
+  @override
+  String get streakRescueChannelDescription =>
+      'Tells you how long you have to save your streak after a missed day';
+
+  @override
   String get streakToday => 'Today';
 
   @override
@@ -5693,8 +5770,9 @@ class L10nEn extends L10n {
   String get whatsNewOk => 'OK';
 
   @override
-  String get whatsNew1442StreakTitle => 'Study streak';
+  String get whatsNew1450StreakTitle => 'Easier to keep your streak';
 
   @override
-  String get whatsNew1442StreakBody => 'Your streak is now counted correctly.';
+  String get whatsNew1450StreakBody =>
+      'Miss a day? Answer 1 question by noon the next day and your streak continues (once every 7 days).';
 }

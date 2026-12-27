@@ -70,7 +70,7 @@ func main() {
 	coarseTime := flag.Bool("coarse-time", false, "時点を 過去／現在／未来／習慣 の言い方でプロンプトに出す")
 	matched := flag.Bool("matched", false, "場面合致で外れた回（premium、ショット無し）として生成する")
 	fitMin := flag.Float64("fitmin", 0, "-scenematch fit で場面を使う点の下限。0 なら本番の値（sentence.SceneFitMin）")
-	pairsFile := flag.String("pairs", "", "語とテーマの組を固定する JSON（[{\"word\",\"topic\"}]）。指定時は -words・-topic より優先")
+	pairsFile := flag.String("pairs", "", "語とテーマの組を固定する JSON（[{\"word\",\"topic\",\"shot\"}]。shot は省略可）。指定時は -words・-topic より優先")
 	sceneMatch := flag.String("scenematch", "", "本番の場面合致で場面を選ぶ（uniform: 一様に選ぶ従来の形 / fit: 候補を Decisions で採点）。テーマの指定が要る")
 	blMood := flag.Bool("blmood", true, "-matched の BL 回に同じ作品の3文と設定を付ける（false で従来どおり付けない）")
 	flag.Parse()
@@ -97,12 +97,14 @@ func main() {
 		}
 	}
 	topics := pickTopics(*topic)
+	// shots は -pairs で語ごとに固定するショットID（空なら固定しない）。
+	var shots []string
 	if *pairsFile != "" {
 		raw, err := os.ReadFile(*pairsFile)
 		if err != nil {
 			log.Fatal(err)
 		}
-		var pairs []struct{ Word, Topic string }
+		var pairs []struct{ Word, Topic, Shot string }
 		if err := json.Unmarshal(raw, &pairs); err != nil {
 			log.Fatal(err)
 		}
@@ -110,6 +112,7 @@ func main() {
 		for _, p := range pairs {
 			words = append(words, wordRank{Word: p.Word})
 			topics = append(topics, p.Topic)
+			shots = append(shots, p.Shot)
 		}
 	}
 
@@ -188,6 +191,10 @@ func main() {
 			}
 			if *matched {
 				params["sceneMatched"] = true
+			}
+			if i < len(shots) && shots[i] != "" {
+				params["sceneMatched"] = true
+				params["shotID"] = shots[i]
 			}
 			if picker != nil && topic != "" {
 				// 合う場面が無ければショットなし（本番は雰囲気の数文で作る）。

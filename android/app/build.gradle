@@ -63,17 +63,14 @@ if (flutterVersionName == null) {
 
 android {
     namespace "com.thaimemo.thai_memo"
-    compileSdkVersion flutter.compileSdkVersion
+    // flutter_local_notifications 23 が 37 を要求する。Flutter の既定が 37 以上になったら戻す
+    compileSdk 37
     ndkVersion flutter.ndkVersion
 
     compileOptions {
         coreLibraryDesugaringEnabled true
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
-    }
-
-    kotlinOptions {
-        jvmTarget = '1.8'
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
 
     sourceSets {
@@ -113,12 +110,17 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
 flutter {
     source '../..'
 }
 
 dependencies {
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.0"
     // アプリ内レビュー（ReviewPromptChannel）
     implementation "com.google.android.play:review:2.0.2"
     // MainActivity で Analytics の収集を切り替える。版は firebase_core の FirebaseSDKVersion に合わせる

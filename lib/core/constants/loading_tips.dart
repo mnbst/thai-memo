@@ -43,7 +43,7 @@ class LoadingTips {
   LoadingTips._();
 
   /// 件数。表示順を決めるだけなら文言を解決する必要はない。
-  static const int count = 158;
+  static const int count = 168;
 
   /// 語彙スコアで出す Tips の上限の段階。下の段階も引き続き出す。
   static int levelFor(int vocabScore) => vocabScore >= 300
@@ -1129,6 +1129,86 @@ class LoadingTips {
           head: l10n.loadTip_khaaiNaa_head,
           thai: l10n.loadTip_khaaiNaa_thai,
           point: l10n.loadTip_khaaiNaa_point,
+        ),
+        LoadingTip(
+          id: 'rotFai',
+          level: 2,
+          emoji: '🚆',
+          head: l10n.loadTip_rotFai_head,
+          thai: l10n.loadTip_rotFai_thai,
+          point: l10n.loadTip_rotFai_point,
+        ),
+        LoadingTip(
+          id: 'chaang',
+          level: 2,
+          emoji: '🐘',
+          head: l10n.loadTip_chaang_head,
+          thai: l10n.loadTip_chaang_thai,
+          point: l10n.loadTip_chaang_point,
+        ),
+        LoadingTip(
+          id: 'dayPlanets',
+          level: 1,
+          emoji: '🪐',
+          head: l10n.loadTip_dayPlanets_head,
+          thai: l10n.loadTip_dayPlanets_thai,
+          point: l10n.loadTip_dayPlanets_point,
+        ),
+        LoadingTip(
+          id: 'wanPhutHaircut',
+          level: 1,
+          emoji: '💇',
+          head: l10n.loadTip_wanPhutHaircut_head,
+          thai: l10n.loadTip_wanPhutHaircut_thai,
+          point: l10n.loadTip_wanPhutHaircut_point,
+        ),
+        LoadingTip(
+          id: 'noItadakimasu',
+          level: 1,
+          emoji: '🍚',
+          head: l10n.loadTip_noItadakimasu_head,
+          thai: l10n.loadTip_noItadakimasu_thai,
+          point: l10n.loadTip_noItadakimasu_point,
+        ),
+        LoadingTip(
+          id: 'sawatdiiAllDay',
+          level: 1,
+          emoji: '🌞',
+          head: l10n.loadTip_sawatdiiAllDay_head,
+          thai: l10n.loadTip_sawatdiiAllDay_thai,
+          point: l10n.loadTip_sawatdiiAllDay_point,
+        ),
+        LoadingTip(
+          id: 'askAge',
+          level: 1,
+          emoji: '🎂',
+          head: l10n.loadTip_askAge_head,
+          thai: l10n.loadTip_askAge_thai,
+          point: l10n.loadTip_askAge_point,
+        ),
+        LoadingTip(
+          id: 'noKhun',
+          level: 2,
+          emoji: '🙋',
+          head: l10n.loadTip_noKhun_head,
+          thai: l10n.loadTip_noKhun_thai,
+          point: l10n.loadTip_noKhun_point,
+        ),
+        LoadingTip(
+          id: 'selfNickname',
+          level: 2,
+          emoji: '😊',
+          head: l10n.loadTip_selfNickname_head,
+          thai: l10n.loadTip_selfNickname_thai,
+          point: l10n.loadTip_selfNickname_point,
+        ),
+        LoadingTip(
+          id: 'jaiYen',
+          level: 2,
+          emoji: '🧊',
+          head: l10n.loadTip_jaiYen_head,
+          thai: l10n.loadTip_jaiYen_thai,
+          point: l10n.loadTip_jaiYen_point,
         ),
         LoadingTip(
           id: 'tit',

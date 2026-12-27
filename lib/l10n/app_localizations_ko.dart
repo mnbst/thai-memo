@@ -1479,10 +1479,7 @@ class L10nKo extends L10n {
   String get ttsThaiVoiceInstall => '다운로드';
 
   @override
-  String get pronunciationSpeechRecognized => '발음(자음·모음): 알아들을 수 있어요';
-
-  @override
-  String get pronunciationSpeechMissing => '발음(자음·모음): 알아듣기 어려워요';
+  String get pronunciationSpeechMissing => '발음을 알아듣기 어려워요';
 
   @override
   String get pronunciationServerOffer => '다운로드가 끝나지 않을 때는';
@@ -1591,40 +1588,31 @@ class L10nKo extends L10n {
       'Android 13 이전 버전에서는 발음(자음·모음)을 판정할 수 없어요. 성조만 확인하고 있어요';
 
   @override
-  String get pronunciationCoachLead => '다음에는 이 부분을 고쳐 보세요';
+  String get pronunciationCoachShapeMid => '높이를 바꾸지 않고 평평하게 이어 가세요';
 
   @override
-  String get pronunciationCoachShapeMid => '평성은 높이를 바꾸지 않고 평평하게 이어 가세요';
+  String get pronunciationCoachShapeLow => '낮은 위치에서 조금 내려가는 높이를 유지하세요';
 
   @override
-  String get pronunciationCoachShapeLow => '저성은 낮은 위치에서 조금 내려가는 높이를 유지하세요';
+  String get pronunciationCoachShapeFalling => '높은 위치에서 시작해 끝까지 충분히 낮추세요';
 
   @override
-  String get pronunciationCoachShapeFalling => '하강성은 높은 위치에서 시작해 끝까지 충분히 낮추세요';
+  String get pronunciationCoachShapeHigh => '중간보다 높은 위치에서 더 올려 가세요';
 
   @override
-  String get pronunciationCoachShapeHigh => '고성은 올라간 위치에서 멈추지 말고 끝까지 계속 올리세요';
+  String get pronunciationCoachShapeRising => '한 번 낮게 내린 뒤 올리세요';
 
   @override
-  String get pronunciationCoachShapeRising => '상승성은 한 번 낮춘 뒤 끝까지 올리세요';
+  String get pronunciationCoachStepRising => '낮은 위치에서 시작해 올리세요';
 
   @override
-  String get pronunciationCoachStepRising => '상승성은 낮은 위치에서 시작해 끝까지 올리세요';
+  String get pronunciationCoachStepUp => '직전 음절보다 높게 내세요';
 
   @override
-  String pronunciationCoachStepUp(String tone) {
-    return '$tone은 직전 소리보다 높은 위치에서 시작하세요';
-  }
+  String get pronunciationCoachStepSame => '직전 음절과 비슷한 높이로 내세요';
 
   @override
-  String pronunciationCoachStepSame(String tone) {
-    return '$tone은 직전 소리와 비슷한 높이에서 시작하세요';
-  }
-
-  @override
-  String pronunciationCoachStepDown(String tone) {
-    return '$tone은 직전 소리보다 낮은 위치에서 시작하세요';
-  }
+  String get pronunciationCoachStepDown => '직전 음절보다 낮게 내세요';
 
   @override
   String pronunciationCoachNotRecognized(String word) {
@@ -1693,16 +1681,6 @@ class L10nKo extends L10n {
   }
 
   @override
-  String pronunciationSummaryRecognized(int ok, int total) {
-    return '$total단어 중 $ok단어를 알아들을 수 있었어요';
-  }
-
-  @override
-  String pronunciationNextFocus(String word) {
-    return '「$word」을(를) 고쳐 봐요';
-  }
-
-  @override
   String get pronunciationTierPass => '합격';
 
   @override
@@ -1712,32 +1690,6 @@ class L10nKo extends L10n {
   String pronunciationToPass(int points) {
     return '합격까지 $points점';
   }
-
-  @override
-  String pronunciationToNative(int points) {
-    return '태국인 수준까지 $points점';
-  }
-
-  @override
-  String pronunciationNativeFirst(int score) {
-    return '이 예문에서 처음으로 $score점을 넘었어요';
-  }
-
-  @override
-  String get pronunciationNativeAgain => '이미 달성한 예문이에요';
-
-  @override
-  String get pronunciationCountCorrect => '정확';
-
-  @override
-  String get pronunciationCountClose => '아쉬움';
-
-  @override
-  String get pronunciationCountWrong => '교정';
-
-  @override
-  String get pronunciationTapWordHintDetail =>
-      '단어를 누르면 모범 발음과 비교하고 교정 방법을 볼 수 있어요';
 
   @override
   String get pronunciationListenModelWord => '모범 발음 듣기';
@@ -3395,6 +3347,114 @@ class L10nKo extends L10n {
   String get loadTip_khaaiNaa_point => 'ขาย khǎai 는 \'팔다\', หน้า nâa 는 \'얼굴\'';
 
   @override
+  String get loadTip_rotFai_head => '태국어로 \'불의 차\'는 기차';
+
+  @override
+  String get loadTip_rotFai_thai =>
+      'รถไฟ rót fai 기차(차＋불)\nไฟฟ้า fai fáa 전기(불＋하늘)';
+
+  @override
+  String get loadTip_rotFai_point =>
+      'ไฟ fai 는 \'불\'. 기차는 \'불의 차\', 전기는 \'하늘의 불\'이에요. 중국어로도 기차는 \'火車(불의 차)\'예요.';
+
+  @override
+  String get loadTip_chaang_head => '수리공을 불렀는데 코끼리가 오는 이야기';
+
+  @override
+  String get loadTip_chaang_thai => 'ช่าง châang 기술자・수리공\nช้าง cháang 코끼리';
+
+  @override
+  String get loadTip_chaang_point =>
+      '차이는 성조뿐. ช่าง châang 은 내려가는 소리, ช้าง cháang 은 높은 소리예요.';
+
+  @override
+  String get loadTip_dayPlanets_head => '태국어 요일도 한국어와 같은 별 이름';
+
+  @override
+  String get loadTip_dayPlanets_thai =>
+      'วันจันทร์ wan jan 월요일(달)\nวันพุธ wan phút 수요일(수성)\nวันอาทิตย์ wan aa-thít 일요일(해)';
+
+  @override
+  String get loadTip_dayPlanets_point => '7개 모두 한국어와 같은 별이에요. วัน wan 은 \'날\'.';
+
+  @override
+  String get loadTip_wanPhutHaircut_head => '태국에는 수요일에 쉬는 이발소가 있다';
+
+  @override
+  String get loadTip_wanPhutHaircut_thai =>
+      'วันพุธ wan phút 수요일\nตัดผม tàt phǒm 머리를 자르다';
+
+  @override
+  String get loadTip_wanPhutHaircut_point =>
+      '수요일에 머리를 자르면 운이 나쁘다고 여겨서, 지금도 수요일에 쉬는 이발소가 있어요. 옛날에 왕족이 수요일에 머리를 잘랐기 때문이라는 설도 있어요.';
+
+  @override
+  String get loadTip_noItadakimasu_head => '태국어에는 \'잘 먹겠습니다\'가 없다';
+
+  @override
+  String get loadTip_noItadakimasu_thai =>
+      'กินข้าวกัน kin khâaw kan 밥 먹자\nอร่อยไหม à-rɔ̀i mǎi 맛있어?';
+
+  @override
+  String get loadTip_noItadakimasu_point =>
+      '먹기 전에 정해진 한마디를 하는 습관이 없어요. 대신 \'밥 먹자\'라고 하거나, 먹으면서 \'맛있어?\'라고 물어요.';
+
+  @override
+  String get loadTip_sawatdiiAllDay_head => '태국어 인사는 아침・낮・밤 모두 하나';
+
+  @override
+  String get loadTip_sawatdiiAllDay_thai =>
+      'สวัสดี sà-wàt-dii 좋은 아침・안녕하세요・안녕히 가세요';
+
+  @override
+  String get loadTip_sawatdiiAllDay_point =>
+      'สวัสดีตอนเช้า sà-wàt-dii tɔɔn cháao(좋은 아침이에요) 같은 말도 있지만, 평소 대화에서는 거의 쓰지 않아요.';
+
+  @override
+  String get loadTip_askAge_head => '태국 사람이 처음 만나 나이를 묻는 건, 호칭을 정하려고';
+
+  @override
+  String get loadTip_askAge_thai =>
+      'อายุเท่าไร aa-yú thâo-rai 몇 살이에요?\nพี่ phîi 손윗사람\nน้อง nɔ́ɔng 손아랫사람';
+
+  @override
+  String get loadTip_askAge_point =>
+      '실례되는 질문이 아니에요. 상대를 พี่ phîi 라고 부를지 น้อง nɔ́ɔng 이라고 부를지가 나이로 정해지기 때문이에요.';
+
+  @override
+  String get loadTip_noKhun_head => '태국어 대화에서는 \'당신\'을 잘 쓰지 않는다';
+
+  @override
+  String get loadTip_noKhun_thai =>
+      'พี่ phîi (손윗사람에게) 당신\nน้อง nɔ́ɔng (손아랫사람에게) 당신';
+
+  @override
+  String get loadTip_noKhun_point =>
+      '상대는 이름이나 닉네임, พี่ phîi・น้อง nɔ́ɔng 으로 불러요. 누구인지 분명하면 \'당신\'에 해당하는 말을 아예 생략하는 경우도 많아요.';
+
+  @override
+  String get loadTip_selfNickname_head => '태국에서는 어른도 자기를 이름으로 부른다';
+
+  @override
+  String get loadTip_selfNickname_thai =>
+      'นิดหิวแล้ว nít hǐu lɛ́ɛw 닛, 배고파(＝나 배고파)';
+
+  @override
+  String get loadTip_selfNickname_point =>
+      '특히 여성은 ฉัน chǎn(나) 대신 자기 닉네임을 자주 써요. 어른이 써도 자연스러워요.';
+
+  @override
+  String get loadTip_jaiYen_head => '\'마음이 차갑다\'는 태국어로 칭찬';
+
+  @override
+  String get loadTip_jaiYen_thai =>
+      'ใจเย็น jai yen 차분하다(마음＋차갑다)\nใจร้อน jai rɔ́ɔn 성급하다(마음＋뜨겁다)';
+
+  @override
+  String get loadTip_jaiYen_point =>
+      '한국어의 \'차가운 사람\'과 반대로, ใจเย็น jai yen 은 차분한 사람을 칭찬하는 말이에요.';
+
+  @override
   String get loadTip_tit_head => '차가 막혀도 드라마에 빠져도 ติด tìt(붙다)';
 
   @override
@@ -4877,6 +4937,24 @@ class L10nKo extends L10n {
   }
 
   @override
+  String get streakRescuePending => '오늘 낮 12시까지 1문제를 풀면 연속 기록이 이어져요';
+
+  @override
+  String get streakRescueNoticeTitle => '연속 기록, 아직 이어갈 수 있어요!';
+
+  @override
+  String streakRescueNoticeBody(int count) {
+    return '$count일 연속 기록, 오늘 낮 12시까지 1문제만 풀면 이어져요';
+  }
+
+  @override
+  String get streakRescueChannelName => '연속 기록 알림';
+
+  @override
+  String get streakRescueChannelDescription =>
+      '하루 쉬었을 때 연속 기록을 이어갈 수 있는 기한을 알려 드려요';
+
+  @override
   String get streakToday => '오늘';
 
   @override
@@ -5185,8 +5263,9 @@ class L10nKo extends L10n {
   String get whatsNewOk => '확인';
 
   @override
-  String get whatsNew1442StreakTitle => '연속 학습일';
+  String get whatsNew1450StreakTitle => '연속 기록을 더 쉽게 이어가요';
 
   @override
-  String get whatsNew1442StreakBody => '연속 학습일이 올바르게 반영되도록 수정했어요.';
+  String get whatsNew1450StreakBody =>
+      '하루 쉬어도 다음 날 낮 12시까지 1문제를 풀면 연속 기록이 이어져요(7일에 1번까지).';
 }

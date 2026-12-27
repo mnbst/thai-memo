@@ -876,8 +876,7 @@
   "pronunciationPermissionOpenSettings": "設定を開く",
   "ttsThaiVoiceMissing": "読み上げにタイ語の音声が入っていません。音声データをダウンロードすると、お手本を聞けるようになります。",
   "ttsThaiVoiceInstall": "ダウンロード",
-  "pronunciationSpeechRecognized": "発音（子音・母音）：通じました",
-  "pronunciationSpeechMissing": "発音（子音・母音）：通じませんでした",
+  "pronunciationSpeechMissing": "発音が通じませんでした",
   "pronunciationServerOffer": "ダウンロードが終わらないときは",
   "pronunciationServerUse": "Apple のサーバーで判定する",
   "pronunciationServerConsentTitle": "Apple のサーバーで判定しますか？",
@@ -906,37 +905,15 @@
   "pronunciationSpeechDownloadDone": "ダウンロードが終わりました。もう一度録音してください",
   "pronunciationSpeechDownloadScheduled": "ダウンロードを予約しました。終わったら、もう一度録音してください",
   "pronunciationSpeechAndroid": "Android 13 より前のバージョンでは発音（子音・母音）を判定できません。声調だけを見ています",
-  "pronunciationCoachLead": "次はここを直す",
-  "pronunciationCoachShapeMid": "平声は、高さを変えずに平らに伸ばす",
-  "pronunciationCoachShapeLow": "低声は、低いところで下げ気味のまま保つ",
-  "pronunciationCoachShapeFalling": "下降声は、高いところから始めて最後まで下げ切る",
-  "pronunciationCoachShapeHigh": "高声は、上げたところで止めずに最後まで上げ続ける",
-  "pronunciationCoachShapeRising": "上昇声は、一度下げてから上げ切る",
-  "pronunciationCoachStepRising": "上昇声は、低いところから入って上げ切る",
-  "pronunciationCoachStepUp": "{tone}は、直前の音より高いところから入る",
-  "@pronunciationCoachStepUp": {
-    "placeholders": {
-      "tone": {
-        "type": "String"
-      }
-    }
-  },
-  "pronunciationCoachStepSame": "{tone}は、直前の音と同じくらいの高さから入る",
-  "@pronunciationCoachStepSame": {
-    "placeholders": {
-      "tone": {
-        "type": "String"
-      }
-    }
-  },
-  "pronunciationCoachStepDown": "{tone}は、直前の音より低いところから入る",
-  "@pronunciationCoachStepDown": {
-    "placeholders": {
-      "tone": {
-        "type": "String"
-      }
-    }
-  },
+  "pronunciationCoachShapeMid": "高さを変えずに平らに伸ばす",
+  "pronunciationCoachShapeLow": "低いところで下げ気味のまま保つ",
+  "pronunciationCoachShapeFalling": "高いところから始めて最後まで下げ切る",
+  "pronunciationCoachShapeHigh": "真ん中より高いところから、さらに上げていく",
+  "pronunciationCoachShapeRising": "一度低く下げてから上げる",
+  "pronunciationCoachStepRising": "低いところから出して上げる",
+  "pronunciationCoachStepUp": "直前の音節より高く出す",
+  "pronunciationCoachStepSame": "直前の音節と同じくらいの高さで出す",
+  "pronunciationCoachStepDown": "直前の音節より低く出す",
   "pronunciationCoachNotRecognized": "「{word}」が聞き取れませんでした。もう少しはっきり言ってみる",
   "@pronunciationCoachNotRecognized": {
     "placeholders": {
@@ -1047,25 +1024,6 @@
       }
     }
   },
-  "pronunciationSummaryRecognized": "{total}語中 {ok}語が通じた",
-  "@pronunciationSummaryRecognized": {
-    "placeholders": {
-      "ok": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "pronunciationNextFocus": "「{word}」を直そう",
-  "@pronunciationNextFocus": {
-    "placeholders": {
-      "word": {
-        "type": "String"
-      }
-    }
-  },
   "pronunciationTierPass": "合格",
   "pronunciationTierNative": "タイ人レベル",
   "pronunciationToPass": "あと{points}点で合格",
@@ -1076,27 +1034,6 @@
       }
     }
   },
-  "pronunciationToNative": "あと{points}点でタイ人レベル",
-  "@pronunciationToNative": {
-    "placeholders": {
-      "points": {
-        "type": "int"
-      }
-    }
-  },
-  "pronunciationNativeFirst": "この例文で初めて{score}点を超えました",
-  "@pronunciationNativeFirst": {
-    "placeholders": {
-      "score": {
-        "type": "int"
-      }
-    }
-  },
-  "pronunciationNativeAgain": "この例文は達成済み",
-  "pronunciationCountCorrect": "OK",
-  "pronunciationCountClose": "惜しい",
-  "pronunciationCountWrong": "直す",
-  "pronunciationTapWordHintDetail": "語をタップすると、お手本の聞き比べと直し方が出ます",
   "pronunciationListenModelWord": "お手本を聞く",
 
 
@@ -1696,7 +1633,7 @@
   "loadTip_penInto_head": "「バーツに両替する」の「に」は เป็น pen",
   "loadTip_penInto_thai": "แลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat＝お金をバーツに両替する",
   "loadTip_penInto_point": "別のものに変わるときの「〜に」です。",
-  "loadTip_paiToo_head": "「高すぎる」は แพงไป phɛɛng pai",
+  "loadTip_paiToo_head": "「高すぎる」は、タイ語だと「高い 行く」",
   "loadTip_paiToo_thai": "แพงไป phɛɛng pai＝高すぎる\nเผ็ดไป phèt pai＝辛すぎる\nเล็กไป lék pai＝小さすぎる",
   "loadTip_paiToo_point": "形容詞のあとの ไป pai は「行く」ではなく「〜すぎる」。もっと強く言うなら แพงเกินไป phɛɛng kəən pai。",
   "loadTip_paiGone_head": "「なくなっちゃった」は หายไป hǎai pai",
@@ -1750,6 +1687,36 @@
   "loadTip_khaaiNaa_head": "「顔を売る」は、タイ語だと「恥をかく」",
   "loadTip_khaaiNaa_thai": "ขายหน้า khǎai nâa＝恥をかく\nขายหน้ามาก khǎai nâa mâak＝すごく恥をかいた",
   "loadTip_khaaiNaa_point": "ขาย khǎai は「売る」、หน้า nâa は「顔」。日本語の「顔を売る」は名前を広めることですが、タイ語では面目を失うことです。",
+  "loadTip_rotFai_head": "タイ語で「火の車」は電車",
+  "loadTip_rotFai_thai": "รถไฟ rót fai＝電車（車＋火）\nไฟฟ้า fai fáa＝電気（火＋空）",
+  "loadTip_rotFai_point": "日本語の「火の車」はお金に困ること。タイ語ではただの電車です。中国語の「火車」も列車のことです。",
+  "loadTip_chaang_head": "修理を頼んだら、ゾウが来る話",
+  "loadTip_chaang_thai": "ช่าง châang＝職人・修理屋さん\nช้าง cháang＝ゾウ",
+  "loadTip_chaang_point": "違いは声調だけ。ช่าง châang は下がる音、ช้าง cháang は高い音です。",
+  "loadTip_dayPlanets_head": "タイ語の曜日、日本語と同じ星の名前",
+  "loadTip_dayPlanets_thai": "วันจันทร์ wan jan＝月曜（月）\nวันพุธ wan phút＝水曜（水星）\nวันอาทิตย์ wan aa-thít＝日曜（太陽）",
+  "loadTip_dayPlanets_point": "7つとも日本語と同じ星。วัน wan は「日」です。",
+  "loadTip_wanPhutHaircut_head": "髪を切りに行ったら、床屋が閉まっている。タイの水曜あるある",
+  "loadTip_wanPhutHaircut_thai": "วันพุธ wan phút＝水曜日\nตัดผม tàt phǒm＝髪を切る",
+  "loadTip_wanPhutHaircut_point": "水曜日に髪を切ると縁起が悪いとされ、今も水曜に休む床屋があります。昔、王族が水曜に髪を切っていたから、という説もあります。",
+  "loadTip_noItadakimasu_head": "タイ語には「いただきます」が無い",
+  "loadTip_noItadakimasu_thai": "กินข้าวกัน kin khâaw kan＝ご飯にしよう\nอร่อยไหม à-rɔ̀i mǎi＝おいしい？",
+  "loadTip_noItadakimasu_point": "食べる前に決まった一言を言う習慣はありません。代わりに「ご飯にしよう」と声をかけたり、食べながら「おいしい？」と聞いたりします。",
+  "loadTip_sawatdiiAllDay_head": "タイ語のあいさつは、朝も昼も夜も1つ",
+  "loadTip_sawatdiiAllDay_thai": "สวัสดี sà-wàt-dii＝おはよう・こんにちは・こんばんは・さようなら",
+  "loadTip_sawatdiiAllDay_point": "สวัสดีตอนเช้า sà-wàt-dii tɔɔn cháao（おはようございます）という言い方もありますが、ふだんの会話ではほとんど使いません。",
+  "loadTip_askAge_head": "タイ人が初対面で年齢を聞くのは、呼び方を決めるため",
+  "loadTip_askAge_thai": "อายุเท่าไร aa-yú thâo-rai＝何歳？\nพี่ phîi＝年上の人\nน้อง nɔ́ɔng＝年下の人",
+  "loadTip_askAge_point": "失礼な質問ではありません。相手を พี่ phîi と呼ぶか น้อง nɔ́ɔng と呼ぶかが、年齢で決まるからです。",
+  "loadTip_noKhun_head": "タイ語の会話では「あなた」をあまり使わない",
+  "loadTip_noKhun_thai": "พี่ phîi＝（年上の相手に）あなた\nน้อง nɔ́ɔng＝（年下の相手に）あなた",
+  "loadTip_noKhun_point": "相手は名前やニックネーム、พี่ phîi・น้อง nɔ́ɔng で呼びます。相手が分かっていれば、「あなた」にあたる言葉ごと省くことも多いです。",
+  "loadTip_selfNickname_head": "タイでは大人も、自分のことを名前で呼ぶ",
+  "loadTip_selfNickname_thai": "นิดหิวแล้ว nít hǐu lɛ́ɛw＝ニット、お腹すいた",
+  "loadTip_selfNickname_point": "特に女性は、ฉัน chǎn（私）の代わりに自分のニックネームをよく使います。日本だと子どもっぽく聞こえますが、タイでは大人でも普通です。",
+  "loadTip_jaiYen_head": "「心が冷たい」は、タイ語だと褒め言葉",
+  "loadTip_jaiYen_thai": "ใจเย็น jai yen＝落ち着いている（心＋冷たい）\nใจร้อน jai rɔ́ɔn＝短気（心＋熱い）",
+  "loadTip_jaiYen_point": "日本語の「冷たい人」とは逆で、ใจเย็น jai yen は穏やかな人への褒め言葉です。",
   "loadTip_tit_head": "渋滞も、ドラマにハマるのも、タイ語では「くっつく」",
   "loadTip_tit_thai": "รถติด rót tìt＝渋滞している\nติดซีรีส์ tìt sii-rîi＝ドラマにハマっている",
   "loadTip_tit_point": "ติด tìt は「くっつく」。車が動けないのも、ドラマから離れられないのも同じ語です。",
@@ -1762,7 +1729,7 @@
   "loadTip_kiiThaan_head": "タイのレストランで、席に着く前に聞かれるひとこと",
   "loadTip_kiiThaan_thai": "กี่ท่าน kìi thâan 何名様ですか？\nสองคน sɔ̌ɔng khon 2人です",
   "loadTip_kiiThaan_point": "ท่าน thâan は「〜名様」にあたる丁寧な言い方。自分たちの人数は คน khon（〜人）で答えます。",
-  "loadTip_thaanNii_head": "「ここで食べる？」と「おうちに帰る？」を聞かれる",
+  "loadTip_thaanNii_head": "タイの食堂で「家に帰る？」と聞かれたら、持ち帰りのこと",
   "loadTip_thaanNii_thai": "ทานนี่หรือกลับบ้าน thaan nîi rʉ̌ʉ klàp bâan 店内ですか？持ち帰りですか？\nทานนี่ thaan nîi ここで食べます",
   "loadTip_thaanNii_point": "กลับบ้าน klàp bâan は「家に帰る」。お店では「持ち帰り」の意味になります。",
   "loadTip_rapNaam_head": "「お水は何にしますか？」と聞かれたら、飲み物の注文",
@@ -1774,7 +1741,7 @@
   "loadTip_waanPercent_head": "タイのドリンク店で聞かれる「甘さは何％？」",
   "loadTip_waanPercent_thai": "หวานกี่เปอร์เซ็นต์ wǎan kìi pəə-sen 甘さは何％にしますか？\nห้าสิบ hâa sìp 50で",
   "loadTip_waanPercent_point": "甘さを％で選べるお店があります。数字だけで答えればOK。",
-  "loadTip_allMember_head": "タイのセブンのレジでよく聞かれる、謎のひとこと",
+  "loadTip_allMember_head": "タイのセブンのレジで「メンバー？」と聞かれて固まる",
   "loadTip_allMember_thai": "มีออลเมมเบอร์ไหม mii ɔɔn mem-bə̂ə mǎi オールメンバーの会員ですか？\nไม่มี mâi mii ありません",
   "loadTip_allMember_point": "ออลเมมเบอร์ ɔɔn mem-bə̂ə はポイント会員のこと。旅行中なら ไม่มี mâi mii で大丈夫。",
   "loadTip_cashScan_head": "タイのお会計で「スキャン？」と聞かれたら",
@@ -2372,6 +2339,16 @@
       "target": { "type": "int" }
     }
   },
+  "streakRescuePending": "今日の12時までに1問解くと、連続が続きます",
+  "streakRescueNoticeTitle": "連続記録、まだ間に合います！",
+  "streakRescueNoticeBody": "{count}日連続を続けるなら、今日の12時までに1問でOK",
+  "@streakRescueNoticeBody": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "streakRescueChannelName": "連続記録のお知らせ",
+  "streakRescueChannelDescription": "1日休んだとき、連続記録をつなげる期限をお知らせします",
   "streakToday": "今日",
   "streakWeekdayLetters": "月火水木金土日",
   "@streakWeekdayLetters": {
@@ -2541,6 +2518,6 @@
   "whatsNewKindImprovement": "改善",
   "whatsNewKindBugFix": "不具合修正",
   "whatsNewOk": "OK",
-  "whatsNew1442StreakTitle": "連続学習日数",
-  "whatsNew1442StreakBody": "連続日数が正しく反映されるように修正しました。"
+  "whatsNew1450StreakTitle": "連続記録がつながりやすく",
+  "whatsNew1450StreakBody": "1日休んでも、翌日の12時までに1問解けば連続記録が続きます（7日に1回まで）。"
 }

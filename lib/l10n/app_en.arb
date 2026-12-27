@@ -710,8 +710,7 @@
   "pronunciationPermissionOpenSettings": "Open Settings",
   "ttsThaiVoiceMissing": "Your text-to-speech engine has no Thai voice. Download the voice data to hear the examples.",
   "ttsThaiVoiceInstall": "Download",
-  "pronunciationSpeechRecognized": "Consonants and vowels: recognized",
-  "pronunciationSpeechMissing": "Consonants and vowels: not recognized",
+  "pronunciationSpeechMissing": "Pronunciation not recognized",
   "pronunciationServerOffer": "If the download never finishes:",
   "pronunciationServerUse": "Check on Apple's servers",
   "pronunciationServerConsentTitle": "Check on Apple's servers?",
@@ -739,37 +738,15 @@
   "pronunciationSpeechDownloadDone": "Download finished. Record again.",
   "pronunciationSpeechDownloadScheduled": "Download scheduled. Record again when it finishes.",
   "pronunciationSpeechAndroid": "Consonant and vowel checks need Android 13+ — tones only",
-  "pronunciationCoachLead": "Fix this next",
-  "pronunciationCoachShapeMid": "Mid tone: keep it flat throughout",
-  "pronunciationCoachShapeLow": "Low tone: stay low and drift down slightly",
-  "pronunciationCoachShapeFalling": "Falling tone: start high and fall fully",
-  "pronunciationCoachShapeHigh": "High tone: keep rising to the end",
-  "pronunciationCoachShapeRising": "Rising tone: dip, then rise fully",
-  "pronunciationCoachStepRising": "Rising tone: start low, then rise fully",
-  "pronunciationCoachStepUp": "{tone}: start higher than the sound before it",
-  "@pronunciationCoachStepUp": {
-    "placeholders": {
-      "tone": {
-        "type": "String"
-      }
-    }
-  },
-  "pronunciationCoachStepSame": "{tone}: start at about the same height as the sound before",
-  "@pronunciationCoachStepSame": {
-    "placeholders": {
-      "tone": {
-        "type": "String"
-      }
-    }
-  },
-  "pronunciationCoachStepDown": "{tone}: start lower than the sound before it",
-  "@pronunciationCoachStepDown": {
-    "placeholders": {
-      "tone": {
-        "type": "String"
-      }
-    }
-  },
+  "pronunciationCoachShapeMid": "Keep it flat throughout",
+  "pronunciationCoachShapeLow": "Stay low and drift down slightly",
+  "pronunciationCoachShapeFalling": "Start high and fall fully",
+  "pronunciationCoachShapeHigh": "Start above the middle and keep rising",
+  "pronunciationCoachShapeRising": "Dip low, then rise",
+  "pronunciationCoachStepRising": "Start low, then rise",
+  "pronunciationCoachStepUp": "Say it higher than the syllable before",
+  "pronunciationCoachStepSame": "Say it at about the same height as the syllable before",
+  "pronunciationCoachStepDown": "Say it lower than the syllable before",
   "pronunciationCoachNotRecognized": "Couldn't recognize \"{word}\". Say it more clearly.",
   "@pronunciationCoachNotRecognized": {
     "placeholders": {
@@ -880,25 +857,6 @@
       }
     }
   },
-  "pronunciationSummaryRecognized": "{ok} of {total, plural, =1{1 word recognized} other{{total} words recognized}}",
-  "@pronunciationSummaryRecognized": {
-    "placeholders": {
-      "ok": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "pronunciationNextFocus": "Fix \"{word}\" next",
-  "@pronunciationNextFocus": {
-    "placeholders": {
-      "word": {
-        "type": "String"
-      }
-    }
-  },
   "pronunciationTierPass": "Passed",
   "pronunciationTierNative": "Native level",
   "pronunciationToPass": "{points} more to pass",
@@ -909,27 +867,6 @@
       }
     }
   },
-  "pronunciationToNative": "{points} more to native level",
-  "@pronunciationToNative": {
-    "placeholders": {
-      "points": {
-        "type": "int"
-      }
-    }
-  },
-  "pronunciationNativeFirst": "First time scoring {score}+ on this sentence",
-  "@pronunciationNativeFirst": {
-    "placeholders": {
-      "score": {
-        "type": "int"
-      }
-    }
-  },
-  "pronunciationNativeAgain": "Already reached on this sentence",
-  "pronunciationCountCorrect": "OK",
-  "pronunciationCountClose": "Close",
-  "pronunciationCountWrong": "Fix",
-  "pronunciationTapWordHintDetail": "Tap a word to compare with the model",
   "pronunciationListenModelWord": "Listen to the model",
 
 
@@ -1551,6 +1488,36 @@
   "loadTip_khaaiNaa_head": "In Thai, \"selling your face\" means embarrassing yourself",
   "loadTip_khaaiNaa_thai": "ขายหน้า khǎai nâa＝lose face\nขายหน้ามาก khǎai nâa mâak＝so embarrassing",
   "loadTip_khaaiNaa_point": "ขาย khǎai means \"sell\" and หน้า nâa means \"face.\" It's close to \"losing face\" in English.",
+  "loadTip_rotFai_head": "In Thai, a train is a \"fire car\"",
+  "loadTip_rotFai_thai": "รถไฟ rót fai＝train (car + fire)\nไฟฟ้า fai fáa＝electricity (fire + sky)",
+  "loadTip_rotFai_point": "ไฟ fai means \"fire.\" A train is a \"fire car,\" and electricity is \"sky fire.\" Chinese also calls a train a \"fire car\" (火車).",
+  "loadTip_chaang_head": "Call a repairman, get an elephant",
+  "loadTip_chaang_thai": "ช่าง châang＝repairman, craftsman\nช้าง cháang＝elephant",
+  "loadTip_chaang_point": "Only the tone differs. ช่าง châang falls, and ช้าง cháang is high.",
+  "loadTip_dayPlanets_head": "Thai weekdays are named after planets",
+  "loadTip_dayPlanets_thai": "วันจันทร์ wan jan＝Monday (moon)\nวันพุธ wan phút＝Wednesday (Mercury)\nวันอาทิตย์ wan aa-thít＝Sunday (sun)",
+  "loadTip_dayPlanets_point": "Just like Monday and Sunday in English, every Thai weekday is named after a heavenly body. วัน wan means \"day.\"",
+  "loadTip_wanPhutHaircut_head": "Why some Thai barbershops close on Wednesdays",
+  "loadTip_wanPhutHaircut_thai": "วันพุธ wan phút＝Wednesday\nตัดผม tàt phǒm＝get a haircut",
+  "loadTip_wanPhutHaircut_point": "Cutting your hair on a Wednesday is considered bad luck, so some barbers still take that day off. One story says it was the day royals had their hair cut.",
+  "loadTip_noItadakimasu_head": "Thai has no \"itadakimasu\"",
+  "loadTip_noItadakimasu_thai": "กินข้าวกัน kin khâaw kan＝Let's eat\nอร่อยไหม à-rɔ̀i mǎi＝Is it good?",
+  "loadTip_noItadakimasu_point": "There's no set phrase to say before a meal, like Japanese \"itadakimasu.\" People just say \"let's eat,\" or ask \"is it good?\" while eating.",
+  "loadTip_sawatdiiAllDay_head": "One Thai greeting covers morning, noon, and night",
+  "loadTip_sawatdiiAllDay_thai": "สวัสดี sà-wàt-dii＝good morning / hello / good evening / goodbye",
+  "loadTip_sawatdiiAllDay_point": "สวัสดีตอนเช้า sà-wàt-dii tɔɔn cháao (good morning) exists, but you'll rarely hear it in everyday conversation.",
+  "loadTip_askAge_head": "Thais ask your age to know what to call you",
+  "loadTip_askAge_thai": "อายุเท่าไร aa-yú thâo-rai＝How old are you?\nพี่ phîi＝someone older\nน้อง nɔ́ɔng＝someone younger",
+  "loadTip_askAge_point": "It's not a rude question. Whether to call someone พี่ phîi or น้อง nɔ́ɔng depends on who's older.",
+  "loadTip_noKhun_head": "Thais rarely say \"you\" in conversation",
+  "loadTip_noKhun_thai": "พี่ phîi＝\"you\" (to someone older)\nน้อง nɔ́ɔng＝\"you\" (to someone younger)",
+  "loadTip_noKhun_point": "People use names, nicknames, or พี่ phîi and น้อง nɔ́ɔng instead. When it's clear who you mean, the word for \"you\" is often dropped altogether.",
+  "loadTip_selfNickname_head": "Thai adults call themselves by name, too",
+  "loadTip_selfNickname_thai": "นิดหิวแล้ว nít hǐu lɛ́ɛw＝\"Nit's hungry\" (= I'm hungry)",
+  "loadTip_selfNickname_point": "Women especially often use their own nickname instead of ฉัน chǎn (I). It may sound childish in English, but it's normal for Thai adults.",
+  "loadTip_jaiYen_head": "In Thai, a \"cold heart\" is a compliment",
+  "loadTip_jaiYen_thai": "ใจเย็น jai yen＝calm (heart + cold)\nใจร้อน jai rɔ́ɔn＝short-tempered (heart + hot)",
+  "loadTip_jaiYen_point": "Unlike \"cold-hearted\" in English, ใจเย็น jai yen praises someone calm and patient.",
   "loadTip_tit_head": "Traffic jams and binge-watching are both \"stuck\" in Thai",
   "loadTip_tit_thai": "รถติด rót tìt＝there's a traffic jam\nติดซีรีส์ tìt sii-rîi＝hooked on a series",
   "loadTip_tit_point": "ติด tìt means \"to stick.\" Cars that can't move and a show you can't leave use the same word.",
@@ -2074,6 +2041,16 @@
       "target": { "type": "int" }
     }
   },
+  "streakRescuePending": "Answer 1 question by noon today to keep your streak",
+  "streakRescueNoticeTitle": "You can still save your streak!",
+  "streakRescueNoticeBody": "Answer 1 question by noon today to keep your {count}-day streak",
+  "@streakRescueNoticeBody": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "streakRescueChannelName": "Streak reminders",
+  "streakRescueChannelDescription": "Tells you how long you have to save your streak after a missed day",
   "streakToday": "Today",
   "streakWeekdayLetters": "MTWTFSS",
   "firstStepsOpenDetail": "Tap the sentence card",
@@ -2170,6 +2147,6 @@
   "whatsNewKindImprovement": "Improved",
   "whatsNewKindBugFix": "Bug fix",
   "whatsNewOk": "OK",
-  "whatsNew1442StreakTitle": "Study streak",
-  "whatsNew1442StreakBody": "Your streak is now counted correctly."
+  "whatsNew1450StreakTitle": "Easier to keep your streak",
+  "whatsNew1450StreakBody": "Miss a day? Answer 1 question by noon the next day and your streak continues (once every 7 days)."
 }

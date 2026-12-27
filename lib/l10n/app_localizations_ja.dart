@@ -1472,10 +1472,7 @@ class L10nJa extends L10n {
   String get ttsThaiVoiceInstall => 'ダウンロード';
 
   @override
-  String get pronunciationSpeechRecognized => '発音（子音・母音）：通じました';
-
-  @override
-  String get pronunciationSpeechMissing => '発音（子音・母音）：通じませんでした';
+  String get pronunciationSpeechMissing => '発音が通じませんでした';
 
   @override
   String get pronunciationServerOffer => 'ダウンロードが終わらないときは';
@@ -1583,40 +1580,31 @@ class L10nJa extends L10n {
       'Android 13 より前のバージョンでは発音（子音・母音）を判定できません。声調だけを見ています';
 
   @override
-  String get pronunciationCoachLead => '次はここを直す';
+  String get pronunciationCoachShapeMid => '高さを変えずに平らに伸ばす';
 
   @override
-  String get pronunciationCoachShapeMid => '平声は、高さを変えずに平らに伸ばす';
+  String get pronunciationCoachShapeLow => '低いところで下げ気味のまま保つ';
 
   @override
-  String get pronunciationCoachShapeLow => '低声は、低いところで下げ気味のまま保つ';
+  String get pronunciationCoachShapeFalling => '高いところから始めて最後まで下げ切る';
 
   @override
-  String get pronunciationCoachShapeFalling => '下降声は、高いところから始めて最後まで下げ切る';
+  String get pronunciationCoachShapeHigh => '真ん中より高いところから、さらに上げていく';
 
   @override
-  String get pronunciationCoachShapeHigh => '高声は、上げたところで止めずに最後まで上げ続ける';
+  String get pronunciationCoachShapeRising => '一度低く下げてから上げる';
 
   @override
-  String get pronunciationCoachShapeRising => '上昇声は、一度下げてから上げ切る';
+  String get pronunciationCoachStepRising => '低いところから出して上げる';
 
   @override
-  String get pronunciationCoachStepRising => '上昇声は、低いところから入って上げ切る';
+  String get pronunciationCoachStepUp => '直前の音節より高く出す';
 
   @override
-  String pronunciationCoachStepUp(String tone) {
-    return '$toneは、直前の音より高いところから入る';
-  }
+  String get pronunciationCoachStepSame => '直前の音節と同じくらいの高さで出す';
 
   @override
-  String pronunciationCoachStepSame(String tone) {
-    return '$toneは、直前の音と同じくらいの高さから入る';
-  }
-
-  @override
-  String pronunciationCoachStepDown(String tone) {
-    return '$toneは、直前の音より低いところから入る';
-  }
+  String get pronunciationCoachStepDown => '直前の音節より低く出す';
 
   @override
   String pronunciationCoachNotRecognized(String word) {
@@ -1685,16 +1673,6 @@ class L10nJa extends L10n {
   }
 
   @override
-  String pronunciationSummaryRecognized(int ok, int total) {
-    return '$total語中 $ok語が通じた';
-  }
-
-  @override
-  String pronunciationNextFocus(String word) {
-    return '「$word」を直そう';
-  }
-
-  @override
   String get pronunciationTierPass => '合格';
 
   @override
@@ -1704,31 +1682,6 @@ class L10nJa extends L10n {
   String pronunciationToPass(int points) {
     return 'あと$points点で合格';
   }
-
-  @override
-  String pronunciationToNative(int points) {
-    return 'あと$points点でタイ人レベル';
-  }
-
-  @override
-  String pronunciationNativeFirst(int score) {
-    return 'この例文で初めて$score点を超えました';
-  }
-
-  @override
-  String get pronunciationNativeAgain => 'この例文は達成済み';
-
-  @override
-  String get pronunciationCountCorrect => 'OK';
-
-  @override
-  String get pronunciationCountClose => '惜しい';
-
-  @override
-  String get pronunciationCountWrong => '直す';
-
-  @override
-  String get pronunciationTapWordHintDetail => '語をタップすると、お手本の聞き比べと直し方が出ます';
 
   @override
   String get pronunciationListenModelWord => 'お手本を聞く';
@@ -3312,7 +3265,7 @@ class L10nJa extends L10n {
   String get loadTip_penInto_point => '別のものに変わるときの「〜に」です。';
 
   @override
-  String get loadTip_paiToo_head => '「高すぎる」は แพงไป phɛɛng pai';
+  String get loadTip_paiToo_head => '「高すぎる」は、タイ語だと「高い 行く」';
 
   @override
   String get loadTip_paiToo_thai =>
@@ -3502,6 +3455,113 @@ class L10nJa extends L10n {
       'ขาย khǎai は「売る」、หน้า nâa は「顔」。日本語の「顔を売る」は名前を広めることですが、タイ語では面目を失うことです。';
 
   @override
+  String get loadTip_rotFai_head => 'タイ語で「火の車」は電車';
+
+  @override
+  String get loadTip_rotFai_thai =>
+      'รถไฟ rót fai＝電車（車＋火）\nไฟฟ้า fai fáa＝電気（火＋空）';
+
+  @override
+  String get loadTip_rotFai_point =>
+      '日本語の「火の車」はお金に困ること。タイ語ではただの電車です。中国語の「火車」も列車のことです。';
+
+  @override
+  String get loadTip_chaang_head => '修理を頼んだら、ゾウが来る話';
+
+  @override
+  String get loadTip_chaang_thai => 'ช่าง châang＝職人・修理屋さん\nช้าง cháang＝ゾウ';
+
+  @override
+  String get loadTip_chaang_point =>
+      '違いは声調だけ。ช่าง châang は下がる音、ช้าง cháang は高い音です。';
+
+  @override
+  String get loadTip_dayPlanets_head => 'タイ語の曜日、日本語と同じ星の名前';
+
+  @override
+  String get loadTip_dayPlanets_thai =>
+      'วันจันทร์ wan jan＝月曜（月）\nวันพุธ wan phút＝水曜（水星）\nวันอาทิตย์ wan aa-thít＝日曜（太陽）';
+
+  @override
+  String get loadTip_dayPlanets_point => '7つとも日本語と同じ星。วัน wan は「日」です。';
+
+  @override
+  String get loadTip_wanPhutHaircut_head => '髪を切りに行ったら、床屋が閉まっている。タイの水曜あるある';
+
+  @override
+  String get loadTip_wanPhutHaircut_thai =>
+      'วันพุธ wan phút＝水曜日\nตัดผม tàt phǒm＝髪を切る';
+
+  @override
+  String get loadTip_wanPhutHaircut_point =>
+      '水曜日に髪を切ると縁起が悪いとされ、今も水曜に休む床屋があります。昔、王族が水曜に髪を切っていたから、という説もあります。';
+
+  @override
+  String get loadTip_noItadakimasu_head => 'タイ語には「いただきます」が無い';
+
+  @override
+  String get loadTip_noItadakimasu_thai =>
+      'กินข้าวกัน kin khâaw kan＝ご飯にしよう\nอร่อยไหม à-rɔ̀i mǎi＝おいしい？';
+
+  @override
+  String get loadTip_noItadakimasu_point =>
+      '食べる前に決まった一言を言う習慣はありません。代わりに「ご飯にしよう」と声をかけたり、食べながら「おいしい？」と聞いたりします。';
+
+  @override
+  String get loadTip_sawatdiiAllDay_head => 'タイ語のあいさつは、朝も昼も夜も1つ';
+
+  @override
+  String get loadTip_sawatdiiAllDay_thai =>
+      'สวัสดี sà-wàt-dii＝おはよう・こんにちは・こんばんは・さようなら';
+
+  @override
+  String get loadTip_sawatdiiAllDay_point =>
+      'สวัสดีตอนเช้า sà-wàt-dii tɔɔn cháao（おはようございます）という言い方もありますが、ふだんの会話ではほとんど使いません。';
+
+  @override
+  String get loadTip_askAge_head => 'タイ人が初対面で年齢を聞くのは、呼び方を決めるため';
+
+  @override
+  String get loadTip_askAge_thai =>
+      'อายุเท่าไร aa-yú thâo-rai＝何歳？\nพี่ phîi＝年上の人\nน้อง nɔ́ɔng＝年下の人';
+
+  @override
+  String get loadTip_askAge_point =>
+      '失礼な質問ではありません。相手を พี่ phîi と呼ぶか น้อง nɔ́ɔng と呼ぶかが、年齢で決まるからです。';
+
+  @override
+  String get loadTip_noKhun_head => 'タイ語の会話では「あなた」をあまり使わない';
+
+  @override
+  String get loadTip_noKhun_thai =>
+      'พี่ phîi＝（年上の相手に）あなた\nน้อง nɔ́ɔng＝（年下の相手に）あなた';
+
+  @override
+  String get loadTip_noKhun_point =>
+      '相手は名前やニックネーム、พี่ phîi・น้อง nɔ́ɔng で呼びます。相手が分かっていれば、「あなた」にあたる言葉ごと省くことも多いです。';
+
+  @override
+  String get loadTip_selfNickname_head => 'タイでは大人も、自分のことを名前で呼ぶ';
+
+  @override
+  String get loadTip_selfNickname_thai => 'นิดหิวแล้ว nít hǐu lɛ́ɛw＝ニット、お腹すいた';
+
+  @override
+  String get loadTip_selfNickname_point =>
+      '特に女性は、ฉัน chǎn（私）の代わりに自分のニックネームをよく使います。日本だと子どもっぽく聞こえますが、タイでは大人でも普通です。';
+
+  @override
+  String get loadTip_jaiYen_head => '「心が冷たい」は、タイ語だと褒め言葉';
+
+  @override
+  String get loadTip_jaiYen_thai =>
+      'ใจเย็น jai yen＝落ち着いている（心＋冷たい）\nใจร้อน jai rɔ́ɔn＝短気（心＋熱い）';
+
+  @override
+  String get loadTip_jaiYen_point =>
+      '日本語の「冷たい人」とは逆で、ใจเย็น jai yen は穏やかな人への褒め言葉です。';
+
+  @override
   String get loadTip_tit_head => '渋滞も、ドラマにハマるのも、タイ語では「くっつく」';
 
   @override
@@ -3546,7 +3606,7 @@ class L10nJa extends L10n {
       'ท่าน thâan は「〜名様」にあたる丁寧な言い方。自分たちの人数は คน khon（〜人）で答えます。';
 
   @override
-  String get loadTip_thaanNii_head => '「ここで食べる？」と「おうちに帰る？」を聞かれる';
+  String get loadTip_thaanNii_head => 'タイの食堂で「家に帰る？」と聞かれたら、持ち帰りのこと';
 
   @override
   String get loadTip_thaanNii_thai =>
@@ -3589,7 +3649,7 @@ class L10nJa extends L10n {
   String get loadTip_waanPercent_point => '甘さを％で選べるお店があります。数字だけで答えればOK。';
 
   @override
-  String get loadTip_allMember_head => 'タイのセブンのレジでよく聞かれる、謎のひとこと';
+  String get loadTip_allMember_head => 'タイのセブンのレジで「メンバー？」と聞かれて固まる';
 
   @override
   String get loadTip_allMember_thai =>
@@ -4988,6 +5048,23 @@ class L10nJa extends L10n {
   }
 
   @override
+  String get streakRescuePending => '今日の12時までに1問解くと、連続が続きます';
+
+  @override
+  String get streakRescueNoticeTitle => '連続記録、まだ間に合います！';
+
+  @override
+  String streakRescueNoticeBody(int count) {
+    return '$count日連続を続けるなら、今日の12時までに1問でOK';
+  }
+
+  @override
+  String get streakRescueChannelName => '連続記録のお知らせ';
+
+  @override
+  String get streakRescueChannelDescription => '1日休んだとき、連続記録をつなげる期限をお知らせします';
+
+  @override
   String get streakToday => '今日';
 
   @override
@@ -5292,8 +5369,9 @@ class L10nJa extends L10n {
   String get whatsNewOk => 'OK';
 
   @override
-  String get whatsNew1442StreakTitle => '連続学習日数';
+  String get whatsNew1450StreakTitle => '連続記録がつながりやすく';
 
   @override
-  String get whatsNew1442StreakBody => '連続日数が正しく反映されるように修正しました。';
+  String get whatsNew1450StreakBody =>
+      '1日休んでも、翌日の12時までに1問解けば連続記録が続きます（7日に1回まで）。';
 }

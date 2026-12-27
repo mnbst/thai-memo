@@ -1,4 +1,4 @@
-"""「こんな時なんて言う？」の縦動画を作る（YouTube ショートの19時と TikTok の例文）。
+"""「こんな時なんて言う？」の縦動画を作る（build_pitch_short.py が線を出せなかったときの代わり）。
 
 pick_sentence.py --style scene が書いた <out>/sentence.json と <out>/scene.json から、
 場面の問いかけ → 画面を切り替えてタイ語・読み・訳 → 単語ごとの意味 → 文をもう一度
@@ -27,12 +27,13 @@ import sys
 import wave
 from pathlib import Path
 
+from google.api_core import exceptions, retry
 from google.cloud import texttospeech
 from playwright.sync_api import sync_playwright
 
 from build_video import build
 from kana import to_kana
-from pick_sentence import GRAMMAR_MARKERS, SCENE_ASK, join_scene, scene_question
+from pick_sentence import GRAMMAR_MARKERS, SCENE_ASK, scene_question, scene_title, title_lines
 from synth_tts import choose_voice
 
 HERE = Path(__file__).resolve().parent
@@ -41,6 +42,11 @@ JA_RATE = 1.25
 SYNTH_ATTEMPTS = 6
 TAKES = 3
 SPARE_VOICE = "th-TH-Neural2-C"
+# 一時的なエラーだけ、間を空けて最長60秒やり直す（2026-12-24 に UNAVAILABLE 1回で投稿が落ちた）。
+SYNTH_RETRY = retry.Retry(
+    predicate=retry.if_exception_type(exceptions.ServiceUnavailable, exceptions.InternalServerError),
+    initial=2, maximum=15, multiplier=2, timeout=60,
+)
 SIGN_SECONDS = 1.2  # 最後にアプリ名を出す長さ
 FPS = 30
 # 疑問文の丁寧語は ค่ะ ではなく คะ になる。
@@ -58,18 +64,18 @@ def voiced(wav: bytes) -> tuple[float, bool]:
     return sum(x > -35 for x in levels) / 50, not levels or max(levels[-2:]) < -30
 
 
-def synth(client, path: Path, text: str, voice: str, rate: float) -> float:
+def synth(client, path: Path, text: str, voice: str, rate: float, count: int = TAKES) -> float:
     """読み上げを書き出し、前後の無音を除いた長さ（秒）を返す。
 
     Chirp3-HD は「มี」のような1語だけの短い文で、約2割がほぼ無音で返る（2026-12-16 に測定）。
     声が短すぎるか途中で切れていれば録り直し、それでも駄目なら SPARE_VOICE で読む。
     同じ文でも頭の約0.3秒（อันนี้ の「อัน」）が抜けて返ることがあるので（2026-12-22 に8回中2回）、
-    使える録音を TAKES 回集め、声の一番長いものを使う。
+    使える録音を count 回集め、声の一番長いものを使う。
     """
     # 欠けた音は声がほぼ0秒。ครับ のように元から短い語（0.15〜0.2秒）は通す。
     shortest = 0.1 if len(text) <= 8 else 0.03 * len(text)
     takes: list[tuple[float, bytes]] = []
-    for attempt in range(SYNTH_ATTEMPTS + TAKES):
+    for attempt in range(SYNTH_ATTEMPTS + count):
         spare = attempt >= SYNTH_ATTEMPTS + len(takes)
         if spare and takes:
             break
@@ -82,11 +88,12 @@ def synth(client, path: Path, text: str, voice: str, rate: float) -> float:
             audio_config=texttospeech.AudioConfig(
                 audio_encoding=texttospeech.AudioEncoding.LINEAR16, speaking_rate=rate
             ),
+            retry=SYNTH_RETRY,
         ).audio_content
         length, finished = voiced(raw)
         if length >= shortest and (finished or spare):
             takes.append((length, raw))
-            if len(takes) == TAKES or spare:
+            if len(takes) == count or spare:
                 break
             continue
         print(f"読み上げが欠けたので録り直す: {text}（{name}、声 {length:.2f}秒）", file=sys.stderr)
@@ -129,11 +136,12 @@ def load_item(out: Path) -> dict:
     scene = json.loads((out / "scene.json").read_text(encoding="utf-8"))
     words = [
         {"word": w["word"], "roman": w["pronunciation"], "kana": to_kana(w["pronunciation"]),
-         "meaning": re.sub(r"^（(.*)）$", r"\1", w["meaning"]),
+         "meaning": re.sub(r"^[（(]([^（）()]*)[）)]$", r"\1", w["meaning"]),
          "key": w["word"] == sentence["key_word"]}
         for w in sentence["word_breakdown"]
     ]
     return {
+        "lang": "ja",
         "ask": [SCENE_ASK],
         "voice": scene_question(scene["hook"]),
         **scene,
@@ -160,11 +168,15 @@ def main() -> int:
     (out / "frames").mkdir(parents=True)
 
     item = load_item(out)
+    if item["lang"] != "ja":
+        print("線の無い動画は日本語だけ", file=sys.stderr)
+        return 1
     thai = item["thai_text"]
     voice = choose_voice(item["sentence"])
     opening = args.opening
     if opening == "scene":
-        item["ask"], item["voice"] = [], join_scene(item["hook"])
+        item["ask"], item["voice"] = [], scene_title(item["hook"])
+        item["hook"] = title_lines(item["hook"])
     # 動画の頭ちょうどから鳴らすと再生側で最初の音（อัน の「ア」）が欠けるので、少し待つ。
     lead = 0.0 if opening == "ask" else 0.4
 

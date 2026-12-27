@@ -17,14 +17,15 @@ from pathlib import Path
 
 from build_video import SIZES, _bgm_graph
 
-READ_CPS = 7
+# 英語は1語の字数が多いので、1秒に読む字数も多い。
+READ_CPS = {"ja": 7, "en": 14, "ko": 7}
 MIN_S = 8
 MAX_S = 30
 
 
-def seconds_for(text: str) -> int:
+def seconds_for(text: str, lang: str = "ja") -> int:
     chars = len("".join(text.split()))
-    return max(MIN_S, min(MAX_S, round(chars / READ_CPS) + 3))
+    return max(MIN_S, min(MAX_S, round(chars / READ_CPS[lang]) + 3))
 
 
 def build(card: Path, seconds: int, target: Path, bgm: Path | None) -> bool:
@@ -62,8 +63,9 @@ def main() -> int:
     parser.add_argument("--text", type=Path, required=True, help="尺を決める本文")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--bgm", type=Path, help="敷く BGM（無ければ付けない）")
+    parser.add_argument("--lang", choices=list(READ_CPS), default="ja")
     args = parser.parse_args()
-    seconds = seconds_for(args.text.read_text(encoding="utf-8"))
+    seconds = seconds_for(args.text.read_text(encoding="utf-8"), args.lang)
     bgm = args.bgm if args.bgm and args.bgm.exists() else None
     print(f"カード動画 {seconds}秒（BGM {'あり' if bgm else 'なし'}）", file=sys.stderr)
     return 0 if build(args.card, seconds, args.out, bgm) else 1

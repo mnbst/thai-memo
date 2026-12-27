@@ -22,6 +22,7 @@ import '../../services/interview_reporter.dart';
 import '../../services/onboarding_paywall.dart';
 import '../../services/onboarding_progress_reporter.dart';
 import '../../services/sentence_view_marker.dart';
+import '../../services/streak_rescue_notifier.dart';
 import '../../services/uvm_update_queue.dart';
 import '../providers/daily_set_provider.dart';
 import '../providers/streak_provider.dart';
@@ -103,6 +104,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         if (current == null || current.id == previous?.current?.id) return;
         _showIfNotVisible(current);
       });
+      // 連続日数・通知設定・言語が変わるたびに、救済の案内を予約し直す。
+      ref.listenManual(streakProvider, (_, __) => _scheduleStreakRescue());
+      ref.listenManual(
+        settingsControllerProvider
+            .select((s) => (s.dailyReminderEnabled, s.appLanguage)),
+        (_, __) => _scheduleStreakRescue(),
+      );
+      _scheduleStreakRescue();
       _loadInitialSentenceThenHandleNotification();
       // remaining_sentences監視: 0→正数（dailyBatchリセット）で自動読み込み
       ref.listenManual(remainingSentencesProvider, (prev, next) {
@@ -163,6 +172,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       unawaited(ref.read(streakProvider.notifier).refresh());
       _checkAndReloadIfNeeded();
     }
+  }
+
+  void _scheduleStreakRescue() {
+    final settings = ref.read(settingsControllerProvider);
+    final streak = ref.read(streakProvider);
+    unawaited(StreakRescueNotifier.instance.update(
+      at: settings.dailyReminderEnabled
+          ? streakRescueNoticeAt(streak, DateTime.now())
+          : null,
+      days: streak.current,
+      l10n: lookupL10n(Locale(settings.appLanguage.code)),
+    ));
   }
 
   /// 配信された今日の例文を取り込む。

@@ -141,8 +141,22 @@ def load_posts(kind: str | None = None) -> list[dict]:
         ):
             # flutter の --dart-define はカンマで値を区切ってしまう。
             errors.append(f"{pid}: 画像の見出しにカンマは使えない")
+        if "x_first" in post and (
+            post.get("kind") not in ("tip", "guide") or post["x_first"] is not True
+        ):
+            errors.append(f"{pid}: x_first は Tips・ガイドだけで、値は true")
+        if "tiktok_first" in post and (
+            post.get("kind") not in ("tip", "guide") or post["tiktok_first"] is not True
+        ):
+            errors.append(f"{pid}: tiktok_first は Tips・ガイドだけで、値は true")
+        if "youtube_first" in post and (
+            post.get("kind") not in ("tip", "guide") or post["youtube_first"] is not True
+        ):
+            errors.append(f"{pid}: youtube_first は Tips・ガイドだけで、値は true")
         if post.get("kind") in ("tip", "guide") and not post.get("text_en"):
             errors.append(f"{pid}: 英語版（text_en）が無い")
+        if post.get("youtube_first") and not post.get("text_ko"):
+            errors.append(f"{pid}: youtube_first には韓国語版（text_ko）が要る")
         image_file = post.get("image_file")
         if post.get("kind") == "feature" and not image_file:
             errors.append(f"{pid}: 機能紹介なのに image_file が無い")
@@ -208,6 +222,36 @@ def refresh_metrics(
     return fetch_metrics(stale)
 
 
+# YouTube 向け Tips の案（2026-12-25。まだ study_posts.json に入れていない16本）。
+# 伸びた回の傾向：見出しにタイ文字が無い／タイ文字を読んだり音を聞き分けたりしなくても日本語で分かる／
+# 1本で完結したオチか、一言で言えるコツがある（文字の形・発音の聞き分け・文の組み立ての回は伸びなかった）。
+# 足すときは text_en と読み込み中 tips（lib/l10n/app_*.arb の loadTip_*）も同じ文言で作り、youtube_first を付ける。
+# タイ語は出す前にネイティブに確かめる。同じ時に出した #1 rot_fai・#11 chaang・#17 day_planets・
+# #19 wan_phut_haircut は追加済み。
+# YOUTUBE_TIP_IDEAS = [
+#     # 語の成り立ちがオチ
+#     {"id": "tip_mae_thap", "text": "タイ語の「将軍」は「軍のお母さん」🪖\n\nแม่น้ำ mɛ̂ɛ náam＝川（母＋水）\nแม่ทัพ mɛ̂ɛ tháp＝将軍（母＋軍）\n\nแม่ mɛ̂ɛ（母）は「いちばん大きいもの・まとめ役」にも付きます。"},
+#     {"id": "tip_luuk_khaa", "text": "タイ語で「お客さん」は「商売の子ども」🛍\n\nลูกค้า lûuk kháa＝お客さん（子＋商売）\nลูกน้อง lûuk nɔ́ɔng＝部下（子＋弟妹）\n\nลูก lûuk（子）は、下につく人にも付きます。"},
+#     {"id": "tip_naa_rak", "text": "タイ語の「かわいい」は「愛したくなる」🥰\n\nน่ารัก nâa rák＝かわいい（愛する）\nน่ากิน nâa kin＝おいしそう（食べる）\nน่าเบื่อ nâa bʉ̀a＝つまらない（飽きる）\n\nน่า nâa＋動詞で「〜したくなる」。3つめだけ残念です。"},
+#     {"id": "tip_jai_dii_dii_jai", "text": "「優しい」と「うれしい」は、並びを逆にしただけ🔄\n\nใจดี jai dii＝優しい（心＋良い）\nดีใจ dii jai＝うれしい（良い＋心）\n\n心が良い人は優しく、心が良くなるとうれしい。"},
+#     {"id": "tip_khao_jai", "text": "タイ語の「わかる」は「心に入る」💡\n\nเข้าใจ khâo jai＝わかる（入る＋心）\nเข้าใจผิด khâo jai phìt＝誤解（間違って心に入る）"},
+#     {"id": "tip_tuu_yen", "text": "タイ語の「冷蔵庫」は「冷たい戸棚」🧊\n\nตู้เย็น tûu yen＝冷蔵庫（戸棚＋冷たい）\nตู้เสื้อผ้า tûu sʉ̂a-phâa＝クローゼット（戸棚＋服）\n\n箱型のものは、だいたい ตู้ tûu です。"},
+#     {"id": "tip_phii_suea", "text": "タイ語の「チョウチョ」は「服のおばけ」🦋\n\nผี phǐi＝おばけ\nผีเสื้อ phǐi sʉ̂a＝チョウ（おばけ＋服）"},
+#     {"id": "tip_mue_thue", "text": "タイ語の「スマホ」は「手で持つ」📱\n\nมือถือ mʉʉ thʉ̌ʉ＝携帯電話（手＋持つ）\n\n正式には โทรศัพท์มือถือ（手で持つ電話）。会話では後ろ半分だけで通じます。"},
+#     # 同じ語・似た音がオチ
+#     {"id": "tip_taa", "text": "タイ語では「目」と「おじいちゃん」が同じ単語👀\n\nตา taa＝目／母方の祖父\nยาย yaai＝母方の祖母"},
+#     {"id": "tip_chaa", "text": "タイ語で「お茶」と「しびれる」は同じ単語🍵\n\nชา chaa＝お茶\nมือชา mʉʉ chaa＝手がしびれる"},
+#     {"id": "tip_maeo", "text": "タイ語の「猫」は、鳴き声そのまま🐱\n\nแมว mɛɛo＝猫\nตุ๊กแก túk-kɛɛ＝トッケイ（大きいヤモリ）\n\n夜に「トッケー」と鳴くヤモリも、鳴き声が名前です。"},
+#     {"id": "tip_muu_muu", "text": "タイ語で「楽勝」は「豚」🐷\n\nหมูๆ mǔu mǔu＝楽勝（豚）\nกล้วยๆ klûai klûai＝簡単（バナナ）\n\nタイ語では、ちょろいものの代表が豚とバナナです。"},
+#     {"id": "tip_ai_tim", "text": "タイ語の「アイス」は「アイティム」🍦\n\nไอติม ai-tim＝アイス（会話）\nไอศกรีม ai-sà-kriim＝アイスクリーム（正式）"},
+#     # 日本語と比べる・ルールが1つだけ
+#     {"id": "tip_naa_naa", "text": "「面の皮が厚い」は、タイ語でも同じ😤\n\nหน้าหนา nâa nǎa＝厚かましい（顔が厚い）\nหน้าบาง nâa baang＝恥ずかしがり（顔が薄い）"},
+#     {"id": "tip_khun_name", "text": "タイ語の「〜さん」は、名前の前に付ける🙋\n\nคุณทาโร่ khun taa-rôo＝タローさん\n\n日本語と逆。"},
+#     # 文化
+#     {"id": "tip_anthem", "text": "タイでは1日2回、みんなが立ち止まる🇹🇭\n\nเพลงชาติ phleeng châat＝国歌\n\n朝8時と夕方6時、駅や公園で国歌が流れると、その場で立ち止まります。"},
+# ]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--project")
@@ -238,12 +282,19 @@ def main() -> int:
     # YouTube の語の使い方は、ショートの台本がある文だけ。
     if args.platform == "youtube" and args.kind == "nuance":
         posts = [p for p in posts if p.get("short")]
-    # TikTok の英語は、英語の文がある投稿から選ぶ。記録も英語（x_post/en/tiktok/）。
-    lang = args.lang
-    if lang == "en":
-        posts = [p for p in posts if p.get("text_en")]
+    # YouTube の Tips・ガイドは、オチのある文（youtube_first）だけを出す（2026-12-25 から）。
+    # 再生が伸びたのは、タイ文字を読まなくても日本語で話が分かり、オチがある回だった。
+    if args.platform == "youtube" and args.kind in ("tip", "guide"):
+        posts = [p for p in posts if p.get("youtube_first")]
         if not posts:
-            print(f"{args.kind}: 英語の文が無い", file=sys.stderr)
+            print(f"{args.kind}: youtube_first の文が無い", file=sys.stderr)
+            return 1
+    # 日本語以外は、その言語の文がある投稿から選ぶ。記録も言語ごと（x_post/<lang>/）。
+    lang = args.lang
+    if lang != "ja":
+        posts = [p for p in posts if p.get(f"text_{lang}")]
+        if not posts:
+            print(f"{args.kind}: {lang} の文が無い", file=sys.stderr)
             return 1
     bucket = storage.Client(project=args.project).bucket(
         f"{args.project}-uvm-data"
@@ -266,6 +317,15 @@ def main() -> int:
     candidates = drop_recent(
         candidates, state.get("history", []), datetime.now(timezone.utc)
     )
+    # TikTok は、タイ人も「そうそう」と言える文（tiktok_first）を今の巡で先に出す（2026-12-25 から）。
+    # 視聴者の1〜2割はタイで、伸びた回ほどタイの割合が高かった。
+    if args.platform == "tiktok":
+        candidates = [p for p in candidates if p.get("tiktok_first")] or candidates
+    # 日本語の X は、表示が伸びた型の文（x_first）を今の巡で先に出す（2026-12-25 から）。
+    # 伸びたのは、文字の仕組みの「へえ」・定番の言葉の意外な意味・旅行ですぐ使う一言・失敗談。
+    # 文化の雑学・抽象的な文法・音の聞き分けは伸びなかった。
+    if args.platform == "x" and lang == "ja":
+        candidates = [p for p in candidates if p.get("x_first")] or candidates
     rng = random.Random(args.seed or None)
     picked = rng.choice(candidates)
     # 機能紹介は、選んだ機能の中から書き出しの型を均等に選ぶ。
@@ -280,7 +340,11 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     # 体験を聞く一言は日本語の X だけ。ほかの投稿先とアプリは本文を揃える。
     ask = picked.get("ask", "") if args.platform == "x" and lang == "ja" else ""
-    (out / "text.txt").write_text(build_text(variant, ask), encoding="utf-8")
+    text = build_text(variant, ask)
+    # YouTube は言語ごとに別の動画なので、本文そのものをその言語にする。
+    if args.platform == "youtube" and lang != "ja":
+        text = picked[f"text_{lang}"].rstrip()
+    (out / "text.txt").write_text(text, encoding="utf-8")
     if ask:
         (out / "selection.json").write_text(json.dumps({"ask": True}), encoding="utf-8")
     if variant["hook"]:
