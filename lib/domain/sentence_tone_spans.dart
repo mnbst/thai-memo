@@ -9,6 +9,7 @@
 import '../core/pronunciation/segment_coach.dart';
 import '../core/pronunciation/tone_contour.dart';
 import '../core/thai_tone_analyzer.dart';
+import '../data/models/syllable.dart';
 import '../data/models/word_breakdown.dart';
 
 /// 1語が占める音節の範囲。
@@ -147,11 +148,12 @@ final Map<RegExp, ThaiTone> _romanToneMarks = {
   RegExp('[ǎěǐǒǔ\u030C]'): ThaiTone.rising,
 };
 
-ThaiTone _toneOfRoman(String roman) {
+/// 声調記号が無ければ null。
+ThaiTone? _toneOfRoman(String roman) {
   for (final entry in _romanToneMarks.entries) {
     if (entry.key.hasMatch(roman)) return entry.value;
   }
-  return ThaiTone.mid;
+  return null;
 }
 
 /// 音節の声調。発音表記の声調記号を、綴りからの判定（[Syllable.tone]）より優先する。
@@ -159,10 +161,15 @@ ThaiTone _toneOfRoman(String roman) {
 /// 綴りからの判定は、読みが不規則な語（ก็）や黙字のある語（บัตร・พันธ์）を誤る。
 /// 画面に出す発音表記ともずれるので、表記のほうに合わせる。
 /// 判定できない音節（ๆ・タイ文字以外）は、採点対象外のまま残す。
-ThaiTone _toneOf(String spelled, String roman) {
-  final tone = toneFromName(spelled);
-  if (tone == ThaiTone.unknown || roman.isEmpty) return tone;
-  return _toneOfRoman(roman);
+///
+/// 記号の無い表記は平声とみなす。ただし綴りに声調記号（่ ้ ๊ ๋）がある音節は
+/// 平声にならないので、表記の記号が抜けたものとして綴りからの判定を残す。
+ThaiTone _toneOf(Syllable syllable, String roman) {
+  final spelled = toneFromName(syllable.tone);
+  if (spelled == ThaiTone.unknown || roman.isEmpty) return spelled;
+  final marked = _toneOfRoman(roman);
+  if (marked != null) return marked;
+  return toneMarkCharOf(syllable.toneMark).isEmpty ? ThaiTone.mid : spelled;
 }
 
 /// 節の切れ目とみなす文字。
@@ -242,7 +249,7 @@ SentenceToneSpans buildSentenceToneSpans(
     final toneRomans =
         syllables.length == 1 && parts.isNotEmpty ? [parts.last] : wordRomans;
     for (var k = 0; k < syllables.length; k++) {
-      tones.add(_toneOf(syllables[k].tone, romanHasTones ? toneRomans[k] : ''));
+      tones.add(_toneOf(syllables[k], romanHasTones ? toneRomans[k] : ''));
     }
     // 死音節は末子音で切られるため、短母音でなくても動きが完了しない。
     short.addAll(syllables.map(

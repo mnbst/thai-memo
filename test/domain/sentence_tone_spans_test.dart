@@ -99,12 +99,28 @@ void main() {
       );
     });
 
-    test('発音表記が空白で区切られていても、音節をずらさない', () {
-      final tones = tonesOf([
-        ('ไม่สบายตัว', 'mâi sà-baai-tuua', ['ไม่', 'สบาย', 'ตัว']),
+    test('空白区切りの発音表記で数が合わない語は、読みを出さず綴りから判定する', () {
+      final spans = buildSentenceToneSpans([
+        WordBreakdown(
+          wordText: 'ไม่สบายตัว',
+          pronunciation: 'mâi sà-baai-tuua',
+          meaning: '',
+          syllables: ['ไม่', 'สบาย', 'ตัว'].map(Syllable.fromText).toList(),
+        ),
       ]);
-      expect(tones.first, ThaiTone.falling);
-      expect(tones.last, ThaiTone.mid);
+      // สบาย は本来は平声。数が合わないので綴りの判定（上昇声）のまま残る。
+      expect(spans.tones, [ThaiTone.falling, ThaiTone.rising, ThaiTone.mid]);
+      expect(spans.syllableRomans, ['', '', '']);
+    });
+
+    test('記号のある語と混ざっても、綴りに声調記号がある音節は平声にしない', () {
+      expect(
+        tonesOf([
+          ('ข้าว', 'khaaw', ['ข้าว']),
+          ('ครับ', 'khráp', ['ครับ']),
+        ]),
+        [ThaiTone.falling, ThaiTone.high],
+      );
     });
 
     test('声調記号の無い発音表記では、綴りから判定する', () {
