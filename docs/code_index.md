@@ -1720,6 +1720,9 @@ tools/x_post/pitch.py
 tools/x_post/syllables.py
 例文の単語分解を声調の線の音節に分ける（ๆ は前の音節で当てはめる）。線を引けない文の判定（pick_sentence.py 用）。
 
+tools/x_post/tone_notes.py
+例文の学習単語の声調の決まり方と発音のコツを、綴りと読みから規則で文にする（声調の線の動画を付けた X 投稿のリプライ用）。
+
 tools/x_post/slot_claim.py
 同じ日の同じ枠を1回しか出さないための印（YouTube と TikTok 用の Drive）。
 
