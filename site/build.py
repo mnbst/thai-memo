@@ -12,6 +12,7 @@
       layout: cards を足すと、冒頭の囲み・目次・再生ボタン付きのフレーズカード・途中のアプリ案内が付く
       （再生する音声は site/make_audio.py で先に作る）。
 使える記法: ## ### 段落 - 箇条書き 表 **太字** [文字](URL) <br> ![説明](画像 幅x高さ)
+      {line:id} は site/lines.json の例文を、声調の線・再生ボタン付きで出す（音声は site/make_lines.py で作る）
       ![…](…) を2行以上続けると、説明付きで横に並ぶ。{icon:名前} は static/img/apps/ のアプリのアイコン
 """
 import hashlib
@@ -19,6 +20,7 @@ import html
 import json
 import re
 import shutil
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -36,6 +38,9 @@ LANGS = {
         "app_body": "アプリ「まいにちタイ語」は、毎日の例文を単語に分けて届けます。発音を聞いて、自分の発音の採点やクイズもできます。タイ文字が読めなくても始められます。",
         "app_button": "アプリを見る",
         "answer": "まず結論", "toc": "目次", "play": "{}の発音を聞く",
+        "slow": "ゆっくり", "high": "高い", "low": "低い",
+        "tones": {"mid": "平声", "low": "低声", "falling": "下降声", "high": "高声", "rising": "上昇声"},
+        "top_line": "1文に、声調が5つ全部", "top_more": "5つの声調を図と音声で見る",
         "mid": "聞いたあとは、自分の発音も確かめられます。アプリなら声の高さのずれが線で見えます。",
         "shots": [
             ("read", "タイ文字が読めなくても、読み方と訳付きの例文で学べる画面"),
@@ -53,6 +58,9 @@ LANGS = {
         "app_body": "The Daily Thai app sends you Thai sentences matched to your level and breaks each one down word by word. Listen, get your pronunciation scored, and take quick quizzes. You don’t need to read Thai script to start.",
         "app_button": "Get the app",
         "answer": "Quick answer", "toc": "On this page", "play": "Listen to {}",
+        "slow": "Slow", "high": "High", "low": "Low",
+        "tones": {"mid": "Mid", "low": "Low", "falling": "Falling", "high": "High", "rising": "Rising"},
+        "top_line": "All five Thai tones in one sentence", "top_more": "See the five tones explained",
         "mid": "Heard it? Now try saying it. The app scores your pronunciation and shows where your tones drift.",
         "shots": [
             ("read", "Daily Thai showing a Thai sentence with romanization and an English translation"),
@@ -140,11 +148,92 @@ def phrase_cards(L, rows):
     return f'<ul class="phrases{small}">{items}</ul>'
 
 
+LINES = {i["id"]: i for i in json.loads((ROOT / "lines.json").read_text(encoding="utf-8"))}
+MARKS = {"\u0300": "low", "\u0302": "falling", "\u0301": "high", "\u030c": "rising"}
+# 声調ごとの直線の始まりと終わりの高さ（0=低い、1=高い）。動画（tools/x_post/pitch.py の TONES）と同じ
+SHAPES = {"mid": (0.5, 0.5), "low": (0.08, 0.08), "falling": (0.95, 0.1), "high": (0.6, 1.0), "rising": (0.0, 0.4)}
+
+
+def tone_of(roman):
+    return next((MARKS[c] for c in unicodedata.normalize("NFD", roman) if c in MARKS), "mid")
+
+
+def tone_line(L, key):
+    """例文1つを、声に合わせて伸びる声調の線・単語の意味・再生ボタン付きのカードにする。"""
+    t, item = LANGS[L], LINES[key]
+    src = f"/audio/line/{key}.mp3"
+    if "times" not in item or not (DIST / src[1:]).exists():
+        raise FileNotFoundError(f"音声が無い: {key}（site/make_lines.py で作る）")
+    syl = [s for w in item["words"] for s in w["syl"]]
+    longest = max(b - a for a, b in item["times"])
+    # 1音節ごとに同じ幅の列に置き、線の長さだけ読み上げの長さに合わせる
+    col = min(96, 590 / len(syl))
+    left = 50 + (590 - col * len(syl)) / 2
+    svg, th, read, n = "", "", "", 0
+    for w in item["words"]:
+        read += '<span class="w">'
+        for k, s in enumerate(w["syl"]):
+            (a, b), tone = item["times"][n], tone_of(s["ro"])
+            x = left + col * (n + 0.5)
+            half = col * 0.36 * max((b - a) / longest, 0.45)
+            y1, y2 = (170 - v * 130 for v in SHAPES[tone])
+            d = f'd="M{x - half:.1f} {y1:.1f}L{x + half:.1f} {y2:.1f}" pathLength="1"'
+            svg += (
+                f'<g data-i="{n}"><path class="bg" {d}/><path class="fg" {d}/>'
+                f'<text class="t" x="{x:.1f}" y="222">{s["th"]}</text>'
+                f'<text class="n" x="{x:.1f}" y="250">{t["tones"][tone]}</text></g>'
+            )
+            th += f'<span data-i="{n}">{s["th"]}</span>'
+            r = s["kana"] if L == "ja" else s["ro"]
+            read += ("-" if k and L != "ja" else "") + f'<span data-i="{n}">{r}</span>'
+            n += 1
+        read += "</span> "
+    thai = "".join(s["th"] for s in syl)
+    words = "".join(
+        f'<li><b lang="th">{"".join(s["th"] for s in w["syl"])}</b> {html.escape(w[L])}</li>' for w in item["words"]
+    )
+    label = html.escape(t["play"].format(thai), quote=True)
+    icon = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>'
+    return (
+        f'<figure class="line" data-times="{json.dumps(item["times"], separators=(",", ":"))}">'
+        f'<div class="head"><div><p class="th" lang="th">{th}</p><p class="read">{read.strip()}</p>'
+        f'<p class="mean">{html.escape(item[L])}</p></div>'
+        f'<button class="play" type="button" data-src="{src}" aria-label="{label}">{icon}</button>'
+        f'<button class="play slow" type="button" data-src="{src}" data-rate="0.55" aria-label="{label} ({t["slow"]})">{t["slow"]}</button></div>'
+        f'<svg class="pitch" viewBox="0 0 640 262" aria-hidden="true"><path class="axis" d="M50 40H630M50 105H630M50 170H630"/>'
+        f'<text class="a" x="4" y="47">{t["high"]}</text><text class="a" x="4" y="177">{t["low"]}</text>{svg}</svg>'
+        f'<ul class="words">{words}</ul></figure>'
+    )
+
+
 PLAYER = """<script>
 (() => {
   const audio = new Audio();
-  let now = null;
-  const stop = () => { if (now) now.classList.remove("on"); now = null; };
+  let now = null, frame = 0;
+  // 声調の線を、今の時刻まで伸ばす。t が null なら全部描いた状態に戻す
+  const draw = (fig, t) => {
+    const times = JSON.parse(fig.dataset.times);
+    fig.classList.toggle("playing", t !== null);
+    fig.querySelectorAll("[data-i]").forEach((e) => {
+      const [a, b] = times[e.dataset.i], next = times[+e.dataset.i + 1];
+      e.classList.toggle("cur", t !== null && t >= a && t < (next ? next[0] : b + 0.1));
+      e.classList.toggle("done", t !== null && t >= a);
+      const p = e.querySelector(".fg");
+      if (p) p.style.strokeDashoffset = t === null ? 0 : 1 - Math.max(0, Math.min(1, (t - a) / (b - a)));
+    });
+  };
+  const figure = () => now && now.closest(".line");
+  const tick = () => {
+    if (!figure()) return;
+    draw(figure(), audio.currentTime);
+    frame = requestAnimationFrame(tick);
+  };
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    if (figure()) draw(figure(), null);
+    if (now) now.classList.remove("on");
+    now = null;
+  };
   audio.addEventListener("ended", stop);
   audio.addEventListener("error", stop);
   document.querySelectorAll(".play").forEach((b) => b.addEventListener("click", () => {
@@ -155,7 +244,8 @@ PLAYER = """<script>
     now = b;
     b.classList.add("on");
     audio.src = b.dataset.src;
-    audio.play().catch(() => { if (now === b) stop(); });
+    audio.defaultPlaybackRate = audio.playbackRate = +(b.dataset.rate || 1);
+    audio.play().then(() => { if (now === b) tick(); }).catch(() => { if (now === b) stop(); });
   }));
 })();
 </script>"""
@@ -174,7 +264,7 @@ def cards_layout(L, slug, body):
         f'<p>{t["mid"]}<br><a href="{APP}/app?c={t["campaign"]}{slug.replace("-", "_")}_mid">{t["app_button"]}</a></p></aside>\n'
     )
     # 発音の無い記事（アプリ比較など）には、発音を誘う案内も再生の仕組みも入れない
-    audio = 'class="play"' in body
+    audio = 'class="play' in body
     if audio:
         secs.insert(min(3, len(secs)), mid)
     return (
@@ -191,7 +281,10 @@ def body_html(text, L, cards=False):
         head = re.match(r"(#{2,3}) (.+)", lines[0])
         img = re.fullmatch(IMG, block.strip())
         shots = [re.fullmatch(IMG, l.strip()) for l in lines]
-        if head:
+        line = [re.fullmatch(r"\{line:([a-z0-9-]+)\}", l.strip()) for l in lines]
+        if all(line):
+            out += [tone_line(L, m[1]) for m in line]
+        elif head:
             if len(lines) > 1:
                 raise ValueError(f"見出しの後に空行が要る: {lines[0]}")
             n = len(head[1])
@@ -352,9 +445,13 @@ def build(L, arts, slugs):
 <p>{t['top_desc']}</p></div>
 <img src="/img/betta_happy.webp" width="320" height="320" alt="">
 </section>
+<h2>{t['top_line']}</h2>
+{tone_line(L, "food")}
+<p><a href="{t['prefix']}/thai-tones">{t['top_more']}</a></p>
 <h2>{t['articles']}</h2>
 {cards(arts)}
-{app_box(L, "top")}"""
+{app_box(L, "top")}
+{PLAYER}"""
     ld = {"@context": "https://schema.org", "@type": "WebSite", "name": t["name"], "url": BASE + home, "inLanguage": L}
     alts = {l: o["prefix"] or "/" for l, o in LANGS.items()}
     write(DIST / t["prefix"][1:] / "index.html", page(L, t["name"] + t["sep"] + t["top_title"], t["top_desc"], home, top, ld=ld, alts=alts))
