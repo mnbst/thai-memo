@@ -199,6 +199,7 @@ func TestSpeakerLines(t *testing.T) {
 		{"代名詞・本文に無い語は使わない", "ผม รัก แม่", "ผม, なし、พ่อ", "自分と対等／男性", nil},
 		{"性別の無い関係", "ฝน ตก", "", "自分と対等／顔見知り程度", nil},
 		{"親でない話し手の ลูก", "พี่ ซื้อ มะม่วง สอง ลูก", "พี่", "", []string{"thai_text の人物: 「พี่」＝話し手自身（僕・私・俺）"}},
+		{"訳し分けの語は1回だけ", "เหยื่อ หลอก เหยื่อ", "", "", []string{translationTextFor(lang.JA).notes["เหยื่อ"]}},
 		{"犯罪者", "มิจฉาชีพ มา", "", "", []string{"thai_text の「มิจฉาชีพ」は犯罪で稼ぐ者の総称。詐欺の話でなければ「詐欺師」と訳さない（犯人・犯罪者・ひったくり 等、場面の犯罪に合わせる）"}},
 	} {
 		if got := speakerLines(translationTextFor(lang.JA), strings.Fields(c.words), c.self, c.relation, names); !slices.Equal(got, c.want) {
@@ -219,7 +220,7 @@ func TestSpeakerLines(t *testing.T) {
 		{lang.KO, "พี่ ช่วย น้อง", "พี่", `thai_text의 인물: "พี่"=화자 자신, "น้อง"=화자가 아닌 사람(청자면 생략, 제삼자면 손아랫사람)`},
 	} {
 		text := translationTextFor(c.l)
-		want := []string{c.want, text.crook}
+		want := []string{c.want, text.notes["มิจฉาชีพ"]}
 		if got := speakerLines(text, strings.Fields(c.words+" มิจฉาชีพ"), c.self, "自分より目下／女性", cake); !slices.Equal(got, want) {
 			t.Errorf("%s:\n got %q\nwant %q", c.l, got, want)
 		}

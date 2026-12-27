@@ -122,8 +122,8 @@ type translationText struct {
 	// gender は話し手の性別ごとの行。無ければ足さない。ja の男性に「私」を禁じないのは、
 	// 面接・報告など改まった文では「私」が自然なため。
 	gender map[string]string
-	// crook は มิจฉาชีพ がある回だけ足す。
-	crook string
+	// notes は訳し分けの要る語の注意。その語が分解にある回だけ足す。
+	notes map[string]string
 }
 
 var translationTexts = map[lang.Lang]translationText{
@@ -165,7 +165,10 @@ var translationTexts = map[lang.Lang]translationText{
 		gender: map[string]string{
 			"女性": "話し手は女性。「僕」「俺」を使わない",
 		},
-		crook: "thai_text の「มิจฉาชีพ」は犯罪で稼ぐ者の総称。詐欺の話でなければ「詐欺師」と訳さない（犯人・犯罪者・ひったくり 等、場面の犯罪に合わせる）",
+		notes: map[string]string{
+			"มิจฉาชีพ": "thai_text の「มิจฉาชีพ」は犯罪で稼ぐ者の総称。詐欺の話でなければ「詐欺師」と訳さない（犯人・犯罪者・ひったくり 等、場面の犯罪に合わせる）",
+			"เหยื่อ":   "thai_text の「เหยื่อ」は、釣り・狩りでは餌か獲物、人なら被害者・騙される人。「ทำตัวเป็นเหยื่อ」「ตกเป็นเหยื่อ」は騙される側・被害を受ける側になることで、「被害者ぶる」と訳さない。「เหยื่อสด」は新鮮な生の餌で、生きた餌とは限らない",
+		},
 	},
 	lang.EN: {
 		system: translationSystemEN,
@@ -188,7 +191,10 @@ var translationTexts = map[lang.Lang]translationText{
 		other:       "\"%s\" = not the speaker (%s)",
 		child:       "\"ลูก\" = the listener (you) if it means child",
 		parent:      ". The speaker is the parent and the listener is their child",
-		crook:       "\"มิจฉาชีพ\" in thai_text is a general word for people who make a living from crime. Unless the sentence is about fraud, do not translate it as scammer or con artist; use a word that fits the crime in the scene",
+		notes: map[string]string{
+			"มิจฉาชีพ": "\"มิจฉาชีพ\" in thai_text is a general word for people who make a living from crime. Unless the sentence is about fraud, do not translate it as scammer or con artist; use a word that fits the crime in the scene",
+			"เหยื่อ":   "\"เหยื่อ\" in thai_text is bait or prey in fishing and hunting, and a victim or someone who gets fooled when it refers to a person. \"ทำตัวเป็นเหยื่อ\" and \"ตกเป็นเหยื่อ\" mean ending up as the victim, not playing the victim. \"เหยื่อสด\" is fresh natural bait, not necessarily live",
+		},
 	},
 	lang.KO: {
 		system: translationSystemKO,
@@ -220,7 +226,10 @@ var translationTexts = map[lang.Lang]translationText{
 		other:       "\"%s\"=화자가 아닌 사람(%s)",
 		child:       "\"ลูก\"=자녀라는 뜻이면 청자(너)",
 		parent:      ". 화자는 부모, 청자는 그 자녀",
-		crook:       "thai_text의 \"มิจฉาชีพ\"는 범죄로 먹고사는 사람을 두루 가리킨다. 사기 이야기가 아니면 사기꾼으로 번역하지 않고, 장면의 범죄에 맞는 말로 번역한다",
+		notes: map[string]string{
+			"มิจฉาชีพ": "thai_text의 \"มิจฉาชีพ\"는 범죄로 먹고사는 사람을 두루 가리킨다. 사기 이야기가 아니면 사기꾼으로 번역하지 않고, 장면의 범죄에 맞는 말로 번역한다",
+			"เหยื่อ":   "thai_text의 \"เหยื่อ\"는 낚시·사냥에서는 미끼나 사냥감, 사람이면 피해자나 속는 사람이다. \"ทำตัวเป็นเหยื่อ\"·\"ตกเป็นเหยื่อ\"는 당하는 쪽이 된다는 뜻이며, 피해자인 척한다고 번역하지 않는다. \"เหยื่อสด\"는 신선한 생미끼로, 살아 있는 미끼라고 단정하지 않는다",
+		},
 	},
 }
 
@@ -264,7 +273,7 @@ var personGender = map[string]string{
 	"แม่": "女性", "ย่า": "女性", "ยาย": "女性", "ป้า": "女性",
 }
 
-// speakerLines は誰が話し手か・話し手の性別・มิจฉาชีพ の注意を返す。
+// speakerLines は誰が話し手か・話し手の性別・訳し分けの要る語（notes）の注意を返す。
 //
 // speaker_self_words を語のまま渡すだけでは「母親は」「プレムは」と他人の話に訳し、
 // 話し手だけを示すと พ่อ と ปู่ が並ぶ文で祖父が落ちる。全員を1行で示すと
@@ -320,8 +329,10 @@ func speakerLines(text translationText, words []string, selfWords, relation stri
 	if line := text.gender[gender]; line != "" {
 		lines = append(lines, line)
 	}
-	if slices.Contains(words, "มิจฉาชีพ") {
-		lines = append(lines, text.crook)
+	for i, w := range words {
+		if note := text.notes[w]; note != "" && !slices.Contains(words[:i], w) {
+			lines = append(lines, note)
+		}
 	}
 	return lines
 }
