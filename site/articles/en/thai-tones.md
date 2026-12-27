@@ -97,6 +97,6 @@ Yes. เข้า (khâo, “enter”) and ข้าว (khâao, “rice”) bot
 
 ### Why do I sometimes hear a different tone from the dictionary?
 
-Some common words change in everyday speech. เขา (“he” or “she”) has a rising tone in the dictionary (khǎo), but people usually say it with a high tone (kháo).
+Some common words change in everyday speech. เขา (“he” or “she”) has a rising tone in the dictionary (khǎo), but people usually say it with a high tone (kháo). The question particle ไหม works the same way: rising in the dictionary (mǎi), usually high in conversation (mái). The lines on this page show the dictionary tones.
 
 Ready to use your tones? Try these [Thai phrases for travelers](/en/thai-travel-phrases).
