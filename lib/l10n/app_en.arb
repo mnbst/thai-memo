@@ -2041,6 +2041,16 @@
       "target": { "type": "int" }
     }
   },
+  "streakRescuePending": "Answer 1 question by noon today to keep your streak",
+  "streakRescueNoticeTitle": "You can still save your streak!",
+  "streakRescueNoticeBody": "Answer 1 question by noon today to keep your {count}-day streak",
+  "@streakRescueNoticeBody": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "streakRescueChannelName": "Streak reminders",
+  "streakRescueChannelDescription": "Tells you how long you have to save your streak after a missed day",
   "streakToday": "Today",
   "streakWeekdayLetters": "MTWTFSS",
   "firstStepsOpenDetail": "Tap the sentence card",

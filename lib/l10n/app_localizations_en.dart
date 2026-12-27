@@ -5423,6 +5423,25 @@ class L10nEn extends L10n {
   }
 
   @override
+  String get streakRescuePending =>
+      'Answer 1 question by noon today to keep your streak';
+
+  @override
+  String get streakRescueNoticeTitle => 'You can still save your streak!';
+
+  @override
+  String streakRescueNoticeBody(int count) {
+    return 'Answer 1 question by noon today to keep your $count-day streak';
+  }
+
+  @override
+  String get streakRescueChannelName => 'Streak reminders';
+
+  @override
+  String get streakRescueChannelDescription =>
+      'Tells you how long you have to save your streak after a missed day';
+
+  @override
   String get streakToday => 'Today';
 
   @override

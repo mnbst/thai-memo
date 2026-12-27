@@ -8944,6 +8944,36 @@ abstract class L10n {
   /// **'{target}日まで あと{count}日'**
   String streakNextMilestone(int count, int target);
 
+  /// No description provided for @streakRescuePending.
+  ///
+  /// In ja, this message translates to:
+  /// **'今日の12時までに1問解くと、連続が続きます'**
+  String get streakRescuePending;
+
+  /// No description provided for @streakRescueNoticeTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'連続記録、まだ間に合います！'**
+  String get streakRescueNoticeTitle;
+
+  /// No description provided for @streakRescueNoticeBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}日連続を続けるなら、今日の12時までに1問でOK'**
+  String streakRescueNoticeBody(int count);
+
+  /// No description provided for @streakRescueChannelName.
+  ///
+  /// In ja, this message translates to:
+  /// **'連続記録のお知らせ'**
+  String get streakRescueChannelName;
+
+  /// No description provided for @streakRescueChannelDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'1日休んだとき、連続記録をつなげる期限をお知らせします'**
+  String get streakRescueChannelDescription;
+
   /// No description provided for @streakToday.
   ///
   /// In ja, this message translates to:

@@ -2237,6 +2237,16 @@
       }
     }
   },
+  "streakRescuePending": "오늘 낮 12시까지 1문제를 풀면 연속 기록이 이어져요",
+  "streakRescueNoticeTitle": "연속 기록, 아직 이어갈 수 있어요!",
+  "streakRescueNoticeBody": "{count}일 연속 기록, 오늘 낮 12시까지 1문제만 풀면 이어져요",
+  "@streakRescueNoticeBody": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "streakRescueChannelName": "연속 기록 알림",
+  "streakRescueChannelDescription": "하루 쉬었을 때 연속 기록을 이어갈 수 있는 기한을 알려 드려요",
   "streakToday": "오늘",
   "streakWeekdayLetters": "월화수목금토일",
   "@streakWeekdayLetters": {

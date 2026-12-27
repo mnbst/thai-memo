@@ -718,7 +718,14 @@ class StreakCard extends ConsumerWidget {
                   ),
               ],
             ),
-            if (summary.current > 0 && next != null) ...[
+            if (summary.pendingRescueDate != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                l10n.streakRescuePending,
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: AppColors.goldInk),
+              ),
+            ] else if (summary.current > 0 && next != null) ...[
               const SizedBox(height: 12),
               Text(
                 l10n.streakNextMilestone(next - summary.current, next),
@@ -750,6 +757,8 @@ class _DayMark extends StatelessWidget {
     final cs = theme.colorScheme;
     final isToday = day == summary.today;
     final done = summary.isDone(day);
+    // 休んだがつないだ日。途切れて見えないよう、金の枠と横線で示す。
+    final rescued = !done && summary.isRescued(day);
     final first = summary.firstDate;
     // 記録を始める前の日は丸を描かない（最初から欠けて見せない）。
     final beforeStart = !isToday && (first == null || day.isBefore(first));
@@ -769,14 +778,18 @@ class _DayMark extends StatelessWidget {
                     shape: BoxShape.circle,
                     color: done ? AppColors.gold : null,
                     border: Border.all(
-                      color:
-                          done || isToday ? AppColors.gold : cs.outlineVariant,
+                      color: done || rescued || isToday
+                          ? AppColors.gold
+                          : cs.outlineVariant,
                       width: 1.5,
                     ),
                   ),
                   child: done
                       ? const Icon(Icons.check, size: 16, color: Colors.white)
-                      : null,
+                      : rescued
+                          ? const Icon(Icons.remove,
+                              size: 16, color: AppColors.gold)
+                          : null,
                 ),
         ),
         const SizedBox(height: 5),
