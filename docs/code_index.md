@@ -1670,6 +1670,9 @@ articles/（日本語）と articles/en/（英語）から記事・トップ・s
 site/make_audio.py
 layout: cards の記事のフレーズ音声（Chirp3-HD）を site/static/audio/ に作る。
 
+site/make_lines.py
+site/lines.json の例文（{line:id} で記事に出す、声調の線付きカード）の音声と音節の時刻を作る。声調の線は tools/x_post/pitch.py を使う。
+
 site/articles/
 記事の原稿（ファイル名が URL）。見出し画像は site/static/img/ に同じ名前で置く。
 
