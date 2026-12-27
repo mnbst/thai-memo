@@ -377,9 +377,8 @@ class _FlowState extends ConsumerState<_Flow> {
         if (!mounted) return;
         final q = _confirmations[_current.id]!;
         final right = q.choices.indexOf(q.correctChoice);
-        await _quiz.answerQuestion(start == 'confirm'
-            ? right
-            : (right + 1) % q.choices.length);
+        await _quiz.answerQuestion(
+            start == 'confirm' ? right : (right + 1) % q.choices.length);
       });
     } else if (start == 'guide') {
       _stage = _Stage.guide;
@@ -773,7 +772,11 @@ class _MemoryStreakDb implements DatabaseHelper {
   Future<List<String>> getGenerationDates() async => [..._dates];
 
   @override
-  Future<void> markGenerationDone(String date) async => _dates.add(date);
+  Future<List<String>> getRescuedDates() async => const [];
+
+  @override
+  Future<void> markGenerationDone(String date, {String? rescuedDate}) async =>
+      _dates.add(date);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

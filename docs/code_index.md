@@ -173,7 +173,7 @@ lib/presentation/providers/vocab_stats_provider.dart
 語彙スコア・語彙テストの受験日と測定値。users/{uid} の共有listenerから受け取る。
 
 lib/presentation/providers/streak_provider.dart
-連続日数（クイズを1問でも解いた日を数える）。端末の daily_activity に記録し、最長・直近7日・次の節目（7/14/30日）を出す。
+連続日数（クイズを1問でも解いた日を数える）。1日空いても翌日12時までに解けばつなぐ救済（7日に1回）と、その案内の予約時刻もここ。端末の daily_activity に記録し、最長・直近7日・次の節目（7/14/30日）を出す。
 
 lib/presentation/providers/remaining_quota_provider.dart
 users/{uid} を監視する唯一のlistener（userDocSnapshotProvider）。残回数・Premium・体験トライアル・語彙がこの1本を共有する。
@@ -451,6 +451,9 @@ lib/services/tts_service.dart
 
 lib/services/sentence_audio_cache.dart
 お手本のサーバー音声（getSentenceAudio）を取って端末に保存する（30MB を超えたら最後に聞いたのが古い順に消す）。保存済みならオフラインでも鳴る。取れなければ null。
+
+lib/services/streak_rescue_notifier.dart
+連続日数の救済の案内（休んだ翌日の朝9時）を端末内通知で予約・取り消しする。サーバーは使わない。
 
 lib/services/push_notification_service.dart
 FCMトークン・タイムゾーン・配信時刻（notify_hours / notify_utc_hours と先頭の preferred_generation_hour）をusers/{uid}に登録。OSの通知許可とアプリ内設定の突き合わせも行う。

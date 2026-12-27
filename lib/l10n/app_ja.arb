@@ -2339,6 +2339,16 @@
       "target": { "type": "int" }
     }
   },
+  "streakRescuePending": "今日の12時までに1問解くと、連続が続きます",
+  "streakRescueNoticeTitle": "連続記録、まだ間に合います！",
+  "streakRescueNoticeBody": "{count}日連続を続けるなら、今日の12時までに1問でOK",
+  "@streakRescueNoticeBody": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "streakRescueChannelName": "連続記録のお知らせ",
+  "streakRescueChannelDescription": "1日休んだとき、連続記録をつなげる期限をお知らせします",
   "streakToday": "今日",
   "streakWeekdayLetters": "月火水木金土日",
   "@streakWeekdayLetters": {

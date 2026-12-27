@@ -86,6 +86,9 @@ dependencies:
   # お手本のサーバー音声（Cloud TTS の MP3）の再生と端末保存
   just_audio: ^0.10.6
   path_provider: ^2.1.6
+  # 連続日数の救済の案内（端末内の予約通知）。23 以降は Android SDK 37 が要るので 22 に留める
+  flutter_local_notifications: ^22.3.3
+  timezone: ^0.11.2
 
 
 

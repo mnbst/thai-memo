@@ -4937,6 +4937,24 @@ class L10nKo extends L10n {
   }
 
   @override
+  String get streakRescuePending => '오늘 낮 12시까지 1문제를 풀면 연속 기록이 이어져요';
+
+  @override
+  String get streakRescueNoticeTitle => '연속 기록, 아직 이어갈 수 있어요!';
+
+  @override
+  String streakRescueNoticeBody(int count) {
+    return '$count일 연속 기록, 오늘 낮 12시까지 1문제만 풀면 이어져요';
+  }
+
+  @override
+  String get streakRescueChannelName => '연속 기록 알림';
+
+  @override
+  String get streakRescueChannelDescription =>
+      '하루 쉬었을 때 연속 기록을 이어갈 수 있는 기한을 알려 드려요';
+
+  @override
   String get streakToday => '오늘';
 
   @override
