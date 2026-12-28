@@ -36,8 +36,8 @@ func TestBuildSentencesBatch(t *testing.T) {
 		tier string
 		want bool // premium 経路で返るか
 	}{
-		{"premium は LLM で5本", "premium", true},
-		{"free はキャッシュで5本", "free", false},
+		{"premium は LLM で1本", "premium", true},
+		{"free はキャッシュで1本", "free", false},
 	} {
 		userData := batchUserData(now)
 		userData["tier"] = c.tier
@@ -71,16 +71,15 @@ func TestBuildSentencesBatch(t *testing.T) {
 	}
 }
 
-// TestDailyCommitPlanConsumesSet は配信本数によらずクォータが1セットぶん減ることを
-// 確かめる。remaining_sentences は本数ではなく残りセット数。
-func TestDailyCommitPlanConsumesSet(t *testing.T) {
+// TestDailyCommitPlanKeepsQuota は配信が free の枠（残りセット数）を減らさないことを
+// 確かめる。
+func TestDailyCommitPlanKeepsQuota(t *testing.T) {
 	now := time.Date(2026, 8, 27, 1, 0, 0, 0, time.UTC)
-	_, _, update, err := dailyCommitPlan(batchUserData(now), now, true)
+	_, _, update, err := dailyCommitPlan(batchUserData(now), now)
 	if err != nil {
 		t.Fatalf("配信できるはずが %v", err)
 	}
-	assertUpdates(t, "commit/1セット", update, map[string]any{
-		"remaining_sentences":      "@increment:-1",
+	assertUpdates(t, "commit/free", update, map[string]any{
 		"daily_sentence_generated": true,
 		"last_notified_at":         "@server_timestamp",
 		"notify_tier":              0,
@@ -88,30 +87,20 @@ func TestDailyCommitPlanConsumesSet(t *testing.T) {
 	})
 }
 
-// TestRollbackUpdateRestoresSet は通知失敗時に1セットぶん戻すことを確かめる。
-func TestRollbackUpdateRestoresSet(t *testing.T) {
+// TestRollbackUpdateKeepsQuota は減らしていない枠を通知失敗時に増やさないことを確かめる。
+func TestRollbackUpdateKeepsQuota(t *testing.T) {
 	restore := []firestore.Update{
 		{Path: "notify_tier", Value: 0},
 		{Path: "notify_tier_misses", Value: 0},
 		{Path: "last_notified_at", Value: firestore.Delete},
 	}
-	got := rollbackUpdate(restore, false, 1)
-	assertUpdates(t, "rollback/1セット", got, map[string]any{
-		"remaining_sentences":      "@increment:1",
+	got := rollbackUpdate(restore, false)
+	assertUpdates(t, "rollback/free", got, map[string]any{
 		"daily_sentence_generated": false,
 		"notify_tier":              0,
 		"notify_tier_misses":       0,
 		"last_notified_at":         "@delete",
 	})
-}
-
-func TestConsumedSentenceQuotaCountsSets(t *testing.T) {
-	if got := consumedSentenceQuota(true); got != 1 {
-		t.Fatalf("free の消費 = %d, want 1セット", got)
-	}
-	if got := consumedSentenceQuota(false); got != 0 {
-		t.Fatalf("premium・トライアルの消費 = %d, want 0", got)
-	}
 }
 
 // TestBuildNotificationSetData は通知の Data にセット情報が載ることを確かめる。
@@ -145,47 +134,21 @@ func TestBuildNotificationMascot(t *testing.T) {
 	}
 }
 
-// TestDailyCommitPlanPremiumKeepsQuota は premium 配信で
-// remaining_sentences に触らないことを確かめる（consumeQuota=false）。
-func TestDailyCommitPlanPremiumKeepsQuota(t *testing.T) {
-	now := time.Date(2026, 8, 27, 1, 0, 0, 0, time.UTC)
-	_, _, update, err := dailyCommitPlan(batchUserData(now), now, false)
-	if err != nil {
-		t.Fatalf("配信できるはずが %v", err)
-	}
-	assertUpdates(t, "commit/premium", update, map[string]any{
-		"daily_sentence_generated": true,
-		"last_notified_at":         "@server_timestamp",
-		"notify_tier":              0,
-		"notify_tier_misses":       0,
-	})
-}
-
 func TestDailyCommitPlanRejectsTierChangeDuringGeneration(t *testing.T) {
 	now := time.Date(2026, 8, 27, 1, 0, 0, 0, time.UTC)
 	userData := batchUserData(now)
 	userData["tier"] = "premium"
 
-	_, _, _, err := dailyCommitPlanForEntitlement(userData, now, true, false)
+	_, _, _, err := dailyCommitPlanForEntitlement(userData, now, false)
 	if !errors.Is(err, errEntitlementChanged) {
 		t.Fatalf("free生成中にpremiumへ変わったら拒否するべき: %v", err)
 	}
 
 	userData["tier"] = "free"
-	_, _, _, err = dailyCommitPlanForEntitlement(userData, now, false, true)
+	_, _, _, err = dailyCommitPlanForEntitlement(userData, now, true)
 	if !errors.Is(err, errEntitlementChanged) {
 		t.Fatalf("premium生成中にfreeへ変わったら拒否するべき: %v", err)
 	}
-}
-
-// TestRollbackUpdatePremiumKeepsQuota は消費していない配信の巻き戻しで
-// remaining_sentences を増やさないことを確かめる。
-func TestRollbackUpdatePremiumKeepsQuota(t *testing.T) {
-	got := rollbackUpdate([]firestore.Update{{Path: "notify_tier", Value: 0}}, false, 0)
-	assertUpdates(t, "rollback/premium", got, map[string]any{
-		"daily_sentence_generated": false,
-		"notify_tier":              0,
-	})
 }
 
 // TestBuildNotificationHoliday は12月25日・31日・1月1日だけ、呼び戻しのときも含めて

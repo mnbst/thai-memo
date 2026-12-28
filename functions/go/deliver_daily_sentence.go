@@ -31,10 +31,9 @@ const dailySentenceConcurrency = 5
 //
 // 毎時起動し、ユーザーのローカル時刻が配信希望時刻に一致する対象へ、
 // 通常生成と共通の生成コア（sentence.Producer.ProduceBatch）で例文を作って
-// Firestore に書き、FCM で通知する（通知はセットで1通）。
-// 本数は 1.4.8 以降のクライアントなら5本、旧版は従来どおり1本
-// （dailysentence.BatchSize）。例文→確認クイズ→まとめクイズのサイクルを
-// 1日で一巡させるための設計。docs/design_daily_sentence_batch.md を参照。
+// Firestore に書き、FCM で通知する。
+// 本数は全員1本（dailysentence.DailyBatchSize）。続きのセットは、アプリで
+// 「次へ」を押したときに generateThaiSentence が作る。
 // free はキャッシュのみで LLM を呼ばない（ミス時はターゲット語を引き直す）。
 // premium と、プレミアム体験トライアル枠を充てる配信は LLM 生成し、
 // 失敗時はキャッシュに退避する。
@@ -255,7 +254,7 @@ func (d *deliverer) pinnedTopicFallback(
 // free はキャッシュのみで LLM 原価をゼロに保つ。実効プレミアム
 // （premium.IsEffectivePremium: 課金・体験トライアル・猶予期間・反映待ちの購入）は
 // LLM で生成し、失敗した場合だけキャッシュに退避して通知そのものは落とさない。
-// 回数消費の判定（consumeQuota）と同じ関数を使い、「回数は premium 扱いなのに
+// 配信可否の判定（deliverOne）と同じ関数を使い、「回数は premium 扱いなのに
 // 中身は free 品質」のような食い違いを作らない。
 // premium のテーマはクライアントが users/{uid}.preferred_topic にミラーした
 // 設定を使い、未設定（おまかせ）ならヒアリングの用途（interview.goal）から
@@ -361,8 +360,7 @@ type deliveryStoppedError struct {
 
 func (e *deliveryStoppedError) Error() string { return "DELIVERY_STOPPED" }
 
-// commitDailySentence はセット全部の例文docの書き込みとクォータ消費・段階更新を
-// 1トランザクションで行う。
+// commitDailySentence は例文docの書き込みと段階更新を1トランザクションで行う。
 //
 // 戻り値は (送信先トークン, 通知失敗時に段階を戻すための更新内容)。
 //
@@ -371,9 +369,8 @@ func (e *deliveryStoppedError) Error() string { return "DELIVERY_STOPPED" }
 func (d *deliverer) commitDailySentence(
 	ctx context.Context, userRef *firestore.DocumentRef,
 	sentenceRefs []*firestore.DocumentRef, sentenceData []map[string]any, now time.Time,
-	consumeQuota bool,
+	expectedPremium bool,
 ) (token string, restore []firestore.Update, err error) {
-	expectedPremium := !consumeQuota
 	err = d.DB.RunTransaction(ctx, func(ctx context.Context, tx *firestore.Transaction) error {
 		userData := map[string]any{}
 		if snap, gerr := tx.Get(userRef); gerr == nil && snap.Exists() {
@@ -381,15 +378,13 @@ func (d *deliverer) commitDailySentence(
 		}
 
 		tok, rest, update, perr := dailyCommitPlanForEntitlement(
-			userData, now, consumeQuota, expectedPremium)
+			userData, now, expectedPremium)
 		if perr != nil {
 			return perr
 		}
 		token, restore = tok, rest
-		if sentence.UsesUnseenOnly(userData) {
-			update = append(update, firestore.Update{
-				Path: sentence.LastSetSizeField, Value: len(sentenceRefs)})
-		}
+		// last_set_size は書かない。まとめクイズの問題数はアプリで作ったセットに
+		// 合わせるもので、読みかけのセットの本数を配信の1本で上書きしない。
 
 		for i, ref := range sentenceRefs {
 			if serr := tx.Set(ref, sentenceData[i]); serr != nil {
@@ -403,18 +398,17 @@ func (d *deliverer) commitDailySentence(
 
 // dailyCommitPlan は最新の user doc から、コミット時の書き込み内容を決める。
 //
-// consumeQuota はfreeならtrue。1セットぶん消費する。premium・トライアルはfalseで、
-// remaining_sentences には触らない。
+// 配信は1本だけなので、free の枠（remaining_sentences＝残りセット数）は減らさない。
 // 戻り値は (送信先トークン, 通知失敗時に戻すための更新, users への更新)。
-func dailyCommitPlan(userData map[string]any, now time.Time, consumeQuota bool) (
+func dailyCommitPlan(userData map[string]any, now time.Time) (
 	token string, restore, update []firestore.Update, err error,
 ) {
 	return dailyCommitPlanForEntitlement(
-		userData, now, consumeQuota, premium.IsEffectivePremium(userData, now))
+		userData, now, premium.IsEffectivePremium(userData, now))
 }
 
 func dailyCommitPlanForEntitlement(
-	userData map[string]any, now time.Time, consumeQuota, expectedPremium bool,
+	userData map[string]any, now time.Time, expectedPremium bool,
 ) (token string, restore, update []firestore.Update, err error) {
 	// 外側の列挙結果は古い可能性があるため、二重配信を防ぐ正の判定は
 	// トランザクション内の最新 user doc で行う。
@@ -437,11 +431,6 @@ func dailyCommitPlanForEntitlement(
 	update = []firestore.Update{
 		{Path: "daily_sentence_generated", Value: true},
 		{Path: "last_notified_at", Value: firestore.ServerTimestamp},
-	}
-	consumed := consumedSentenceQuota(consumeQuota)
-	if consumed > 0 {
-		update = append(update,
-			firestore.Update{Path: "remaining_sentences", Value: firestore.Increment(-consumed)})
 	}
 	update = append(update, tierUpdateFields(tierUpdate)...)
 	return token, restore, update, nil
@@ -562,38 +551,24 @@ func buildNotification(
 func rollbackDelivery(
 	ctx context.Context, userRef *firestore.DocumentRef,
 	sentenceRefs []*firestore.DocumentRef, restore []firestore.Update,
-	deleteToken, consumedQuota bool,
+	deleteToken bool,
 ) {
 	for _, ref := range sentenceRefs {
 		if _, err := ref.Delete(ctx); err != nil {
 			log.Printf("daily_sentence: rollback の例文削除に失敗: %v", err)
 		}
 	}
-	consumed := consumedSentenceQuota(consumedQuota)
-	update := rollbackUpdate(restore, deleteToken, consumed)
+	update := rollbackUpdate(restore, deleteToken)
 	if _, err := userRef.Update(ctx, update); err != nil {
 		log.Printf("daily_sentence: rollback の users 更新に失敗: %v", err)
 	}
 }
 
-// consumedSentenceQuota はfreeの配信1回で消費するセット数。
-// セット内の例文本数には依存しない。
-func consumedSentenceQuota(consume bool) int {
-	if consume {
-		return 1
-	}
-	return 0
-}
-
 func rollbackUpdate(
-	restore []firestore.Update, deleteToken bool, consumed int,
+	restore []firestore.Update, deleteToken bool,
 ) []firestore.Update {
 	updates := []firestore.Update{
 		{Path: "daily_sentence_generated", Value: false},
-	}
-	if consumed > 0 {
-		updates = append(updates,
-			firestore.Update{Path: "remaining_sentences", Value: firestore.Increment(consumed)})
 	}
 	if deleteToken {
 		updates = append(updates,
@@ -602,11 +577,11 @@ func rollbackUpdate(
 	return append(updates, restore...)
 }
 
-// deliverOne は1ユーザーへ1セット配信する。配信できたら ""、
+// deliverOne は1ユーザーへ例文を1本配信する。配信できたら ""、
 // できなければ理由を返す（ログ集計用）。
 //
-// 本数はクライアントの版で決まる（dailysentence.BatchSize）。旧版は従来どおり1本。
-// free の remaining_sentences は残りセット数なので、1以上なら本数を縮めず配信する。
+// free の枠は減らさないが、その日のセットを使い切った人（remaining_sentences が0）
+// には送らない。開いても続きのセットを作れないため。
 func (d *deliverer) deliverOne(
 	ctx context.Context, uid string, userData map[string]any, now time.Time,
 ) string {
@@ -629,23 +604,21 @@ func (d *deliverer) deliverOne(
 		return "stale:" + reason
 	}
 
-	// premium・トライアルは回数を消費しないので、残数で絞らない。
-	consumeQuota := !premium.IsEffectivePremium(userData, now)
+	// premium・トライアルは残数で絞らない。
+	isFree := !premium.IsEffectivePremium(userData, now)
 
 	// 2つ目以降の時刻は premium だけ。プランが切れた日の dailyBatch より前に
 	// 来ることがあるので、ここでも弾く。
-	if consumeQuota && dailysentence.SlotIndex(userData, now) > 0 {
+	if isFree && dailysentence.SlotIndex(userData, now) > 0 {
 		return "free_extra_slot"
 	}
 
-	// free の枠はセット数で数える。残りが1以上なら1セットぶん配信する
-	// （残りが0の日は DeliverySkipReason が quota_exhausted で外している）。
-	n := dailysentence.BatchSize(userData)
-	if consumeQuota && intValue(userData["remaining_sentences"]) <= 0 {
+	// 残りが0の日は DeliverySkipReason が quota_exhausted で外している。
+	if isFree && intValue(userData["remaining_sentences"]) <= 0 {
 		return "quota_exhausted"
 	}
 
-	p := d.buildSentences(ctx, uid, userData, now, n)
+	p := d.buildSentences(ctx, uid, userData, now, dailysentence.DailyBatchSize)
 	if p == nil {
 		log.Printf("daily_sentence: no sentence available for %s", uid)
 		return "no_sentence"
@@ -691,7 +664,7 @@ func (d *deliverer) deliverOne(
 	}
 
 	token, restore, err := d.commitDailySentence(
-		ctx, userRef, sentenceRefs, sentenceData, now, consumeQuota)
+		ctx, userRef, sentenceRefs, sentenceData, now, !isFree)
 	if err != nil {
 		var stopped *deliveryStoppedError
 		switch {
@@ -730,13 +703,13 @@ func (d *deliverer) deliverOne(
 	if _, err := d.Notifier.Send(ctx, msg); err != nil {
 		if messaging.IsUnregistered(err) {
 			log.Printf("daily_sentence: token unregistered, rolling back %s", uid)
-			rollbackDelivery(ctx, userRef, sentenceRefs, restore, true, consumeQuota)
+			rollbackDelivery(ctx, userRef, sentenceRefs, restore, true)
 			return "token_unregistered"
 		}
 		// トークン失効以外の送信失敗（権限・FCM障害など）。ここを素通りすると
 		// 通知が飛ばないのにクォータと当日フラグだけ消費されてしまう。
 		log.Printf("daily_sentence: send failed for %s: %v", uid, err)
-		rollbackDelivery(ctx, userRef, sentenceRefs, restore, false, consumeQuota)
+		rollbackDelivery(ctx, userRef, sentenceRefs, restore, false)
 		return "send_failed"
 	}
 	// 届いた例文を確認待ちへ（取り消した配信の文は入れない。pool_review.go）。
@@ -759,6 +732,8 @@ func (d *deliverer) deliverOne(
 			retireSentences(ctx, d.DB, userRef, nil, produced.Reuse.Expired)
 		}
 	}
+	// 上で消えた例文も含めて見るので、削除がすべて済んだあとに呼ぶ。
+	cleanGoneDailySets(ctx, d.DB, userRef)
 	return ""
 }
 

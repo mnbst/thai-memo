@@ -9,9 +9,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/mnbst/thai-memo/functions/go/internal/appver"
 	"github.com/mnbst/thai-memo/functions/go/internal/notify"
-	"github.com/mnbst/thai-memo/functions/go/internal/sentence"
 )
 
 // TierIntervalDays は段階ごとの配信間隔（日）。
@@ -147,11 +145,11 @@ func SlotIndex(userData map[string]any, now time.Time) int {
 
 // NotifyHoursRefresh は dailyBatch が毎日書き直す配信時刻まわりの値。
 //
-// - 旧クライアントが preferred_generation_hour だけを変えた（先頭と食い違う）
-//   ときは notify_hours を捨てて1つに戻す。そのままだと変えた時刻に届かない。
-// - premium でなくなった人は先頭の1つに戻す（プランが変わったら時刻はリセット）。
-// - notify_utc_hours を現地時刻から作り直す（端末の移動・DST に追従）。
-//   算出できない時刻（DST春の飛び時刻）はその日だけ外す。
+//   - 旧クライアントが preferred_generation_hour だけを変えた（先頭と食い違う）
+//     ときは notify_hours を捨てて1つに戻す。そのままだと変えた時刻に届かない。
+//   - premium でなくなった人は先頭の1つに戻す（プランが変わったら時刻はリセット）。
+//   - notify_utc_hours を現地時刻から作り直す（端末の移動・DST に追従）。
+//     算出できない時刻（DST春の飛び時刻）はその日だけ外す。
 //
 // notify_hours を持たない人には何も返さない（notify_utc_hour は呼び出し側）。
 func NotifyHoursRefresh(
@@ -337,27 +335,12 @@ func ShouldDeliver(userData map[string]any, now time.Time) bool {
 	return DeliverySkipReason(userData, now) == ""
 }
 
-// DailyBatchSize は1回の配信で作る例文の本数。
+// DailyBatchSize は1回の配信で作る例文の本数。全員1本。
 //
-// 例文→確認クイズ→まとめクイズのサイクルを1日で1周させるため、
-// アプリからの生成（generateThaiSentence）と同じ「1セット」の本数を使う。
-const DailyBatchSize = sentence.SetSize
-
-// DailyBatchMinVersion は5本セットを扱えるクライアントの最小バージョン。
-//
-// 旧版は配信済みドキュメントを全部取り込んだうえで最新の1件しか表示しないため、
-// 5本送るとクォータだけ消費して4本が履歴に埋もれる。必ず版で絞る。
-// ロールアウトはこの値の上げ下げで切り替える。
-var DailyBatchMinVersion = [3]int{1, 4, 8}
-
-// BatchSize は配信本数。版が読めない・古い場合は従来どおり1本（安全側）。
-// それ以外はアプリからの生成と同じセット本数（入門者は2〜4本）。
-func BatchSize(userData map[string]any) int {
-	if !appver.AtLeast(userData, DailyBatchMinVersion) {
-		return 1
-	}
-	return sentence.SetSizeFor(userData)
-}
+// 以前は1セット（2〜5本）を配信していたが、開かれなかった日のセットが溜まり、
+// 端末の読み位置と食い違ってまとめクイズが飛ぶことがあった。続きのセットは
+// アプリで「次へ」を押したときに generateThaiSentence が作る。
+const DailyBatchSize = 1
 
 // EvaluateResponseAt は配信するときの反応評価。
 //
