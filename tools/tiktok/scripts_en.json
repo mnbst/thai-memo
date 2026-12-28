@@ -1,0 +1,74 @@
+[
+  {
+    "id": "tip_chai_mai",
+    "kind": "tip",
+    "hook": {
+      "text": "Thai has no all-purpose “yes”",
+      "say": "Thai doesn’t have one universal word for yes.",
+      "mascot": "surprised"
+    },
+    "slides": [
+      {
+        "type": "word",
+        "thai": "ใช่ไหม",
+        "roman": "châi mǎi",
+        "note": "Question",
+        "gloss": "Is that right?",
+        "say": "Use this when checking if something is right.",
+        "mascot": "normal"
+      },
+      {
+        "type": "word",
+        "thai": "ใช่",
+        "roman": "châi",
+        "note": "Answer",
+        "gloss": "That’s right",
+        "say": "To agree, answer with this.",
+        "mascot": "happy"
+      },
+      {
+        "type": "word",
+        "thai": "ไปไหม",
+        "roman": "pai mǎi",
+        "note": "Question",
+        "gloss": "Are you going?",
+        "say": "This asks if someone is going.",
+        "mascot": "normal"
+      },
+      {
+        "type": "word",
+        "thai": "ไป",
+        "roman": "pai",
+        "note": "Answer",
+        "gloss": "I’m going",
+        "say": "If you are, just repeat the verb.",
+        "mascot": "happy"
+      },
+      {
+        "type": "word",
+        "thai": "ไม่ไป",
+        "roman": "mâi pai",
+        "note": "Answer",
+        "gloss": "I’m not going",
+        "say": "If not, add the negative word first.",
+        "mascot": "sad"
+      },
+      {
+        "type": "text",
+        "text": "Just repeat the verb\nfrom the question",
+        "say": "Just repeat the verb from the question.",
+        "mascot": "happy"
+      }
+    ],
+    "outro": {
+      "type": "word",
+      "thai": "สู้ๆ",
+      "roman": "sûu sûu",
+      "note": "Cheer",
+      "gloss": "Keep it up!",
+      "say": "Keep it up! You’ve got this.",
+      "mascot": "cheer"
+    },
+    "end": "breakdown"
+  }
+]

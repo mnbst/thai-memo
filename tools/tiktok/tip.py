@@ -1,5 +1,7 @@
 """Tips の台本（scripts.json の kind=tip）から TikTok 用の縦動画を組む。
 
+各場面に mascot（normal / surprised / happy / cheer / sad）を書くと、スースーを出す。
+
 構成: 書き出し → スライド（word: タイ語2回→日本語 / text: 日本語）→ まとめ → 機能の締め
 """
 
@@ -51,7 +53,8 @@ def main() -> int:
 
     hv = c.synth(script["hook"]["say"], out / "hook.mp3")
     c.card_hook(script["hook"]["text"], label).save(out / "t0.png")
-    segs = [c.still(out / "t0.png", max(1.8, c.duration(hv) + 0.4), out / "seg0.mp4", hv, fade_in=False)]
+    segs = [c.still(out / "t0.png", max(1.8, c.duration(hv) + 0.4), out / "seg0.mp4", hv, fade_in=False,
+                    mascot=script["hook"].get("mascot"))]
 
     slides = script["slides"] + [{"type": "text", **script["outro"]}]
     for n, s in enumerate(slides, 1):
@@ -63,7 +66,8 @@ def main() -> int:
         else:
             audio = ja
             c.card_text(label, s["text"]).save(out / f"t{n}.png")
-        segs.append(c.still(out / f"t{n}.png", c.duration(audio) + 0.4, out / f"seg{n}.mp4", audio))
+        segs.append(c.still(out / f"t{n}.png", c.duration(audio) + 0.4, out / f"seg{n}.mp4", audio,
+                            mascot=s.get("mascot")))
 
     shot, caption = c.END_FEATURES[script["end"]]
     c.card_end(c.FEATURE_IMAGES / shot, caption).save(out / "end.png")

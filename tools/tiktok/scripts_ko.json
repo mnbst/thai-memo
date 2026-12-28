@@ -98,5 +98,77 @@
       "text": "매일 태국어로 복습해요",
       "say": "매일 태국어로 예문을 복습해요."
     }
+  },
+  {
+    "id": "tip_chai_mai",
+    "kind": "tip",
+    "hook": {
+      "text": "태국어에는 만능 ‘네’가 없어요",
+      "say": "태국어에는 만능 네가 따로 없어요.",
+      "mascot": "surprised"
+    },
+    "slides": [
+      {
+        "type": "word",
+        "thai": "ใช่ไหม",
+        "roman": "châi mǎi",
+        "note": "질문",
+        "gloss": "맞나요?",
+        "say": "맞는지 확인할 때 쓰는 표현이에요.",
+        "mascot": "normal"
+      },
+      {
+        "type": "word",
+        "thai": "ใช่",
+        "roman": "châi",
+        "note": "대답",
+        "gloss": "맞아요",
+        "say": "맞다면 이렇게 답해요.",
+        "mascot": "happy"
+      },
+      {
+        "type": "word",
+        "thai": "ไปไหม",
+        "roman": "pai mǎi",
+        "note": "질문",
+        "gloss": "갈 거예요?",
+        "say": "갈 거냐고 묻는 표현이에요.",
+        "mascot": "normal"
+      },
+      {
+        "type": "word",
+        "thai": "ไป",
+        "roman": "pai",
+        "note": "대답",
+        "gloss": "갈 거예요",
+        "say": "간다면 동사를 그대로 답해요.",
+        "mascot": "happy"
+      },
+      {
+        "type": "word",
+        "thai": "ไม่ไป",
+        "roman": "mâi pai",
+        "note": "대답",
+        "gloss": "안 갈 거예요",
+        "say": "안 간다면 앞에 부정을 붙여요.",
+        "mascot": "sad"
+      },
+      {
+        "type": "text",
+        "text": "질문에 나온 동사를\n그대로 반복해요",
+        "say": "질문의 동사를 반복하면 돼요.",
+        "mascot": "happy"
+      }
+    ],
+    "outro": {
+      "type": "word",
+      "thai": "สู้ๆ",
+      "roman": "sûu sûu",
+      "note": "응원",
+      "gloss": "힘내요!",
+      "say": "힘내요! 태국어 공부를 응원해요.",
+      "mascot": "cheer"
+    },
+    "end": "breakdown"
   }
 ]
