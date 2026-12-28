@@ -18,10 +18,17 @@ import json
 import unicodedata
 from pathlib import Path
 
+from google.api_core import exceptions, retry
 from google.cloud import texttospeech
 
 MALE_VOICES = ("th-TH-Chirp3-HD-Charon", "th-TH-Chirp3-HD-Puck", "th-TH-Chirp3-HD-Orus")
 FEMALE_VOICES = ("th-TH-Chirp3-HD-Kore", "th-TH-Chirp3-HD-Aoede", "th-TH-Chirp3-HD-Leda")
+
+# 一時的なエラーだけ、間を空けて最長60秒やり直す（2026-12-24 に YouTube の枠が UNAVAILABLE 1回で落ちた）。
+SYNTH_RETRY = retry.Retry(
+    predicate=retry.if_exception_type(exceptions.ServiceUnavailable, exceptions.InternalServerError),
+    initial=2, maximum=15, multiplier=2, timeout=60,
+)
 
 # 文末の丁寧語（女性）。男性の ครับ・คับ は _polite_gender に直書き。
 FEMALE_ENDS = ("ค่ะ", "คะ", "คร่ะ")
@@ -135,6 +142,7 @@ def main() -> int:
         audio_config=texttospeech.AudioConfig(
             audio_encoding=texttospeech.AudioEncoding.MP3
         ),
+        retry=SYNTH_RETRY,
     )
 
     out = Path(args.out)
