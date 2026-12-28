@@ -352,26 +352,49 @@ Rules:
 Output JSON: {{"hook": "the hook"}}.""",
 }
 
-# hidden の場面と話し手を選ばせる。
+# hidden の場面と話し手を選ばせる。言われる人と言う瞬間を先に決めさせると、話し手の逆転や、
+# 済んだことを途中に戻す場面（「車を降りたよ」に「車の中で」）が減る（2026-12-29）。
+# テーマは渡さない（例文に無い空港などを足すため）。
 HIDDEN_PROMPT = """タイ語の例文を「どういう意味？」と読者に当てさせる投稿の1行目を作る。
-この例文が言われる場面と、言う人を選ぶ。1行目はこちらで
+読者は、この例文を言われる側。1行目はこちらで
 「〈scene〉、〈speaker〉にこう言われたら、どういう意味？」のように組み立てる。
 
-テーマ: {theme}
 タイ語: {thai}
 日本語訳: {translation}
 使い方: {usage}
 
-scene: 時・場所を1つ、{scene_max}字以内。「、」の前に置いて自然につながる形
-- ○「放課後の教室で」「帰り際に」「屋台で注文したら」「試験の前の日」
-- 話し手の行動・気持ち、何の話かは書かない（答えのヒントになる）。×「休む理由を伝えるとき」「推しの話をしているとき」
-speaker: このタイ語を言う人を読者から見た呼び方で、{speaker_max}字以内
+listener: 使い方で、この例文を言われる人。読者はこの人になる
+speaker: この例文を言う人を listener から見た呼び方で、{speaker_max}字以内
 - ○「友達」「恋人」「店員さん」「上司」「ガイドさん」
-- 読者は言われる側。使い方に書かれた「誰が誰に言うか」を変えない
-共通: 使い方に書かれていない事実を足さない。タイ文字・絵文字・記号・日本語訳に出てくる語は使わない（場所の名前は可）。
-BLドラマでは作品名・登場人物名・「推し」を出さない。
+- 使い方が「目上の人に尋ねる」なら listener が目上の人で、speaker は「後輩」。×「先輩」
+- 例文の中で話題にしている人を speaker にしない
+moment: 言う瞬間に、もう済んでいることと、これからすることを30字以内で
+scene: moment の時点の、時・場所を1つ、{scene_max}字以内。「、」の前に置いて自然につながる形
+- ○「放課後の教室で」「帰り際に」「屋台で注文したら」「試験の前の日」
+- 済んだことを、途中や前に戻さない。×「もう店を出たよ」に「店で食事中に」
+- 話し手の行動・気持ち、何の話かは書かない（答えのヒントになる）。×「休む理由を伝えるとき」「推しの話をしているとき」
+共通: 例文と使い方の状況だけから選び、書かれていない事実を足さない。タイ文字・絵文字・記号・日本語訳に出てくる語は使わない（場所の名前は可）。
+ドラマの作品名・登場人物名・「推し」を出さない。
 
-出力は JSON で {{"scene": "場面", "speaker": "話し手"}}。"""
+出力は JSON で {{"listener": "言われる人", "speaker": "話し手", "moment": "言う瞬間の状況", "scene": "場面"}}。"""
+
+# 組み立てた書き出しが例文と食い違わないかを見直させる。上の決まりだけでは4件に1件ほど食い違い、
+# 見直すと大きく減った（2026-12-29）。
+HIDDEN_CHECK_PROMPT = """タイ語の例文を読者に当てさせる投稿の書き出しが、例文と食い違わないか確かめる。
+
+書き出し: {opening}
+例文の訳: {translation}
+使い方: {usage}
+
+conflict: 書き出しの時・場所にいる〈言う人〉が、その場で例文を言うと食い違う点を30字以内で書く。無ければ空
+- 済んだはずのことが、まだ途中か前になっている（×「もう店を出たよ」を「店で食事中に」言う）
+- 言う人がいるはずの場所と違う、または使い方の時・場所と違う
+- 言う人と言われる人が逆（使い方が「先輩に尋ねる」なのに先輩が言う）、または例文の中で話題にしている人が言う人になっている
+- 例文が出来事や事実を説明する文章で、誰かが相手に向けて言うせりふにならない
+ok: conflict が空なら true、あれば false
+場面が細かくないこと、好みの言い換え、訳の不自然さは conflict に書かない。
+
+出力は JSON で {{"conflict": "食い違う点", "ok": true か false}}。"""
 
 SELECT_PROMPT = {
     "ja": """あなたは日本語話者向けのタイ語学習アカウントの中の人です。
@@ -624,10 +647,19 @@ HOOK_SCHEMA = {
     "required": ["hook"],
 }
 
+# 書く順も決める。言われる人・言う瞬間を先に書かせて、場面と話し手をそれに合わせる。
+HIDDEN_FIELDS = ["listener", "speaker", "moment", "scene"]
 HIDDEN_SCHEMA = {
     "type": "object",
-    "properties": {k: {"type": "string"} for k in ("scene", "speaker")},
-    "required": ["scene", "speaker"],
+    "properties": {k: {"type": "string"} for k in HIDDEN_FIELDS},
+    "required": HIDDEN_FIELDS,
+    "propertyOrdering": HIDDEN_FIELDS,
+}
+HIDDEN_CHECK_SCHEMA = {
+    "type": "object",
+    "properties": {"conflict": {"type": "string"}, "ok": {"type": "boolean"}},
+    "required": ["conflict", "ok"],
+    "propertyOrdering": ["conflict", "ok"],
 }
 
 TOP_HOOKS_SECTION = {
@@ -814,15 +846,34 @@ def hidden_part_problem(scene: str, speaker: str, theme: str) -> str:
     return bl_clue_problem(scene + speaker) if theme == "BLドラマ" else ""
 
 
+def check_hidden_hook(key: str, hook: str, sentence: dict) -> str:
+    """書き出しが例文と食い違う点。無いか、見直せなければ空。"""
+    prompt = HIDDEN_CHECK_PROMPT.format(
+        opening=hook,
+        translation=sentence["japanese_translation"],
+        usage=usage_of(sentence),
+    )
+    try:
+        answer = ask_gemini(key, prompt, HIDDEN_CHECK_SCHEMA)
+    except (requests.RequestException, KeyError, IndexError, ValueError) as error:
+        print(f"書き出しの見直しに失敗: {error}", file=sys.stderr)
+        return ""
+    return "" if answer.get("ok") else str(answer.get("conflict") or "例文と食い違う")
+
+
+def usage_of(sentence: dict) -> str:
+    return (sentence.get("context") or {}).get("usage_scenarios") or "-"
+
+
 def generate_hidden_hook(key: str, sentence: dict, theme: str, shape: str) -> str:
-    """意味当ての書き出し。場面と話し手を Gemini に選ばせて shape に入れる。決まらなければ空。"""
+    """意味当ての書き出し。場面と話し手を Gemini に選ばせて shape に入れ、例文との食い違いを
+    見直させる。決まらなければ空。"""
     if not key:
         return ""
     prompt = HIDDEN_PROMPT.format(
-        theme=theme,
         thai=sentence["thai_text"],
         translation=sentence["japanese_translation"],
-        usage=(sentence.get("context") or {}).get("usage_scenarios") or "-",
+        usage=usage_of(sentence),
         scene_max=HIDDEN_SCENE_MAX,
         speaker_max=HIDDEN_SPEAKER_MAX,
     )
@@ -835,12 +886,31 @@ def generate_hidden_hook(key: str, sentence: dict, theme: str, shape: str) -> st
             continue
         scene, speaker = (str(answer.get(k) or "").strip() for k in ("scene", "speaker"))
         scene = scene.rstrip("、")
-        problem = hidden_part_problem(scene, speaker, theme)
+        hook = shape.format(scene=scene, speaker=speaker)
+        problem = hidden_part_problem(scene, speaker, theme) or check_hidden_hook(
+            key, hook, sentence
+        )
         if not problem:
-            return shape.format(scene=scene, speaker=speaker)
+            return hook
         print(f"場面・話し手を考え直させる: {scene}／{speaker}（{problem}）", file=sys.stderr)
         note = f"\n\n前回の答え「{scene}／{speaker}」は使えない（{problem}）。直して答える。"
     return ""
+
+
+def pick_with_hidden_hook(
+    key: str, picked: dict, shortlist: list[dict], theme: str, shape: str
+) -> tuple[dict, str]:
+    """意味当ての書き出しが決まる例文と、その書き出し。
+
+    説明文のように誰かのせりふにならない文では決まらないので、候補の別の文に替える。
+    どの文でも決まらなければ、最初に選んだ文と空（決まり文句になる）。
+    """
+    for sentence in [picked, *(s for s in shortlist if s is not picked)]:
+        hook = generate_hidden_hook(key, sentence, theme, shape)
+        if hook:
+            return sentence, hook
+        print(f"書き出しが決まらない: {sentence['thai_text']}", file=sys.stderr)
+    return picked, ""
 
 
 def join_scene(lines: list[str]) -> str:
@@ -1540,6 +1610,19 @@ def main() -> int:
         picked, reason, chooser = rng.choice(shortlist), "", "抽選"
     print(f"選定: {chooser}（{len(shortlist)}件から）{reason}", file=sys.stderr)
 
+    # 日本語の X は、声調の線の動画の枠も含めて意味当て。ほかは場面の型のまま。
+    hook_type = "hidden" if args.platform == "x" and lang == "ja" else "scene"
+    generated = ""
+    if hook_type == "hidden" and key:
+        shown = sum(h.get("hook_type") == "hidden" for h in history)
+        first_pick = picked
+        picked, generated = pick_with_hidden_hook(
+            key, picked, shortlist, theme, HIDDEN_HOOKS[shown % len(HIDDEN_HOOKS)]
+        )
+        if picked is not first_pick:
+            reason = "最初に選んだ文は書き出しが例文と合わず、候補の別の文に替えた"
+            print(f"例文を替えた: {picked['thai_text']}", file=sys.stderr)
+
     # 詳細画面は作成日を出す。Firestore の Timestamp はそのままでは JSON に
     # できないので、投稿日に置き換えて「不明」を出さない。
     picked = dict(picked)
@@ -1558,8 +1641,6 @@ def main() -> int:
     (out / "sentence.json").write_text(
         json.dumps(picked, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    # 日本語の X は、声調の線の動画の枠も含めて意味当て。ほかは場面の型のまま。
-    hook_type = "hidden" if args.platform == "x" and lang == "ja" else "scene"
     scene_fallback = ""
     if scene_style:
         # X の動画（build_pitch_short.py --format x）はタイ語と線だけで、場面も解説も出さない。
@@ -1567,7 +1648,8 @@ def main() -> int:
         if in_video:
             hook_type = SCENE_HOOK_TYPE
         scene = generate_scene(key, picked, theme, lang) if in_video else None
-        generated = scene_title(scene["hook"], lang) if scene else ""
+        if in_video:
+            generated = scene_title(scene["hook"], lang) if scene else ""
         # 書き出しが作れなければ、テーマの決まり文句にする（形は同じ「〜ときのタイ語」）。
         if not scene:
             scene = {"hook": SCENE_FALLBACK_HOOKS[lang].get(theme, DEFAULT_SCENE_HOOK[lang]),
@@ -1582,12 +1664,7 @@ def main() -> int:
             ),
             encoding="utf-8",
         )
-    if hook_type == "hidden":
-        shown = sum(h.get("hook_type") == "hidden" for h in history)
-        generated = generate_hidden_hook(
-            key, picked, theme, HIDDEN_HOOKS[shown % len(HIDDEN_HOOKS)]
-        )
-    elif not scene_style:
+    if hook_type != "hidden" and not scene_style:
         generated = generate_hook(
             key, picked, theme, lang, top_hooks_section(history, now, lang)
         )
