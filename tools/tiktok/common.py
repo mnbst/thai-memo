@@ -52,6 +52,11 @@ TH_WORD_VOICE = "th-TH-Neural2-C"
 # 締めのスクショ。日本語は X の機能紹介と同じ画像、ほかはストア用の各言語版。
 FEATURE_IMAGES = ROOT / "tools/x_post/feature_images" if LANG == "ja" else TIKTOK_DIR / "shots" / LANG
 
+# マスコット「スースー」。カードの文字の下、Shorts・TikTok の説明文より上に置く。
+MASCOT_DIR = ROOT / "assets/mascot"
+MASCOT_SIZE = 380
+MASCOT_Y = 1240
+
 # 画面に出す決まり文句。
 STR = {
     "ja": {"app": "まいにちタイ語", "link": "プロフィールのリンクからどうぞ", "today": "今日の例文", "tips": "タイ語のコツ"},
@@ -269,7 +274,8 @@ def card_end(shot: Path | None, caption: str | None) -> Image.Image:
     img.paste(s, ((W - s.width) // 2, SAFE_TOP - 60))
     y = SAFE_TOP - 60 + s.height + 50
     if caption:
-        draw_line(img, y, caption, font(JP_BOLD, 56), INDIGO)
+        f, _ = fit(d, caption, JP_BOLD, 56, 36, W - 120)
+        draw_line(img, y, caption, f, INDIGO)
         y += 100
     draw_line(img, y, STR["app"], font(JP_BOLD, 96), INDIGO)
     draw_line(img, y + 140, STR["link"], font(JP_REG, 48), MUTED)
@@ -321,8 +327,17 @@ ENC = ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", str(FPS),
        "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "160k"]
 
 
-def still(png: Path, seconds: float, out: Path, audio: Path | None = None, fade_in=True) -> Path:
+def still(png: Path, seconds: float, out: Path, audio: Path | None = None, fade_in=True,
+          mascot: str | None = None) -> Path:
+    """静止画1枚の区切り。mascot（表情名）があれば、下の空きでスースーを上下に揺らす。"""
     vf = f"scale={W}:{H},format=yuv420p" + (",fade=t=in:st=0:d=0.25" if fade_in else "")
+    if mascot:
+        fish = MASCOT_DIR / f"betta_{mascot}.png"
+        if not fish.exists():
+            raise FileNotFoundError(fish)
+        # movie フィルタで読み、入力の番号（音声は 1）を変えない。
+        vf = (f"null[bg];movie={fish},scale={MASCOT_SIZE}:-1[fish];"
+              f"[bg][fish]overlay=x=(W-w)/2:y={MASCOT_Y}+14*sin(PI*t):eof_action=repeat,{vf}")
     cmd = ["ffmpeg", "-y", "-loop", "1", "-framerate", str(FPS), "-t", f"{seconds:.3f}", "-i", str(png)]
     if audio:
         cmd += ["-i", str(audio), "-filter_complex",

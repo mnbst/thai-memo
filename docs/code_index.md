@@ -1809,7 +1809,7 @@ tools/tiktok/feature.py
 tools/tiktok/phrase.py
 短いひとこと（phrases.json）から縦動画を組む。
 
-tools/tiktok/scripts.json / scripts_ko.json / phrases.json / phrases_ko.json
+tools/tiktok/scripts.json / scripts_ko.json / scripts_en.json / phrases.json / phrases_ko.json
 Tips・機能紹介の台本と、ひとことの文面（日本語・韓国語）。
 
 tools/tiktok/shots/
