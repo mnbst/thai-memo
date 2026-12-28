@@ -860,7 +860,13 @@ functions/go/internal/quality/judge_test.go
 Jevスタブでの合否振り分け・観点別閾値・英訳で訳の観点を外すこと・失敗時の扱い・再試行のテスト。
 
 functions/go/deliver_daily_sentence.go
-daily_sentence_handlers.py の Go 版。毎時起動し、notify_utc_hour と notify_utc_hours（複数時刻）で引いた配信対象へ例文をセット（1.4.8以降は5本・旧版は1本）作ってFirestoreに書きFCM通知する。free はキャッシュのみ、実効プレミアム（premium.IsEffectivePremium）はLLM生成。通知成功後に、1本も読まれなかった過去の配信セットを消す（洗い替え）。
+daily_sentence_handlers.py の Go 版。毎時起動し、notify_utc_hour と notify_utc_hours（複数時刻）で引いた配信対象へ例文を1本作ってFirestoreに書きFCM通知する（free の枠は減らさない。続きのセットはアプリの「次へ」で生成）。free はキャッシュのみ、実効プレミアム（premium.IsEffectivePremium）はLLM生成。通知成功後に、1本も読まれなかった過去の配信セットを消す（洗い替え）。
+
+functions/go/daily_sets_cleanup.go
+例文がすべて消えたセットを learning_state/daily_sets（端末間の進み具合）から外し、完了にする。残すとアプリが起動時に読み位置を失い、まとめクイズが飛ぶ。配信のたびに呼ぶ。
+
+functions/go/daily_sets_cleanup_test.go
+上の判定のテストと、Firestore エミュレータでの読み書きのテスト（既定はスキップ）。
 
 functions/go/deliver_daily_sentence_unexpose.go
 洗い替えた未読配信の key_word のうち、一度も答えておらず生きた例文も無い語の UVM doc を消して未出に戻す。
@@ -869,7 +875,7 @@ functions/go/deliver_daily_sentence_golden_test.go
 配信の生成分岐・コミット時の更新内容・ロールバックの更新内容をPython実装の出力と突き合わせる。
 
 functions/go/deliver_daily_sentence_batch_test.go
-5本セット配信の本数・クォータ消費・ロールバック・通知Dataのテスト。
+配信の本数（1本）・free の枠を減らさないこと・ロールバック・通知Dataのテスト。
 
 functions/go/deliver_daily_sentence_purge_test.go
 未読セットの洗い替え判定（全未読のみ削除・既読混在は残す・viewed無しは残す・旧形式）のテスト。
@@ -1049,10 +1055,10 @@ functions/go/internal/lang/drift.go
 LLM出力の言語ずれ（ja 指定で韓国語など）の文字による判定。生成経路すべてで共通に使う。
 
 functions/go/internal/dailysentence/dailysentence.go
-daily_sentence.py の Go 版。毎日例文の配信判定（段階バックオフ・見送り理由・現地時刻・複数時刻の何番目か）とバージョン別の配信本数（BatchSize）。dailyBatch が毎日書き直す notify_hours の整え（NotifyHoursRefresh）もここ。権利の判定は持たない（internal/premium）。
+daily_sentence.py の Go 版。毎日例文の配信判定（段階バックオフ・見送り理由・現地時刻・複数時刻の何番目か）と配信本数（DailyBatchSize＝1本）。dailyBatch が毎日書き直す notify_hours の整え（NotifyHoursRefresh）もここ。権利の判定は持たない（internal/premium）。
 
 functions/go/internal/dailysentence/batch_test.go
-app_version による配信本数の判定と、セット本数を添えた通知タイトルのテスト。
+セット本数を添えた通知タイトルのテスト。
 
 functions/go/internal/dailysentence/slots_test.go
 複数時刻（notify_hours）の配信判定・期日・free への戻しのテスト。
