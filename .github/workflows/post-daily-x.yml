@@ -159,6 +159,14 @@ jobs:
             tools/x_post/install_ffmpeg.sh
           fi
 
+      # フォントは毎回落とさない（取得元のエラーで投稿が抜けるため）。
+      - name: Cache fonts
+        continue-on-error: true
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tools/x_post/fonts
+          key: x-post-fonts-${{ hashFiles('tools/x_post/fetch_fonts.sh') }}
+
       - name: Fetch Japanese font
         run: tools/x_post/fetch_fonts.sh
 
@@ -408,6 +416,14 @@ jobs:
           flutter pub get
           pip install -r tools/x_post/requirements.txt
           tools/x_post/install_ffmpeg.sh
+
+      # フォントは毎回落とさない（取得元のエラーで投稿が抜けるため）。
+      - name: Cache fonts
+        continue-on-error: true
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tools/x_post/fonts
+          key: x-post-fonts-${{ hashFiles('tools/x_post/fetch_fonts.sh') }}
 
       - name: Fetch fonts
         run: tools/x_post/fetch_fonts.sh
