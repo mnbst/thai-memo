@@ -799,6 +799,34 @@ class DatabaseHelper {
     });
   }
 
+  /// ほかの端末の「解いた日」「救済した日」をまとめて足す（StreakSync から呼ぶ）。
+  Future<void> addStreakDates({
+    required Iterable<String> done,
+    required Iterable<String> rescued,
+  }) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      for (final (column, dates) in [
+        (DatabaseConstants.columnGenerationDone, done),
+        (DatabaseConstants.columnRescued, rescued),
+      ]) {
+        for (final date in dates) {
+          await txn.insert(
+            DatabaseConstants.tableDailyActivity,
+            {DatabaseConstants.columnActivityDate: date},
+            conflictAlgorithm: ConflictAlgorithm.ignore,
+          );
+          await txn.update(
+            DatabaseConstants.tableDailyActivity,
+            {column: 1},
+            where: '${DatabaseConstants.columnActivityDate} = ?',
+            whereArgs: [date],
+          );
+        }
+      }
+    });
+  }
+
   /// 例文を作った日（yyyy-MM-dd）の一覧。昇順。
   Future<List<String>> getGenerationDates() =>
       _activityDates(DatabaseConstants.columnGenerationDone);

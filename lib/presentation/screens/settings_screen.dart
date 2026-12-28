@@ -21,6 +21,7 @@ import '../providers/sentence_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/subscription_provider.dart';
 import '../providers/vocab_stats_provider.dart';
+import '../../services/streak_rescue_notifier.dart';
 import '../widgets/premium_lifetime_migration_dialog.dart';
 import '../widgets/premium_trial_ended_dialog.dart';
 import 'vocab_test_screen.dart';
@@ -395,6 +396,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     if (confirmed != true) return;
 
+    // 圏外だと下の登録解除やデータの消去が終わらないことがある。前の人への
+    // 端末内通知は、通信と関係なく先に取り消す。
+    await StreakRescueNotifier.instance.cancel();
+
     // uid が変わる前に通知登録を解除する。旧 doc にトークンが残ると、同じ端末に
     // 使ったアカウントの数だけ毎日例文が届く。
     await ref
@@ -402,6 +407,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         .unregisterPushForSignOut();
 
     final error = await ref.read(authControllerProvider.notifier).signOut();
+    // 上の通信中にアプリへ戻ると予約し直されるので、もう一度取り消す。
+    if (error == null) await StreakRescueNotifier.instance.cancel();
     if (error != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

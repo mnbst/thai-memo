@@ -67,6 +67,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   final _dailySentenceService = DailySentenceService();
   final _learningKey = GlobalKey<LearningScreenState>();
   StreamSubscription<RemoteMessage>? _notificationOpenSubscription;
+  Timer? _streakTimer;
   ModalRoute<dynamic>? _analyticsRoute;
   // dispose では ref を読めない（アカウント削除などで破棄されると例外になる）ので、
   // 購読した observer を持っておく。
@@ -96,6 +97,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       // （配信・進行位置）を読み込み直す。端末データは切替時に消えている。
       ref.listenManual(accountSwitchEpochProvider, (_, __) {
         if (_initialLoadCompleted && mounted) unawaited(_reloadToday());
+        unawaited(ref.read(streakProvider.notifier).syncFromCloud());
       });
       // 後ろで取り込んだ別端末の進行位置を、例文を読んでいる間だけ反映する。
       ref.listenManual(dailySetProvider, (previous, next) {
@@ -112,6 +114,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         (_, __) => _scheduleStreakRescue(),
       );
       _scheduleStreakRescue();
+      StreakRescueNotifier.instance.onTap = _onStreakRescueTap;
+      _scheduleStreakRefresh();
+      unawaited(ref.read(streakProvider.notifier).syncFromCloud());
       _loadInitialSentenceThenHandleNotification();
       // remaining_sentences監視: 0→正数（dailyBatchリセット）で自動読み込み
       ref.listenManual(remainingSentencesProvider, (prev, next) {
@@ -160,6 +165,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   @override
   void dispose() {
     _notificationOpenSubscription?.cancel();
+    _streakTimer?.cancel();
+    // 作り直された HomeScreen が先に登録していれば、そちらを残す。
+    if (StreakRescueNotifier.instance.onTap == _onStreakRescueTap) {
+      StreakRescueNotifier.instance.onTap = null;
+    }
     _analyticsObserver?.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -169,9 +179,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       // 日をまたいで開き直したとき、連続日数の「今日」を進める。
-      unawaited(ref.read(streakProvider.notifier).refresh());
+      final streak = ref.read(streakProvider.notifier);
+      unawaited(streak.refresh().then((_) => streak.syncFromCloud()));
+      _scheduleStreakRefresh();
       _checkAndReloadIfNeeded();
     }
+  }
+
+  /// 開いたまま0時・救済の期限を越えたとき、連続日数を数え直す。
+  void _scheduleStreakRefresh() {
+    _streakTimer?.cancel();
+    final now = DateTime.now();
+    _streakTimer = Timer(
+      nextStreakBoundary(now).difference(now) + const Duration(seconds: 1),
+      () {
+        unawaited(ref.read(streakProvider.notifier).refresh());
+        _scheduleStreakRefresh();
+      },
+    );
+  }
+
+  void _onStreakRescueTap() {
+    if (mounted) _openLearningTab();
   }
 
   void _scheduleStreakRescue() {

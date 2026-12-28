@@ -234,7 +234,7 @@ func TestDeliveryCommitGolden(t *testing.T) {
 	outcomes := map[string]int{}
 	for _, c := range golden.Commit {
 		userData := deliveryUserData(t, c.UserData)
-		token, restore, update, err := dailyCommitPlan(userData, now, true)
+		token, restore, update, err := dailyCommitPlan(userData, now)
 
 		var stopped *deliveryStoppedError
 		outcome := "delivered"
@@ -259,6 +259,8 @@ func TestDeliveryCommitGolden(t *testing.T) {
 			if token != c.Token {
 				t.Errorf("%s: token %q, want %q", c.Name, token, c.Token)
 			}
+			// 配信は枠を減らさなくなった（2026-12）。Python の golden には残っている。
+			delete(c.UserUpdate, "remaining_sentences")
 			assertUpdates(t, c.Name+"/update", update, c.UserUpdate)
 			assertUpdates(t, c.Name+"/restore", restore, c.Restore)
 		}
@@ -287,7 +289,8 @@ func TestDeliveryRollbackGolden(t *testing.T) {
 			restore = append(restore, firestore.Update{
 				Path: path, Value: goldenValue(t, path, v)})
 		}
-		got := rollbackUpdate(restore, c.DeleteToken, 1)
+		got := rollbackUpdate(restore, c.DeleteToken)
+		delete(c.UserUpdate, "remaining_sentences") // 減らしていないので戻さない
 		assertUpdates(t, fmt.Sprintf("rollback[%d]", i), got, c.UserUpdate)
 	}
 	t.Logf("%d ケース一致", len(golden.Rollback))
