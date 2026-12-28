@@ -31,6 +31,8 @@ jobs:
           distribution: temurin
           java-version: 17
           cache: gradle
+          # main のキャッシュを読むだけにして、上限（10GB）を重複で埋めない。
+          cache-read-only: true
           # プラグインの更新でも依存が変わるので pubspec.lock も見る。
           cache-dependency-path: |
             android/**/*.gradle*
