@@ -23,6 +23,10 @@ class StreakRescueNotifier {
   bool _initialized = false;
   Future<void> _tail = Future.value();
 
+  /// 通知をタップしてアプリへ戻ったとき。終了していた場合は呼ばれないが、
+  /// 起動すると学習タブから始まるので扱わなくてよい。
+  VoidCallback? onTap;
+
   /// 予約を [at] に置き換える。null なら予約と表示済みの通知を消す。
   ///
   /// 続けて呼ばれても、最後の呼び出しの内容が残るよう順に処理する。
@@ -73,6 +77,7 @@ class StreakRescueNotifier {
           requestSoundPermission: false,
         ),
       ),
+      onDidReceiveNotificationResponse: (_) => onTap?.call(),
     );
     _initialized = true;
   }

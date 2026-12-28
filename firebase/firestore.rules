@@ -107,7 +107,7 @@ service cloud.firestore {
 
         allow read: if request.auth != null
           && request.auth.uid == userId
-          && stateId in ['daily_sets', 'summary_quiz', 'confirmation_quiz', 'quiz_stats'];
+          && stateId in ['daily_sets', 'summary_quiz', 'confirmation_quiz', 'quiz_stats', 'streak'];
         allow create, update: if request.auth != null
           && request.auth.uid == userId
           && stateId == 'daily_sets'
@@ -149,6 +149,17 @@ service cloud.firestore {
           && (!('recent_dates' in request.resource.data)
               || (request.resource.data.recent_dates is list
                   && request.resource.data.recent_dates.size() <= 60));
+        // 連続記録（解いた日・救済した日）。端末間で共有する。
+        allow create, update: if request.auth != null
+          && request.auth.uid == userId
+          && stateId == 'streak'
+          && request.resource.data.keys().hasOnly([
+            'dates', 'rescued_dates', 'updated_at'
+          ])
+          && request.resource.data.dates is list
+          && request.resource.data.dates.size() <= 400
+          && request.resource.data.rescued_dates is list
+          && request.resource.data.rescued_dates.size() <= 400;
       }
 
       // UVM (User Vocabulary Model): read only, writes by Cloud Functions only
