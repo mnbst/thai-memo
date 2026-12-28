@@ -8,6 +8,7 @@ import '../../services/firebase_auth_service.dart';
 import '../../services/sentence_view_marker.dart';
 import '../../services/server_recognition_consent.dart';
 import '../../services/streak_rescue_notifier.dart';
+import '../../services/streak_sync.dart';
 import '../../services/uvm_update_queue.dart';
 import '../../services/vocab_progress_sync.dart';
 import 'daily_set_provider.dart';
@@ -67,7 +68,10 @@ class LearningDataReset {
     final quiz = _ref.read(quizControllerProvider.notifier);
     final sentences = _ref.read(sentenceControllerProvider.notifier);
     await sets.pauseSync();
+    final streakPaused = StreakSync.instance.pause();
     try {
+      await streakPaused;
+      await _ref.read(streakProvider.notifier).settled;
       await sentences.settleForLearningReset();
       await quiz.settleForLearningReset();
       await sets.settled;
@@ -101,6 +105,7 @@ class LearningDataReset {
       _ref.invalidate(vocabStatsProvider);
       _ref.read(leaderboardRefreshEpochProvider.notifier).state++;
     } finally {
+      StreakSync.instance.resume();
       sets.resumeSync();
     }
   }
@@ -112,6 +117,7 @@ class LearningDataReset {
     if (uid == null) return;
     // 送っていないクイズ統計は、消した学習データのぶんなので捨てる。
     await QuizStatsSync.instance.clear(uid);
+    await StreakSync.instance.clear(uid);
     await UvmUpdateQueue.instance.clear(uid);
     await VocabProgressSync.forget(prefs);
     for (final key in prefs.getKeys()) {

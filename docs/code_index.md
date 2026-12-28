@@ -488,6 +488,9 @@ lib/services/uvm_update_queue.dart
 lib/services/quiz_stats_sync.dart
 クイズ累積統計（総回答数・正解数・連続日数）を learning_state/quiz_stats で端末間共有する。連続日数は解いた日の記録（recent_dates）から数え、遅れて届いたセッションも連続に数える。送れないセッションは端末に溜め、旧版で貯めた端末の統計は1回だけ合算する。
 
+lib/services/streak_sync.dart
+連続記録の日付（解いた日・救済した日）を learning_state/streak で端末間共有する。日数は端末で数え直す。旧版の端末の分は quiz_stats の recent_dates から補う。
+
 lib/services/daily_set_progress_store.dart
 例文セットの進行位置（DailySetProgressSnapshot）の Firestore 読み書きと、端末間の単調マージ（mergeDailySetProgress）。位置の正本は例文ID（active_sentence_id）で、番号はその並びでの写し。待機列から溢れて捨てたセット（dropped_set_ids）は端末だけに持ち、Firestoreへ送らない。
 
@@ -1637,6 +1640,9 @@ test/services/daily_set_progress_store_test.dart
 
 test/services/uvm_update_queue_test.dart
 UVM更新の再送キュー（溜める・古い順に送る・送っても無駄なものは捨てる）のテスト。
+
+test/services/streak_sync_test.dart
+連続記録の端末間同期（初回だけの全件送信・圏外の再送・リセット中の停止・別アカウントの除外）のテスト。
 
 test/services/quiz_stats_sync_test.dart
 クイズ累積統計のセッション加算（連続日数・遅れて届いた日付）と端末間の合算のテスト。

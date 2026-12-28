@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thai_memo/data/datasources/local/database_helper.dart';
 import 'package:thai_memo/presentation/providers/streak_provider.dart';
@@ -122,6 +124,40 @@ void main() {
           isNull);
     });
 
+    test('ほかの端末で解いていた日は、救済を使ったことにしない', () {
+      final s =
+          StreakSummary.compute(run, at(16, 9), rescued: const ['2026-10-13']);
+      expect(s.rescuedDates, isEmpty);
+      expect(s.pendingRescueDate, DateTime(2026, 10, 15));
+    });
+
+    test('時計がずれた端末の先の日付は数えない', () {
+      final s = StreakSummary.compute([...run, '2030-01-01'], at(14, 20));
+      expect(s.current, 3);
+      expect(s.lastDate, DateTime(2026, 10, 14));
+    });
+
+    test('settled は書き込み中の記録を待つ', () async {
+      final db = _Db(run)..markGate = Completer();
+      final c = StreakController(db, clock: () => at(15, 9));
+      unawaited(c.markToday());
+      var done = false;
+      final settled = c.settled.then((_) => done = true);
+      await pumpEventQueue();
+      expect(done, isFalse);
+      db.markGate!.complete();
+      await settled;
+      expect(db.dates, contains('2026-10-15'));
+      c.dispose();
+    });
+
+    test('次に数え直すのは12時か0時', () {
+      expect(nextStreakBoundary(at(16, 11, 59)), at(16, 12));
+      expect(nextStreakBoundary(at(16, 12)), at(17, 0));
+      expect(
+          nextStreakBoundary(DateTime(2026, 12, 31, 23)), DateTime(2027, 1, 1));
+    });
+
     test('期限前に解くと昨日を救済し、期限後は1日から', () async {
       for (final (now, days, rescued) in [
         (at(16, 11), 4, ['2026-10-15']),
@@ -147,6 +183,7 @@ class _Db implements DatabaseHelper {
 
   final List<String> dates;
   final List<String> rescued = [];
+  Completer<void>? markGate;
 
   @override
   Future<List<String>> getGenerationDates() async => [...dates];
@@ -156,6 +193,7 @@ class _Db implements DatabaseHelper {
 
   @override
   Future<void> markGenerationDone(String date, {String? rescuedDate}) async {
+    await markGate?.future;
     dates.add(date);
     if (rescuedDate != null) rescued.add(rescuedDate);
   }
