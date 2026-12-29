@@ -5048,21 +5048,21 @@ class L10nJa extends L10n {
   }
 
   @override
-  String get streakRescuePending => '今日の12時までに1問解くと、連続が続きます';
+  String get streakRescuePending => '今日の昼の12時までに1問解くと、継続記録がつながります';
 
   @override
-  String get streakRescueNoticeTitle => '連続記録、まだ間に合います！';
+  String get streakRescueNoticeTitle => '継続記録、まだ間に合います！';
 
   @override
   String streakRescueNoticeBody(int count) {
-    return '$count日連続を続けるなら、今日の12時までに1問でOK';
+    return '$count日の継続記録を守るなら、今日の昼の12時までに1問でOK';
   }
 
   @override
-  String get streakRescueChannelName => '連続記録のお知らせ';
+  String get streakRescueChannelName => '継続記録のお知らせ';
 
   @override
-  String get streakRescueChannelDescription => '1日休んだとき、連続記録をつなげる期限をお知らせします';
+  String get streakRescueChannelDescription => '1日休んだとき、継続記録をつなげる期限をお知らせします';
 
   @override
   String get streakToday => '今日';
@@ -5369,9 +5369,9 @@ class L10nJa extends L10n {
   String get whatsNewOk => 'OK';
 
   @override
-  String get whatsNew1450StreakTitle => '連続記録がつながりやすく';
+  String get whatsNew1450StreakTitle => '継続記録がつながりやすくなりました';
 
   @override
   String get whatsNew1450StreakBody =>
-      '1日休んでも、翌日の12時までに1問解けば連続記録が続きます（7日に1回まで）。';
+      '1日休んでも、翌日の昼の12時までに1問解けば継続記録が途切れません（7日に1回まで）。';
 }
