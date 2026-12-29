@@ -2339,16 +2339,16 @@
       "target": { "type": "int" }
     }
   },
-  "streakRescuePending": "今日の12時までに1問解くと、連続が続きます",
-  "streakRescueNoticeTitle": "連続記録、まだ間に合います！",
-  "streakRescueNoticeBody": "{count}日連続を続けるなら、今日の12時までに1問でOK",
+  "streakRescuePending": "今日の昼の12時までに1問解くと、継続記録がつながります",
+  "streakRescueNoticeTitle": "継続記録、まだ間に合います！",
+  "streakRescueNoticeBody": "{count}日の継続記録を守るなら、今日の昼の12時までに1問でOK",
   "@streakRescueNoticeBody": {
     "placeholders": {
       "count": {"type": "int"}
     }
   },
-  "streakRescueChannelName": "連続記録のお知らせ",
-  "streakRescueChannelDescription": "1日休んだとき、連続記録をつなげる期限をお知らせします",
+  "streakRescueChannelName": "継続記録のお知らせ",
+  "streakRescueChannelDescription": "1日休んだとき、継続記録をつなげる期限をお知らせします",
   "streakToday": "今日",
   "streakWeekdayLetters": "月火水木金土日",
   "@streakWeekdayLetters": {
@@ -2518,6 +2518,6 @@
   "whatsNewKindImprovement": "改善",
   "whatsNewKindBugFix": "不具合修正",
   "whatsNewOk": "OK",
-  "whatsNew1450StreakTitle": "連続記録がつながりやすく",
-  "whatsNew1450StreakBody": "1日休んでも、翌日の12時までに1問解けば連続記録が続きます（7日に1回まで）。"
+  "whatsNew1450StreakTitle": "継続記録がつながりやすくなりました",
+  "whatsNew1450StreakBody": "1日休んでも、翌日の昼の12時までに1問解けば継続記録が途切れません（7日に1回まで）。"
 }

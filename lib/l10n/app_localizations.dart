@@ -8947,31 +8947,31 @@ abstract class L10n {
   /// No description provided for @streakRescuePending.
   ///
   /// In ja, this message translates to:
-  /// **'今日の12時までに1問解くと、連続が続きます'**
+  /// **'今日の昼の12時までに1問解くと、継続記録がつながります'**
   String get streakRescuePending;
 
   /// No description provided for @streakRescueNoticeTitle.
   ///
   /// In ja, this message translates to:
-  /// **'連続記録、まだ間に合います！'**
+  /// **'継続記録、まだ間に合います！'**
   String get streakRescueNoticeTitle;
 
   /// No description provided for @streakRescueNoticeBody.
   ///
   /// In ja, this message translates to:
-  /// **'{count}日連続を続けるなら、今日の12時までに1問でOK'**
+  /// **'{count}日の継続記録を守るなら、今日の昼の12時までに1問でOK'**
   String streakRescueNoticeBody(int count);
 
   /// No description provided for @streakRescueChannelName.
   ///
   /// In ja, this message translates to:
-  /// **'連続記録のお知らせ'**
+  /// **'継続記録のお知らせ'**
   String get streakRescueChannelName;
 
   /// No description provided for @streakRescueChannelDescription.
   ///
   /// In ja, this message translates to:
-  /// **'1日休んだとき、連続記録をつなげる期限をお知らせします'**
+  /// **'1日休んだとき、継続記録をつなげる期限をお知らせします'**
   String get streakRescueChannelDescription;
 
   /// No description provided for @streakToday.
@@ -9553,13 +9553,13 @@ abstract class L10n {
   /// No description provided for @whatsNew1450StreakTitle.
   ///
   /// In ja, this message translates to:
-  /// **'連続記録がつながりやすく'**
+  /// **'継続記録がつながりやすくなりました'**
   String get whatsNew1450StreakTitle;
 
   /// No description provided for @whatsNew1450StreakBody.
   ///
   /// In ja, this message translates to:
-  /// **'1日休んでも、翌日の12時までに1問解けば連続記録が続きます（7日に1回まで）。'**
+  /// **'1日休んでも、翌日の昼の12時までに1問解けば継続記録が途切れません（7日に1回まで）。'**
   String get whatsNew1450StreakBody;
 }
 
