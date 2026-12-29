@@ -1570,6 +1570,9 @@ def main() -> int:
     scored = history
     if scene_style and args.platform == "youtube":
         scored = [h for h in history if h.get("hook_type") == SCENE_HOOK_TYPE]
+    # X の 12:00 も 2026-12-26 に声調の線の動画へ替えて表示の水準が変わったので、その動画の投稿だけで数える。
+    elif scene_style and args.platform == "x":
+        scored = [h for h in history if h.get("video") == "pitch"]
     order, theme_reason = choose_theme(scored, slot, weekday, themes, rng)
 
     # 順位の高いテーマから、未投稿の候補が残るものを使う。
