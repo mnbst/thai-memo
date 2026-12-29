@@ -28,6 +28,7 @@ import (
 	"github.com/mnbst/thai-memo/functions/go/internal/lang"
 	"github.com/mnbst/thai-memo/functions/go/internal/poolreview"
 	"github.com/mnbst/thai-memo/functions/go/internal/sentence"
+	"github.com/mnbst/thai-memo/functions/go/internal/uvm"
 )
 
 func runCodex(ctx context.Context, project string, args []string) error {
@@ -55,6 +56,10 @@ func runCodex(ctx context.Context, project string, args []string) error {
 	}
 	name := sentence.PoolObjectFor(cf.Tier, l)
 	judged, err := poolreview.ReadJudged(*judgedPath)
+	if err != nil {
+		return err
+	}
+	rank, err := uvm.GetFreqRank(ctx, project)
 	if err != nil {
 		return err
 	}
@@ -126,6 +131,11 @@ func runCodex(ctx context.Context, project string, args []string) error {
 			nFix++
 			if poolreview.SurfaceChanged(c.Sentence, j.Fix) {
 				nSurface++
+			}
+			if _, ok := j.Fix["thai_text"]; ok {
+				if w := poolreview.LengthWarning(rank, fixed); w != "" {
+					log.Printf("warn %s: %s", c.ID, w)
+				}
 			}
 			e.Replace[c.Sentence.ThaiText] = fixed
 			marks = append(marks, mark{id: c.ID, orig: c.Sentence, j: j, status: poolreview.StatusApproved, fixed: m})

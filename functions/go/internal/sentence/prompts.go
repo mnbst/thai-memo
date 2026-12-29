@@ -111,6 +111,27 @@ func GetDifficulty(estimatedVocab int) Difficulty {
 	}
 }
 
+// Block は生成プロンプトの【難易度】ブロック。プールの文を直すとき（poolreview）も
+// 同じ文言を渡し、直した文の難易度を生成と揃える。
+// 「- 長さ」は難易度制御の実体。外すと帯の差が消える。消さないこと。
+func (d Difficulty) Block() string {
+	length := d.Length
+	if strings.HasPrefix(length, "〜") {
+		length += lengthOverrunNote
+	}
+	return fmt.Sprintf("【難易度】\n- 語彙レベル: %s（%s）\n- 長さ: %s", d.Label, d.VocabHint, length)
+}
+
+// MaxWords は長さ指定で許す語数の上限（例外の +lengthOverrunWords を含む）。
+// 語数の指定が無い（自然な長さ）ときは 0。
+func (d Difficulty) MaxWords() int {
+	var n int
+	if _, err := fmt.Sscanf(d.Length, "〜%d単語", &n); err != nil {
+		return 0
+	}
+	return n + lengthOverrunWords
+}
+
 // dropRulesBanningTargets はターゲット語を禁止しているルールを落とす。
 func dropRulesBanningTargets(rules, targetWords []string) []string {
 	if len(targetWords) == 0 {
