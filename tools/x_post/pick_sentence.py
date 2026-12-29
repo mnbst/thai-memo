@@ -59,6 +59,8 @@ FETCH_LIMIT = 100
 
 # テーマ選び。枠ごとに、投稿がこの数に届いていないテーマがあれば先に試す。
 EXPLORE_POSTS = 5
+# X の声調の線の動画の枠（12:00）は、早く絞るために少なくする。
+EXPLORE_POSTS_X_PITCH = 4
 # 試し終えたあとも、この割合は抽選して偏りを避ける。
 EXPLORE_RATE = 0.2
 # 曜日の補正をかけるのに要る件数。
@@ -1435,10 +1437,11 @@ def choose_theme(
     themes: list[str],
     rng: random.Random,
     tried: list[dict] | None = None,
+    explore_posts: int = EXPLORE_POSTS,
 ) -> tuple[list[str], str]:
     """枠と曜日からテーマの順位を決める。候補が無いテーマは呼び出し側が飛ばす。
 
-    まだ試していないテーマ（枠の中で EXPLORE_POSTS 件未満）があればそれを先に、
+    まだ試していないテーマ（枠の中で explore_posts 件未満）があればそれを先に、
     試し終えたら EXPLORE_RATE の割合で抽選し、残りは点数の高い順にする。
     点数 ＝ 枠×テーマの表示回数の中央値 × 曜日の補正。
     tried は試した件数を数える履歴。空なら点数と同じ history で数える。
@@ -1448,7 +1451,7 @@ def choose_theme(
     counts = {t: sum(1 for h in done if h["theme"] == t) for t in themes}
     shuffled = rng.sample(themes, len(themes))
 
-    unexplored = [t for t in shuffled if counts[t] < EXPLORE_POSTS]
+    unexplored = [t for t in shuffled if counts[t] < explore_posts]
     if unexplored:
         rest = [t for t in shuffled if t not in unexplored]
         first = unexplored[0]
@@ -1570,7 +1573,7 @@ def main() -> int:
     rng = random.Random(args.seed or None)
     # YouTube は 2026-12-16 に動画の形式を替えて再生回数の水準が変わった。前の形式の数字を混ぜると、
     # 替えたあとに出したテーマだけが高く見えるので、今の形式の投稿だけで点数をつける。
-    scored, tried = history, None
+    scored, tried, explore_posts = history, None, EXPLORE_POSTS
     if scene_style and args.platform == "youtube":
         scored = [h for h in history if h.get("hook_type") == SCENE_HOOK_TYPE]
     # X の 12:00 も 2026-12-26 に声調の線の動画へ替えて表示の水準が変わったので、点数はその動画の投稿だけでつける。
@@ -1578,7 +1581,10 @@ def main() -> int:
     elif scene_style and args.platform == "x":
         scored = [h for h in history if h.get("video") == "pitch"]
         tried = history
-    order, theme_reason = choose_theme(scored, slot, weekday, themes, rng, tried)
+        explore_posts = EXPLORE_POSTS_X_PITCH
+    order, theme_reason = choose_theme(
+        scored, slot, weekday, themes, rng, tried, explore_posts
+    )
 
     # 順位の高いテーマから、未投稿の候補が残るものを使う。
     # どのテーマも出し切ったら、投稿済みも含めて最初から回す（止まるよりは繰り返す）。
