@@ -31,6 +31,7 @@ import (
 	"github.com/mnbst/thai-memo/functions/go/internal/lang"
 	"github.com/mnbst/thai-memo/functions/go/internal/poolreview"
 	"github.com/mnbst/thai-memo/functions/go/internal/sentence"
+	"github.com/mnbst/thai-memo/functions/go/internal/uvm"
 )
 
 type patch struct {
@@ -82,6 +83,23 @@ func main() {
 	}
 
 	ctx := context.Background()
+	// 直した文・足す文の語数を、生成と同じ難易度の上限と比べて知らせる（止めない）。
+	rank, err := uvm.GetFreqRank(ctx, project)
+	if err != nil {
+		log.Fatal(err)
+	}
+	for _, s := range p.Add {
+		if w := poolreview.LengthWarning(rank, s); w != "" {
+			log.Printf("warn: %s", w)
+		}
+	}
+	for before, s := range p.Replace {
+		if s.ThaiText != before {
+			if w := poolreview.LengthWarning(rank, s); w != "" {
+				log.Printf("warn: %s", w)
+			}
+		}
+	}
 	client, err := storage.NewClient(ctx)
 	if err != nil {
 		log.Fatal(err)

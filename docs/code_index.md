@@ -793,6 +793,9 @@ poolpatch の直し・削除・追加を、確認と同じ形で pool_review に
 functions/go/internal/poolreview/native.go
 ネイティブ確認の表（列・判定・直し案の欄）の書き出しと読み込み、FIX の文の組み立て、プール1本への置き換え・削除（EditPool）。
 
+functions/go/internal/poolreview/difficulty.go
+プールの文を直すときの難易度。key_word の頻度順位を語彙スコアとみなし、生成と同じ GetDifficulty の【難易度】ブロックと語数の上限を出す。直した文の語数超過を知らせる。
+
 functions/go/internal/poolreview/screen.go
 ネイティブ確認の前の Codex の判定（judged.json）の読み込みと、表に載せる文の選び方（指摘の枠と OK の枠）。
 

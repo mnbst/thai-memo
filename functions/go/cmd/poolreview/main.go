@@ -38,6 +38,7 @@ import (
 	"github.com/mnbst/thai-memo/functions/go/internal/lang"
 	"github.com/mnbst/thai-memo/functions/go/internal/poolreview"
 	"github.com/mnbst/thai-memo/functions/go/internal/sentence"
+	"github.com/mnbst/thai-memo/functions/go/internal/uvm"
 )
 
 func main() {
@@ -82,11 +83,48 @@ type item struct {
 	Judge    string         `json:"judge" firestore:"judge"` // 生成時の判定: ok / ng / none
 	Quality  map[string]any `json:"quality,omitempty" firestore:"quality"`
 	Sentence map[string]any `json:"sentence" firestore:"sentence"`
+	// Difficulty はこの文が出る人に向けた、生成と同じ難易度指定（書き出し時に付ける）。
+	Difficulty *poolreview.Difficulty `json:"difficulty,omitempty" firestore:"-"`
+}
+
+// codexInput は Codex に渡す1件（codex_native_prompt.txt の INPUT）。
+// 場面（scene・context）は丸ごと渡し、表示しない抽選値の timeFrame と shot_id、judge の所見は外す。
+type codexInput struct {
+	ID         string                `json:"id"`
+	Lang       string                `json:"lang"`
+	Sentence   map[string]any        `json:"sentence"`
+	Difficulty poolreview.Difficulty `json:"difficulty"`
+}
+
+func newCodexInput(it item) codexInput {
+	s := make(map[string]any, len(it.Sentence))
+	for k, v := range it.Sentence {
+		if k != "shot_id" {
+			s[k] = v
+		}
+	}
+	if c, ok := s["context"].(map[string]any); ok {
+		cc := make(map[string]any, len(c))
+		for k, v := range c {
+			if k != "timeFrame" {
+				cc[k] = v
+			}
+		}
+		s["context"] = cc
+	}
+	return codexInput{ID: it.ID, Lang: it.Lang, Sentence: s, Difficulty: *it.Difficulty}
+}
+
+// keyWordOf は sentence の map から key_word を取り出す。
+func keyWordOf(s map[string]any) string {
+	kw, _ := s["key_word"].(string)
+	return kw
 }
 
 func runList(ctx context.Context, project string, args []string) error {
 	fs := flag.NewFlagSet("list", flag.ExitOnError)
 	out := fs.String("out", "", "書き出す JSON のパス")
+	codexIn := fs.String("codex-in", "", "Codex に渡す INPUT（{items:[{id,lang,sentence,difficulty}]}）の書き出し先")
 	window := fs.Duration("window", 48*time.Hour, "先に確認待ちへ回す生成例文の範囲（0 で回さない）")
 	fs.Parse(args)
 	if *out == "" {
@@ -107,6 +145,10 @@ func runList(ctx context.Context, project string, args []string) error {
 	if err != nil {
 		return err
 	}
+	rank, err := uvm.GetFreqRank(ctx, project)
+	if err != nil {
+		return err
+	}
 	items := make([]item, 0, len(docs))
 	for _, d := range docs {
 		var it item
@@ -114,6 +156,8 @@ func runList(ctx context.Context, project string, args []string) error {
 			return fmt.Errorf("%s: %w", d.Ref.ID, err)
 		}
 		it.ID = d.Ref.ID
+		diff := poolreview.DifficultyFor(rank, keyWordOf(it.Sentence))
+		it.Difficulty = &diff
 		items = append(items, it)
 	}
 	sort.Slice(items, func(i, j int) bool { return items[i].QueuedAt.Before(items[j].QueuedAt) })
@@ -122,7 +166,24 @@ func runList(ctx context.Context, project string, args []string) error {
 		return err
 	}
 	log.Printf("pending=%d → %s", len(items), *out)
-	return os.WriteFile(*out, data, 0o644)
+	if err := os.WriteFile(*out, data, 0o644); err != nil {
+		return err
+	}
+	if *codexIn == "" {
+		return nil
+	}
+	in := struct {
+		Items []codexInput `json:"items"`
+	}{Items: make([]codexInput, 0, len(items))}
+	for _, it := range items {
+		in.Items = append(in.Items, newCodexInput(it))
+	}
+	b, err := json.MarshalIndent(in, "", " ")
+	if err != nil {
+		return err
+	}
+	log.Printf("codex input=%d → %s", len(in.Items), *codexIn)
+	return os.WriteFile(*codexIn, b, 0o644)
 }
 
 func runApply(ctx context.Context, project string, args []string) error {
@@ -182,6 +243,7 @@ func runApply(ctx context.Context, project string, args []string) error {
 	var okSnaps, ngSnaps []*firestore.DocumentSnapshot
 	fixed := map[string]map[string]any{}
 	normalized := 0
+	var rank uvm.FreqRank // 直しでタイ語を変えた文があるときだけ読む
 	for _, id := range dec.OK {
 		snap, err := pending(id)
 		if err != nil {
@@ -208,6 +270,16 @@ func runApply(ctx context.Context, project string, args []string) error {
 			return fmt.Errorf("%s: %w", id, err)
 		}
 		normalized += n
+		if _, ok := dec.Fix[id]["thai_text"]; ok {
+			if rank == nil {
+				if rank, err = uvm.GetFreqRank(ctx, project); err != nil {
+					return err
+				}
+			}
+			if w := poolreview.LengthWarning(rank, s); w != "" {
+				log.Printf("warn %s: %s", id, w)
+			}
+		}
 		if dec.Fix[id] != nil {
 			// Sentence は json タグしか持たないので、Firestore へは JSON の形の map で書く。
 			b, _ := json.Marshal(s)

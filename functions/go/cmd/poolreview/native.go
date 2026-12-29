@@ -29,16 +29,22 @@ import (
 	"github.com/mnbst/thai-memo/functions/go/internal/lang"
 	"github.com/mnbst/thai-memo/functions/go/internal/poolreview"
 	"github.com/mnbst/thai-memo/functions/go/internal/sentence"
+	"github.com/mnbst/thai-memo/functions/go/internal/uvm"
 )
 
 // candFile は sample -cands の出力（Codex に判定させる候補）。
 type candFile struct {
-	Tier  string `json:"tier"`
-	Lang  string `json:"lang"`
-	Items []struct {
-		ID       string            `json:"id"`
-		Sentence sentence.Sentence `json:"sentence"`
-	} `json:"items"`
+	Tier  string     `json:"tier"`
+	Lang  string     `json:"lang"`
+	Items []candItem `json:"items"`
+}
+
+// candItem は候補の1件。Difficulty はこの文が出る人に向けた、生成と同じ難易度指定で、
+// Codex が直すときに守らせる（codex_native_prompt.txt）。
+type candItem struct {
+	ID         string                 `json:"id"`
+	Sentence   sentence.Sentence      `json:"sentence"`
+	Difficulty *poolreview.Difficulty `json:"difficulty,omitempty"`
 }
 
 // runSample は表を作る。2段:
@@ -51,6 +57,7 @@ func runSample(ctx context.Context, project string, args []string) error {
 	tier := fs.String("tier", "premium", "premium / free（-cands のとき）")
 	langFlag := fs.String("lang", "ja", "ja / en（-cands のとき）")
 	cands := fs.Int("cands", 0, "候補の本数（候補を書き出す段）")
+	textsPath := fs.String("texts", "", "候補にする文の thai_text の JSON 配列（-cands の代わり。確認済みの文も含めて、その文だけを書き出す）")
 	in := fs.String("in", "", "候補の JSON（-cands の出力）")
 	judgedPath := fs.String("judged", "", `Codex の判定 {"results":[{id,verdict,reason,fix}]}`)
 	n := fs.Int("n", 100, "表に載せる本数")
@@ -74,11 +81,29 @@ func runSample(ctx context.Context, project string, args []string) error {
 	defer db.Close()
 	col := db.Collection(poolreview.Collection)
 
+	if *textsPath != "" {
+		if *out == "" {
+			return errors.New("-texts には -out が必要")
+		}
+		b, err := os.ReadFile(*textsPath)
+		if err != nil {
+			return err
+		}
+		var list []string
+		if err := json.Unmarshal(b, &list); err != nil {
+			return err
+		}
+		texts := make(map[string]bool, len(list))
+		for _, t := range list {
+			texts[t] = true
+		}
+		return writeCands(ctx, project, col, *tier, *langFlag, len(list), *out, r, s, texts)
+	}
 	if *cands > 0 {
 		if *out == "" {
 			return errors.New("-cands には -out が必要")
 		}
-		return writeCands(ctx, project, col, *tier, *langFlag, *cands, *out, r, s)
+		return writeCands(ctx, project, col, *tier, *langFlag, *cands, *out, r, s, nil)
 	}
 	if *in == "" || *judgedPath == "" {
 		return errors.New("-cands N -out か、-in と -judged が必要")
@@ -245,7 +270,8 @@ func runSample(ctx context.Context, project string, args []string) error {
 }
 
 // writeCands は未確認の文から無作為に n 本を候補として書き出す。
-func writeCands(ctx context.Context, project string, col *firestore.CollectionRef, tier, langFlag string, n int, out string, r *rand.Rand, seed uint64) error {
+// texts を渡すと、確認待ちの記録によらず、その本文の文だけを候補にする。
+func writeCands(ctx context.Context, project string, col *firestore.CollectionRef, tier, langFlag string, n int, out string, r *rand.Rand, seed uint64, texts map[string]bool) error {
 	l, ok := lang.Parse(langFlag)
 	if !ok {
 		return fmt.Errorf("lang %q", langFlag)
@@ -276,6 +302,12 @@ func writeCands(ctx context.Context, project string, col *firestore.CollectionRe
 	}
 	var idx []int
 	for i, s := range pool {
+		if texts != nil {
+			if texts[s.ThaiText] {
+				idx = append(idx, i)
+			}
+			continue
+		}
 		if !seen[poolreview.ID(tier, l, s.ThaiText)] {
 			idx = append(idx, i)
 		}
@@ -285,12 +317,14 @@ func writeCands(ctx context.Context, project string, col *firestore.CollectionRe
 	if len(idx) > n {
 		idx = idx[:n]
 	}
+	rank, err := uvm.GetFreqRank(ctx, project)
+	if err != nil {
+		return err
+	}
 	cf := candFile{Tier: tier, Lang: string(l)}
 	for _, i := range idx {
-		cf.Items = append(cf.Items, struct {
-			ID       string            `json:"id"`
-			Sentence sentence.Sentence `json:"sentence"`
-		}{poolreview.ID(tier, l, pool[i].ThaiText), pool[i]})
+		diff := poolreview.DifficultyFor(rank, pool[i].KeyWord)
+		cf.Items = append(cf.Items, candItem{poolreview.ID(tier, l, pool[i].ThaiText), pool[i], &diff})
 	}
 	b, err := json.MarshalIndent(cf, "", " ")
 	if err != nil {
@@ -342,6 +376,7 @@ func runNative(ctx context.Context, project string, args []string) error {
 	needsPath := fs.String("needs", "", "直しがまだ無い FIX の行を書き出す JSON のパス")
 	write := fs.Bool("write", false, "書く（既定は dry run）")
 	fs.Parse(args)
+	var rank uvm.FreqRank // タイ語を変える直しがあるときだけ読む
 
 	rows, err := readTable(ctx, *in, *sheetID, *tab)
 	if err != nil {
@@ -428,6 +463,16 @@ func runNative(ctx context.Context, project string, args []string) error {
 			}
 			if _, err := sentence.NormalizePOS(&fixed, poolreview.PoolLabels(it.Tier, l)); err != nil {
 				return fmt.Errorf("%s: %w", row.ID, err)
+			}
+			if _, ok := fix["thai_text"]; ok {
+				if rank == nil {
+					if rank, err = uvm.GetFreqRank(ctx, project); err != nil {
+						return err
+					}
+				}
+				if w := poolreview.LengthWarning(rank, fixed); w != "" {
+					log.Printf("warn %s: %s", row.ID, w)
+				}
 			}
 			m, err := poolreview.SentenceMap(fixed)
 			if err != nil {
