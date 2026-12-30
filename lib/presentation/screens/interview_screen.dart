@@ -19,14 +19,14 @@ import '../widgets/sign_in_sheet.dart';
 /// 以前は前に機能紹介3枚があったが、英語圏では16%がそこで降り、33%が
 /// 読まずに飛ばしていたので外した（2026-11-14）。
 ///
-/// 設問を4問続けて聞き、最後に1画面だけ返す。1問ごとに応答を挟むと画面数が
+/// 設問を3問続けて聞き、最後に1画面だけ返す。1問ごとに応答を挟むと画面数が
 /// 倍になり、読ませたい肝心の1画面に届く前に離脱する。返す内容も、答えに
 /// 寄せた「考え方」だけに絞る。
 ///
-/// 最初に「4つ質問させてください」の1枚を挟む。前置きなしに設問へ入ると、
+/// 最初に「3つ質問させてください」の1枚を挟む。前置きなしに設問へ入ると、
 /// 何のために聞かれているのか分からないまま答えさせることになる。
 ///
-/// スキップは置かない。4問とも答えてから最後の1画面へ進む。
+/// スキップは置かない。3問とも答えてから最後の1画面へ進む。
 ///
 /// 回答は端末に残し、users doc にも送る。goal は初期テーマの決定に使う。
 /// level は分析のためだけに聞いていて、語彙スコアには一切入れない（測るのは
@@ -97,15 +97,6 @@ const _questions = <_Question>[
     ],
   ),
   _Question(
-    key: 'time',
-    textOf: _qTime,
-    options: [
-      _Option(value: 'short', labelOf: _oTimeShort, icon: Icons.bolt_outlined),
-      _Option(value: 'medium', labelOf: _oTimeMedium, icon: Icons.schedule),
-      _Option(value: 'long', labelOf: _oTimeLong, icon: Icons.self_improvement),
-    ],
-  ),
-  _Question(
     key: 'struggle',
     textOf: _qStruggle,
     options: [
@@ -134,10 +125,6 @@ String _oGoalTravel(L10n l) => l.interviewGoalTravel;
 String _oGoalWork(L10n l) => l.interviewGoalWork;
 String _oGoalLive(L10n l) => l.interviewGoalLive;
 String _oGoalCulture(L10n l) => l.interviewGoalCulture;
-String _qTime(L10n l) => l.interviewTimeQuestion;
-String _oTimeShort(L10n l) => l.interviewTimeShort;
-String _oTimeMedium(L10n l) => l.interviewTimeMedium;
-String _oTimeLong(L10n l) => l.interviewTimeLong;
 String _qStruggle(L10n l) => l.interviewStruggleQuestion;
 String _oStruggleNone(L10n l) => l.interviewStruggleNone;
 String _oStruggleScript(L10n l) => l.interviewStruggleScript;
@@ -434,16 +421,16 @@ class _QuestionView extends StatelessWidget {
 
 /// ヒアリングの最後に1度だけ出す画面。回答に寄せて、アプリの考え方を伝える。
 ///
-/// 出すのは箇条書き5点だけ。5点とも本文で、見出しは付けない。
+/// 出すのは箇条書き4点だけ。4点とも本文で、見出しは付けない。
 /// 「今日の1文から」のような要約はそれ自体が何も言っておらず、読む対象が
 /// 増えるだけだった。
 ///
-/// 5点のうち4点（今の学習段階・使う場面・つまずき・1日に取れる時間）は回答で
-/// 切り替わる。残る1点は例文の作り（key_word）で、これは誰にも共通なので固定。
-/// 使う場面と時間の2点は「その人が何をできるか」を具体で書く。励ましだけの
-/// 一般論にすると、答えさせた意味がなくなる。
+/// 4点のうち2点（今の学習段階・つまずき）は回答で切り替わる。残る2点は
+/// 例文の作り（key_word）と最初のセットで、誰にも共通なので固定。
+/// 1日に取れる時間の設問と、それに応じた1行は 2026-12-30 に外した
+/// （回答が継続と結びつかず、アプリの動きも変えていなかったため）。
 ///
-/// 上から順に1項目ずつフェードインさせる。5点を一度に出すと文字の壁になり、
+/// 上から順に1項目ずつフェードインさせる。4点を一度に出すと文字の壁になり、
 /// どこから読むのか分からない。順に現れれば、上から1つずつ読む形になる。
 class _PhilosophyView extends StatefulWidget {
   const _PhilosophyView({
@@ -465,8 +452,8 @@ class _PhilosophyViewState extends State<_PhilosophyView>
   static const _fade = Duration(milliseconds: 380);
   static const _stagger = Duration(milliseconds: 220);
 
-  /// 見出し + 箇条書き5点 + ボタン。
-  static const _itemCount = 7;
+  /// 見出し + 箇条書き4点 + ボタン。
+  static const _itemCount = 6;
 
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -518,12 +505,6 @@ class _PhilosophyViewState extends State<_PhilosophyView>
         _ => l.philosophy2None,
       };
 
-  String _timeLine(L10n l) => switch (widget.answers['time']) {
-        'medium' => l.philosophy3TimeMedium,
-        'long' => l.philosophy3TimeLong,
-        _ => l.philosophy3TimeShort,
-      };
-
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
@@ -535,7 +516,6 @@ class _PhilosophyViewState extends State<_PhilosophyView>
       (icon: Icons.key_outlined, body: l10n.philosophyKeyWord),
       (icon: Icons.flag_outlined, body: l10n.philosophyFirstSet),
       (icon: Icons.auto_fix_high_outlined, body: _struggleLine(l10n)),
-      (icon: Icons.schedule, body: _timeLine(l10n)),
     ];
 
     // スースーはボタンのすぐ上に固定し、箇条書きが長くても見切れさせない。

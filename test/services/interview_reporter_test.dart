@@ -103,7 +103,7 @@ void main() {
     // 画面側の _questions は private なので、prefs に書かれるキーで確認する。
     expect(
       AppConfig.interviewQuestionKeys,
-      containsAll(['level', 'goal', 'time', 'struggle']),
+      ['level', 'goal', 'struggle'],
     );
   });
 }

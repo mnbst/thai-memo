@@ -714,7 +714,7 @@
   },
 
 
-  "interviewIntroTitle": "4つ質問させてください",
+  "interviewIntroTitle": "3つ質問させてください",
   "interviewIntroBody": "答えに合わせて、このアプリの学び方をお伝えします。すぐ終わります。",
   "interviewHaveAccount": "アカウントをお持ちの方はこちら",
   "interviewNoExistingAccount": "このアカウントでの利用記録が見つかりませんでした。初めての方は「はじめる」から進めてください（サインインはあとから設定でもできます）",
@@ -740,10 +740,6 @@
   "interviewGoalWork": "仕事で必要",
   "interviewGoalLive": "タイで暮らす・暮らしたい",
   "interviewGoalCulture": "ドラマ・音楽を楽しみたい",
-  "interviewTimeQuestion": "1日にどのくらい学習できそうですか？",
-  "interviewTimeShort": "数分だけ",
-  "interviewTimeMedium": "10分くらい",
-  "interviewTimeLong": "30分以上",
   "interviewStruggleQuestion": "タイ語で不安なことはありますか？",
   "interviewStruggleNone": "まだわからない",
   "interviewStruggleScript": "文字が読めない",
@@ -765,9 +761,6 @@
   "philosophy2Vocab": "**クイズ**が単語ごとの覚え具合を測ります。あいまいな単語は後で再出題されます。",
 
   "philosophyFirstSet": "最初は**例文1つ**だけ。読んで、クイズに答えたら1セット終わりです。",
-  "philosophy3TimeShort": "**数分あれば**、例文を1つ読んで確認クイズまで進められます。",
-  "philosophy3TimeMedium": "**10分あれば**、例文を追加しながら、発音練習やこれまでの単語の復習まで進められます。",
-  "philosophy3TimeLong": "**30分あれば**、例文の追加と発音練習に加えて、過去の例文の復習や声調の学習まで手が回ります。",
 
   "philosophyStart": "使い方を見る",
 

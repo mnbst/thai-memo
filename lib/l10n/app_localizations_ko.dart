@@ -1157,7 +1157,7 @@ class L10nKo extends L10n {
   }
 
   @override
-  String get interviewIntroTitle => '질문 4개에 답해 주세요';
+  String get interviewIntroTitle => '질문 3개에 답해 주세요';
 
   @override
   String get interviewIntroBody => '답변에 맞춰 이 앱으로 학습하는 방법을 알려 드릴게요. 금방 끝나요.';
@@ -1206,18 +1206,6 @@ class L10nKo extends L10n {
 
   @override
   String get interviewGoalCulture => '드라마·음악을 즐기고 싶어요';
-
-  @override
-  String get interviewTimeQuestion => '하루에 얼마나 학습할 수 있나요?';
-
-  @override
-  String get interviewTimeShort => '몇 분만';
-
-  @override
-  String get interviewTimeMedium => '약 10분';
-
-  @override
-  String get interviewTimeLong => '30분 이상';
 
   @override
   String get interviewStruggleQuestion => '태국어에서 걱정되는 점이 있나요?';
@@ -1275,17 +1263,6 @@ class L10nKo extends L10n {
 
   @override
   String get philosophyFirstSet => '첫 세트는 **예문 하나**뿐이에요. 읽고 퀴즈에 답하면 한 세트가 끝나요.';
-
-  @override
-  String get philosophy3TimeShort => '**몇 분이면** 예문 하나를 읽고 확인 퀴즈까지 풀 수 있어요.';
-
-  @override
-  String get philosophy3TimeMedium =>
-      '**10분이면** 예문을 추가하면서 발음을 연습하고 이전 단어까지 복습할 수 있어요.';
-
-  @override
-  String get philosophy3TimeLong =>
-      '**30분이면** 예문 추가와 발음 연습은 물론 지난 예문 복습과 성조 학습까지 할 수 있어요.';
 
   @override
   String get philosophyStart => '사용법 보기';

@@ -2094,7 +2094,7 @@ abstract class L10n {
   /// No description provided for @interviewIntroTitle.
   ///
   /// In ja, this message translates to:
-  /// **'4つ質問させてください'**
+  /// **'3つ質問させてください'**
   String get interviewIntroTitle;
 
   /// No description provided for @interviewIntroBody.
@@ -2186,30 +2186,6 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'ドラマ・音楽を楽しみたい'**
   String get interviewGoalCulture;
-
-  /// No description provided for @interviewTimeQuestion.
-  ///
-  /// In ja, this message translates to:
-  /// **'1日にどのくらい学習できそうですか？'**
-  String get interviewTimeQuestion;
-
-  /// No description provided for @interviewTimeShort.
-  ///
-  /// In ja, this message translates to:
-  /// **'数分だけ'**
-  String get interviewTimeShort;
-
-  /// No description provided for @interviewTimeMedium.
-  ///
-  /// In ja, this message translates to:
-  /// **'10分くらい'**
-  String get interviewTimeMedium;
-
-  /// No description provided for @interviewTimeLong.
-  ///
-  /// In ja, this message translates to:
-  /// **'30分以上'**
-  String get interviewTimeLong;
 
   /// No description provided for @interviewStruggleQuestion.
   ///
@@ -2306,24 +2282,6 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'最初は**例文1つ**だけ。読んで、クイズに答えたら1セット終わりです。'**
   String get philosophyFirstSet;
-
-  /// No description provided for @philosophy3TimeShort.
-  ///
-  /// In ja, this message translates to:
-  /// **'**数分あれば**、例文を1つ読んで確認クイズまで進められます。'**
-  String get philosophy3TimeShort;
-
-  /// No description provided for @philosophy3TimeMedium.
-  ///
-  /// In ja, this message translates to:
-  /// **'**10分あれば**、例文を追加しながら、発音練習やこれまでの単語の復習まで進められます。'**
-  String get philosophy3TimeMedium;
-
-  /// No description provided for @philosophy3TimeLong.
-  ///
-  /// In ja, this message translates to:
-  /// **'**30分あれば**、例文の追加と発音練習に加えて、過去の例文の復習や声調の学習まで手が回ります。'**
-  String get philosophy3TimeLong;
 
   /// No description provided for @philosophyStart.
   ///
