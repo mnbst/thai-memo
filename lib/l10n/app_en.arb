@@ -611,19 +611,23 @@
 
   "philosophyHeading": "How it works",
 
-  "philosophy1None": "Start with each sentence's **sound and meaning**, then learn **Thai script** by recognizing its shapes.",
-  "philosophy1Chars": "Each sentence is **broken down word by word** with meanings and pronunciation, helping you read more on your own.",
-  "philosophy1Words": "Sentences match your **vocabulary score**, from basic greetings to everyday expressions.",
-  "philosophy1Conv": "Your **quiz results** set sentence difficulty; more correct answers bring more words.",
+  "philosophy1None": "Start with each sentence's **sound and meaning**. You'll get used to Thai script little by little.",
+  "philosophy1Chars": "Each sentence is **broken down word by word** with meanings and pronunciation.",
+  "philosophy1Words": "Sentences are made to match your **vocabulary score**.",
+  "philosophy1Conv": "Sentence difficulty comes from your **vocabulary test and summary quiz results**.",
+  "philosophyGoalTravel": "Sentences from **travel situations** come first. With Premium, **topic selection** lets you focus on travel.",
+  "philosophyGoalWork": "Sentences from **work situations** come first. With Premium, **topic selection** lets you focus on work.",
+  "philosophyGoalLive": "Sentences from **daily life** come first. With Premium, **topic selection** lets you focus on daily life.",
+  "philosophyGoalCulture": "Sentences from **dramas and culture** come first. With Premium, **topic selection** lets you focus on the topics you like.",
 
-  "philosophyKeyWord": "Each sentence shows **one target word** in context.",
+  "philosophyKeyWord": "Each sentence has **one target word**.",
 
-  "philosophy2None": "No need to read Thai yet; you'll learn **how spelling affects tone**. If readings are unclear, try the pronunciation guide in Settings.",
-  "philosophy2Script": "In Thai, **spelling determines tone**; see the rules for each word. The pronunciation guide in Settings explains the app's readings and tricky sounds.",
-  "philosophy2Tone": "Use **pronunciation practice** to compare your tones with the model. You can check the tone rules in the tone guide in Settings.",
-  "philosophy2Vocab": "**Quizzes** track each word; words you haven't mastered return later.",
+  "philosophy2None": "You don't need to read Thai yet. If you're unsure how to pronounce something, check the **pronunciation guide** in Settings.",
+  "philosophy2Script": "The **Thai script guide** in Settings teaches common letters and how spellings are read.",
+  "philosophy2Tone": "Record yourself in **pronunciation practice** to see which words have the wrong tone. Tone rules are in the **tone guide** in Settings.",
+  "philosophy2Vocab": "The **summary quiz** tracks how well you know each word and also reviews weak words.",
 
-  "philosophyFirstSet": "Your first set is **just one sentence**. Read it, answer the quizzes, and the set is done.",
+  "philosophyFirstSet": "Your first set is **just one sentence**. Read it, answer the quiz, and the set is done.",
 
   "philosophyStart": "See how it works",
 

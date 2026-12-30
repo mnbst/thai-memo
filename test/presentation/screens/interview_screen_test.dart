@@ -77,11 +77,14 @@ void main() {
     await _answer(tester, '旅行で使いたい');
     await _answer(tester, '文字が読めない');
 
-    // 箇条書き4点。学習段階・学習単語・最初のセット・つまずきの越え方。
-    expect(find.textContaining('なんとなくの形から'), findsOneWidget);
+    // 箇条書き5点。学習段階・使う場面・学習単語・最初のセット・つまずきの越え方。
+    expect(find.textContaining('音と意味'), findsOneWidget);
     expect(find.textContaining('学習単語が1つ'), findsOneWidget);
     expect(find.textContaining('最初は例文1つ'), findsOneWidget);
-    expect(find.textContaining('つづりで声調が決まります'), findsOneWidget);
+    // 「旅行で使いたい」には、旅行の場面を優先して届けると返す。
+    expect(find.textContaining('旅行の場面'), findsOneWidget);
+    // 「文字が読めない」には、タイ文字ガイドを案内する。
+    expect(find.textContaining('タイ文字ガイド'), findsOneWidget);
     // 取れる時間の設問は外した（2026-12-30）。時間ごとの1行も出さない。
     expect(find.textContaining('数分あれば'), findsNothing);
     // 見出しは置かない。要約だけ読んでも何も伝わらないため。
@@ -123,15 +126,15 @@ void main() {
         .opacity
         .value;
 
-    // 出始めは見出し（0番）だけ。最後の項目（4番）とボタン（5番）はまだ。
+    // 出始めは見出し（0番）だけ。最後の項目（5番）とボタン（6番）はまだ。
     await tester.pump(const Duration(milliseconds: 380));
     expect(opacityOf(0), greaterThan(0.9));
-    expect(opacityOf(4), lessThan(0.1));
     expect(opacityOf(5), lessThan(0.1));
+    expect(opacityOf(6), lessThan(0.1));
 
     await tester.pumpAndSettle();
-    expect(opacityOf(4), 1);
     expect(opacityOf(5), 1);
+    expect(opacityOf(6), 1);
   });
 
   testWidgets('小さい画面でもスースーはボタンのすぐ上に見える', (tester) async {

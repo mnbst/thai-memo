@@ -1221,42 +1221,51 @@ class L10nJa extends L10n {
   String get philosophyHeading => 'このアプリの考え方';
 
   @override
-  String get philosophy1None =>
-      '届いた例文を、まず**音と意味**から覚えます。**タイ文字**はなんとなくの形から入って、ゆっくり覚えていきましょう。';
+  String get philosophy1None => 'まずは例文の**音と意味**から覚えます。タイ文字は少しずつ慣れていきます。';
 
   @override
-  String get philosophy1Chars =>
-      '届く例文は、**1単語ずつ分解**して意味と発音を表示します。読めるタイ文字が増えるほど、自力で追える範囲が広がります。';
+  String get philosophy1Chars => '例文は**1単語ずつ分解**して、意味と発音を表示します。';
 
   @override
-  String get philosophy1Words =>
-      '届く例文は、アプリ内の**語彙スコア**に応じて作られます。挨拶だけの段階から、日常の言い回しへ広がっていきます。';
+  String get philosophy1Words => '例文は**語彙スコア**に合わせて作ります。';
 
   @override
-  String get philosophy1Conv =>
-      '届く例文の難しさは、**クイズの結果**から決まります。解けるほど、出てくる単語の幅が広がります。';
+  String get philosophy1Conv => '例文の難しさは**語彙テストとまとめクイズの結果**で決まります。';
 
   @override
-  String get philosophyKeyWord =>
-      '例文には毎回、**学習単語が1つ**あります。その単語が実際にどう使われるかを例文で覚えていきましょう。';
+  String get philosophyGoalTravel =>
+      '**旅行の場面**の例文を優先して届けます。プレミアムでは**テーマ選択**で旅行に絞れます。';
 
   @override
-  String get philosophy2None =>
-      'タイ文字は最初は読めなくても大丈夫です。このアプリでは**タイ文字と声調の関係**も学べます。読み方に迷ったら、設定の発音ガイドも使えます。';
+  String get philosophyGoalWork =>
+      '**仕事の場面**の例文を優先して届けます。プレミアムでは**テーマ選択**で仕事に絞れます。';
 
   @override
-  String get philosophy2Script =>
-      'タイ文字は、**つづりで声調が決まります**。このアプリでは、その仕組みを単語ごとに確認できます。アプリの読みの見方や区別しにくい音は、設定の発音ガイドで確認できます。';
+  String get philosophyGoalLive =>
+      '**暮らしの場面**の例文を優先して届けます。プレミアムでは**テーマ選択**で暮らしに絞れます。';
+
+  @override
+  String get philosophyGoalCulture =>
+      '**ドラマや文化の場面**の例文を優先して届けます。プレミアムでは**テーマ選択**で好きなテーマに絞れます。';
+
+  @override
+  String get philosophyKeyWord => '例文には毎回**学習単語が1つ**入っています。';
+
+  @override
+  String get philosophy2None => 'タイ文字が読めなくても大丈夫です。発音に迷ったら、設定の**発音ガイド**を見てください。';
+
+  @override
+  String get philosophy2Script => '設定の**タイ文字ガイド**で、よく使う文字と綴りの読み方を学べます。';
 
   @override
   String get philosophy2Tone =>
-      '**発音練習機能**を活用しましょう。お手本と自分の声を比べて、単語のどこで声調がズレているかがわかります。声調のきまりは、設定の声調ガイドで確認できます。';
+      '**発音練習**で録音すると、どの単語の声調がズレているかがわかります。声調のきまりは設定の**声調ガイド**にあります。';
 
   @override
-  String get philosophy2Vocab => '**クイズ**が単語ごとの覚え具合を測ります。あいまいな単語は後で再出題されます。';
+  String get philosophy2Vocab => '**まとめクイズ**で単語ごとの覚え具合を測り、苦手な単語も復習します。';
 
   @override
-  String get philosophyFirstSet => '最初は**例文1つ**だけ。読んで、クイズに答えたら1セット終わりです。';
+  String get philosophyFirstSet => '最初は**例文1つ**だけ。読んでクイズに答えたら1セット終わりです。';
 
   @override
   String get philosophyStart => '使い方を見る';
