@@ -223,8 +223,6 @@ def refresh_metrics(
 
 
 # YouTube 向け Tips の案（2026-12-25。まだ study_posts.json に入れていない16本）。
-# 伸びた回の傾向：見出しにタイ文字が無い／タイ文字を読んだり音を聞き分けたりしなくても日本語で分かる／
-# 1本で完結したオチか、一言で言えるコツがある（文字の形・発音の聞き分け・文の組み立ての回は伸びなかった）。
 # 足すときは text_en と読み込み中 tips（lib/l10n/app_*.arb の loadTip_*）も同じ文言で作り、youtube_first を付ける。
 # タイ語は出す前にネイティブに確かめる。同じ時に出した #1 rot_fai・#11 chaang・#17 day_planets・
 # #19 wan_phut_haircut は追加済み。
@@ -283,7 +281,6 @@ def main() -> int:
     if args.platform == "youtube" and args.kind == "nuance":
         posts = [p for p in posts if p.get("short")]
     # YouTube の Tips・ガイドは、オチのある文（youtube_first）だけを出す（2026-12-25 から）。
-    # 再生が伸びたのは、タイ文字を読まなくても日本語で話が分かり、オチがある回だった。
     if args.platform == "youtube" and args.kind in ("tip", "guide"):
         posts = [p for p in posts if p.get("youtube_first")]
         if not posts:
@@ -318,12 +315,9 @@ def main() -> int:
         candidates, state.get("history", []), datetime.now(timezone.utc)
     )
     # TikTok は、タイ人も「そうそう」と言える文（tiktok_first）を今の巡で先に出す（2026-12-25 から）。
-    # 視聴者の1〜2割はタイで、伸びた回ほどタイの割合が高かった。
     if args.platform == "tiktok":
         candidates = [p for p in candidates if p.get("tiktok_first")] or candidates
-    # 日本語の X は、表示が伸びた型の文（x_first）を今の巡で先に出す（2026-12-25 から）。
-    # 伸びたのは、文字の仕組みの「へえ」・定番の言葉の意外な意味・旅行ですぐ使う一言・失敗談。
-    # 文化の雑学・抽象的な文法・音の聞き分けは伸びなかった。
+    # 日本語の X は、優先する文（x_first）を今の巡で先に出す（2026-12-25 から）。
     if args.platform == "x" and lang == "ja":
         candidates = [p for p in candidates if p.get("x_first")] or candidates
     rng = random.Random(args.seed or None)
