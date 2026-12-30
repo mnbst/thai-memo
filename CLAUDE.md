@@ -26,7 +26,9 @@ Goal: minimize token usage.
 
 ## Project Overview
 
-「まいにちタイ語」はタイ語学習Flutterアプリ。Google Gemini AIとFirebase Cloud Functionsで毎日タイ語例文を生成し、単語分解・発音・日本語訳を提供する。UIとエラーメッセージは日本語。
+「まいにちタイ語」はタイ語学習Flutterアプリ。軸は「丸暗記ではなく、理解するタイ語」（文字・声調・ニュアンスの理由がわかる）。例文は Google Gemini AI と Firebase Cloud Functions で作るが、AI 生成そのものは売りにしない。UI は日本語・英語・韓国語。
+
+機能・集客・文言の優先順位を決めるときは、先に共有メモリの `thai_memo_growth_strategy`（全体戦略）と、タグ「戦略」の関連メモを確認する。
 
 Main code: lib/
 Backend: Cloud Functions
