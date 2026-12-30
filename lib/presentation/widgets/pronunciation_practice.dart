@@ -32,8 +32,10 @@ import '../../domain/sentence_tone_spans.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/speech_capture_service.dart';
 import '../../core/theme/app_colors.dart';
+import '../providers/analytics_provider.dart';
 import '../providers/pronunciation_provider.dart';
 import '../providers/remaining_quota_provider.dart';
+import '../providers/review_prompt_provider.dart';
 import '../providers/server_recognition_provider.dart';
 import '../screens/paywall_screen.dart';
 import '../providers/tts_provider.dart';
@@ -148,6 +150,42 @@ class _PracticeBody extends ConsumerWidget {
   final SentenceToneSpans spans;
   final L10n l10n;
 
+  /// この例文で初めて合格（80点）に届いた回の、称号の演出が済んだあとに
+  /// レビューを頼む。頼むかどうかの残りの条件はサービス側で見る。
+  Future<void> _maybeRequestReview(
+    BuildContext context,
+    WidgetRef ref,
+    PronunciationKey key,
+    PronunciationState scored,
+  ) async {
+    final provider = pronunciationControllerProvider(key);
+    final result = scored.result!;
+    final tier = canEarnPassTier(result, scored.recognition)
+        ? passTierOf(result.overallScore)
+        : PassTier.none;
+    final firstPass = tier != PassTier.none &&
+        passTierOf(scored.previousBestScore ?? 0) == PassTier.none;
+
+    if (firstPass) {
+      // 称号の演出（1.6秒）が終わってから。
+      await Future<void>.delayed(const Duration(seconds: 2));
+      if (!context.mounted || !identical(ref.read(provider).result, result)) {
+        return;
+      }
+    }
+    final outcome = await ref
+        .read(reviewPromptServiceProvider)
+        .maybeRequestAfterPronunciationScored(firstPass: firstPass);
+    // 合格に届かなかった回まで送ると、採点のたびに出て内訳が埋もれる。
+    if (!firstPass || !context.mounted) return;
+    unawaited(
+      ref.read(analyticsServiceProvider).logReviewPrompt(
+            source: 'pronunciation',
+            outcome: outcome.name,
+          ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = pronunciationControllerProvider(
@@ -155,6 +193,22 @@ class _PracticeBody extends ConsumerWidget {
     );
     final state = ref.watch(provider);
     final controller = ref.read(provider.notifier);
+
+    ref.listen(provider, (previous, next) {
+      final result = next.result;
+      if (previous?.phase == PronunciationPhase.result ||
+          next.phase != PronunciationPhase.result ||
+          result == null ||
+          !result.isScored) {
+        return;
+      }
+      unawaited(_maybeRequestReview(
+        context,
+        ref,
+        (sentenceId: sentenceId, scope: scope),
+        next,
+      ));
+    });
 
     if (state.phase == PronunciationPhase.permissionDenied) {
       return _PermissionNotice(l10n: l10n);

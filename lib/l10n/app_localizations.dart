@@ -1359,6 +1359,12 @@ abstract class L10n {
   /// **'ご意見・お問い合わせ'**
   String get settingsContact;
 
+  /// No description provided for @settingsWriteReview.
+  ///
+  /// In ja, this message translates to:
+  /// **'レビューを書く'**
+  String get settingsWriteReview;
+
   /// No description provided for @settingsLifetimeMigration.
   ///
   /// In ja, this message translates to:
