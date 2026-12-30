@@ -87,6 +87,7 @@ func TagWords(words []string) (map[int]string, error) {
 		return nil, err
 	}
 	tagAuxVerbs(words, result)
+	tagThousand(words, result)
 	tagKhong(words, result)
 	tagThii(words, result)
 	tagClassifiers(words, result)
@@ -94,8 +95,105 @@ func TagWords(words []string) (map[int]string, error) {
 	tagHomographs(words, result)
 	tagByNeighbors(words, result)
 	tagQuantifiers(words, result)
+	tagReviewed(words, result)
 	return result, nil
 }
+
+// tagThousand は พัน を数詞にする（พันบาท・หนึ่งพัน）。unigram は「巻く」（動詞）に決めている。
+// 後ろの類別詞の判定（พันเล่ม）に使うので先に決める。
+func tagThousand(words []string, result map[int]string) {
+	for i, w := range words {
+		if w == "พัน" && ((i+1 < len(words) && numberUnits[words[i+1]]) || (i > 0 && result[i-1] == "数詞")) {
+			result[i] = "数詞"
+		}
+	}
+}
+
+// tagReviewed は、プール確認で同じ直しが繰り返された語を前後で分ける（2026-12-31。
+// 確認で直した 2,431 文と突き合わせ、答えが1つに決まる型だけ入れた）。
+//   - อันนี้: 名詞の後は限定詞、それ以外は「これ」（代名詞）
+//   - งั้น・ปกติ: 文頭は接続詞・副詞
+//   - แน่: 節の終わりは「きっと」（副詞）。ไม่แน่ は形容詞のまま
+//   - ต่าง: 動詞・คน の前は「それぞれ」（副詞）
+//   - แก่: 人・物・การ の前は「〜に」（前置詞）。คนแก่ は形容詞のまま
+//   - ถูก: 動詞の前、「する人＋動詞」の前は受け身（助動詞）
+//   - ตั้ง: 数・นาน の前は「〜も」（副詞）
+//   - ให้: 渡す物が続けば「与える」（動詞）、文末・文末詞の前は「〜してあげる」（前置詞）
+//   - ถึง: แล้ว・กี่โมง 等の前は「着く」（動詞）。พูดถึงแล้ว のような動詞の後は除く
+func tagReviewed(words []string, result map[int]string) {
+	n := len(words)
+	at := func(i int) (string, string) {
+		if i < 0 || i >= n {
+			return "", ""
+		}
+		return words[i], result[i]
+	}
+	for i, w := range words {
+		prevWord, prev := at(i - 1)
+		nextWord, next := at(i + 1)
+		_, next2 := at(i + 2)
+		switch w {
+		case "อันนี้":
+			if isNominal(prev) {
+				result[i] = "限定詞"
+			} else {
+				result[i] = "代名詞"
+			}
+		case "งั้น":
+			if i == 0 && n > 1 {
+				result[i] = "接続詞"
+			}
+		case "ปกติ":
+			if i == 0 && n > 1 && !clauseEndTags[next] {
+				result[i] = "副詞"
+			}
+		case "แน่":
+			if i > 0 && prevWord != "ไม่" && clauseEndTags[next] {
+				result[i] = "副詞"
+			}
+		case "ต่าง":
+			if next == "動詞" || nextWord == "คน" {
+				result[i] = "副詞"
+			}
+		case "แก่":
+			if i > 0 && !oldPeople[prevWord] && (isNominal(next) || next == "代名詞" || nextWord == "การ") {
+				result[i] = "前置詞"
+			}
+		case "ถูก":
+			// ทำถูกใช่ไหม（合っているよね）は「正しく」
+			if (next == "動詞" && nextWord != "ใช่") || (nextWord != "ใจ" && (isNominal(next) || next == "代名詞") && next2 == "動詞") {
+				result[i] = "助動詞"
+			}
+		case "ตั้ง":
+			if next == "数詞" || nextWord == "หลาย" || nextWord == "นาน" {
+				result[i] = "副詞"
+			}
+		case "ให้":
+			switch {
+			case giveObjects[nextWord] || (prevWord == "อันนี้" && next == "助詞"):
+				result[i] = "動詞"
+			case i > 0 && (nextWord == "" || next == "助詞" || nextWord == "แล้ว"):
+				result[i] = "前置詞"
+			}
+		case "ถึง":
+			if arriveAfter[nextWord] && prev != "動詞" {
+				result[i] = "動詞"
+			}
+		}
+	}
+}
+
+// oldPeople は直後の แก่ が「年を取った」（形容詞）になる語。
+var oldPeople = map[string]bool{"คน": true, "ผู้": true, "ตา": true, "ยาย": true, "เริ่ม": true, "ไม่": true}
+
+// giveObjects は直前の ให้ が「与える」（動詞）になる語（ให้จังหวะ・ให้คำตอบ）。
+var giveObjects = map[string]bool{
+	"จังหวะ": true, "คำตอบ": true, "คำแนะนำ": true, "กำลังใจ": true, "โอกาส": true, "คะแนน": true,
+	"ความสำคัญ": true, "ข้อมูล": true, "รางวัล": true, "สัญญาณ": true, "อภัย": true, "เงิน": true,
+}
+
+// arriveAfter は直前の ถึง が「着く」（動詞）になる語。
+var arriveAfter = map[string]bool{"แล้ว": true, "กี่โมง": true, "เมื่อไหร่": true, "เมื่อไร": true, "หรือยัง": true, "ที่ทำงาน": true}
 
 // tagQuantifiers は หลาย・ทุก・กี่・บาง を限定詞にする（แต่ละ と同じ。unigram は副詞）。
 // 上の判定は副詞の前提で書かれているので、最後に付ける。
@@ -361,6 +459,22 @@ var classifierWords = map[string]bool{
 	"ตน": true, "กระบอก": true, "เม็ด": true, "แผ่น": true, "ฉบับ": true, "ด้าม": true, "องค์": true,
 }
 
+// pointedClassifiers は、名詞が前に無くても指示語が続けば類別詞になる語（ตัวนี้ราคาถูก・ซื้อใบนี้）。
+var pointedClassifiers = map[string]bool{
+	"ใบ": true, "ตัว": true, "อัน": true, "ชิ้น": true, "เล่ม": true, "คัน": true, "เม็ด": true,
+	"ลูก": true, "แห่ง": true, "ก้อน": true, "ราย": true, "ขบวน": true, "ดวง": true, "ผืน": true,
+}
+
+// countedNouns は普通は名詞で、数の後ろか「名詞＋この語＋指示語」のときだけ類別詞になる語
+// （อาหารจานนี้・รถไฟสายนี้）。ล้างจานนี้・ชอบชุดนี้ は名詞のまま。
+var countedNouns = map[string]bool{
+	"ลูก": true, "แห่ง": true, "ก้อน": true, "ราย": true, "ขบวน": true, "ดวง": true, "ผืน": true,
+	"จาน": true, "ชุด": true, "คู่": true, "สาย": true, "ข้อ": true, "ห้อง": true, "ห่อ": true,
+}
+
+// crowdWords は直前の คน が「人」（名詞）になる語（ตอนคนเยอะ・สายนี้คนน้อย）。
+var crowdWords = map[string]bool{"เยอะ": true, "เยอะขึ้น": true, "น้อย": true, "แน่น": true, "พลุกพล่าน": true, "มาก": true}
+
 // quantifiers は直後の classifierWords の語が類別詞になる語（หลายต้น・ทุกคน）。
 var quantifiers = map[string]bool{"หลาย": true, "กี่": true, "บาง": true, "ทุก": true, "อีก": true}
 
@@ -388,7 +502,25 @@ func countsStory(prev, w string) bool {
 // 名詞の後ろで指示語・หนึ่ง・形容詞が続くとき（ถังใบนี้・กวางตัวหนึ่ง・บ้านหลังใหญ่）に類別詞にする。
 func tagClassifiers(words []string, result map[int]string) {
 	for i, w := range words {
-		if i == 0 {
+		next := ""
+		if i+1 < len(words) {
+			next = words[i+1]
+		}
+		// ลูกหนึ่งคน（子ども1人）のように、หนึ่ง の後ろに別の類別詞が続くときは名詞
+		pointed := classifierFollowers[next] ||
+			(next == "หนึ่ง" && !(i+2 < len(words) && classifierWords[words[i+2]]))
+		if pointedClassifiers[w] && pointed {
+			result[i] = "類別詞"
+			continue
+		}
+		if i == 0 || (w == "คน" && crowdWords[next]) {
+			continue
+		}
+		if countedNouns[w] {
+			// ประตูห้องนี้（この部屋のドア）の ห้อง は名詞。数の後ろだけ類別詞にする
+			if result[i-1] == "数詞" || quantifiers[words[i-1]] || (w != "ห้อง" && isNominal(result[i-1]) && pointed) {
+				result[i] = "類別詞"
+			}
 			continue
 		}
 		if !classifierWords[w] {
