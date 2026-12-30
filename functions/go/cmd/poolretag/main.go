@@ -12,6 +12,7 @@
 //	GCLOUD_PROJECT=thai-memo-prod go run ./cmd/poolretag -lang ja -lexicon-only -out diff.json   # pos_lexicon.json の語だけ
 //	GCLOUD_PROJECT=thai-memo-prod go run ./cmd/poolretag -lang ja -nonstandard-only -write       # タガーに無いラベルだけ
 //	GCLOUD_PROJECT=thai-memo-prod go run ./cmd/poolretag -lang ja -only 'พี่*,น้อง*' -out diff.json # 指定の語だけ
+//	GCLOUD_PROJECT=thai-memo-prod go run ./cmd/poolretag -lang ja -apply approved.json -write        # 確認済みの一覧だけ
 package main
 
 import (
@@ -191,6 +192,38 @@ func retag(pool []sentence.Sentence, skip, exclude map[string]bool, l, labels la
 	return changes, nil
 }
 
+// applyChanges は確認済みの変更の一覧（-out と同じ形）だけを pool に当てる。タガーは使わない。
+// 文・語・今の品詞のどれかが一覧と違えば（一覧を作った後に直された等）、何も書かずにエラーにする。
+func applyChanges(pool []sentence.Sentence, approved []change) error {
+	byText := map[string]*sentence.Sentence{}
+	for i := range pool {
+		if byText[pool[i].ThaiText] != nil {
+			byText[pool[i].ThaiText] = nil // 同じ文が複数あると、どちらの確認か決められない
+			continue
+		}
+		byText[pool[i].ThaiText] = &pool[i]
+	}
+	for _, c := range approved {
+		s := byText[c.ThaiText]
+		if s == nil {
+			return fmt.Errorf("%s: プールに無いか、同じ文が複数ある", c.ThaiText)
+		}
+		if c.Index < 0 || c.Index >= len(s.WordBreakdown) {
+			return fmt.Errorf("%s: %d 番目の語が無い", c.ThaiText, c.Index)
+		}
+		w := &s.WordBreakdown[c.Index]
+		if w.Word != c.Word || w.GrammaticalRole != c.Old {
+			return fmt.Errorf("%s: %d 番目が %s（%s）で、一覧の %s（%s）と違う",
+				c.ThaiText, c.Index, w.Word, w.GrammaticalRole, c.Word, c.Old)
+		}
+		if !thainlp.IsPOSLabel(c.New) {
+			return fmt.Errorf("%s: %s の新しい品詞 %q はタガーに無い", c.ThaiText, c.Word, c.New)
+		}
+		w.GrammaticalRole = c.New
+	}
+	return nil
+}
+
 // sameJSON は 2 つの JSON が同じ内容か。型に無い項目が書き戻しで落ちないことを確かめる。
 func sameJSON(a, b []byte) (bool, error) {
 	var x, y any
@@ -214,6 +247,7 @@ func main() {
 	excludeWords := flag.String("exclude", "", "付け直さない語（カンマ区切り。例: ของ）")
 	nonstandardOnly := flag.Bool("nonstandard-only", false, "タガーに無いラベル（文末詞 等）だけをタガーの品詞にする")
 	only := flag.String("only", "", "この語だけを付け直す（カンマ区切り。末尾 * は前方一致。例: พี่*,น้อง*）")
+	applyPath := flag.String("apply", "", "確認済みの変更の一覧（-out と同じ形の JSON）だけを当てる。他の絞り込みは使わない")
 	flag.Parse()
 	onlyWords = parseOnly(*only)
 
@@ -285,8 +319,19 @@ func main() {
 			exclude[w] = true
 		}
 	}
-	changes, err := retag(pool, skip, exclude, l, labelLang, *lexiconOnly, *nonstandardOnly)
-	if err != nil {
+	var changes []change
+	if *applyPath != "" {
+		raw, err := os.ReadFile(*applyPath)
+		if err != nil {
+			log.Fatal(err)
+		}
+		if err := json.Unmarshal(raw, &changes); err != nil {
+			log.Fatal(err)
+		}
+		if err := applyChanges(pool, changes); err != nil {
+			log.Fatal(err)
+		}
+	} else if changes, err = retag(pool, skip, exclude, l, labelLang, *lexiconOnly, *nonstandardOnly); err != nil {
 		log.Fatal(err)
 	}
 	sentences := map[string]bool{}
