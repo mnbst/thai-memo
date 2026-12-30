@@ -3530,6 +3530,17 @@ class L10nKo extends L10n {
   String get loadTip_waanPercent_point => '당도를 %로 고르는 가게가 있다. 숫자만 답하면 OK';
 
   @override
+  String get loadTip_phrikMet_head => '솜땀 노점에서 묻는 \'고추 몇 개?\'';
+
+  @override
+  String get loadTip_phrikMet_thai =>
+      'ใส่พริกกี่เม็ด sài phrík kìi mét 고추 몇 개 넣을까요?\nเม็ดเดียว mét diao 한 개요\nไม่ใส่พริก mâi sài phrík 넣지 마세요';
+
+  @override
+  String get loadTip_phrikMet_point =>
+      '맵기를 고추 개수로 고르는 가게가 있다. เม็ด mét 는 알갱이를 세는 말';
+
+  @override
   String get loadTip_allMember_head => '태국 세븐일레븐 계산대에서 자주 듣는 말';
 
   @override

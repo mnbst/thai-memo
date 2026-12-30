@@ -1951,6 +1951,13 @@
     "text_ko": "태국 음료 가게에서 묻는 '당도는 몇 %?'🧋\n\nหวานกี่เปอร์เซ็นต์ wǎan kìi pəə-sen 당도는 몇 %로 할까요?\nห้าสิบ hâa sìp 50이요\n\n당도를 %로 고를 수 있는 가게가 있어요. 숫자만 답하면 돼요."
   },
   {
+    "id": "tip_phrik_met",
+    "kind": "tip",
+    "text": "ソムタムの屋台で聞かれる「唐辛子、何本？」🌶️\n\nใส่พริกกี่เม็ด sài phrík kìi mét 唐辛子は何本入れますか？\nเม็ดเดียว mét diao 1本で\nไม่ใส่พริก mâi sài phrík 入れないで\n\n辛さを唐辛子の本数で頼むお店があります。เม็ด mét は粒を数える語。",
+    "text_en": "At som tam stalls you may hear, \"How many chilies?\"🌶️\n\nใส่พริกกี่เม็ด sài phrík kìi mét How many chilies would you like?\nเม็ดเดียว mét diao Just one\nไม่ใส่พริก mâi sài phrík No chilies\n\nSome shops let you choose the heat by the number of chilies. เม็ด mét is the counter for small round things.",
+    "text_ko": "솜땀 노점에서 묻는 '고추 몇 개?'🌶️\n\nใส่พริกกี่เม็ด sài phrík kìi mét 고추 몇 개 넣을까요?\nเม็ดเดียว mét diao 한 개요\nไม่ใส่พริก mâi sài phrík 넣지 마세요\n\n맵기를 고추 개수로 고를 수 있는 가게가 있어요. เม็ด mét 는 알갱이를 세는 말이에요."
+  },
+  {
     "id": "tip_all_member",
     "kind": "tip",
     "text": "タイのセブンのレジで「メンバー？」と聞かれて固まる🏪\n\nมีออลเมมเบอร์ไหม mii ɔɔn mem-bə̂ə mǎi オールメンバーの会員ですか？\nไม่มี mâi mii ありません\n\nออลเมมเบอร์ ɔɔn mem-bə̂ə はポイント会員のこと。旅行中なら ไม่มี mâi mii で大丈夫。",

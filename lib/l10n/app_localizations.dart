@@ -6412,6 +6412,24 @@ abstract class L10n {
   /// **'甘さを％で選べるお店があります。数字だけで答えればOK。'**
   String get loadTip_waanPercent_point;
 
+  /// No description provided for @loadTip_phrikMet_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'ソムタムの屋台で聞かれる「唐辛子、何本？」'**
+  String get loadTip_phrikMet_head;
+
+  /// No description provided for @loadTip_phrikMet_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ใส่พริกกี่เม็ด sài phrík kìi mét 唐辛子は何本入れますか？\nเม็ดเดียว mét diao 1本で\nไม่ใส่พริก mâi sài phrík 入れないで'**
+  String get loadTip_phrikMet_thai;
+
+  /// No description provided for @loadTip_phrikMet_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'辛さを唐辛子の本数で頼むお店があります。เม็ด mét は粒を数える語。'**
+  String get loadTip_phrikMet_point;
+
   /// No description provided for @loadTip_allMember_head.
   ///
   /// In ja, this message translates to:
