@@ -460,9 +460,10 @@ var classifierWords = map[string]bool{
 }
 
 // pointedClassifiers は、名詞が前に無くても指示語が続けば類別詞になる語（ตัวนี้ราคาถูก・ซื้อใบนี้）。
+// ดวง は入れない（ดวงนี้ไม่ดี は「運勢」の名詞）。
 var pointedClassifiers = map[string]bool{
 	"ใบ": true, "ตัว": true, "อัน": true, "ชิ้น": true, "เล่ม": true, "คัน": true, "เม็ด": true,
-	"ลูก": true, "แห่ง": true, "ก้อน": true, "ราย": true, "ขบวน": true, "ดวง": true, "ผืน": true,
+	"ลูก": true, "แห่ง": true, "ก้อน": true, "ราย": true, "ขบวน": true, "ผืน": true,
 }
 
 // countedNouns は普通は名詞で、数の後ろか「名詞＋この語＋指示語」のときだけ類別詞になる語

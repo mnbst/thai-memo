@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/mnbst/thai-memo/functions/go/internal/lang"
+	"github.com/mnbst/thai-memo/functions/go/internal/sentence"
 )
 
 func TestHighConfidence(t *testing.T) {
@@ -35,5 +36,37 @@ func TestHighConfidence(t *testing.T) {
 		if got := highConfidence(c.word, c.meaning, c.tag, c.l); got != c.want {
 			t.Errorf("highConfidence(%q, %q, %q, %v) = %v, want %v", c.word, c.meaning, c.tag, c.l, got, c.want)
 		}
+	}
+}
+
+func TestApplyChanges(t *testing.T) {
+	newPool := func() []sentence.Sentence {
+		return []sentence.Sentence{{ThaiText: "อันนี้ดี", WordBreakdown: []sentence.Word{
+			{Word: "อันนี้", GrammaticalRole: "限定詞"}, {Word: "ดี", GrammaticalRole: "形容詞"},
+		}}}
+	}
+	ok := change{ThaiText: "อันนี้ดี", Index: 0, Word: "อันนี้", Old: "限定詞", New: "代名詞"}
+	pool := newPool()
+	if err := applyChanges(pool, []change{ok}); err != nil {
+		t.Fatal(err)
+	}
+	if w := pool[0].WordBreakdown; w[0].GrammaticalRole != "代名詞" || w[1].GrammaticalRole != "形容詞" {
+		t.Errorf("品詞 %q %q", w[0].GrammaticalRole, w[1].GrammaticalRole)
+	}
+	for name, edit := range map[string]func(*change){
+		"プールに無い文":   func(c *change) { c.ThaiText = "ไม่มี" },
+		"番号が範囲外":    func(c *change) { c.Index = 2 },
+		"語が違う":      func(c *change) { c.Index = 1 },
+		"今の品詞が違う":   func(c *change) { c.Old = "名詞" },
+		"タガーに無いラベル": func(c *change) { c.New = "文末詞" },
+	} {
+		c := ok
+		edit(&c)
+		if err := applyChanges(newPool(), []change{c}); err == nil {
+			t.Errorf("%s: エラーになるはず", name)
+		}
+	}
+	if err := applyChanges(append(newPool(), newPool()...), []change{ok}); err == nil {
+		t.Error("同じ文が複数: エラーになるはず")
 	}
 }
