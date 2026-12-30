@@ -19,18 +19,22 @@ import '../widgets/sign_in_sheet.dart';
 /// 以前は前に機能紹介3枚があったが、英語圏では16%がそこで降り、33%が
 /// 読まずに飛ばしていたので外した（2026-11-14）。
 ///
-/// 設問を4問続けて聞き、最後に1画面だけ返す。1問ごとに応答を挟むと画面数が
+/// 設問を3問続けて聞き、最後に1画面だけ返す。1問ごとに応答を挟むと画面数が
 /// 倍になり、読ませたい肝心の1画面に届く前に離脱する。返す内容も、答えに
 /// 寄せた「考え方」だけに絞る。
 ///
-/// 最初に「4つ質問させてください」の1枚を挟む。前置きなしに設問へ入ると、
+/// 最初に「3つ質問させてください」の1枚を挟む。前置きなしに設問へ入ると、
 /// 何のために聞かれているのか分からないまま答えさせることになる。
 ///
-/// スキップは置かない。4問とも答えてから最後の1画面へ進む。
+/// スキップは置かない。3問とも答えてから最後の1画面へ進む。
 ///
-/// 回答は端末に残し、users doc にも送る。goal は初期テーマの決定に使う。
-/// level は分析のためだけに聞いていて、語彙スコアには一切入れない（測るのは
-/// 語彙テスト、以後動かすのはクイズの正誤）。
+/// 回答は端末に残し、users doc にも送る。使い道は次のとおり。
+/// - level: 入門者の1セットの本数（サーバーの SetSizeFor）と、「まったく初めて」なら
+///   語彙テストを省くかどうか。語彙スコアには一切入れない（測るのは語彙テスト、
+///   以後動かすのはクイズの正誤）。
+/// - goal: 例文のテーマ。premium は端末がテーマ設定に入れ、free はサーバーが
+///   用途に合う在庫を優先する（同じ学習単語にその場面の文が無ければ別の場面）。
+/// - struggle: 下の考え方の1行の出し分けだけ。
 /// 目的は、考え方を本人の状況に寄せて伝えることと、「自分に合わせて
 /// 作られる」という前提をここで納得してもらうこと。
 class InterviewScreen extends ConsumerStatefulWidget {
@@ -97,15 +101,6 @@ const _questions = <_Question>[
     ],
   ),
   _Question(
-    key: 'time',
-    textOf: _qTime,
-    options: [
-      _Option(value: 'short', labelOf: _oTimeShort, icon: Icons.bolt_outlined),
-      _Option(value: 'medium', labelOf: _oTimeMedium, icon: Icons.schedule),
-      _Option(value: 'long', labelOf: _oTimeLong, icon: Icons.self_improvement),
-    ],
-  ),
-  _Question(
     key: 'struggle',
     textOf: _qStruggle,
     options: [
@@ -134,10 +129,6 @@ String _oGoalTravel(L10n l) => l.interviewGoalTravel;
 String _oGoalWork(L10n l) => l.interviewGoalWork;
 String _oGoalLive(L10n l) => l.interviewGoalLive;
 String _oGoalCulture(L10n l) => l.interviewGoalCulture;
-String _qTime(L10n l) => l.interviewTimeQuestion;
-String _oTimeShort(L10n l) => l.interviewTimeShort;
-String _oTimeMedium(L10n l) => l.interviewTimeMedium;
-String _oTimeLong(L10n l) => l.interviewTimeLong;
 String _qStruggle(L10n l) => l.interviewStruggleQuestion;
 String _oStruggleNone(L10n l) => l.interviewStruggleNone;
 String _oStruggleScript(L10n l) => l.interviewStruggleScript;
@@ -438,10 +429,14 @@ class _QuestionView extends StatelessWidget {
 /// 「今日の1文から」のような要約はそれ自体が何も言っておらず、読む対象が
 /// 増えるだけだった。
 ///
-/// 5点のうち4点（今の学習段階・使う場面・つまずき・1日に取れる時間）は回答で
-/// 切り替わる。残る1点は例文の作り（key_word）で、これは誰にも共通なので固定。
-/// 使う場面と時間の2点は「その人が何をできるか」を具体で書く。励ましだけの
-/// 一般論にすると、答えさせた意味がなくなる。
+/// 5点のうち3点（今の学習段階・使う場面・つまずき）は回答で切り替わる。残る
+/// 2点は例文の作り（key_word）と最初のセットで、誰にも共通なので固定。
+/// 使う場面の1行は「優先して届ける」と書き、「最初の例文はこの場面」と言い切らない。
+/// 場面に絞れるのは premium のテーマ選択なので、それも添える。
+/// free は学習単語を先に決めて場面は在庫から優先するだけなので、最初の1文が
+/// 回答の場面になるのは 6〜8割（2026-12-30 prod）。
+/// 1日に取れる時間の設問と、それに応じた1行は 2026-12-30 に外した
+/// （回答が継続と結びつかず、アプリの動きも変えていなかったため）。
 ///
 /// 上から順に1項目ずつフェードインさせる。5点を一度に出すと文字の壁になり、
 /// どこから読むのか分からない。順に現れれば、上から1つずつ読む形になる。
@@ -511,17 +506,19 @@ class _PhilosophyViewState extends State<_PhilosophyView>
         _ => l.philosophy1None,
       };
 
+  String? _goalLine(L10n l) => switch (widget.answers['goal']) {
+        'travel' => l.philosophyGoalTravel,
+        'work' => l.philosophyGoalWork,
+        'live' => l.philosophyGoalLive,
+        'culture' => l.philosophyGoalCulture,
+        _ => null,
+      };
+
   String _struggleLine(L10n l) => switch (widget.answers['struggle']) {
         'script' => l.philosophy2Script,
         'tone' => l.philosophy2Tone,
         'vocab' => l.philosophy2Vocab,
         _ => l.philosophy2None,
-      };
-
-  String _timeLine(L10n l) => switch (widget.answers['time']) {
-        'medium' => l.philosophy3TimeMedium,
-        'long' => l.philosophy3TimeLong,
-        _ => l.philosophy3TimeShort,
       };
 
   @override
@@ -532,10 +529,11 @@ class _PhilosophyViewState extends State<_PhilosophyView>
 
     final bullets = <({IconData icon, String body})>[
       (icon: Icons.looks_one_outlined, body: _levelLine(l10n)),
+      if (_goalLine(l10n) case final goal?)
+        (icon: Icons.place_outlined, body: goal),
       (icon: Icons.key_outlined, body: l10n.philosophyKeyWord),
       (icon: Icons.flag_outlined, body: l10n.philosophyFirstSet),
       (icon: Icons.auto_fix_high_outlined, body: _struggleLine(l10n)),
-      (icon: Icons.schedule, body: _timeLine(l10n)),
     ];
 
     // スースーはボタンのすぐ上に固定し、箇条書きが長くても見切れさせない。

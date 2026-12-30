@@ -125,7 +125,7 @@ class AppConfig {
       'lifetime_migration_offered';
 
   /// ヒアリングの回答を保存するキーの接頭辞（`interview_level` など）。
-  /// 回答は例文生成には効かせず、案内の出し分けと分析にだけ使う。
+  /// 使い道（セットの本数・語彙テストの省略・テーマ）は interview_screen.dart の冒頭。
   static const String prefKeyInterviewPrefix = 'interview_';
 
   /// ヒアリングの設問キー。prefs・Firestore・GA4 でこの並びを共有する。
@@ -134,7 +134,6 @@ class AppConfig {
   static const List<String> interviewQuestionKeys = [
     'level',
     'goal',
-    'time',
     'struggle',
   ];
 

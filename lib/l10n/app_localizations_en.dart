@@ -735,6 +735,9 @@ class L10nEn extends L10n {
   String get settingsContact => 'Feedback & contact';
 
   @override
+  String get settingsWriteReview => 'Write a review';
+
+  @override
   String get settingsLifetimeMigration => 'Switch to lifetime';
 
   @override
@@ -1223,11 +1226,11 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get interviewIntroTitle => 'Four quick questions';
+  String get interviewIntroTitle => 'Three quick questions';
 
   @override
   String get interviewIntroBody =>
-      'Answer four questions for personalized learning tips.';
+      'Answer three questions for personalized learning tips.';
 
   @override
   String get interviewHaveAccount => 'Have an account? Sign in';
@@ -1275,18 +1278,6 @@ class L10nEn extends L10n {
   String get interviewGoalCulture => 'For dramas and music';
 
   @override
-  String get interviewTimeQuestion => 'How long can you study daily?';
-
-  @override
-  String get interviewTimeShort => 'Just a few minutes';
-
-  @override
-  String get interviewTimeMedium => 'About 10 minutes';
-
-  @override
-  String get interviewTimeLong => '30 minutes or more';
-
-  @override
   String get interviewStruggleQuestion => 'What feels hard about Thai?';
 
   @override
@@ -1306,55 +1297,58 @@ class L10nEn extends L10n {
 
   @override
   String get philosophy1None =>
-      'Start with each sentence\'s **sound and meaning**, then learn **Thai script** by recognizing its shapes.';
+      'Start with each sentence\'s **sound and meaning**. You\'ll get used to Thai script little by little.';
 
   @override
   String get philosophy1Chars =>
-      'Each sentence is **broken down word by word** with meanings and pronunciation, helping you read more on your own.';
+      'Each sentence is **broken down word by word** with meanings and pronunciation.';
 
   @override
   String get philosophy1Words =>
-      'Sentences match your **vocabulary score**, from basic greetings to everyday expressions.';
+      'Sentences are made to match your **vocabulary score**.';
 
   @override
   String get philosophy1Conv =>
-      'Your **quiz results** set sentence difficulty; more correct answers bring more words.';
+      'Sentence difficulty comes from your **vocabulary test and summary quiz results**.';
 
   @override
-  String get philosophyKeyWord =>
-      'Each sentence shows **one target word** in context.';
+  String get philosophyGoalTravel =>
+      'Sentences from **travel situations** come first. With Premium, **topic selection** lets you focus on travel.';
+
+  @override
+  String get philosophyGoalWork =>
+      'Sentences from **work situations** come first. With Premium, **topic selection** lets you focus on work.';
+
+  @override
+  String get philosophyGoalLive =>
+      'Sentences from **daily life** come first. With Premium, **topic selection** lets you focus on daily life.';
+
+  @override
+  String get philosophyGoalCulture =>
+      'Sentences from **dramas and culture** come first. With Premium, **topic selection** lets you focus on the topics you like.';
+
+  @override
+  String get philosophyKeyWord => 'Each sentence has **one target word**.';
 
   @override
   String get philosophy2None =>
-      'No need to read Thai yet; you\'ll learn **how spelling affects tone**. If readings are unclear, try the pronunciation guide in Settings.';
+      'You don\'t need to read Thai yet. If you\'re unsure how to pronounce something, check the **pronunciation guide** in Settings.';
 
   @override
   String get philosophy2Script =>
-      'In Thai, **spelling determines tone**; see the rules for each word. The pronunciation guide in Settings explains the app\'s readings and tricky sounds.';
+      'The **Thai script guide** in Settings teaches common letters and how spellings are read.';
 
   @override
   String get philosophy2Tone =>
-      'Use **pronunciation practice** to compare your tones with the model. You can check the tone rules in the tone guide in Settings.';
+      'Record yourself in **pronunciation practice** to see which words have the wrong tone. Tone rules are in the **tone guide** in Settings.';
 
   @override
   String get philosophy2Vocab =>
-      '**Quizzes** track each word; words you haven\'t mastered return later.';
+      'The **summary quiz** tracks how well you know each word and also reviews weak words.';
 
   @override
   String get philosophyFirstSet =>
-      'Your first set is **just one sentence**. Read it, answer the quizzes, and the set is done.';
-
-  @override
-  String get philosophy3TimeShort =>
-      '**In a few minutes**, read a sentence and take its quiz.';
-
-  @override
-  String get philosophy3TimeMedium =>
-      '**In ten minutes**, add sentences, practice pronunciation, and review words.';
-
-  @override
-  String get philosophy3TimeLong =>
-      '**In thirty minutes**, also review past sentences and tone rules.';
+      'Your first set is **just one sentence**. Read it, answer the quiz, and the set is done.';
 
   @override
   String get philosophyStart => 'See how it works';
@@ -3944,6 +3938,18 @@ class L10nEn extends L10n {
   @override
   String get loadTip_waanPercent_point =>
       'Some shops let you choose the sweetness by percentage. Just answer with the number.';
+
+  @override
+  String get loadTip_phrikMet_head =>
+      'At som tam stalls you may hear, \"How many chilies?\"';
+
+  @override
+  String get loadTip_phrikMet_thai =>
+      'ใส่พริกกี่เม็ด sài phrík kìi mét How many chilies would you like?\nเม็ดเดียว mét diao Just one\nไม่ใส่พริก mâi sài phrík No chilies';
+
+  @override
+  String get loadTip_phrikMet_point =>
+      'Some shops let you choose the heat by the number of chilies. เม็ด mét is the counter for small round things.';
 
   @override
   String get loadTip_allMember_head =>

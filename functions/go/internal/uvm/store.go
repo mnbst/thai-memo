@@ -43,8 +43,9 @@ func (r Result) scale() float64 {
 // IsGradedResult は「採点として扱えるクイズの回答」かを返す。
 //
 // 確認クイズ（quiz_type=="learning"）だけが偽。境界推定の母数はもう graded で
-// 絞らず（evidence>0 なら確認クイズだけの語も入れる）、graded は evidence を
-// 持たない移行前の doc を evidenceField が読むときにだけ使う。
+// 絞らず（evidence>0 の語を入れる）、graded は evidence を持たない移行前の doc を
+// evidenceField が読むときにだけ使う。確認クイズは 2026-11-22 から UVM に書かない
+// （WritesUVM）ので、本番で quiz_type=="learning" がここへ来ることはない。
 //
 // ヒント・例文レビューはここでは外さない。GuessRate と
 // SentenceReviewCorrectMultiplier が既に P の動きを弱めて「弱い証拠」として
@@ -93,7 +94,8 @@ func evidenceField(data map[string]any) float64 {
 // answerMultiplier は回答 1 件の重み（UpdateP の weight）に掛ける係数。
 // data は回答前の uvm doc（未登録なら nil）、now は Unix 秒。
 //
-//   - 確認クイズの正解: LearningCorrectMultiplier（不正解は等倍）
+//   - 確認クイズの正解: LearningCorrectMultiplier（不正解は等倍）。本番では確認クイズは
+//     WritesUVM が偽で書かないので通らない（シミュレーションの旧挙動用）
 //   - 例文を見直しての正解: SentenceReviewCorrectMultiplier（不正解は等倍）
 //   - まとめクイズで、確認クイズから SameDayWindow 以内: 正誤とも SameDayMultiplier
 //

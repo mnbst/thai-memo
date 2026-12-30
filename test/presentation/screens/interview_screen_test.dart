@@ -51,19 +51,19 @@ void main() {
     await tester.pumpWidget(_app(onComplete: () {}, analytics: analytics));
 
     // 前置きを挟んでから設問に入る。
-    expect(find.text('4つ質問させてください'), findsOneWidget);
+    expect(find.text('3つ質問させてください'), findsOneWidget);
     await _enterQuestions(tester);
 
-    expect(find.text('1 / 4'), findsOneWidget);
+    expect(find.text('1 / 3'), findsOneWidget);
     await _answer(tester, 'まったく初めて');
 
     // 途中に読み物を挟まない。次の設問がそのまま出る。
     expect(find.text('タイ語を使いたいのはどんな場面ですか？'), findsOneWidget);
-    expect(find.text('2 / 4'), findsOneWidget);
+    expect(find.text('2 / 3'), findsOneWidget);
     expect(find.text('次へ'), findsNothing);
   });
 
-  testWidgets('4問に答えると回答に沿った考え方が出る', (tester) async {
+  testWidgets('3問に答えると回答に沿った考え方が出る', (tester) async {
     var completed = false;
     final analytics = FakeAnalyticsService();
     await tester.pumpWidget(
@@ -75,16 +75,18 @@ void main() {
 
     await _answer(tester, 'まったく初めて');
     await _answer(tester, '旅行で使いたい');
-    await _answer(tester, '数分だけ');
     await _answer(tester, '文字が読めない');
 
-    // 箇条書き4点。学習段階・例文の作り・つまずきの越え方・取れる時間。
-    expect(find.textContaining('なんとなくの形から'), findsOneWidget);
+    // 箇条書き5点。学習段階・使う場面・学習単語・最初のセット・つまずきの越え方。
+    expect(find.textContaining('音と意味'), findsOneWidget);
     expect(find.textContaining('学習単語が1つ'), findsOneWidget);
     expect(find.textContaining('最初は例文1つ'), findsOneWidget);
-    expect(find.textContaining('つづりで声調が決まります'), findsOneWidget);
-    // 「数分だけ」と答えたので、数分で何ができるかを返す。
-    expect(find.textContaining('数分あれば'), findsOneWidget);
+    // 「旅行で使いたい」には、旅行の場面を優先して届けると返す。
+    expect(find.textContaining('旅行の場面'), findsOneWidget);
+    // 「文字が読めない」には、タイ文字ガイドを案内する。
+    expect(find.textContaining('タイ文字ガイド'), findsOneWidget);
+    // 取れる時間の設問は外した（2026-12-30）。時間ごとの1行も出さない。
+    expect(find.textContaining('数分あれば'), findsNothing);
     // 見出しは置かない。要約だけ読んでも何も伝わらないため。
     expect(find.text('今日の1文から'), findsNothing);
     expect(find.text('つまずきは仕組みで越える'), findsNothing);
@@ -105,7 +107,7 @@ void main() {
     );
     expect(
       analytics.interviewEvents.map((e) => e['action']),
-      containsAllInOrder(['start', 'answer', 'answer', 'answer', 'answer', 'complete']),
+      containsAllInOrder(['start', 'answer', 'answer', 'answer', 'complete']),
     );
     expect(analytics.interviewLevels, ['none']);
   });
@@ -115,7 +117,6 @@ void main() {
     await _enterQuestions(tester);
     await _answer(tester, 'まったく初めて');
     await _answer(tester, '旅行で使いたい');
-    await _answer(tester, '数分だけ');
     // 最後の回答は settle しない（考え方の出現アニメーションを見るため）。
     await tester.tap(find.text('文字が読めない'));
     await tester.pump();
@@ -146,7 +147,6 @@ void main() {
     await _enterQuestions(tester);
     await _answer(tester, 'まったく初めて');
     await _answer(tester, '旅行で使いたい');
-    await _answer(tester, '数分だけ');
     await _answer(tester, '文字が読めない');
 
     final mascot = tester.getRect(find.byType(MascotSpeech));
@@ -168,7 +168,7 @@ void main() {
       _app(onComplete: () {}, analytics: FakeAnalyticsService()),
     );
     await _enterQuestions(tester);
-    for (final label in ['まったく初めて', '旅行で使いたい', '数分だけ', '文字が読めない']) {
+    for (final label in ['まったく初めて', '旅行で使いたい', '文字が読めない']) {
       await tester.scrollUntilVisible(find.text(label), 80,
           scrollable: find.byType(Scrollable).last);
       await _answer(tester, label);
@@ -179,7 +179,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('スキップは置かない（4問とも答える）', (tester) async {
+  testWidgets('スキップは置かない（3問とも答える）', (tester) async {
     final analytics = FakeAnalyticsService();
     await tester.pumpWidget(_app(onComplete: () {}, analytics: analytics));
     await _enterQuestions(tester);

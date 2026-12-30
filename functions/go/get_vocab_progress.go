@@ -95,9 +95,9 @@ func vocabProgressRow(word string, data map[string]any, freqRank map[string]int)
 
 // isVocabAnswered は語の力を測る回答をしたことがあるかを返す。
 //
-// 確認クイズの正解は P を動かさないので「答えた」に数えない。不正解は P が
-// 初期値より下がるので数える。graded が無い doc は導入前のもので、回答があれば
-// 採点済みとして扱う。
+// 確認クイズは uvm doc の P・quiz_attempts・graded を書かない（uvm.WritesUVM、
+// 2026-11-22〜）ので、確認クイズしか解いていない語は「答えた」に入らない。
+// graded が無い doc は導入前のもので、回答があれば採点済みとして扱う。
 func isVocabAnswered(data map[string]any) bool {
 	graded, hasGraded := data["graded"].(bool)
 	if graded {

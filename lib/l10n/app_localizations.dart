@@ -1359,6 +1359,12 @@ abstract class L10n {
   /// **'ご意見・お問い合わせ'**
   String get settingsContact;
 
+  /// No description provided for @settingsWriteReview.
+  ///
+  /// In ja, this message translates to:
+  /// **'レビューを書く'**
+  String get settingsWriteReview;
+
   /// No description provided for @settingsLifetimeMigration.
   ///
   /// In ja, this message translates to:
@@ -2094,7 +2100,7 @@ abstract class L10n {
   /// No description provided for @interviewIntroTitle.
   ///
   /// In ja, this message translates to:
-  /// **'4つ質問させてください'**
+  /// **'3つ質問させてください'**
   String get interviewIntroTitle;
 
   /// No description provided for @interviewIntroBody.
@@ -2187,30 +2193,6 @@ abstract class L10n {
   /// **'ドラマ・音楽を楽しみたい'**
   String get interviewGoalCulture;
 
-  /// No description provided for @interviewTimeQuestion.
-  ///
-  /// In ja, this message translates to:
-  /// **'1日にどのくらい学習できそうですか？'**
-  String get interviewTimeQuestion;
-
-  /// No description provided for @interviewTimeShort.
-  ///
-  /// In ja, this message translates to:
-  /// **'数分だけ'**
-  String get interviewTimeShort;
-
-  /// No description provided for @interviewTimeMedium.
-  ///
-  /// In ja, this message translates to:
-  /// **'10分くらい'**
-  String get interviewTimeMedium;
-
-  /// No description provided for @interviewTimeLong.
-  ///
-  /// In ja, this message translates to:
-  /// **'30分以上'**
-  String get interviewTimeLong;
-
   /// No description provided for @interviewStruggleQuestion.
   ///
   /// In ja, this message translates to:
@@ -2250,80 +2232,86 @@ abstract class L10n {
   /// No description provided for @philosophy1None.
   ///
   /// In ja, this message translates to:
-  /// **'届いた例文を、まず**音と意味**から覚えます。**タイ文字**はなんとなくの形から入って、ゆっくり覚えていきましょう。'**
+  /// **'まずは例文の**音と意味**から覚えます。タイ文字は少しずつ慣れていきます。'**
   String get philosophy1None;
 
   /// No description provided for @philosophy1Chars.
   ///
   /// In ja, this message translates to:
-  /// **'届く例文は、**1単語ずつ分解**して意味と発音を表示します。読めるタイ文字が増えるほど、自力で追える範囲が広がります。'**
+  /// **'例文は**1単語ずつ分解**して、意味と発音を表示します。'**
   String get philosophy1Chars;
 
   /// No description provided for @philosophy1Words.
   ///
   /// In ja, this message translates to:
-  /// **'届く例文は、アプリ内の**語彙スコア**に応じて作られます。挨拶だけの段階から、日常の言い回しへ広がっていきます。'**
+  /// **'例文は**語彙スコア**に合わせて作ります。'**
   String get philosophy1Words;
 
   /// No description provided for @philosophy1Conv.
   ///
   /// In ja, this message translates to:
-  /// **'届く例文の難しさは、**クイズの結果**から決まります。解けるほど、出てくる単語の幅が広がります。'**
+  /// **'例文の難しさは**語彙テストとまとめクイズの結果**で決まります。'**
   String get philosophy1Conv;
+
+  /// No description provided for @philosophyGoalTravel.
+  ///
+  /// In ja, this message translates to:
+  /// **'**旅行の場面**の例文を優先して届けます。プレミアムでは**テーマ選択**で旅行に絞れます。'**
+  String get philosophyGoalTravel;
+
+  /// No description provided for @philosophyGoalWork.
+  ///
+  /// In ja, this message translates to:
+  /// **'**仕事の場面**の例文を優先して届けます。プレミアムでは**テーマ選択**で仕事に絞れます。'**
+  String get philosophyGoalWork;
+
+  /// No description provided for @philosophyGoalLive.
+  ///
+  /// In ja, this message translates to:
+  /// **'**暮らしの場面**の例文を優先して届けます。プレミアムでは**テーマ選択**で暮らしに絞れます。'**
+  String get philosophyGoalLive;
+
+  /// No description provided for @philosophyGoalCulture.
+  ///
+  /// In ja, this message translates to:
+  /// **'**ドラマや文化の場面**の例文を優先して届けます。プレミアムでは**テーマ選択**で好きなテーマに絞れます。'**
+  String get philosophyGoalCulture;
 
   /// No description provided for @philosophyKeyWord.
   ///
   /// In ja, this message translates to:
-  /// **'例文には毎回、**学習単語が1つ**あります。その単語が実際にどう使われるかを例文で覚えていきましょう。'**
+  /// **'例文には毎回**学習単語が1つ**入っています。'**
   String get philosophyKeyWord;
 
   /// No description provided for @philosophy2None.
   ///
   /// In ja, this message translates to:
-  /// **'タイ文字は最初は読めなくても大丈夫です。このアプリでは**タイ文字と声調の関係**も学べます。読み方に迷ったら、設定の発音ガイドも使えます。'**
+  /// **'タイ文字が読めなくても大丈夫です。発音に迷ったら、設定の**発音ガイド**を見てください。'**
   String get philosophy2None;
 
   /// No description provided for @philosophy2Script.
   ///
   /// In ja, this message translates to:
-  /// **'タイ文字は、**つづりで声調が決まります**。このアプリでは、その仕組みを単語ごとに確認できます。アプリの読みの見方や区別しにくい音は、設定の発音ガイドで確認できます。'**
+  /// **'設定の**タイ文字ガイド**で、よく使う文字と綴りの読み方を学べます。'**
   String get philosophy2Script;
 
   /// No description provided for @philosophy2Tone.
   ///
   /// In ja, this message translates to:
-  /// **'**発音練習機能**を活用しましょう。お手本と自分の声を比べて、単語のどこで声調がズレているかがわかります。声調のきまりは、設定の声調ガイドで確認できます。'**
+  /// **'**発音練習**で録音すると、どの単語の声調がズレているかがわかります。声調のきまりは設定の**声調ガイド**にあります。'**
   String get philosophy2Tone;
 
   /// No description provided for @philosophy2Vocab.
   ///
   /// In ja, this message translates to:
-  /// **'**クイズ**が単語ごとの覚え具合を測ります。あいまいな単語は後で再出題されます。'**
+  /// **'**まとめクイズ**で単語ごとの覚え具合を測り、苦手な単語も復習します。'**
   String get philosophy2Vocab;
 
   /// No description provided for @philosophyFirstSet.
   ///
   /// In ja, this message translates to:
-  /// **'最初は**例文1つ**だけ。読んで、クイズに答えたら1セット終わりです。'**
+  /// **'最初は**例文1つ**だけ。読んでクイズに答えたら1セット終わりです。'**
   String get philosophyFirstSet;
-
-  /// No description provided for @philosophy3TimeShort.
-  ///
-  /// In ja, this message translates to:
-  /// **'**数分あれば**、例文を1つ読んで確認クイズまで進められます。'**
-  String get philosophy3TimeShort;
-
-  /// No description provided for @philosophy3TimeMedium.
-  ///
-  /// In ja, this message translates to:
-  /// **'**10分あれば**、例文を追加しながら、発音練習やこれまでの単語の復習まで進められます。'**
-  String get philosophy3TimeMedium;
-
-  /// No description provided for @philosophy3TimeLong.
-  ///
-  /// In ja, this message translates to:
-  /// **'**30分あれば**、例文の追加と発音練習に加えて、過去の例文の復習や声調の学習まで手が回ります。'**
-  String get philosophy3TimeLong;
 
   /// No description provided for @philosophyStart.
   ///
@@ -6424,6 +6412,24 @@ abstract class L10n {
   /// **'甘さを％で選べるお店があります。数字だけで答えればOK。'**
   String get loadTip_waanPercent_point;
 
+  /// No description provided for @loadTip_phrikMet_head.
+  ///
+  /// In ja, this message translates to:
+  /// **'ソムタムの屋台で聞かれる「唐辛子、何本？」'**
+  String get loadTip_phrikMet_head;
+
+  /// No description provided for @loadTip_phrikMet_thai.
+  ///
+  /// In ja, this message translates to:
+  /// **'ใส่พริกกี่เม็ด sài phrík kìi mét 唐辛子は何本入れますか？\nเม็ดเดียว mét diao 1本で\nไม่ใส่พริก mâi sài phrík 入れないで'**
+  String get loadTip_phrikMet_thai;
+
+  /// No description provided for @loadTip_phrikMet_point.
+  ///
+  /// In ja, this message translates to:
+  /// **'辛さを唐辛子の本数で頼むお店があります。เม็ด mét は粒を数える語。'**
+  String get loadTip_phrikMet_point;
+
   /// No description provided for @loadTip_allMember_head.
   ///
   /// In ja, this message translates to:
@@ -8947,31 +8953,31 @@ abstract class L10n {
   /// No description provided for @streakRescuePending.
   ///
   /// In ja, this message translates to:
-  /// **'今日の12時までに1問解くと、連続が続きます'**
+  /// **'今日の昼の12時までに1問解くと、継続記録がつながります'**
   String get streakRescuePending;
 
   /// No description provided for @streakRescueNoticeTitle.
   ///
   /// In ja, this message translates to:
-  /// **'連続記録、まだ間に合います！'**
+  /// **'継続記録、まだ間に合います！'**
   String get streakRescueNoticeTitle;
 
   /// No description provided for @streakRescueNoticeBody.
   ///
   /// In ja, this message translates to:
-  /// **'{count}日連続を続けるなら、今日の12時までに1問でOK'**
+  /// **'{count}日の継続記録を守るなら、今日の昼の12時までに1問でOK'**
   String streakRescueNoticeBody(int count);
 
   /// No description provided for @streakRescueChannelName.
   ///
   /// In ja, this message translates to:
-  /// **'連続記録のお知らせ'**
+  /// **'継続記録のお知らせ'**
   String get streakRescueChannelName;
 
   /// No description provided for @streakRescueChannelDescription.
   ///
   /// In ja, this message translates to:
-  /// **'1日休んだとき、連続記録をつなげる期限をお知らせします'**
+  /// **'1日休んだとき、継続記録をつなげる期限をお知らせします'**
   String get streakRescueChannelDescription;
 
   /// No description provided for @streakToday.
@@ -9553,13 +9559,13 @@ abstract class L10n {
   /// No description provided for @whatsNew1450StreakTitle.
   ///
   /// In ja, this message translates to:
-  /// **'連続記録がつながりやすく'**
+  /// **'継続記録がつながりやすくなりました'**
   String get whatsNew1450StreakTitle;
 
   /// No description provided for @whatsNew1450StreakBody.
   ///
   /// In ja, this message translates to:
-  /// **'1日休んでも、翌日の12時までに1問解けば連続記録が続きます（7日に1回まで）。'**
+  /// **'1日休んでも、翌日の昼の12時までに1問解けば継続記録が途切れません（7日に1回まで）。'**
   String get whatsNew1450StreakBody;
 }
 

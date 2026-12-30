@@ -14,14 +14,22 @@ enum StorePlatform {
   appStore(
     id: 'ios',
     subscriptionsUrl: 'https://apps.apple.com/account/subscriptions',
+    writeReviewUrl: 'https://apps.apple.com/app/id6759669680'
+        '?action=write-review',
   ),
   googlePlay(
     id: 'android',
     subscriptionsUrl: 'https://play.google.com/store/account/subscriptions'
         '?package=$_androidPackageName',
+    writeReviewUrl: 'https://play.google.com/store/apps/details'
+        '?id=$_androidPackageName',
   );
 
-  const StorePlatform({required this.id, required this.subscriptionsUrl});
+  const StorePlatform({
+    required this.id,
+    required this.subscriptionsUrl,
+    required this.writeReviewUrl,
+  });
 
   /// サーバー（verifySubscription）と Firestore の subscription.platform に
   /// 入る値。ARB の select（`{store, select, android{…} other{…}}`）にも渡す。
@@ -29,6 +37,10 @@ enum StorePlatform {
 
   /// 購読の管理画面（解約・プラン変更）。アプリから直接開ける。
   final String subscriptionsUrl;
+
+  /// ストアのレビュー投稿画面。iOS はレビュー欄を開いた状態で、Play は
+  /// アプリのページ（投稿画面へ直接は飛べない）。
+  final String writeReviewUrl;
 
   /// Apple でのサインインを出すか。Android は Google のみ。
   bool get supportsAppleSignIn => this == appStore;

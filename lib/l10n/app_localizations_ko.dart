@@ -703,6 +703,9 @@ class L10nKo extends L10n {
   String get settingsContact => '의견 및 문의';
 
   @override
+  String get settingsWriteReview => '리뷰 쓰기';
+
+  @override
   String get settingsLifetimeMigration => '평생 이용 요금제로 전환';
 
   @override
@@ -1157,7 +1160,7 @@ class L10nKo extends L10n {
   }
 
   @override
-  String get interviewIntroTitle => '질문 4개에 답해 주세요';
+  String get interviewIntroTitle => '질문 3개에 답해 주세요';
 
   @override
   String get interviewIntroBody => '답변에 맞춰 이 앱으로 학습하는 방법을 알려 드릴게요. 금방 끝나요.';
@@ -1208,18 +1211,6 @@ class L10nKo extends L10n {
   String get interviewGoalCulture => '드라마·음악을 즐기고 싶어요';
 
   @override
-  String get interviewTimeQuestion => '하루에 얼마나 학습할 수 있나요?';
-
-  @override
-  String get interviewTimeShort => '몇 분만';
-
-  @override
-  String get interviewTimeMedium => '약 10분';
-
-  @override
-  String get interviewTimeLong => '30분 이상';
-
-  @override
   String get interviewStruggleQuestion => '태국어에서 걱정되는 점이 있나요?';
 
   @override
@@ -1238,54 +1229,53 @@ class L10nKo extends L10n {
   String get philosophyHeading => '이 앱의 학습 방식';
 
   @override
-  String get philosophy1None =>
-      '받은 예문을 먼저 **소리와 뜻**으로 익혀요. **태국 문자**는 전체적인 모양부터 눈에 익히며 천천히 배워 보세요.';
+  String get philosophy1None => '먼저 예문의 **소리와 뜻**부터 익혀요. 태국 문자는 조금씩 익숙해져요.';
 
   @override
-  String get philosophy1Chars =>
-      '받은 예문을 **단어별로 분석**해 뜻과 발음을 보여 줘요. 읽을 수 있는 태국 문자가 늘수록 스스로 읽을 수 있는 범위도 넓어져요.';
+  String get philosophy1Chars => '예문을 **단어별로 분석**해 뜻과 발음을 보여 줘요.';
 
   @override
-  String get philosophy1Words =>
-      '예문은 앱의 **어휘 점수**에 맞춰 만들어져요. 인사말부터 시작해 일상 표현까지 점차 넓어져요.';
+  String get philosophy1Words => '예문은 **어휘 점수**에 맞춰 만들어요.';
 
   @override
-  String get philosophy1Conv =>
-      '예문의 난이도는 **퀴즈 결과**에 따라 정해져요. 많이 맞힐수록 더 다양한 단어가 나와요.';
+  String get philosophy1Conv => '예문의 난이도는 **어휘 테스트와 종합 퀴즈 결과**로 정해져요.';
 
   @override
-  String get philosophyKeyWord =>
-      '예문에는 매번 **핵심 단어 하나**가 있어요. 그 단어가 실제로 어떻게 쓰이는지 예문으로 익혀 보세요.';
+  String get philosophyGoalTravel =>
+      '**여행 장면** 예문을 우선으로 보내 드려요. 프리미엄에서는 **주제 선택**으로 여행에 집중할 수 있어요.';
+
+  @override
+  String get philosophyGoalWork =>
+      '**업무 장면** 예문을 우선으로 보내 드려요. 프리미엄에서는 **주제 선택**으로 업무에 집중할 수 있어요.';
+
+  @override
+  String get philosophyGoalLive =>
+      '**생활 장면** 예문을 우선으로 보내 드려요. 프리미엄에서는 **주제 선택**으로 생활에 집중할 수 있어요.';
+
+  @override
+  String get philosophyGoalCulture =>
+      '**드라마와 문화 장면** 예문을 우선으로 보내 드려요. 프리미엄에서는 **주제 선택**으로 좋아하는 주제에 집중할 수 있어요.';
+
+  @override
+  String get philosophyKeyWord => '예문에는 매번 **핵심 단어 하나**가 들어 있어요.';
 
   @override
   String get philosophy2None =>
-      '처음에는 태국 문자를 읽지 못해도 괜찮아요. 이 앱에서는 **태국 문자와 성조의 관계**도 배울 수 있어요. 읽는 법이 헷갈리면 설정의 발음 가이드를 이용해 보세요.';
+      '태국 문자를 읽지 못해도 괜찮아요. 발음이 헷갈리면 설정의 **발음 가이드**를 보세요.';
 
   @override
   String get philosophy2Script =>
-      '태국어는 **철자에 따라 성조가 정해져요**. 이 앱에서 그 원리를 단어마다 확인할 수 있어요. 앱의 발음 표기와 구별하기 어려운 소리는 설정의 발음 가이드에서 확인할 수 있어요.';
+      '설정의 **태국 문자 가이드**에서 자주 쓰는 문자와 철자 읽는 법을 배울 수 있어요.';
 
   @override
   String get philosophy2Tone =>
-      '**발음 연습 기능**을 활용해 보세요. 모범 발음과 내 목소리를 비교해 어느 단어의 성조가 어긋났는지 알 수 있어요. 성조 규칙은 설정의 성조 가이드에서 확인할 수 있어요.';
+      '**발음 연습**에서 녹음하면 어느 단어의 성조가 어긋났는지 알 수 있어요. 성조 규칙은 설정의 **성조 가이드**에 있어요.';
 
   @override
-  String get philosophy2Vocab =>
-      '**퀴즈**로 단어별 학습 정도를 확인해요. 확실히 익히지 못한 단어는 나중에 다시 출제돼요.';
+  String get philosophy2Vocab => '**종합 퀴즈**로 단어별 학습 정도를 확인하고, 약한 단어도 복습해요.';
 
   @override
   String get philosophyFirstSet => '첫 세트는 **예문 하나**뿐이에요. 읽고 퀴즈에 답하면 한 세트가 끝나요.';
-
-  @override
-  String get philosophy3TimeShort => '**몇 분이면** 예문 하나를 읽고 확인 퀴즈까지 풀 수 있어요.';
-
-  @override
-  String get philosophy3TimeMedium =>
-      '**10분이면** 예문을 추가하면서 발음을 연습하고 이전 단어까지 복습할 수 있어요.';
-
-  @override
-  String get philosophy3TimeLong =>
-      '**30분이면** 예문 추가와 발음 연습은 물론 지난 예문 복습과 성조 학습까지 할 수 있어요.';
 
   @override
   String get philosophyStart => '사용법 보기';
@@ -3538,6 +3528,17 @@ class L10nKo extends L10n {
 
   @override
   String get loadTip_waanPercent_point => '당도를 %로 고르는 가게가 있다. 숫자만 답하면 OK';
+
+  @override
+  String get loadTip_phrikMet_head => '솜땀 노점에서 묻는 \'고추 몇 개?\'';
+
+  @override
+  String get loadTip_phrikMet_thai =>
+      'ใส่พริกกี่เม็ด sài phrík kìi mét 고추 몇 개 넣을까요?\nเม็ดเดียว mét diao 한 개요\nไม่ใส่พริก mâi sài phrík 넣지 마세요';
+
+  @override
+  String get loadTip_phrikMet_point =>
+      '맵기를 고추 개수로 고르는 가게가 있다. เม็ด mét 는 알갱이를 세는 말';
 
   @override
   String get loadTip_allMember_head => '태국 세븐일레븐 계산대에서 자주 듣는 말';

@@ -61,6 +61,9 @@ const minLengthHintWords = 5
 // 超えてよい幅を決めておかないと難易度の帯の差が消える。
 const lengthOverrunNote = "（この語数では文が成立しない場合に限り、+3単語まで超えてよい）"
 
+// lengthOverrunWords は lengthOverrunNote の「+3単語」。直した文の語数の検査（Difficulty.MaxWords）が使う。
+const lengthOverrunWords = 3
+
 // alwaysRules は premium の【最後に確認】に常時載せるルール。
 var alwaysRules = []string{
 	"応答・あいさつ表現に対応する状況が同じ文内にない場合は、その表現を使わない",

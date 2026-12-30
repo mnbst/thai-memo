@@ -701,6 +701,9 @@ class L10nJa extends L10n {
   String get settingsContact => 'ご意見・お問い合わせ';
 
   @override
+  String get settingsWriteReview => 'レビューを書く';
+
+  @override
   String get settingsLifetimeMigration => '買い切りプランへ移行';
 
   @override
@@ -1152,7 +1155,7 @@ class L10nJa extends L10n {
   }
 
   @override
-  String get interviewIntroTitle => '4つ質問させてください';
+  String get interviewIntroTitle => '3つ質問させてください';
 
   @override
   String get interviewIntroBody => '答えに合わせて、このアプリの学び方をお伝えします。すぐ終わります。';
@@ -1203,18 +1206,6 @@ class L10nJa extends L10n {
   String get interviewGoalCulture => 'ドラマ・音楽を楽しみたい';
 
   @override
-  String get interviewTimeQuestion => '1日にどのくらい学習できそうですか？';
-
-  @override
-  String get interviewTimeShort => '数分だけ';
-
-  @override
-  String get interviewTimeMedium => '10分くらい';
-
-  @override
-  String get interviewTimeLong => '30分以上';
-
-  @override
   String get interviewStruggleQuestion => 'タイ語で不安なことはありますか？';
 
   @override
@@ -1233,53 +1224,51 @@ class L10nJa extends L10n {
   String get philosophyHeading => 'このアプリの考え方';
 
   @override
-  String get philosophy1None =>
-      '届いた例文を、まず**音と意味**から覚えます。**タイ文字**はなんとなくの形から入って、ゆっくり覚えていきましょう。';
+  String get philosophy1None => 'まずは例文の**音と意味**から覚えます。タイ文字は少しずつ慣れていきます。';
 
   @override
-  String get philosophy1Chars =>
-      '届く例文は、**1単語ずつ分解**して意味と発音を表示します。読めるタイ文字が増えるほど、自力で追える範囲が広がります。';
+  String get philosophy1Chars => '例文は**1単語ずつ分解**して、意味と発音を表示します。';
 
   @override
-  String get philosophy1Words =>
-      '届く例文は、アプリ内の**語彙スコア**に応じて作られます。挨拶だけの段階から、日常の言い回しへ広がっていきます。';
+  String get philosophy1Words => '例文は**語彙スコア**に合わせて作ります。';
 
   @override
-  String get philosophy1Conv =>
-      '届く例文の難しさは、**クイズの結果**から決まります。解けるほど、出てくる単語の幅が広がります。';
+  String get philosophy1Conv => '例文の難しさは**語彙テストとまとめクイズの結果**で決まります。';
 
   @override
-  String get philosophyKeyWord =>
-      '例文には毎回、**学習単語が1つ**あります。その単語が実際にどう使われるかを例文で覚えていきましょう。';
+  String get philosophyGoalTravel =>
+      '**旅行の場面**の例文を優先して届けます。プレミアムでは**テーマ選択**で旅行に絞れます。';
 
   @override
-  String get philosophy2None =>
-      'タイ文字は最初は読めなくても大丈夫です。このアプリでは**タイ文字と声調の関係**も学べます。読み方に迷ったら、設定の発音ガイドも使えます。';
+  String get philosophyGoalWork =>
+      '**仕事の場面**の例文を優先して届けます。プレミアムでは**テーマ選択**で仕事に絞れます。';
 
   @override
-  String get philosophy2Script =>
-      'タイ文字は、**つづりで声調が決まります**。このアプリでは、その仕組みを単語ごとに確認できます。アプリの読みの見方や区別しにくい音は、設定の発音ガイドで確認できます。';
+  String get philosophyGoalLive =>
+      '**暮らしの場面**の例文を優先して届けます。プレミアムでは**テーマ選択**で暮らしに絞れます。';
+
+  @override
+  String get philosophyGoalCulture =>
+      '**ドラマや文化の場面**の例文を優先して届けます。プレミアムでは**テーマ選択**で好きなテーマに絞れます。';
+
+  @override
+  String get philosophyKeyWord => '例文には毎回**学習単語が1つ**入っています。';
+
+  @override
+  String get philosophy2None => 'タイ文字が読めなくても大丈夫です。発音に迷ったら、設定の**発音ガイド**を見てください。';
+
+  @override
+  String get philosophy2Script => '設定の**タイ文字ガイド**で、よく使う文字と綴りの読み方を学べます。';
 
   @override
   String get philosophy2Tone =>
-      '**発音練習機能**を活用しましょう。お手本と自分の声を比べて、単語のどこで声調がズレているかがわかります。声調のきまりは、設定の声調ガイドで確認できます。';
+      '**発音練習**で録音すると、どの単語の声調がズレているかがわかります。声調のきまりは設定の**声調ガイド**にあります。';
 
   @override
-  String get philosophy2Vocab => '**クイズ**が単語ごとの覚え具合を測ります。あいまいな単語は後で再出題されます。';
+  String get philosophy2Vocab => '**まとめクイズ**で単語ごとの覚え具合を測り、苦手な単語も復習します。';
 
   @override
-  String get philosophyFirstSet => '最初は**例文1つ**だけ。読んで、クイズに答えたら1セット終わりです。';
-
-  @override
-  String get philosophy3TimeShort => '**数分あれば**、例文を1つ読んで確認クイズまで進められます。';
-
-  @override
-  String get philosophy3TimeMedium =>
-      '**10分あれば**、例文を追加しながら、発音練習やこれまでの単語の復習まで進められます。';
-
-  @override
-  String get philosophy3TimeLong =>
-      '**30分あれば**、例文の追加と発音練習に加えて、過去の例文の復習や声調の学習まで手が回ります。';
+  String get philosophyFirstSet => '最初は**例文1つ**だけ。読んでクイズに答えたら1セット終わりです。';
 
   @override
   String get philosophyStart => '使い方を見る';
@@ -3649,6 +3638,16 @@ class L10nJa extends L10n {
   String get loadTip_waanPercent_point => '甘さを％で選べるお店があります。数字だけで答えればOK。';
 
   @override
+  String get loadTip_phrikMet_head => 'ソムタムの屋台で聞かれる「唐辛子、何本？」';
+
+  @override
+  String get loadTip_phrikMet_thai =>
+      'ใส่พริกกี่เม็ด sài phrík kìi mét 唐辛子は何本入れますか？\nเม็ดเดียว mét diao 1本で\nไม่ใส่พริก mâi sài phrík 入れないで';
+
+  @override
+  String get loadTip_phrikMet_point => '辛さを唐辛子の本数で頼むお店があります。เม็ด mét は粒を数える語。';
+
+  @override
   String get loadTip_allMember_head => 'タイのセブンのレジで「メンバー？」と聞かれて固まる';
 
   @override
@@ -5048,21 +5047,21 @@ class L10nJa extends L10n {
   }
 
   @override
-  String get streakRescuePending => '今日の12時までに1問解くと、連続が続きます';
+  String get streakRescuePending => '今日の昼の12時までに1問解くと、継続記録がつながります';
 
   @override
-  String get streakRescueNoticeTitle => '連続記録、まだ間に合います！';
+  String get streakRescueNoticeTitle => '継続記録、まだ間に合います！';
 
   @override
   String streakRescueNoticeBody(int count) {
-    return '$count日連続を続けるなら、今日の12時までに1問でOK';
+    return '$count日の継続記録を守るなら、今日の昼の12時までに1問でOK';
   }
 
   @override
-  String get streakRescueChannelName => '連続記録のお知らせ';
+  String get streakRescueChannelName => '継続記録のお知らせ';
 
   @override
-  String get streakRescueChannelDescription => '1日休んだとき、連続記録をつなげる期限をお知らせします';
+  String get streakRescueChannelDescription => '1日休んだとき、継続記録をつなげる期限をお知らせします';
 
   @override
   String get streakToday => '今日';
@@ -5369,9 +5368,9 @@ class L10nJa extends L10n {
   String get whatsNewOk => 'OK';
 
   @override
-  String get whatsNew1450StreakTitle => '連続記録がつながりやすく';
+  String get whatsNew1450StreakTitle => '継続記録がつながりやすくなりました';
 
   @override
   String get whatsNew1450StreakBody =>
-      '1日休んでも、翌日の12時までに1問解けば連続記録が続きます（7日に1回まで）。';
+      '1日休んでも、翌日の昼の12時までに1問解けば継続記録が途切れません（7日に1回まで）。';
 }

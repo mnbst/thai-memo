@@ -452,6 +452,7 @@
   "settingsPrivacyPolicy": "プライバシーポリシー",
   "settingsTerms": "利用規約",
   "settingsContact": "ご意見・お問い合わせ",
+  "settingsWriteReview": "レビューを書く",
   "settingsLifetimeMigration": "買い切りプランへ移行",
   "settingsLifetimeMigrationSubtitle": "追加のお支払いはありません",
   "lifetimeMigrationTitle": "買い切りプランを新設しました",
@@ -714,7 +715,7 @@
   },
 
 
-  "interviewIntroTitle": "4つ質問させてください",
+  "interviewIntroTitle": "3つ質問させてください",
   "interviewIntroBody": "答えに合わせて、このアプリの学び方をお伝えします。すぐ終わります。",
   "interviewHaveAccount": "アカウントをお持ちの方はこちら",
   "interviewNoExistingAccount": "このアカウントでの利用記録が見つかりませんでした。初めての方は「はじめる」から進めてください（サインインはあとから設定でもできます）",
@@ -740,10 +741,6 @@
   "interviewGoalWork": "仕事で必要",
   "interviewGoalLive": "タイで暮らす・暮らしたい",
   "interviewGoalCulture": "ドラマ・音楽を楽しみたい",
-  "interviewTimeQuestion": "1日にどのくらい学習できそうですか？",
-  "interviewTimeShort": "数分だけ",
-  "interviewTimeMedium": "10分くらい",
-  "interviewTimeLong": "30分以上",
   "interviewStruggleQuestion": "タイ語で不安なことはありますか？",
   "interviewStruggleNone": "まだわからない",
   "interviewStruggleScript": "文字が読めない",
@@ -752,22 +749,23 @@
 
   "philosophyHeading": "このアプリの考え方",
 
-  "philosophy1None": "届いた例文を、まず**音と意味**から覚えます。**タイ文字**はなんとなくの形から入って、ゆっくり覚えていきましょう。",
-  "philosophy1Chars": "届く例文は、**1単語ずつ分解**して意味と発音を表示します。読めるタイ文字が増えるほど、自力で追える範囲が広がります。",
-  "philosophy1Words": "届く例文は、アプリ内の**語彙スコア**に応じて作られます。挨拶だけの段階から、日常の言い回しへ広がっていきます。",
-  "philosophy1Conv": "届く例文の難しさは、**クイズの結果**から決まります。解けるほど、出てくる単語の幅が広がります。",
+  "philosophy1None": "まずは例文の**音と意味**から覚えます。タイ文字は少しずつ慣れていきます。",
+  "philosophy1Chars": "例文は**1単語ずつ分解**して、意味と発音を表示します。",
+  "philosophy1Words": "例文は**語彙スコア**に合わせて作ります。",
+  "philosophy1Conv": "例文の難しさは**語彙テストとまとめクイズの結果**で決まります。",
+  "philosophyGoalTravel": "**旅行の場面**の例文を優先して届けます。プレミアムでは**テーマ選択**で旅行に絞れます。",
+  "philosophyGoalWork": "**仕事の場面**の例文を優先して届けます。プレミアムでは**テーマ選択**で仕事に絞れます。",
+  "philosophyGoalLive": "**暮らしの場面**の例文を優先して届けます。プレミアムでは**テーマ選択**で暮らしに絞れます。",
+  "philosophyGoalCulture": "**ドラマや文化の場面**の例文を優先して届けます。プレミアムでは**テーマ選択**で好きなテーマに絞れます。",
 
-  "philosophyKeyWord": "例文には毎回、**学習単語が1つ**あります。その単語が実際にどう使われるかを例文で覚えていきましょう。",
+  "philosophyKeyWord": "例文には毎回**学習単語が1つ**入っています。",
 
-  "philosophy2None": "タイ文字は最初は読めなくても大丈夫です。このアプリでは**タイ文字と声調の関係**も学べます。読み方に迷ったら、設定の発音ガイドも使えます。",
-  "philosophy2Script": "タイ文字は、**つづりで声調が決まります**。このアプリでは、その仕組みを単語ごとに確認できます。アプリの読みの見方や区別しにくい音は、設定の発音ガイドで確認できます。",
-  "philosophy2Tone": "**発音練習機能**を活用しましょう。お手本と自分の声を比べて、単語のどこで声調がズレているかがわかります。声調のきまりは、設定の声調ガイドで確認できます。",
-  "philosophy2Vocab": "**クイズ**が単語ごとの覚え具合を測ります。あいまいな単語は後で再出題されます。",
+  "philosophy2None": "タイ文字が読めなくても大丈夫です。発音に迷ったら、設定の**発音ガイド**を見てください。",
+  "philosophy2Script": "設定の**タイ文字ガイド**で、よく使う文字と綴りの読み方を学べます。",
+  "philosophy2Tone": "**発音練習**で録音すると、どの単語の声調がズレているかがわかります。声調のきまりは設定の**声調ガイド**にあります。",
+  "philosophy2Vocab": "**まとめクイズ**で単語ごとの覚え具合を測り、苦手な単語も復習します。",
 
-  "philosophyFirstSet": "最初は**例文1つ**だけ。読んで、クイズに答えたら1セット終わりです。",
-  "philosophy3TimeShort": "**数分あれば**、例文を1つ読んで確認クイズまで進められます。",
-  "philosophy3TimeMedium": "**10分あれば**、例文を追加しながら、発音練習やこれまでの単語の復習まで進められます。",
-  "philosophy3TimeLong": "**30分あれば**、例文の追加と発音練習に加えて、過去の例文の復習や声調の学習まで手が回ります。",
+  "philosophyFirstSet": "最初は**例文1つ**だけ。読んでクイズに答えたら1セット終わりです。",
 
   "philosophyStart": "使い方を見る",
 
@@ -1741,6 +1739,9 @@
   "loadTip_waanPercent_head": "タイのドリンク店で聞かれる「甘さは何％？」",
   "loadTip_waanPercent_thai": "หวานกี่เปอร์เซ็นต์ wǎan kìi pəə-sen 甘さは何％にしますか？\nห้าสิบ hâa sìp 50で",
   "loadTip_waanPercent_point": "甘さを％で選べるお店があります。数字だけで答えればOK。",
+  "loadTip_phrikMet_head": "ソムタムの屋台で聞かれる「唐辛子、何本？」",
+  "loadTip_phrikMet_thai": "ใส่พริกกี่เม็ด sài phrík kìi mét 唐辛子は何本入れますか？\nเม็ดเดียว mét diao 1本で\nไม่ใส่พริก mâi sài phrík 入れないで",
+  "loadTip_phrikMet_point": "辛さを唐辛子の本数で頼むお店があります。เม็ด mét は粒を数える語。",
   "loadTip_allMember_head": "タイのセブンのレジで「メンバー？」と聞かれて固まる",
   "loadTip_allMember_thai": "มีออลเมมเบอร์ไหม mii ɔɔn mem-bə̂ə mǎi オールメンバーの会員ですか？\nไม่มี mâi mii ありません",
   "loadTip_allMember_point": "ออลเมมเบอร์ ɔɔn mem-bə̂ə はポイント会員のこと。旅行中なら ไม่มี mâi mii で大丈夫。",
@@ -2339,16 +2340,16 @@
       "target": { "type": "int" }
     }
   },
-  "streakRescuePending": "今日の12時までに1問解くと、連続が続きます",
-  "streakRescueNoticeTitle": "連続記録、まだ間に合います！",
-  "streakRescueNoticeBody": "{count}日連続を続けるなら、今日の12時までに1問でOK",
+  "streakRescuePending": "今日の昼の12時までに1問解くと、継続記録がつながります",
+  "streakRescueNoticeTitle": "継続記録、まだ間に合います！",
+  "streakRescueNoticeBody": "{count}日の継続記録を守るなら、今日の昼の12時までに1問でOK",
   "@streakRescueNoticeBody": {
     "placeholders": {
       "count": {"type": "int"}
     }
   },
-  "streakRescueChannelName": "連続記録のお知らせ",
-  "streakRescueChannelDescription": "1日休んだとき、連続記録をつなげる期限をお知らせします",
+  "streakRescueChannelName": "継続記録のお知らせ",
+  "streakRescueChannelDescription": "1日休んだとき、継続記録をつなげる期限をお知らせします",
   "streakToday": "今日",
   "streakWeekdayLetters": "月火水木金土日",
   "@streakWeekdayLetters": {
@@ -2518,6 +2519,6 @@
   "whatsNewKindImprovement": "改善",
   "whatsNewKindBugFix": "不具合修正",
   "whatsNewOk": "OK",
-  "whatsNew1450StreakTitle": "連続記録がつながりやすく",
-  "whatsNew1450StreakBody": "1日休んでも、翌日の12時までに1問解けば連続記録が続きます（7日に1回まで）。"
+  "whatsNew1450StreakTitle": "継続記録がつながりやすくなりました",
+  "whatsNew1450StreakBody": "1日休んでも、翌日の昼の12時までに1問解けば継続記録が途切れません（7日に1回まで）。"
 }
