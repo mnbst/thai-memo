@@ -4583,7 +4583,7 @@ class L10nEn extends L10n {
 
   @override
   String get guideHowQuizStep1 =>
-      'Tap “Take the check quiz” below the sentence to start.';
+      'Tap “Take the check quiz” at the bottom of the screen to start.';
 
   @override
   String get guideHowQuizStep2 => 'Choose the gold word\'s meaning.';
@@ -5457,25 +5457,17 @@ class L10nEn extends L10n {
   String get firstStepsOpenDetail => 'Tap the sentence card';
 
   @override
-  String get firstStepsOpenDetailHint =>
-      'Word meanings and pronunciation practice';
+  String get firstStepsOpenDetailHint => 'Word meanings and usage';
 
   @override
   String get firstStepsQuiz => 'Take the check quiz';
 
   @override
   String get firstStepsQuizHint =>
-      'Just one question, from the button below the sentence';
+      'Just one question, from the button at the bottom';
 
   @override
   String get detailGuideTitle => 'What you can do here';
-
-  @override
-  String get detailGuidePractice => 'Practice pronunciation';
-
-  @override
-  String get detailGuidePracticeHint =>
-      'Listen, record, and check your tones and sounds';
 
   @override
   String get detailGuideWords => 'Tap a word for its tone rule';

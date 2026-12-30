@@ -4241,7 +4241,7 @@ class L10nJa extends L10n {
   String get guideHowQuizTitle => '確認クイズを解く';
 
   @override
-  String get guideHowQuizStep1 => '例文の下の「確認クイズを解く」から進みます。';
+  String get guideHowQuizStep1 => '画面下の「確認クイズを解く」から進みます。';
 
   @override
   String get guideHowQuizStep2 => '直前の例文にある金色の語の意味を、4択で選びます。';
@@ -5073,22 +5073,16 @@ class L10nJa extends L10n {
   String get firstStepsOpenDetail => '例文カードをタップ';
 
   @override
-  String get firstStepsOpenDetailHint => '単語ごとの意味と、発音練習';
+  String get firstStepsOpenDetailHint => '単語ごとの意味と、使い方';
 
   @override
   String get firstStepsQuiz => '確認クイズを解く';
 
   @override
-  String get firstStepsQuizHint => '例文の下のボタンから、1問だけ';
+  String get firstStepsQuizHint => '画面下のボタンから、1問だけ';
 
   @override
   String get detailGuideTitle => 'この画面でできること';
-
-  @override
-  String get detailGuidePractice => '発音を練習する';
-
-  @override
-  String get detailGuidePracticeHint => 'お手本を聞いて録音すると、声調と発音が合っているか判定';
 
   @override
   String get detailGuideWords => '単語をタップして声調ルールを見る';

@@ -149,6 +149,34 @@ class QuizProgressCounter extends ConsumerWidget {
   }
 }
 
+/// クイズの結果画面の下端に固定する導線。結果のスクロールとは別に置き、
+/// 結果が長くても先へ進むボタンが常に見えるようにする。
+class _SummaryActions extends StatelessWidget {
+  final List<Widget> children;
+
+  const _SummaryActions({required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppConfig.defaultPadding * 2,
+          8,
+          AppConfig.defaultPadding * 2,
+          AppConfig.defaultPadding,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      ),
+    );
+  }
+}
+
 /// 画面下端の固定バー。押せる導線だけを載せ、紙面とは細い罫で分ける。
 class _QuizActionBar extends StatelessWidget {
   final List<Widget> children;
@@ -704,215 +732,233 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
     final isConfirmationQuiz =
         widget.learningSentence != null && state.questions.length == 1;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppConfig.defaultPadding * 2),
-      child: Column(
-        children: [
-          const SizedBox(height: 32),
-          // 締めはスースーがひとこと言う（以前のクラッカーの代わり）。
-          // 確認クイズは正誤に、まとめクイズは出来とスコアの伸びに合わせる。
-          if (isConfirmationQuiz)
-            state.answers.first
-                ? const MascotSpeech(
-                    mood: MascotMood.happy,
-                    line: MascotLines.quizCorrect,
-                  )
-                : const MascotSpeech(
-                    mood: MascotMood.sad,
-                    line: MascotLines.quizIncorrect,
-                  )
-          else
-            _SummaryMascot(
-              correct: state.totalCorrect,
-              total: state.questions.length,
-              scoreGain: _summaryScoreGain(),
+    // 結果は上でスクロールし、先へ進む導線は下端に固定する。結果の一覧や
+    // テーマの帯が長いと「次のセットへ」が画面の外へ押し出されていた。
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppConfig.defaultPadding * 2,
+              AppConfig.defaultPadding,
+              AppConfig.defaultPadding * 2,
+              AppConfig.defaultPadding,
             ),
-          const SizedBox(height: 24),
-          if (widget.showVocabScoreTransition && _vocabBeforeQuiz != null) ...[
-            _buildVocabTransitionCard(context, _vocabBeforeQuiz!),
-            const SizedBox(height: 16),
-          ],
-          if (isConfirmationQuiz) ...[
-            _buildConfirmationSummaryResult(
-              context,
-              question: state.questions.first,
-              isCorrect: state.answers.first,
-            ),
-          ] else ...[
-            // 各問題の結果一覧
-            ...List.generate(state.questions.length, (i) {
-              final q = state.questions[i];
-              final ok = state.answers[i];
-              final selectedIdx = i < state.selectedIndices.length
-                  ? state.selectedIndices[i]
-                  : -1;
-              final tip = q.isTip ? tipQuizItemById(q.tipId) : null;
-              final l10n = L10n.of(context);
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Card(
-                  color: ok
-                      ? Theme.of(context)
-                          .colorScheme
-                          .primaryContainer
-                          .withValues(alpha: 0.3)
-                      : Theme.of(context)
-                          .colorScheme
-                          .errorContainer
-                          .withValues(alpha: 0.3),
-                  child: ListTile(
-                    leading: Icon(
-                      ok ? Icons.check_circle : Icons.cancel,
-                      color: ok
-                          ? Theme.of(context).colorScheme.primary
-                          : Theme.of(context).colorScheme.error,
-                    ),
-                    // コツ問題は問いを出し、押すと出典のガイドの節を開く。
-                    title: tip != null
-                        ? Text(
-                            tip.question(l10n),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 15),
-                          )
-                        : Text(
-                            q.correctAnswer,
-                            style: const TextStyle(fontSize: 18),
-                          ),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (tip != null)
-                          Text(tipPromptLabel(l10n, tip.kind))
-                        else if (q.correctAnswerMeaning.isNotEmpty)
-                          Text(
-                            q.correctAnswerMeaning,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                      ],
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () {
-                      if (tip != null) {
-                        openTipGuide(context, tip.guide);
-                        return;
-                      }
-                      showModalBottomSheet(
-                        context: context,
-                        isScrollControlled: true,
-                        useSafeArea: true,
-                        builder: (_) => DraggableScrollableSheet(
-                          initialChildSize: 0.85,
-                          minChildSize: 0.5,
-                          maxChildSize: 0.95,
-                          expand: false,
-                          builder: (context, scrollController) =>
-                              _QuizResultDetail(
-                            question: q,
-                            selectedIndex: selectedIdx,
-                            isCorrect: ok,
-                            showExplanations: widget.learningSentence == null,
-                            scrollController: scrollController,
-                          ),
-                        ),
-                      );
-                    },
+            child: Column(
+              children: [
+                // 締めはスースーがひとこと言う（以前のクラッカーの代わり）。
+                // 確認クイズは正誤に、まとめクイズは出来とスコアの伸びに合わせる。
+                if (isConfirmationQuiz)
+                  state.answers.first
+                      ? const MascotSpeech(
+                          mood: MascotMood.happy,
+                          line: MascotLines.quizCorrect,
+                        )
+                      : const MascotSpeech(
+                          mood: MascotMood.sad,
+                          line: MascotLines.quizIncorrect,
+                        )
+                else
+                  _SummaryMascot(
+                    correct: state.totalCorrect,
+                    total: state.questions.length,
+                    scoreGain: _summaryScoreGain(),
                   ),
-                ),
-              );
-            }),
-          ],
-          const SizedBox(height: 16),
-          // 次の例文のテーマ表示／変更（課金導線）。
-          //
-          // 確認クイズ（learningSentence あり＝セットの途中）では出さない。
-          // テーマの選択はまとめクイズの後に一本化した。途中で変えても、
-          // そのセットの残りは同じテーマで作り終えているので効かない。
-          if (widget.onNextSentence != null &&
-              widget.learningSentence == null) ...[
-            // 学習タブと同じ帯にする。まとめクイズを終えた直後は次のセットの
-            // テーマを決める唯一の場面なので、チップだと小さすぎて素通りする。
-            KeyedSubtree(
-              child: const NextSentenceTopicLabel(
-                paywallSource: 'quiz_next_topic',
-                banner: true,
-              ),
+                const SizedBox(height: 24),
+                if (widget.showVocabScoreTransition &&
+                    _vocabBeforeQuiz != null) ...[
+                  _buildVocabTransitionCard(context, _vocabBeforeQuiz!),
+                  const SizedBox(height: 16),
+                ],
+                if (isConfirmationQuiz) ...[
+                  _buildConfirmationSummaryResult(
+                    context,
+                    question: state.questions.first,
+                    isCorrect: state.answers.first,
+                  ),
+                ] else ...[
+                  // 各問題の結果一覧
+                  ...List.generate(state.questions.length, (i) {
+                    final q = state.questions[i];
+                    final ok = state.answers[i];
+                    final selectedIdx = i < state.selectedIndices.length
+                        ? state.selectedIndices[i]
+                        : -1;
+                    final tip = q.isTip ? tipQuizItemById(q.tipId) : null;
+                    final l10n = L10n.of(context);
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Card(
+                        color: ok
+                            ? Theme.of(context)
+                                .colorScheme
+                                .primaryContainer
+                                .withValues(alpha: 0.3)
+                            : Theme.of(context)
+                                .colorScheme
+                                .errorContainer
+                                .withValues(alpha: 0.3),
+                        child: ListTile(
+                          leading: Icon(
+                            ok ? Icons.check_circle : Icons.cancel,
+                            color: ok
+                                ? Theme.of(context).colorScheme.primary
+                                : Theme.of(context).colorScheme.error,
+                          ),
+                          // コツ問題は問いを出し、押すと出典のガイドの節を開く。
+                          title: tip != null
+                              ? Text(
+                                  tip.question(l10n),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 15),
+                                )
+                              : Text(
+                                  q.correctAnswer,
+                                  style: const TextStyle(fontSize: 18),
+                                ),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (tip != null)
+                                Text(tipPromptLabel(l10n, tip.kind))
+                              else if (q.correctAnswerMeaning.isNotEmpty)
+                                Text(
+                                  q.correctAnswerMeaning,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                            ],
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () {
+                            if (tip != null) {
+                              openTipGuide(context, tip.guide);
+                              return;
+                            }
+                            showModalBottomSheet(
+                              context: context,
+                              isScrollControlled: true,
+                              useSafeArea: true,
+                              builder: (_) => DraggableScrollableSheet(
+                                initialChildSize: 0.85,
+                                minChildSize: 0.5,
+                                maxChildSize: 0.95,
+                                expand: false,
+                                builder: (context, scrollController) =>
+                                    _QuizResultDetail(
+                                  question: q,
+                                  selectedIndex: selectedIdx,
+                                  isCorrect: ok,
+                                  showExplanations:
+                                      widget.learningSentence == null,
+                                  scrollController: scrollController,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    );
+                  }),
+                ],
+                const SizedBox(height: 16),
+                // 次の例文のテーマ表示／変更（課金導線）。
+                //
+                // 確認クイズ（learningSentence あり＝セットの途中）では出さない。
+                // テーマの選択はまとめクイズの後に一本化した。途中で変えても、
+                // そのセットの残りは同じテーマで作り終えているので効かない。
+                if (widget.onNextSentence != null &&
+                    widget.learningSentence == null) ...[
+                  // 学習タブと同じ帯にする。まとめクイズを終えた直後は次のセットの
+                  // テーマを決める唯一の場面なので、チップだと小さすぎて素通りする。
+                  KeyedSubtree(
+                    child: const NextSentenceTopicLabel(
+                      paywallSource: 'quiz_next_topic',
+                      banner: true,
+                    ),
+                  ),
+                ],
+              ],
             ),
-            const SizedBox(height: 12),
-          ],
-          // 「次へ」を主導線にする。確認クイズを終えた時点で1日が閉じて
-          // しまい free の生成数が中央値1本で止まっていたため、幅いっぱいの
-          // 主ボタンに引き上げ、「例文に戻る」は控えめな導線に下げた。
-          // セットの最後だけはラベルが「まとめクイズへ」に変わる（呼び出し側）。
-          if (widget.onBackToLearningStart != null) ...[
-            // まとめクイズの手前だけ。出題範囲を先に見て、復習してから挑める。
-            if (widget.onReviewRange != null) ...[
-              TextButton.icon(
-                key: const ValueKey('quiz_review_range_button'),
-                onPressed: widget.onReviewRange,
-                // 復習タブと同じ本のアイコン。押すとそのタブへ切り替わる。
-                icon: const Icon(Icons.menu_book_outlined, size: 18),
-                label: Text(L10n.of(context).learnReviewQuizRange),
+          ),
+        ),
+        _SummaryActions(
+          children: [
+            // 「次へ」を主導線にする。確認クイズを終えた時点で1日が閉じて
+            // しまい free の生成数が中央値1本で止まっていたため、幅いっぱいの
+            // 主ボタンに引き上げ、「例文に戻る」は控えめな導線に下げた。
+            // セットの最後だけはラベルが「まとめクイズへ」に変わる（呼び出し側）。
+            if (widget.onBackToLearningStart != null) ...[
+              // まとめクイズの手前だけ。出題範囲を先に見て、復習してから挑める。
+              if (widget.onReviewRange != null) ...[
+                TextButton.icon(
+                  key: const ValueKey('quiz_review_range_button'),
+                  onPressed: widget.onReviewRange,
+                  // 復習タブと同じ本のアイコン。押すとそのタブへ切り替わる。
+                  icon: const Icon(Icons.menu_book_outlined, size: 18),
+                  label: Text(L10n.of(context).learnReviewQuizRange),
+                ),
+                const SizedBox(height: 4),
+              ],
+              Builder(
+                builder: (context) {
+                  final label = Text(
+                    widget.nextButtonLabel ??
+                        L10n.of(context).learnNextSentence,
+                  );
+                  const icon = Icon(Icons.arrow_forward);
+                  Future<void> onPressed() async {
+                    if (widget.onNextSentence != null) {
+                      unawaited(_clearVocabBeforeQuiz());
+                      await widget.onNextSentence!();
+                    }
+                  }
+
+                  return FilledButton.icon(
+                    onPressed: onPressed,
+                    icon: icon,
+                    label: label,
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      minimumSize: const Size.fromHeight(52),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 4),
-            ],
-            Builder(
-              builder: (context) {
-                final label = Text(
-                  widget.nextButtonLabel ?? L10n.of(context).learnNextSentence,
-                );
-                const icon = Icon(Icons.arrow_forward);
-                Future<void> onPressed() async {
+              TextButton.icon(
+                onPressed: widget.onBackToLearningStart,
+                icon: const Icon(Icons.arrow_back, size: 18),
+                label: Text(L10n.of(context).quizBackToSentence),
+              ),
+            ] else ...[
+              FilledButton.icon(
+                onPressed: () async {
                   if (widget.onNextSentence != null) {
                     unawaited(_clearVocabBeforeQuiz());
                     await widget.onNextSentence!();
+                  } else {
+                    unawaited(_clearVocabBeforeQuiz());
+                    ref.read(quizControllerProvider.notifier).reset();
+                    Navigator.maybePop(context);
                   }
-                }
-
-                return FilledButton.icon(
-                  onPressed: onPressed,
-                  icon: icon,
-                  label: label,
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    minimumSize: const Size.fromHeight(52),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 4),
-            TextButton.icon(
-              onPressed: widget.onBackToLearningStart,
-              icon: const Icon(Icons.arrow_back, size: 18),
-              label: Text(L10n.of(context).quizBackToSentence),
-            ),
-          ] else ...[
-            FilledButton.icon(
-              onPressed: () async {
-                if (widget.onNextSentence != null) {
-                  unawaited(_clearVocabBeforeQuiz());
-                  await widget.onNextSentence!();
-                } else {
-                  unawaited(_clearVocabBeforeQuiz());
-                  ref.read(quizControllerProvider.notifier).reset();
-                  Navigator.maybePop(context);
-                }
-              },
-              icon: const Icon(Icons.arrow_forward),
-              label: Text(
-                widget.nextButtonLabel ?? L10n.of(context).learnNextSentence,
+                },
+                icon: const Icon(Icons.arrow_forward),
+                label: Text(
+                  widget.nextButtonLabel ?? L10n.of(context).learnNextSentence,
+                ),
+                // 幅は上の帯に揃える。内容幅のままだと、まとめクイズの締めに
+                // 出る唯一の導線が画面の真ん中で小さく浮く。
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  minimumSize: const Size.fromHeight(56),
+                ),
               ),
-              // 幅は上の帯に揃える。内容幅のままだと、まとめクイズの締めに
-              // 出る唯一の導線が画面の真ん中で小さく浮く。
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                minimumSize: const Size.fromHeight(56),
-              ),
-            ),
+            ],
           ],
-        ],
-      ),
+        ),
+      ],
     );
   }
 

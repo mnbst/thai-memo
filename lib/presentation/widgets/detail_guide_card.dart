@@ -18,7 +18,7 @@ import 'first_set_steps.dart';
 /// 出すのは最初の例文（firstSentenceIdProvider）の詳細だけ。開くたびに出し、
 /// ×は置かない。
 
-enum DetailGuideItem { practice, usage, words }
+enum DetailGuideItem { usage, words }
 
 class DetailGuideCard extends ConsumerStatefulWidget {
   const DetailGuideCard({
@@ -66,13 +66,8 @@ class _DetailGuideCardState extends ConsumerState<DetailGuideCard> {
     final cs = theme.colorScheme;
 
     final items = [
-      (
-        DetailGuideItem.practice,
-        Icons.mic_none_rounded,
-        l10n.detailGuidePractice,
-        l10n.detailGuidePracticeHint
-      ),
-      // 並びは詳細画面の上からの順（発音 → 使い方 → 単語）。
+      // 並びは詳細画面の上からの順（使い方 → 単語）。発音練習は学習タブの
+      // 例文にも並ぶので、ここでは詳細画面でしか見られないものだけを挙げる。
       (
         DetailGuideItem.usage,
         Icons.lightbulb_outline_rounded,

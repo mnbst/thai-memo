@@ -9,12 +9,15 @@ import 'package:thai_memo/data/models/syllable.dart';
 import 'package:thai_memo/data/models/word_breakdown.dart';
 import 'package:thai_memo/domain/sentence_tone_spans.dart';
 import 'package:thai_memo/l10n/app_localizations.dart';
+import 'package:thai_memo/presentation/providers/analytics_provider.dart';
 import 'package:thai_memo/presentation/providers/pronunciation_provider.dart';
 import 'package:thai_memo/presentation/providers/remaining_quota_provider.dart';
+import 'package:thai_memo/presentation/providers/review_prompt_provider.dart';
 import 'package:thai_memo/presentation/providers/tts_provider.dart';
 import 'package:thai_memo/presentation/widgets/pronunciation_practice.dart';
 import 'package:thai_memo/services/analytics_service.dart';
 import 'package:thai_memo/services/pitch_recorder_service.dart';
+import 'package:thai_memo/services/review_prompt_service.dart';
 import 'package:thai_memo/services/tts_service.dart';
 
 import '../../helpers/f0_synthesizer.dart';
@@ -48,6 +51,9 @@ void main() {
         ttsServiceProvider.overrideWithValue(_SilentTts()),
         effectivePremiumProvider.overrideWithValue(true),
         pronunciationTodayCountProvider.overrideWith((ref) async => 0),
+        // 初合格のあとのレビュー依頼は端末の保存と OS ダイアログに触れるので止める。
+        reviewPromptServiceProvider.overrideWithValue(_NoReviewPrompt()),
+        analyticsServiceProvider.overrideWithValue(_NoopAnalytics()),
         pronunciationControllerProvider.overrideWith(
           (ref, key) => PronunciationController(
             recorder: _Recorder(substitutions, transcript),
@@ -82,6 +88,9 @@ void main() {
     await tester
         .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pumpAndSettle();
+    // 初めて合格に届いた回は、称号の演出（2秒）を待ってからレビューを頼む。
+    // その待ちを済ませておかないと、テストの終わりにタイマーが残る。
+    await tester.pump(const Duration(seconds: 2));
   }
 
   testWidgets('全部合っていれば何も開かず、押した語だけ開く', (tester) async {
@@ -116,6 +125,14 @@ void main() {
     );
     expect(find.text(l10n.pronunciationReference), findsNothing);
   });
+}
+
+class _NoReviewPrompt extends Fake implements ReviewPromptService {
+  @override
+  Future<ReviewPromptOutcome> maybeRequestAfterPronunciationScored({
+    required bool firstPass,
+  }) async =>
+      ReviewPromptOutcome.skippedUnsupportedPlatform;
 }
 
 class _Recorder extends Fake implements PitchRecorderService {

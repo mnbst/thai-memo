@@ -134,7 +134,7 @@ void main() {
       );
       await tester.pump(const Duration(seconds: 2));
 
-      expect(find.text('通知設定してみない？\n自動で1セット届くよ'), findsOneWidget);
+      expect(find.text('通知設定してみない？\n自動で1例文届くよ'), findsOneWidget);
       expect(find.text('07:00'), findsOneWidget);
       expect(find.text('ขอบคุณสำหรับกาแฟนะครับ'), findsOneWidget);
       // 朝の時刻なので、見本のタイトルは朝のひとこと。

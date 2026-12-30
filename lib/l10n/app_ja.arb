@@ -2067,7 +2067,7 @@
   "guideHowSoundStep2": "詳細画面の「発音練習」で「押したまま話す」を長押しし、表示された読み方を見ながら例文を声に出します。タイ文字がまだ読めなくても大丈夫です。その場で声調を判定できます。",
   "guideHowSoundStep3": "各語の声調が合っていれば緑、惜しければ橙、違っていれば赤で表示されます。語をタップすると、お手本との声の高さの違いと直し方を確認できます。",
   "guideHowQuizTitle": "確認クイズを解く",
-  "guideHowQuizStep1": "例文の下の「確認クイズを解く」から進みます。",
+  "guideHowQuizStep1": "画面下の「確認クイズを解く」から進みます。",
   "guideHowQuizStep2": "直前の例文にある金色の語の意味を、4択で選びます。",
   "guideHowQuizStep3": "回答後に、単語の意味と使い方を確認できます。",
   "guideHowQuizStep4": "結果画面から次の例文へ進みます。セットの最後の例文のあとは「まとめクイズ」です。",
@@ -2359,25 +2359,17 @@
   "@firstStepsOpenDetail": {
     "description": "初級者の初回セット1本目の手順カード（FirstSetSteps）"
   },
-  "firstStepsOpenDetailHint": "単語ごとの意味と、発音練習",
+  "firstStepsOpenDetailHint": "単語ごとの意味と、使い方",
   "firstStepsQuiz": "確認クイズを解く",
   "@firstStepsQuiz": {
     "description": "初級者の初回セット1本目の手順カード（FirstSetSteps）"
   },
-  "firstStepsQuizHint": "例文の下のボタンから、1問だけ",
+  "firstStepsQuizHint": "画面下のボタンから、1問だけ",
   "@firstStepsQuizHint": {
     "description": "初級者の初回セット1本目の手順カード（FirstSetSteps）"
   },
   "detailGuideTitle": "この画面でできること",
   "@detailGuideTitle": {
-    "description": "例文詳細を初めて開いた人への案内カード（DetailGuideCard）"
-  },
-  "detailGuidePractice": "発音を練習する",
-  "@detailGuidePractice": {
-    "description": "例文詳細を初めて開いた人への案内カード（DetailGuideCard）"
-  },
-  "detailGuidePracticeHint": "お手本を聞いて録音すると、声調と発音が合っているか判定",
-  "@detailGuidePracticeHint": {
     "description": "例文詳細を初めて開いた人への案内カード（DetailGuideCard）"
   },
   "detailGuideWords": "単語をタップして声調ルールを見る",

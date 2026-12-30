@@ -606,11 +606,15 @@ class _FlowState extends ConsumerState<_Flow> {
             SafeArea(bottom: false, child: FirstSetCycleBar(step: step)),
           Expanded(
             key: const ValueKey('learn-body'),
-            child: MediaQuery.removePadding(
-              context: context,
-              removeTop: showCycle,
-              // 本番の LearningScreen と同じく、その日の1問目で炎を出す。
-              child: StreakCelebrator(child: child),
+            // Scaffold の中の context で外す。外側の context だと、タブの
+            // 下で消えたはずの下端の余白（ホームバーの分）が戻ってしまう。
+            child: Builder(
+              builder: (context) => MediaQuery.removePadding(
+                context: context,
+                removeTop: showCycle,
+                // 本番の LearningScreen と同じく、その日の1問目で炎を出す。
+                child: StreakCelebrator(child: child),
+              ),
             ),
           ),
         ],

@@ -68,7 +68,6 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
   late bool _isFavorite = widget.sentence.isFavorite;
 
   /// 案内カードの項目から寄せる先。
-  final _audioKey = GlobalKey<SentenceAudioSectionState>();
   final _usageKey = GlobalKey();
   final _wordsKey = GlobalKey();
 
@@ -90,13 +89,9 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
   /// 案内カードの項目を押したら、その場所まで寄せる。発音は練習も開く。
   void _scrollToGuideItem(DetailGuideItem item) {
     final key = switch (item) {
-      DetailGuideItem.practice => _audioKey,
       DetailGuideItem.usage => _usageKey,
       DetailGuideItem.words => _wordsKey,
     };
-    if (item == DetailGuideItem.practice) {
-      _audioKey.currentState?.openPractice();
-    }
     final target = key.currentContext;
     if (target == null) return;
     unawaited(Scrollable.ensureVisible(
@@ -160,7 +155,6 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
               const SizedBox(height: 14),
               // 聞く／話すはカードの外。学習タブと同じ並び。
               SentenceAudioSection(
-                key: _audioKey,
                 sentence: widget.sentence,
                 analyticsSource: 'detail_sentence',
                 practiceScope: 'detail',

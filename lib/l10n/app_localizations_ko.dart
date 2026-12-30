@@ -4126,7 +4126,7 @@ class L10nKo extends L10n {
   String get guideHowQuizTitle => '확인 퀴즈 풀기';
 
   @override
-  String get guideHowQuizStep1 => '예문 아래의 ‘확인 퀴즈 풀기’에서 시작해요.';
+  String get guideHowQuizStep1 => '화면 아래의 ‘확인 퀴즈 풀기’에서 시작해요.';
 
   @override
   String get guideHowQuizStep2 => '바로 앞 예문에 있는 금색 단어의 뜻을 4지선다로 선택해요.';
@@ -4965,22 +4965,16 @@ class L10nKo extends L10n {
   String get firstStepsOpenDetail => '예문 카드 누르기';
 
   @override
-  String get firstStepsOpenDetailHint => '단어별 뜻과 발음 연습';
+  String get firstStepsOpenDetailHint => '단어별 뜻과 쓰임새';
 
   @override
   String get firstStepsQuiz => '확인 퀴즈 풀기';
 
   @override
-  String get firstStepsQuizHint => '예문 아래 버튼에서 딱 한 문제';
+  String get firstStepsQuizHint => '화면 아래 버튼에서 딱 한 문제';
 
   @override
   String get detailGuideTitle => '이 화면에서 할 수 있어요';
-
-  @override
-  String get detailGuidePractice => '발음 연습하기';
-
-  @override
-  String get detailGuidePracticeHint => '모범 발음을 듣고 녹음하면 성조와 발음이 맞는지 확인해요';
 
   @override
   String get detailGuideWords => '단어를 눌러 성조 규칙 보기';
