@@ -8,10 +8,12 @@ import 'package:url_launcher/url_launcher.dart';
 import 'dart:async';
 
 import '../../core/config/app_config.dart';
+import '../../core/platform/store_platform.dart';
 import '../../core/l10n/app_language.dart';
 import '../../core/notify_slots.dart';
 import '../../core/theme/app_colors.dart';
 import '../../l10n/app_localizations.dart';
+import '../providers/analytics_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/learning_data_reset_provider.dart';
 import '../providers/leaderboard_provider.dart';
@@ -1148,6 +1150,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         title: Text(l10n.settingsTerms),
         trailing: const Icon(Icons.open_in_new, size: 18),
         onTap: () => _launchUrl(AppConfig.termsOfServiceUrl),
+      ),
+      ListTile(
+        leading: const Icon(Icons.star_outline),
+        title: Text(l10n.settingsWriteReview),
+        trailing: const Icon(Icons.open_in_new, size: 18),
+        onTap: () {
+          unawaited(
+            ref.read(analyticsServiceProvider).logReviewPrompt(
+                  source: 'settings',
+                  outcome: 'tapped',
+                ),
+          );
+          _launchUrl(StorePlatform.current.writeReviewUrl);
+        },
       ),
       ListTile(
         leading: const Icon(Icons.mail_outline),

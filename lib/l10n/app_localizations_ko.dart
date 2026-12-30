@@ -703,6 +703,9 @@ class L10nKo extends L10n {
   String get settingsContact => '의견 및 문의';
 
   @override
+  String get settingsWriteReview => '리뷰 쓰기';
+
+  @override
   String get settingsLifetimeMigration => '평생 이용 요금제로 전환';
 
   @override

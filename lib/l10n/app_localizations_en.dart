@@ -735,6 +735,9 @@ class L10nEn extends L10n {
   String get settingsContact => 'Feedback & contact';
 
   @override
+  String get settingsWriteReview => 'Write a review';
+
+  @override
   String get settingsLifetimeMigration => 'Switch to lifetime';
 
   @override

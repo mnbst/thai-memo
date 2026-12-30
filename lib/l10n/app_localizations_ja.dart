@@ -701,6 +701,9 @@ class L10nJa extends L10n {
   String get settingsContact => 'ご意見・お問い合わせ';
 
   @override
+  String get settingsWriteReview => 'レビューを書く';
+
+  @override
   String get settingsLifetimeMigration => '買い切りプランへ移行';
 
   @override
