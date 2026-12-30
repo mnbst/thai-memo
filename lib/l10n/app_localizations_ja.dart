@@ -1152,7 +1152,7 @@ class L10nJa extends L10n {
   }
 
   @override
-  String get interviewIntroTitle => '4つ質問させてください';
+  String get interviewIntroTitle => '3つ質問させてください';
 
   @override
   String get interviewIntroBody => '答えに合わせて、このアプリの学び方をお伝えします。すぐ終わります。';
@@ -1201,18 +1201,6 @@ class L10nJa extends L10n {
 
   @override
   String get interviewGoalCulture => 'ドラマ・音楽を楽しみたい';
-
-  @override
-  String get interviewTimeQuestion => '1日にどのくらい学習できそうですか？';
-
-  @override
-  String get interviewTimeShort => '数分だけ';
-
-  @override
-  String get interviewTimeMedium => '10分くらい';
-
-  @override
-  String get interviewTimeLong => '30分以上';
 
   @override
   String get interviewStruggleQuestion => 'タイ語で不安なことはありますか？';
@@ -1269,17 +1257,6 @@ class L10nJa extends L10n {
 
   @override
   String get philosophyFirstSet => '最初は**例文1つ**だけ。読んで、クイズに答えたら1セット終わりです。';
-
-  @override
-  String get philosophy3TimeShort => '**数分あれば**、例文を1つ読んで確認クイズまで進められます。';
-
-  @override
-  String get philosophy3TimeMedium =>
-      '**10分あれば**、例文を追加しながら、発音練習やこれまでの単語の復習まで進められます。';
-
-  @override
-  String get philosophy3TimeLong =>
-      '**30分あれば**、例文の追加と発音練習に加えて、過去の例文の復習や声調の学習まで手が回ります。';
 
   @override
   String get philosophyStart => '使い方を見る';

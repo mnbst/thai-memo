@@ -1223,11 +1223,11 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get interviewIntroTitle => 'Four quick questions';
+  String get interviewIntroTitle => 'Three quick questions';
 
   @override
   String get interviewIntroBody =>
-      'Answer four questions for personalized learning tips.';
+      'Answer three questions for personalized learning tips.';
 
   @override
   String get interviewHaveAccount => 'Have an account? Sign in';
@@ -1273,18 +1273,6 @@ class L10nEn extends L10n {
 
   @override
   String get interviewGoalCulture => 'For dramas and music';
-
-  @override
-  String get interviewTimeQuestion => 'How long can you study daily?';
-
-  @override
-  String get interviewTimeShort => 'Just a few minutes';
-
-  @override
-  String get interviewTimeMedium => 'About 10 minutes';
-
-  @override
-  String get interviewTimeLong => '30 minutes or more';
 
   @override
   String get interviewStruggleQuestion => 'What feels hard about Thai?';
@@ -1343,18 +1331,6 @@ class L10nEn extends L10n {
   @override
   String get philosophyFirstSet =>
       'Your first set is **just one sentence**. Read it, answer the quizzes, and the set is done.';
-
-  @override
-  String get philosophy3TimeShort =>
-      '**In a few minutes**, read a sentence and take its quiz.';
-
-  @override
-  String get philosophy3TimeMedium =>
-      '**In ten minutes**, add sentences, practice pronunciation, and review words.';
-
-  @override
-  String get philosophy3TimeLong =>
-      '**In thirty minutes**, also review past sentences and tone rules.';
 
   @override
   String get philosophyStart => 'See how it works';

@@ -134,7 +134,6 @@ class AppConfig {
   static const List<String> interviewQuestionKeys = [
     'level',
     'goal',
-    'time',
     'struggle',
   ];
 
