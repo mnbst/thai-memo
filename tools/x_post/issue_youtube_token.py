@@ -14,7 +14,7 @@ YouTube のチャンネルを持つアカウントで1回だけ許可し、リ�
 3. 上のコマンドを実行するとブラウザが開く。投稿するチャンネルのアカウント（ブランド
    アカウントならそのチャンネル）を選んで「許可」を押す。
 4. client_id・client_secret・refresh_token を1つの JSON にして secret `youtube-upload`
-   に新しい版として足す。トークンは画面にもファイルにも出さない。
+   （--lang en は `youtube-upload-en`）に新しい版として足す。トークンは画面にもファイルにも出さない。
 """
 
 from __future__ import annotations
@@ -31,7 +31,9 @@ SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube.readonly",
 ]
-SECRET = "youtube-upload"
+# 言語ごとに別のチャンネルなので、鍵も分ける。
+SECRETS = {"ja": "youtube-upload", "en": "youtube-upload-en"}
+HANDLES = {"ja": "@mainichi_thai", "en": "@daily_thai_en"}
 
 
 def main() -> int:
@@ -39,7 +41,10 @@ def main() -> int:
     parser.add_argument("--project", required=True)
     parser.add_argument("--client-secret", type=Path,
                         help="OAuth クライアントの JSON。無ければ google-drive-upload のものを使う")
+    parser.add_argument("--lang", choices=sorted(SECRETS), default="ja",
+                        help="鍵を入れるチャンネルの言語（ja: @mainichi_thai / en: @daily_thai_en）")
     args = parser.parse_args()
+    secret = SECRETS[args.lang]
 
     client = secretmanager.SecretManagerServiceClient()
     if args.client_secret:
@@ -81,7 +86,12 @@ def main() -> int:
     if not items:
         print("このアカウントにはチャンネルが無い。YouTube でチャンネルを作ってからやり直す")
         return 1
-    print(f"チャンネル: {items[0]['snippet']['title']}")
+    snippet = items[0]["snippet"]
+    print(f"チャンネル: {snippet['title']}（{snippet.get('customUrl', '')}）")
+    # 取り違えると、別の言語の動画がそのチャンネルに出続ける。
+    if snippet.get("customUrl", "").lower() != HANDLES[args.lang]:
+        print(f"{HANDLES[args.lang]} ではないので鍵を入れない。チャンネルを選び直す")
+        return 1
 
     payload = json.dumps(
         {
@@ -92,11 +102,11 @@ def main() -> int:
     ).encode()
     client.add_secret_version(
         request={
-            "parent": f"projects/{args.project}/secrets/{SECRET}",
+            "parent": f"projects/{args.project}/secrets/{secret}",
             "payload": {"data": payload},
         }
     )
-    print(f"{SECRET} に新しい版を足した")
+    print(f"{secret} に新しい版を足した")
     return 0
 
 

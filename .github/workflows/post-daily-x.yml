@@ -13,7 +13,7 @@ name: Post Daily Sentence to X
 # platform=youtube の例文は、声調を線で見せる縦動画（build_pitch_short.py。X と別の文。枠は Terraform の youtube_post_slots）。
 # style=pitch（X の例文だけ）は、YouTube と同じ短い文で、声調の線を付けてタイ語を読み上げるだけの動画（4:5）。
 # 本文は意味当て（「どういう意味？」）で、訳と単語の意味はリプライに書く。枠ごとに Terraform の x_post_extra_slots の style で決める。
-# YouTube の例文と Tips は lang で日本語・英語・韓国語を同じチャンネルに出す（en・ko は画面・題名・説明欄をその言語にする）。
+# YouTube の例文と Tips は lang ごとに別のチャンネルに出す（en・ko は画面・題名・説明欄をその言語にする。ko は鍵が無いのでまだ出せない）。
 # kind=study は Tips かガイド（日替わり）。YouTube は Tips・ガイドのカード画像を数秒の静止画動画にして出す。
 
 on:
@@ -133,14 +133,14 @@ jobs:
             X_ACCESS_TOKEN:${{ env.GCP_PROJECT }}/x-access-token${{ env.TOKEN_SUFFIX }}
             X_ACCESS_TOKEN_SECRET:${{ env.GCP_PROJECT }}/x-access-token-secret${{ env.TOKEN_SUFFIX }}
 
-      # 鍵は投稿と、直近の動画の再生回数を引くのに使う。
+      # 鍵は投稿と、直近の動画の再生回数を引くのに使う。言語ごとに別チャンネルなので鍵も別（en は youtube-upload-en）。
       - name: Fetch YouTube credentials from Secret Manager
         if: env.PLATFORM == 'youtube'
         uses: google-github-actions/get-secretmanager-secrets@bc9c54b29fdffb8a47776820a7d26e77b379d262 # v3.0.0
         id: youtube_secrets
         with:
           secrets: |-
-            YOUTUBE_UPLOAD:${{ env.GCP_PROJECT }}/youtube-upload
+            YOUTUBE_UPLOAD:${{ env.GCP_PROJECT }}/youtube-upload${{ env.TOKEN_SUFFIX }}
 
       # Threads は止めている（再開するときはコメントを外し、platform の options に threads を戻す）。
       # - name: Fetch Threads credentials from Secret Manager

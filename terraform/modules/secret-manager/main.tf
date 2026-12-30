@@ -172,6 +172,8 @@ locals {
     "google-drive-upload",
     # YouTube Shorts 投稿の OAuth（tools/x_post/issue_youtube_token.py が版を足す）
     "youtube-upload",
+    # 英語チャンネル（@daily_thai_en）の分（--lang en）
+    "youtube-upload-en",
   ]
 
   deploy_ci_secrets = var.deploy_ci_secrets == null ? local.all_deploy_ci_secrets : var.deploy_ci_secrets
