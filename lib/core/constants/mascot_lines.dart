@@ -94,8 +94,8 @@ abstract final class MascotLines {
   /// 通知をオンにする案内（NotificationCoachDialog）。吹き出しは1行10字ほどで
   /// 折り返すので、行が途中で切れないよう改行を入れておく。
   static const notifCoach = MascotLine(
-    ja: '通知設定してみない？\n自動で1セット届くよ',
-    en: 'Want to turn on notifications?\nA new set arrives on its own',
-    ko: '알림 설정해 볼래?\n자동으로 1세트가 와',
+    ja: '通知設定してみない？\n自動で1例文届くよ',
+    en: 'Want to turn on notifications?\nA new sentence arrives on its own',
+    ko: '알림 설정해 볼래?\n자동으로 예문 1개가 와',
   );
 }

@@ -276,7 +276,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('例文カードをタップ'), findsOneWidget);
-    expect(find.text('例文の下のボタンから、1問だけ'), findsOneWidget);
+    expect(find.text('画面下のボタンから、1問だけ'), findsOneWidget);
     expect(find.byIcon(Icons.check_rounded), findsNothing);
     expect(find.text('解く'), findsNothing);
     final prefs = await SharedPreferences.getInstance();

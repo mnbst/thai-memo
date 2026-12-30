@@ -370,25 +370,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                   sentence: sentence,
                   analyticsSource: 'today_sentence',
                   practiceScope: 'home_card',
-                  // 発音練習は詳細画面だけに置く。学習タブは
-                  // 読む → 確認クイズを解く の一本道に保つ。
-                  showPractice: false,
+                  // 発音練習も詳細画面と同じく並べる。確認クイズの導線は下端に
+                  // 固定してあるので、練習に寄っても次の一手は見えたまま。
                 ),
                 // ここで組が変わる（読む → 覚える）。上の間隔より広く取る。
                 // ボタン自身が上下に余白を持つので、見た目の差は数値より開く。
                 const SizedBox(height: 14),
                 _buildTargetWordsSection(context, sentence),
-                // 導線は学習単語のすぐ下に置く。「この単語を覚える → 確認する」
-                // が一続きに見える距離で、別セクションには見せない。
-                if (quizOfferVariant != null) ...[
-                  const SizedBox(height: 12),
-                  QuizOffer(
-                    variant: quizOfferVariant,
-                    targetKey: _quizButtonKey,
-                    onPressed: () =>
-                        _handleQuizOfferTap(sentence, quizOfferVariant),
-                  ),
-                ],
                 // ヒアリングで「声調が難しい」と答えた人にだけ1回出す。
                 const ToneGuideOffer(),
                 // 30日以上あけて戻ったプレミアムの人に、語彙テストの受け直しを勧める。
@@ -397,6 +385,23 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             ),
           ),
         ),
+        // 導線はスクロールの外、下端に固定する。学習単語の下に置いていた頃は、
+        // 手順カードの出る初回の例文で画面の外へ押し出され、入門者の多くが
+        // 例文を読んだまま確認クイズへ進まずに閉じていた。
+        if (quizOfferVariant != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppConfig.screenPadding,
+              8,
+              AppConfig.screenPadding,
+              AppConfig.defaultPadding,
+            ),
+            child: QuizOffer(
+              variant: quizOfferVariant,
+              targetKey: _quizButtonKey,
+              onPressed: () => _handleQuizOfferTap(sentence, quizOfferVariant),
+            ),
+          ),
       ],
     );
   }
@@ -517,7 +522,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       return false;
     }
 
-    // 導線は学習単語の直下に必ず描画するので、描画済みなら可視とみなす。
+    // 導線は下端に固定して必ず描画するので、描画済みなら可視とみなす。
     return true;
   }
 

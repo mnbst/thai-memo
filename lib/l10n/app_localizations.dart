@@ -7477,7 +7477,7 @@ abstract class L10n {
   /// No description provided for @guideHowQuizStep1.
   ///
   /// In ja, this message translates to:
-  /// **'例文の下の「確認クイズを解く」から進みます。'**
+  /// **'画面下の「確認クイズを解く」から進みます。'**
   String get guideHowQuizStep1;
 
   /// No description provided for @guideHowQuizStep2.
@@ -9001,7 +9001,7 @@ abstract class L10n {
   /// No description provided for @firstStepsOpenDetailHint.
   ///
   /// In ja, this message translates to:
-  /// **'単語ごとの意味と、発音練習'**
+  /// **'単語ごとの意味と、使い方'**
   String get firstStepsOpenDetailHint;
 
   /// 初級者の初回セット1本目の手順カード（FirstSetSteps）
@@ -9013,7 +9013,7 @@ abstract class L10n {
   /// 初級者の初回セット1本目の手順カード（FirstSetSteps）
   ///
   /// In ja, this message translates to:
-  /// **'例文の下のボタンから、1問だけ'**
+  /// **'画面下のボタンから、1問だけ'**
   String get firstStepsQuizHint;
 
   /// 例文詳細を初めて開いた人への案内カード（DetailGuideCard）
@@ -9021,18 +9021,6 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'この画面でできること'**
   String get detailGuideTitle;
-
-  /// 例文詳細を初めて開いた人への案内カード（DetailGuideCard）
-  ///
-  /// In ja, this message translates to:
-  /// **'発音を練習する'**
-  String get detailGuidePractice;
-
-  /// 例文詳細を初めて開いた人への案内カード（DetailGuideCard）
-  ///
-  /// In ja, this message translates to:
-  /// **'お手本を聞いて録音すると、声調と発音が合っているか判定'**
-  String get detailGuidePracticeHint;
 
   /// 例文詳細を初めて開いた人への案内カード（DetailGuideCard）
   ///
