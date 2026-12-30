@@ -165,7 +165,7 @@ func GuessRate(hintLevel int) float64 {
 //	odds' = odds * LR^weight,   P' = odds'/(1+odds')
 //
 // g は GuessRate（知らなくても当たる確率）、s は BayesSlip（知っていて落とす
-// 確率）。weight は証拠の重みで、確認クイズの正解など弱い経路で 1 未満になる。
+// 確率）。weight は証拠の重みで、例文を見直しての正解など弱い経路で 1 未満になる。
 //
 // 不正解は同じヒント段・同じ weight の正解 1 問をちょうど打ち消す（2026-11-22）。
 // 素の尤度比 s/(1-g) では、新語（0.4）の 1 問の不正解がヒント無しで PFloor、

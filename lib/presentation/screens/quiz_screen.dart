@@ -47,9 +47,10 @@ const int _maxSummaryQuizVocabIncrease = 50;
 /// セットの最初の確認クイズで語彙スコアを控える。まとめクイズの結果は
 /// ここからの伸び（セット全体）を見せる。
 ///
-/// スコアが動くのは境界付近の新しい語に初めて答えたときで、それは確認クイズ。
-/// まとめクイズは既習語の復習が中心なので、その開始時点を起点にすると
-/// 伸びがほぼ0になり、上昇の演出が出なかった。
+/// 確認クイズでは語彙スコアは動かない（2026-11-22〜。サーバーの uvm.WritesUVM が
+/// 偽で、confirmed_at しか書かない）。なので伸びはまとめクイズのぶんだけになる。
+/// 以前は確認クイズでもスコアが動いたので、まとめクイズの開始時点を起点にすると
+/// 伸びがほぼ0になっていた。セットの最初を起点にしているのはその名残。
 Future<void> rememberVocabAtSetStart(WidgetRef ref, String setId) async {
   final prefs = await SharedPreferences.getInstance();
   if (prefs.getString(_summaryQuizVocabSetKey) == setId) return;
