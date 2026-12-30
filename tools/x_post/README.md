@@ -333,9 +333,9 @@ URL で、開いた人の国のストアへ飛ぶ。英語アカウントの BIO
 
 ## YouTube Shorts
 
-2日に1回、Tips のカード動画（1・5・9…29日）と例文の動画（3・7・11…31日）を交互に、どちらも12時に、日本語・英語・韓国語で1本ずつ（例文は上記「声調の線の動画」。19時の例文は 2026-12-26 に止めた）を YouTube Shorts に出す（「こんな時なんて言う？」の縦動画とガイドは 2026-12-25 に止めた）。ワークフローの `platform=youtube`。例文の枠は動画作りに3分ほどかかるので、4分ほど早く起動する。
+毎日9時に、Tips のカード動画を日本語（@mainichi_thai）と英語（@daily_thai_en）のチャンネルへ1本ずつ出す（2026-12-31 から）。例文と韓国語は止めている。ワークフローの `platform=youtube`。鍵は言語ごとに分け、日本語は secret `youtube-upload`、英語は `youtube-upload-en`。
 
-- 英語・韓国語（`lang=en` / `ko`）は、場面・訳・単語の意味・声調の言葉・題名・説明欄をその言語にし、読みはローマ字にする。同じチャンネルなので、3言語で同じ文は使わない（記録は `x_post/<lang>/youtube/posted.json`）。韓国語は韓国語プールの確認済みの文、英語は確認済みの短い文がほとんど無いので日本語の確認済みの文を Gemini で英訳する。
+- 英語・韓国語（`lang=en` / `ko`）は、場面・訳・単語の意味・声調の言葉・題名・説明欄をその言語にし、読みはローマ字にする。例文は3言語で同じ文を使わない（記録は `x_post/<lang>/youtube/posted.json`）。韓国語は韓国語プールの確認済みの文、英語は確認済みの短い文がほとんど無いので日本語の確認済みの文を Gemini で英訳する。
 - 英語・韓国語の Tips は `study_posts.json` の `text_en` / `text_ko`。`youtube_first` の文には両方要る（`--check` で確かめる）。
 - 例文は X と別の文にする（`pick_sentence.py --platform youtube` がほかの投稿先の投稿済みを外す）。
 - 「こんな時なんて言う？」の動画（2026-12-16〜24 は19時に出していた。今は声調の線を出せなかったときの代わり）は、場面の問いかけ → タイ語・読み・訳 → 単語ごとの意味 → 文をもう一度 → 学習単語の解説1文（例文の中での使い方ではなく、単語の一般的な意味とニュアンス。使う場面は限定しすぎるので書かない。アプリの確認クイズの解説を短くしたもの。作れなければ飛ばす）、の20〜25秒。広告に見えないよう、アプリの案内は入れず、最後の1秒だけ下に小さくアプリ名を出す。
@@ -370,6 +370,8 @@ URL で、開いた人の国のストアへ飛ぶ。英語アカウントの BIO
    uv run --with google-auth-oauthlib --with google-cloud-secret-manager --with requests \
      python tools/x_post/issue_youtube_token.py --project thai-memo-prod
    ```
+
+   英語チャンネルの鍵は `--lang en` を付ける（別のチャンネルを選ぶと入れずに止まる）。
 5. [YouTube API Services の監査](https://support.google.com/youtube/contact/yt_api_form)を申請する。
    監査を通す前のプロジェクトから上げた動画は**非公開に固定**されるので、通るまでは YouTube Studio で手で公開にする。
 6. `workflow_dispatch` で `platform=youtube` を1回手で流して確かめ、`youtube_post_slots` に枠を足して `terraform apply`。
