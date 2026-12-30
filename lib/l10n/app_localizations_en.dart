@@ -1294,43 +1294,58 @@ class L10nEn extends L10n {
 
   @override
   String get philosophy1None =>
-      'Start with each sentence\'s **sound and meaning**, then learn **Thai script** by recognizing its shapes.';
+      'Start with each sentence\'s **sound and meaning**. You\'ll get used to Thai script little by little.';
 
   @override
   String get philosophy1Chars =>
-      'Each sentence is **broken down word by word** with meanings and pronunciation, helping you read more on your own.';
+      'Each sentence is **broken down word by word** with meanings and pronunciation.';
 
   @override
   String get philosophy1Words =>
-      'Sentences match your **vocabulary score**, from basic greetings to everyday expressions.';
+      'Sentences are made to match your **vocabulary score**.';
 
   @override
   String get philosophy1Conv =>
-      'Your **quiz results** set sentence difficulty; more correct answers bring more words.';
+      'Sentence difficulty comes from your **vocabulary test and summary quiz results**.';
 
   @override
-  String get philosophyKeyWord =>
-      'Each sentence shows **one target word** in context.';
+  String get philosophyGoalTravel =>
+      'Sentences from **travel situations** come first. With Premium, **topic selection** lets you focus on travel.';
+
+  @override
+  String get philosophyGoalWork =>
+      'Sentences from **work situations** come first. With Premium, **topic selection** lets you focus on work.';
+
+  @override
+  String get philosophyGoalLive =>
+      'Sentences from **daily life** come first. With Premium, **topic selection** lets you focus on daily life.';
+
+  @override
+  String get philosophyGoalCulture =>
+      'Sentences from **dramas and culture** come first. With Premium, **topic selection** lets you focus on the topics you like.';
+
+  @override
+  String get philosophyKeyWord => 'Each sentence has **one target word**.';
 
   @override
   String get philosophy2None =>
-      'No need to read Thai yet; you\'ll learn **how spelling affects tone**. If readings are unclear, try the pronunciation guide in Settings.';
+      'You don\'t need to read Thai yet. If you\'re unsure how to pronounce something, check the **pronunciation guide** in Settings.';
 
   @override
   String get philosophy2Script =>
-      'In Thai, **spelling determines tone**; see the rules for each word. The pronunciation guide in Settings explains the app\'s readings and tricky sounds.';
+      'The **Thai script guide** in Settings teaches common letters and how spellings are read.';
 
   @override
   String get philosophy2Tone =>
-      'Use **pronunciation practice** to compare your tones with the model. You can check the tone rules in the tone guide in Settings.';
+      'Record yourself in **pronunciation practice** to see which words have the wrong tone. Tone rules are in the **tone guide** in Settings.';
 
   @override
   String get philosophy2Vocab =>
-      '**Quizzes** track each word; words you haven\'t mastered return later.';
+      'The **summary quiz** tracks how well you know each word and also reviews weak words.';
 
   @override
   String get philosophyFirstSet =>
-      'Your first set is **just one sentence**. Read it, answer the quizzes, and the set is done.';
+      'Your first set is **just one sentence**. Read it, answer the quiz, and the set is done.';
 
   @override
   String get philosophyStart => 'See how it works';
