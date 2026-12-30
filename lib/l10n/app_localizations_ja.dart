@@ -3638,6 +3638,16 @@ class L10nJa extends L10n {
   String get loadTip_waanPercent_point => '甘さを％で選べるお店があります。数字だけで答えればOK。';
 
   @override
+  String get loadTip_phrikMet_head => 'ソムタムの屋台で聞かれる「唐辛子、何本？」';
+
+  @override
+  String get loadTip_phrikMet_thai =>
+      'ใส่พริกกี่เม็ด sài phrík kìi mét 唐辛子は何本入れますか？\nเม็ดเดียว mét diao 1本で\nไม่ใส่พริก mâi sài phrík 入れないで';
+
+  @override
+  String get loadTip_phrikMet_point => '辛さを唐辛子の本数で頼むお店があります。เม็ด mét は粒を数える語。';
+
+  @override
   String get loadTip_allMember_head => 'タイのセブンのレジで「メンバー？」と聞かれて固まる';
 
   @override

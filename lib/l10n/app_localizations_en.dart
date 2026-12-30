@@ -3940,6 +3940,18 @@ class L10nEn extends L10n {
       'Some shops let you choose the sweetness by percentage. Just answer with the number.';
 
   @override
+  String get loadTip_phrikMet_head =>
+      'At som tam stalls you may hear, \"How many chilies?\"';
+
+  @override
+  String get loadTip_phrikMet_thai =>
+      'ใส่พริกกี่เม็ด sài phrík kìi mét How many chilies would you like?\nเม็ดเดียว mét diao Just one\nไม่ใส่พริก mâi sài phrík No chilies';
+
+  @override
+  String get loadTip_phrikMet_point =>
+      'Some shops let you choose the heat by the number of chilies. เม็ด mét is the counter for small round things.';
+
+  @override
   String get loadTip_allMember_head =>
       'The mystery question at 7-Eleven registers in Thailand';
 

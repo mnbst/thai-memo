@@ -43,7 +43,7 @@ class LoadingTips {
   LoadingTips._();
 
   /// 件数。表示順を決めるだけなら文言を解決する必要はない。
-  static const int count = 168;
+  static const int count = 169;
 
   /// 語彙スコアで出す Tips の上限の段階。下の段階も引き続き出す。
   static int levelFor(int vocabScore) => vocabScore >= 300
@@ -1273,6 +1273,14 @@ class LoadingTips {
           head: l10n.loadTip_waanPercent_head,
           thai: l10n.loadTip_waanPercent_thai,
           point: l10n.loadTip_waanPercent_point,
+        ),
+        LoadingTip(
+          id: 'phrikMet',
+          level: 1,
+          emoji: '🌶️',
+          head: l10n.loadTip_phrikMet_head,
+          thai: l10n.loadTip_phrikMet_thai,
+          point: l10n.loadTip_phrikMet_point,
         ),
         LoadingTip(
           id: 'allMember',
