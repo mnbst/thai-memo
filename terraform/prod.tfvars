@@ -25,7 +25,8 @@ x_post_themes = "タイ旅行,タイ生活,恋愛"
 x_post_extra_slots = {
   "1000" = { schedule = "0 10 * * *", kind = "tip" }
   "1200" = { schedule = "0 12 * * *", themes = "趣味,学校,タイ文化,あいさつ,仕事,推し活,BLドラマ", style = "pitch" }
-  "1500" = { schedule = "0 15 * * *", kind = "guide" }
+  # ガイドの枠は 2027-01-01 から止めている。戻すときの値:
+  # "1500" = { schedule = "0 15 * * *", kind = "guide" }
   # 語の使い方の枠は 2026-12-15 から止めている。戻すときの値:
   # "1700" = { schedule = "0 17 * * *", kind = "nuance" }
 }
