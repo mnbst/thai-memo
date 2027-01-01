@@ -23,12 +23,12 @@
   {
     "id": "guide_pron_vowels",
     "kind": "guide",
-    "text": "日本人には同じに聞こえる母音3組👂\n\ne／ɛ　เด็ก dèk 子ども／แดด dɛ̀ɛt 日差し\no／ɔ　โต๊ะ tó 机／ห้อง hɔ̂ng 部屋\nu／ʉ　ดู duu 見る／มือ mʉʉ 手\n\nɛ・ɔ は口を大きく開け、ʉ は口を「イ」の形にして「ウ」。",
+    "text": "「エ」「オ」「ウ」のつもりが通じない？タイ語には2種類ずつある👂\n\ne／ɛ　เด็ก dèk 子ども／แดด dɛ̀ɛt 日差し\no／ɔ　โต๊ะ tó 机／ห้อง hɔ̂ng 部屋\nu／ʉ　ดู duu 見る／มือ mʉʉ 手\n\nɛ・ɔ は口を大きく開け、ʉ は口を「イ」の形にして「ウ」。",
     "image": {
       "screen": "pron",
       "from": "似た母音を区別する"
     },
-    "text_en": "Three Thai vowel pairs English speakers often mix up👂\n\ne／ɛ　เด็ก dèk child／แดด dɛ̀ɛt sunshine\no／ɔ　โต๊ะ tó table／ห้อง hɔ̂ng room\nu／ʉ　ดู duu look／มือ mʉʉ hand\n\nOpen your mouth wider for ɛ and ɔ. For ʉ, shape your mouth for \"ee,\" then say \"oo.\""
+    "text_en": "Thai has two kinds of \"e,\" \"o,\" and \"u\"—and mixing them up can change the word👂\n\ne／ɛ　เด็ก dèk child／แดด dɛ̀ɛt sunshine\no／ɔ　โต๊ะ tó table／ห้อง hɔ̂ng room\nu／ʉ　ดู duu look／มือ mʉʉ hand\n\nOpen your mouth wider for ɛ and ɔ. For ʉ, shape your mouth for \"ee,\" then say \"oo.\""
   },
   {
     "id": "guide_pron_final",
@@ -65,12 +65,12 @@
   {
     "id": "guide_tone_classes",
     "kind": "guide",
-    "text": "タイ文字の子音は「高・中・低」の3グループ🔤\n\n中子音：ก จ ด ต บ ป อ など9字\n高子音：ข ฉ ถ ผ ฝ ส ห など11字\n低子音：ค ง ช ท น ม ร ล など残り全部\n\nどのグループかで声調の決まり方が変わります。中子音は数が少ないので、ここから覚えるのが近道。",
+    "text": "同じ声調記号でも声調が変わるのは、子音に3つのグループがあるから🔤\n\n中子音：ก จ ด ต บ ป อ など9字\n高子音：ข ฉ ถ ผ ฝ ส ห など11字\n低子音：ค ง ช ท น ม ร ล など残り全部\n\nどのグループかで声調の決まり方が変わります。中子音は数が少ないので、ここから覚えるのが近道。",
     "image": {
       "screen": "tone",
       "from": "子音クラス"
     },
-    "text_en": "Thai consonants fall into three classes: high, mid, and low🔤\n\nMid: ก จ ด ต บ ป อ and 2 more\nHigh: ข ฉ ถ ผ ฝ ส ห and 4 more\nLow: ค ง ช ท น ม ร ล and the rest\n\nClass determines the tone rules. Start with the mid class—it has just nine letters."
+    "text_en": "Why the same tone mark can give different tones: Thai consonants come in three classes🔤\n\nMid: ก จ ด ต บ ป อ and 2 more\nHigh: ข ฉ ถ ผ ฝ ส ห and 4 more\nLow: ค ง ช ท น ม ร ล and the rest\n\nClass determines the tone rules. Start with the mid class—it has just nine letters."
   },
   {
     "id": "guide_script_basics",
@@ -86,22 +86,22 @@
   {
     "id": "guide_script_vowels",
     "kind": "guide",
-    "text": "タイ語の母音記号は、子音の前・後ろ・上・下・囲む、の5か所に付く🌀\n\nอา aa（後ろ）\nอิ i（上）\nอุ u（下）\nเอ ee（前）\nเอีย ia（囲む）\n\nอ は音の無い「台」。母音記号の位置を見る練習にぴったり。",
+    "text": "タイ文字を左から順に読めないのは、母音が子音の前後・上下・周りに付くから🌀\n\nอา aa（後ろ）\nอิ i（上）\nอุ u（下）\nเอ ee（前）\nเอีย ia（囲む）\n\nอ は音の無い「台」。母音記号の位置を見る練習にぴったり。",
     "image": {
       "screen": "script",
       "from": "3. 母音記号の位置と長さ"
     },
-    "text_en": "Thai vowel signs can go in five places: before, after, above, below, or around a consonant🌀\n\nอา aa (after)\nอิ i (above)\nอุ u (below)\nเอ ee (before)\nเอีย ia (around)\n\nอ is a silent carrier here—perfect for practicing where vowel signs appear."
+    "text_en": "Why you can't just read Thai left to right: vowels go before, after, above, below, or around the consonant🌀\n\nอา aa (after)\nอิ i (above)\nอุ u (below)\nเอ ee (before)\nเอีย ia (around)\n\nอ is a silent carrier here—perfect for practicing where vowel signs appear."
   },
   {
     "id": "guide_script_tone_marks",
     "kind": "guide",
-    "text": "子音の上の小さな記号は4つだけ✍️\n\n่ mái èek\n้ mái thoo\n๊ mái trii\n๋ mái jàttawaa\n\nただし記号＝声の高さではありません。子音の種類との組み合わせで決まります。まずは見つけられれば十分。",
+    "text": "4つの声調記号を覚えても、それだけでは声調が決まらない✍️\n\n่ mái èek\n้ mái thoo\n๊ mái trii\n๋ mái jàttawaa\n\nただし記号＝声の高さではありません。子音の種類との組み合わせで決まります。まずは見つけられれば十分。",
     "image": {
       "screen": "script",
       "from": "4. 声調記号"
     },
-    "text_en": "There are only four little tone marks above consonants✍️\n\n่ mái èek\n้ mái thoo\n๊ mái trii\n๋ mái jàttawaa\n\nBut a mark doesn't directly equal a pitch. The tone depends on its combination with the consonant class. For now, just learn to spot them."
+    "text_en": "Learning the four Thai tone marks isn't enough to know the tone✍️\n\n่ mái èek\n้ mái thoo\n๊ mái trii\n๋ mái jàttawaa\n\nBut a mark doesn't directly equal a pitch. The tone depends on its combination with the consonant class. For now, just learn to spot them."
   },
   {
     "id": "guide_script_words",
@@ -218,12 +218,12 @@
   {
     "id": "guide_wo_compare",
     "kind": "guide",
-    "text": "比べるときは「形容詞＋กว่า kwàa＋相手」🌡\n\nวันนี้ร้อนกว่าเมื่อวาน\nwan-níi rɔ́ɔn kwàa mʉ̂a-waan\n今日 暑い より 昨日\n＝今日は昨日より暑い\n\n「一番〜」は形容詞の後ろに ที่สุด thîi-sùt。\nอันนี้ดีที่สุด an-níi dii thîi-sùt＝これが一番いい",
+    "text": "「昨日より暑い」は、タイ語だと「暑い กว่า kwàa 昨日」🌡\n\nวันนี้ร้อนกว่าเมื่อวาน\nwan-níi rɔ́ɔn kwàa mʉ̂a-waan\n今日 暑い より 昨日\n＝今日は昨日より暑い\n\n「一番〜」は形容詞の後ろに ที่สุด thîi-sùt。\nอันนี้ดีที่สุด an-níi dii thîi-sùt＝これが一番いい",
     "image": {
       "screen": "word_order",
       "from": "比べるときは"
     },
-    "text_en": "To compare, use \"adjective＋กว่า (kwàa)＋the other thing\"🌡\n\nวันนี้ร้อนกว่าเมื่อวาน\nwan-níi rɔ́ɔn kwàa mʉ̂a-waan\ntoday hot more-than yesterday\n＝Today is hotter than yesterday\n\nFor \"the most,\" add ที่สุด (thîi-sùt) after the adjective.\nอันนี้ดีที่สุด an-níi dii thîi-sùt＝This one is the best"
+    "text_en": "\"Hotter than yesterday\" is \"hot กว่า (kwàa) yesterday\" in Thai🌡\n\nวันนี้ร้อนกว่าเมื่อวาน\nwan-níi rɔ́ɔn kwàa mʉ̂a-waan\ntoday hot more-than yesterday\n＝Today is hotter than yesterday\n\nFor \"the most,\" add ที่สุด (thîi-sùt) after the adjective.\nอันนี้ดีที่สุด an-níi dii thîi-sùt＝This one is the best"
   },
   {
     "id": "guide_wo_want_can",
@@ -312,12 +312,12 @@
   {
     "id": "guide_wo_fronted",
     "kind": "guide",
-    "text": "「この報告書、明日使える？」は、タイ語でも報告書から言う📄\n\nรายงาน นี้ พรุ่งนี้ ใช้ ได้ ไหม\nraai-ngaan níi phrûng-níi chái dâai mǎi\n報告書 → この → 明日 → 使う → できる → ？\n\nนี้ níi・นั้น nán で特定した、話に出ている物は文頭に出して「それについて」言えます。",
+    "text": "「この報告書、明日使える？」は、日本語とほぼ同じ順でタイ語にできる📄\n\nรายงาน นี้ พรุ่งนี้ ใช้ ได้ ไหม\nraai-ngaan níi phrûng-níi chái dâai mǎi\n報告書 → この → 明日 → 使う → できる → ？\n\nนี้ níi・นั้น nán で特定した、話に出ている物は文頭に出して「それについて」言えます。",
     "image": {
       "screen": "word_order",
       "from": "特定した物を話題にして"
     },
-    "text_en": "\"This report—can we use it tomorrow?\" Thai puts the report first too📄\n\nรายงาน นี้ พรุ่งนี้ ใช้ ได้ ไหม\nraai-ngaan níi phrûng-níi chái dâai mǎi\nreport → this → tomorrow → use → can → ?\n\nSomething already pinned down with นี้ níi or นั้น nán can go first as the topic."
+    "text_en": "\"This report—can we use it tomorrow?\" In Thai, you really can start with the report📄\n\nรายงาน นี้ พรุ่งนี้ ใช้ ได้ ไหม\nraai-ngaan níi phrûng-níi chái dâai mǎi\nreport → this → tomorrow → use → can → ?\n\nSomething already pinned down with นี้ níi or นั้น nán can go first as the topic."
   },
   {
     "id": "guide_wo_svo",
@@ -353,12 +353,12 @@
   {
     "id": "guide_wo_repeat",
     "kind": "guide",
-    "text": "タイ語の「ๆ」は、前の語をもう一度読む記号🔁\n\nลองๆ ดู lɔɔng-lɔɔng duu ちょっと試してみる\nเดินๆ หยุดๆ dəən-dəən yùt-yùt 歩いたり止まったり\nดูๆ ไป ก่อน duu-duu pai kɔ̀ɔn とりあえず様子を見る\n\nเด็กๆ dèk-dèk（子どもたち）のように名詞も重ねます。",
+    "text": "「ๆ」は前の語を2回読む記号。「ちょっと試す」もこれで言える🔁\n\nลองๆ ดู lɔɔng-lɔɔng duu ちょっと試してみる\nเดินๆ หยุดๆ dəən-dəən yùt-yùt 歩いたり止まったり\nดูๆ ไป ก่อน duu-duu pai kɔ̀ɔn とりあえず様子を見る\n\nเด็กๆ dèk-dèk（子どもたち）のように名詞も重ねます。",
     "image": {
       "screen": "word_order",
       "from": "同じ動詞を重ねる"
     },
-    "text_en": "The Thai mark ๆ means \"say the previous word again\"🔁\n\nลองๆ ดู lɔɔng-lɔɔng duu give it a try\nเดินๆ หยุดๆ dəən-dəən yùt-yùt walk and stop, on and off\nดูๆ ไป ก่อน duu-duu pai kɔ̀ɔn wait and see for now\n\nNouns repeat too: เด็กๆ dèk-dèk means \"the kids.\""
+    "text_en": "The Thai mark ๆ doubles the word before it—handy for \"give it a try\"🔁\n\nลองๆ ดู lɔɔng-lɔɔng duu give it a try\nเดินๆ หยุดๆ dəən-dəən yùt-yùt walk and stop, on and off\nดูๆ ไป ก่อน duu-duu pai kɔ̀ɔn wait and see for now\n\nNouns repeat too: เด็กๆ dèk-dèk means \"the kids.\""
   },
   {
     "id": "guide_wo_tips",
@@ -1364,24 +1364,24 @@
   {
     "id": "guide_script_mai_han",
     "kind": "guide",
-    "text": "子音の上の ั は「短い a」🔤\n\nกัน kan 互いに\nวัน wan 日\nฉัน chǎn 私\n\nอะ（短い a）の後ろに末子音が付くと、ะ が ั に変わって子音の上にのります。",
+    "text": "กัน kan の「a」はどこ？答えは子音の上の ั🔤\n\nกัน kan 互いに\nวัน wan 日\nฉัน chǎn 私\n\nอะ（短い a）の後ろに末子音が付くと、ะ が ั に変わって子音の上にのります。",
     "image": {
       "screen": "script",
       "from": "อะ",
       "to": "โอะ",
       "after": "末子音が付くと形が変わる母音"
     },
-    "text_en": "The ั above a consonant is a short a🔤\n\nกัน kan each other\nวัน wan day\nฉัน chǎn I\n\nWhen the short vowel อะ is followed by a final consonant, ะ turns into ั and sits on top."
+    "text_en": "Where's the \"a\" in กัน kan? Look above the consonant: ั🔤\n\nกัน kan each other\nวัน wan day\nฉัน chǎn I\n\nWhen the short vowel อะ is followed by a final consonant, ะ turns into ั and sits on top."
   },
   {
     "id": "guide_script_e_vowels",
     "kind": "guide",
-    "text": "子音の前の เ・แ は、組み合わせで読み分ける🧩\n\nเวลา wee-laa 時間（เ ee）\nแม่ mɛ̂ɛ 母（แ ɛɛ）\nเรา raw 私たち（เ-า aw）\nเรียน rian 学ぶ（เ-ีย ia）\n\nเ・แ を見たら、後ろと上の記号まで見てから読みます。",
+    "text": "เ を見てすぐ「エ」と読むと、外れることがある🧩\n\nเวลา wee-laa 時間（เ ee）\nแม่ mɛ̂ɛ 母（แ ɛɛ）\nเรา raw 私たち（เ-า aw）\nเรียน rian 学ぶ（เ-ีย ia）\n\nเ・แ を見たら、後ろと上の記号まで見てから読みます。",
     "image": {
       "screen": "script",
       "from": "3. 母音記号の位置と長さ"
     },
-    "text_en": "Vowel signs before a consonant, like เ and แ: read the whole combination🧩\n\nเวลา wee-laa time (เ ee)\nแม่ mɛ̂ɛ mother (แ ɛɛ)\nเรา raw we (เ-า aw)\nเรียน rian study (เ-ีย ia)\n\nWhen you see เ or แ, check the marks after and above before reading."
+    "text_en": "See เ and say \"e\"? Not so fast🧩\n\nเวลา wee-laa time (เ ee)\nแม่ mɛ̂ɛ mother (แ ɛɛ)\nเรา raw we (เ-า aw)\nเรียน rian study (เ-ีย ia)\n\nWhen you see เ or แ, check the marks after and above before reading."
   },
   {
     "id": "guide_script_mai_taikhu",
@@ -1515,12 +1515,12 @@
   {
     "id": "guide_pron_cluster_drop",
     "kind": "guide",
-    "text": "会話では、2つ続く子音の2つめが落ちる🗣️\n\nปลา plaa → paa 魚\nเพราะ phrɔ́ → phɔ́ 〜だから\nกลัว klua → kua 怖い\n\n聞き取りでは、崩れた形も知っておくと楽です。",
+    "text": "ปลา plaa（魚）が paa に聞こえるのは、2つめの子音が落ちるから🗣️\n\nปลา plaa → paa 魚\nเพราะ phrɔ́ → phɔ́ 〜だから\nกลัว klua → kua 怖い\n\n聞き取りでは、崩れた形も知っておくと楽です。",
     "image": {
       "screen": "pron",
       "from": "会話での崩れ"
     },
-    "text_en": "In conversation, the second consonant of a cluster drops🗣️\n\nปลา plaa → paa fish\nเพราะ phrɔ́ → phɔ́ because\nกลัว klua → kua afraid\n\nKnowing the casual forms makes listening easier."
+    "text_en": "Why ปลา plaa (fish) can sound like paa: the second consonant drops in conversation🗣️\n\nปลา plaa → paa fish\nเพราะ phrɔ́ → phɔ́ because\nกลัว klua → kua afraid\n\nKnowing the casual forms makes listening easier."
   },
   {
     "id": "guide_pron_b_p_ph",
