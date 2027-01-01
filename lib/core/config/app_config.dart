@@ -50,6 +50,9 @@ class AppConfig {
   /// Shared preferences keys
   static const String prefKeyFirstLaunch = 'is_first_launch';
   static const String prefKeyThemeMode = 'theme_mode';
+
+  /// 前に起動したときの Analytics のインスタンスID（入れ直しの判定用）。
+  static const String prefKeyAnalyticsInstanceId = 'analytics_instance_id';
   static const String prefKeyPreferredGenerationTime =
       'preferred_generation_time';
 
