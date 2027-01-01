@@ -61,6 +61,8 @@ FETCH_LIMIT = 100
 EXPLORE_POSTS = 5
 # X の声調の線の動画の枠（12:00）は、早く絞るために少なくする。
 EXPLORE_POSTS_X_PITCH = 4
+# そのうち、今の形式（声調の線の動画）で出す最低の本数。点数は動画の投稿だけでつけるため。
+EXPLORE_PITCH_MIN = 2
 # 試し終えたあとも、この割合は抽選して偏りを避ける。
 EXPLORE_RATE = 0.2
 # 曜日の補正をかけるのに要る件数。
@@ -1438,10 +1440,12 @@ def choose_theme(
     rng: random.Random,
     tried: list[dict] | None = None,
     explore_posts: int = EXPLORE_POSTS,
+    scored_min: int = 0,
 ) -> tuple[list[str], str]:
     """枠と曜日からテーマの順位を決める。候補が無いテーマは呼び出し側が飛ばす。
 
-    まだ試していないテーマ（枠の中で explore_posts 件未満）があればそれを先に、
+    まだ試していないテーマ（枠の中で explore_posts 件未満か、点数に使う history で
+    scored_min 件未満）があればそれを先に、
     試し終えたら EXPLORE_RATE の割合で抽選し、残りは点数の高い順にする。
     点数 ＝ 枠×テーマの表示回数の中央値 × 曜日の補正。
     tried は試した件数を数える履歴。空なら点数と同じ history で数える。
@@ -1449,9 +1453,14 @@ def choose_theme(
     mine = slot_history(history, slot)
     done = mine if tried is None else slot_history(tried, slot)
     counts = {t: sum(1 for h in done if h["theme"] == t) for t in themes}
+    scored_counts = {t: sum(1 for h in mine if h["theme"] == t) for t in themes}
     shuffled = rng.sample(themes, len(themes))
 
-    unexplored = [t for t in shuffled if counts[t] < explore_posts]
+    unexplored = [
+        t
+        for t in shuffled
+        if counts[t] < explore_posts or scored_counts[t] < scored_min
+    ]
     if unexplored:
         rest = [t for t in shuffled if t not in unexplored]
         first = unexplored[0]
@@ -1573,17 +1582,19 @@ def main() -> int:
     rng = random.Random(args.seed or None)
     # YouTube は 2026-12-16 に動画の形式を替えて再生回数の水準が変わった。前の形式の数字を混ぜると、
     # 替えたあとに出したテーマだけが高く見えるので、今の形式の投稿だけで点数をつける。
-    scored, tried, explore_posts = history, None, EXPLORE_POSTS
+    scored, tried, explore_posts, scored_min = history, None, EXPLORE_POSTS, 0
     if scene_style and args.platform == "youtube":
         scored = [h for h in history if h.get("hook_type") == SCENE_HOOK_TYPE]
     # X の 12:00 も 2026-12-26 に声調の線の動画へ替えて表示の水準が変わったので、点数はその動画の投稿だけでつける。
     # 試した件数には前の形式の投稿も数える（全テーマを動画で試し直すと1か月かかるため）。
+    # ただし、どのテーマも動画で EXPLORE_PITCH_MIN 本は出す。
     elif scene_style and args.platform == "x":
         scored = [h for h in history if h.get("video") == "pitch"]
         tried = history
         explore_posts = EXPLORE_POSTS_X_PITCH
+        scored_min = EXPLORE_PITCH_MIN
     order, theme_reason = choose_theme(
-        scored, slot, weekday, themes, rng, tried, explore_posts
+        scored, slot, weekday, themes, rng, tried, explore_posts, scored_min
     )
 
     # 順位の高いテーマから、未投稿の候補が残るものを使う。
