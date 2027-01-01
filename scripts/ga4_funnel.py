@@ -65,6 +65,15 @@ STARTUP_STEPS = (
     ("interview_start", "interview", {"action": "start"}),
 )
 
+# --startup: 初回導線の途中で抜けたように見えるが、離脱ではない人。1.4.52 以降で送る。
+NOT_DROPOUTS = (
+    ("既存アカウントで入った", ("interview", {"action": "have_account_ok"})),
+    ("入れ直し（サインインが残っていた）",
+     ("startup", {"action": "reinstall", "value": "auth_kept"})),
+    ("入れ直し・機種変更（設定が戻った）",
+     ("startup", {"action": "reinstall", "value": "backup_restored"})),
+)
+
 
 def token() -> str:
     result = subprocess.run(
@@ -193,7 +202,11 @@ def main() -> None:
     days = int(args[0]) if args else DEFAULT_DAYS
     startup = "--startup" in sys.argv
     access_token = token()
-    step_sets = (STARTUP_STEPS,) if startup else (STEPS, VOCAB_TEST_STEPS)
+    first_open = ("first_open", "first_open", {})
+    step_sets = (
+        (STARTUP_STEPS, *((first_open, (name, *step)) for name, step in NOT_DROPOUTS))
+        if startup else (STEPS, VOCAB_TEST_STEPS)
+    )
     with ThreadPoolExecutor() as pool:
         reports = list(pool.map(
             lambda steps: run_report(access_token, days, steps), step_sets))
@@ -214,7 +227,12 @@ def main() -> None:
             f"{percentage(completion_rate):>9} {abandonments:>7}"
         )
 
-    if not startup:
+    if startup:
+        print("\n離脱ではない人:")
+        for (name, _), sub_report in zip(NOT_DROPOUTS, reports[1:]):
+            rows = parse_rows(sub_report)
+            print(f"  {name}: {rows[1][1] if len(rows) > 1 else 0}")
+    else:
         vocab = parse_rows(reports[1])
         if len(vocab) > 1 and vocab[1][1]:
             _, started, _, closed = vocab[1]

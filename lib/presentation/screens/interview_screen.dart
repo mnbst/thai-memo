@@ -217,7 +217,13 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
   /// 利用記録の無い旨を出して導入画面に戻る（何も言わずに留めると、
   /// サインインしたのに入口へ戻されたように見える。審査で却下された）。
   Future<void> _signInExisting() async {
+    // 設問へ進まずに抜けるので、離脱と見分けられるよう記録する。
+    final analytics = ref.read(analyticsServiceProvider);
+    unawaited(analytics.logInterview(action: 'have_account'));
     final signedIn = await showSignInSheet(context, existingOnly: true);
+    if (signedIn) {
+      unawaited(analytics.logInterview(action: 'have_account_ok'));
+    }
     if (!mounted || !signedIn) return;
     widget.onExistingAccount?.call();
   }

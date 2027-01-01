@@ -461,6 +461,9 @@ FCMトークン・タイムゾーン・配信時刻（notify_hours / notify_utc_
 lib/services/app_version_reporter.dart
 起動時に users doc へ app_version / app_build_number / last_opened_at を記録。サーバー側の機能出し分け判定に使う。
 
+lib/services/reinstall_detector.dart
+入れ直し・機種変更で first_open が付いた人の判定（初回導線の離脱と見分ける）
+
 lib/services/sentence_view_marker.dart
 画面に出した例文へ既読（viewed=true）を付ける。未送信ぶんは端末に溜め、起動時に流す。まとめクイズが未読の例文を出さないために要る。
 
@@ -1604,7 +1607,7 @@ scripts/ga4_register_dimension.py
 prod GA4 のイベント／ユーザースコープのカスタムディメンションとカスタム指標を、実装スキーマに対して plan／check／apply／list する（登録は遡及しない）。
 
 scripts/ga4_funnel.py
-prod GA4 の Activation Funnel を Data API の閉鎖型ファネルとして集計。各イベントの独立ユーザー数ではなく、順番どおり到達したユーザーの遷移率と離脱数をまとめクイズ完了まで表示し、語彙テスト中に閉じた人数も出す。
+prod GA4 の Activation Funnel を Data API の閉鎖型ファネルとして集計。各イベントの独立ユーザー数ではなく、順番どおり到達したユーザーの遷移率と離脱数をまとめクイズ完了まで表示し、語彙テスト中に閉じた人数も出す。--startup は起動〜ヒアリング開始と、離脱ではない人（既存アカウント・入れ直し）の数。
 
 scripts/ga4_language_resolution.py
 prod GA4 の初回起動時の言語決定の内訳（storefront取得失敗率・country×langの食い違い・storefront→langの整合性）。日本以外のユーザーが日本語UIで起動していないかの確認に使う。

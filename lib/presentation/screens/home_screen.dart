@@ -18,9 +18,11 @@ import '../../data/datasources/backend_api_service.dart';
 import '../providers/auth_provider.dart';
 import '../../services/app_version_reporter.dart';
 import '../../services/daily_sentence_service.dart';
+import '../../services/firebase_auth_service.dart';
 import '../../services/interview_reporter.dart';
 import '../../services/onboarding_paywall.dart';
 import '../../services/onboarding_progress_reporter.dart';
+import '../../services/reinstall_detector.dart';
 import '../../services/sentence_view_marker.dart';
 import '../../services/streak_rescue_notifier.dart';
 import '../../services/uvm_update_queue.dart';
@@ -612,6 +614,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
   }
 
+  /// 入れ直し・機種変更なら記録する。初回導線の離脱と見分けるため。
+  Future<void> _logReinstall({required bool isFirstLaunch}) async {
+    final analytics = ref.read(analyticsServiceProvider);
+    final value = await detectReinstall(
+      prefs: await SharedPreferences.getInstance(),
+      instanceId: await analytics.appInstanceId(),
+      isFirstLaunch: isFirstLaunch,
+      signedInThisLaunch:
+          FirebaseAuthService.instance.signedInAnonymouslyThisLaunch,
+    );
+    if (value == null) return;
+    await analytics.logStartup(action: 'reinstall', value: value);
+  }
+
   /// Check if first launch and load sentence
   Future<void> _checkFirstLaunchAndLoadSentence() async {
     // 設定の読み込み完了を待ってから判定する
@@ -622,6 +638,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           action: 'home',
           value: isFirstLaunch ? 'first_launch' : 'returning',
         ));
+    unawaited(_logReinstall(isFirstLaunch: isFirstLaunch));
 
     if (isFirstLaunch) {
       var existingAccount = false;
