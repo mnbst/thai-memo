@@ -1795,6 +1795,9 @@ test/screenshots/tiktok_video_screenshot.dart
 .github/workflows/check.yml
 scripts/check.sh を GitHub で回すワークフロー。自動では起動せず、手動（workflow_dispatch）だけ。
 
+scripts/tests/test_choose_theme.py
+X の声調の線の動画の枠で、どのテーマも動画で決めた本数を試すことのテスト。
+
 scripts/tests/test_study_posts.py
 X の投稿文の検査（文字数など）と、アプリの Tips（arb）が X の文言と揃っているかのテスト。
 
