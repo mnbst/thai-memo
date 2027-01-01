@@ -391,6 +391,7 @@
     "id": "tip_silent_mark",
     "kind": "tip",
     "text": "タイ語には「この文字は読まない」という印がある🤫\n\nจันทร์ jan（月）\n→ ทร์ は読まない\n\n文字の上の ์ が目印。外来語によく出てきます。",
+    "ask": "読まない文字にだまされたこと、ありますか？",
     "text_en": "Thai has a mark that tells you, \"Don't pronounce these letters\"🤫\n\nจันทร์ jan (moon)\n→ ทร์ is silent\n\nLook for ์ above the letters. It's especially common in loanwords.",
     "x_first": true
   },
@@ -398,6 +399,7 @@
     "id": "tip_number_11",
     "kind": "tip",
     "text": "タイ語の数字、末尾の1に注意🔢\n\n1＝หนึ่ง nʉ̀ng\n11＝สิบเอ็ด sìp èt\n21＝ยี่สิบเอ็ด yîi sìp èt\n\n2桁以上で末尾の1は「エット」、20は「ソーン」ではなく「イー」。値段で必ず出てきます。",
+    "ask": "タイ語の数字、いくつまで言えますか？",
     "text_en": "Watch out for 1 at the end of Thai numbers🔢\n\n1＝หนึ่ง nʉ̀ng\n11＝สิบเอ็ด sìp èt\n21＝ยี่สิบเอ็ด yîi sìp èt\n\nAbove 10, a final 1 sounds like \"et.\" And 20 starts with \"yee,\" not the regular word for two. You'll hear both constantly when discussing prices."
   },
   {
@@ -417,12 +419,14 @@
     "id": "tip_wai",
     "kind": "tip",
     "text": "タイの合掌あいさつ「ワイ」🙏 手の高さで相手が変わります。\n\n同年代 → 胸の高さ\n目上 → 鼻の高さ\n\n年下からワイされたら、軽く手を合わせて返せばOK。",
+    "ask": "タイでワイをしたこと、ありますか？",
     "text_en": "Thailand's palms-together greeting is called the wai🙏 Hand height depends on the person.\n\nSomeone your age → chest level\nSomeone senior → nose level\n\nIf someone younger gives you a wai, briefly press your palms together in return."
   },
   {
     "id": "tip_final_eight",
     "kind": "tip",
     "text": "タイ文字の子音は44字あるのに、語末の音は8つだけ🤔\n\nk／t／p／n／m／ng／y／w\n\nบ・ป・พ・ภ・ฟ は語末では全部 p。\n綴りが違っても同じ音に聞こえるのはこのせいです。",
+    "ask": "語末の音、聞き取れていますか？",
     "text_en": "Thai has 44 consonant letters, but only eight possible final sounds🤔\n\nk／t／p／n／m／ng／y／w\n\nAt the end of a word, บ・ป・พ・ภ・ฟ all become p. That's why different spellings can sound identical."
   },
   {
@@ -435,6 +439,7 @@
     "id": "tip_polite_ending",
     "kind": "tip",
     "text": "女性の丁寧な語尾 ค่ะ khâ、質問のときだけ形が変わる⚠️\n\n答える：ค่ะ khâ（下がる）\n聞く：คะ khá（高い）\n\nกินไหมคะ kin mǎi khá＝食べますか？\nกินแล้วค่ะ kin lɛ́ɛw khâ＝もう食べました\n\n男性は ครับ khráp のままでOK。",
+    "ask": "ค่ะ khâ と คะ khá、言い分けられますか？",
     "text_en": "The polite ending ค่ะ (khâ) changes form when a woman asks a question⚠️\n\nAnswering: ค่ะ khâ (falling)\nAsking: คะ khá (high)\n\nกินไหมคะ kin mǎi khá＝Would you like to eat?\nกินแล้วค่ะ kin lɛ́ɛw khâ＝I've already eaten\n\nFor men, ครับ (khráp) stays the same."
   },
   {
@@ -447,12 +452,14 @@
     "id": "tip_thai_digits",
     "kind": "tip",
     "text": "タイには独自の数字もある🔢\n\n๐ ๑ ๒ ๓ ๔ ๕ ๖ ๗ ๘ ๙\n0 1 2 3 4 5 6 7 8 9\n\nふだんは算用数字が多いけど、お寺や公文書、紙幣で見かけます。\n観光地の入場料では、タイ人料金だけタイ数字で書かれていることもあります。\n๒๕ は25。",
+    "ask": "タイ数字、どこで見かけましたか？",
     "text_en": "Thailand has its own set of numerals too🔢\n\n๐ ๑ ๒ ๓ ๔ ๕ ๖ ๗ ๘ ๙\n0 1 2 3 4 5 6 7 8 9\n\nArabic numerals are more common day to day, but you'll see Thai numerals at temples, in official documents, and on banknotes.\nAt tourist sites, the price for Thai visitors is sometimes written in Thai numerals only.\n๒๕ is 25."
   },
   {
     "id": "tip_kin_khaaw",
     "kind": "tip",
     "text": "タイの「こんにちは」代わりのひとこと🍚\n\nกินข้าวหรือยัง\nkin khâaw rʉ̌ʉ yang\n＝ご飯食べた？\n\n本当に食事の誘いとは限りません。「食べたよ」なら กินแล้ว kin lɛ́ɛw で返せばOK。",
+    "ask": "「ご飯食べた？」と聞かれたこと、ありますか？",
     "text_en": "A Thai alternative to saying \"How are you?\"🍚\n\nกินข้าวหรือยัง\nkin khâaw rʉ̌ʉ yang\n＝Have you eaten yet?\n\nIt isn't always a literal meal invitation. If you have eaten, simply answer กินแล้ว (kin lɛ́ɛw).",
     "youtube_first": true,
     "text_ko": "태국에서 '안녕하세요' 대신 하는 한마디🍚\n\nกินข้าวหรือยัง\nkin khâaw rʉ̌ʉ yang\n＝밥 먹었어?\n\n꼭 밥을 먹자는 뜻은 아니에요. '먹었어'는 กินแล้ว kin lɛ́ɛw 라고 답하면 돼요."
@@ -468,6 +475,7 @@
     "id": "tip_khothot",
     "kind": "tip",
     "text": "ขอโทษ khɔ̌ɔ thôot は「ごめんなさい」だけじゃない🙇\n\n・謝るとき\n・「すみません」と人を呼ぶとき\n・人の前を通るとき\n\n日本語の「すみません」とほぼ同じ感覚で使えます。",
+    "ask": "タイで店員さんを呼ぶとき、何と言っていますか？",
     "text_en": "ขอโทษ khɔ̌ɔ thôot means more than just \"I'm sorry\"🙇\n\n・to apologize\n・to get someone's attention\n・to pass in front of someone\n\nIt covers both \"sorry\" and \"excuse me\" in English."
   },
   {
@@ -495,6 +503,7 @@
     "id": "tip_temple",
     "kind": "tip",
     "text": "タイのお寺に行くときの3つのマナー🛕\n\n・靴を脱ぐ\n・肩と膝を隠す服で\n・仏像より高い位置に座らない\n\n短パン・タンクトップだと入れないお寺もあります。",
+    "ask": "タイで一番好きなお寺はどこですか？",
     "text_en": "Three etiquette tips for visiting a Thai temple🛕\n\n・remove your shoes\n・cover your shoulders and knees\n・don't sit higher than a Buddha image\n\nSome temples won't admit visitors in shorts or tank tops."
   },
   {
@@ -508,12 +517,14 @@
     "id": "tip_loy_krathong",
     "kind": "tip",
     "text": "タイの灯篭流し「ローイクラトン」🏮\n\nลอยกระทง lɔɔi kràthong\nลอย lɔɔi＝浮かべる\nกระทง kràthong＝灯篭\n\n陰暦12月の満月の夜、川に灯篭を流して水の精霊に感謝します。",
+    "ask": "ローイクラトン、見に行ったことありますか？",
     "text_en": "Thailand's floating-lantern festival: Loy Krathong🏮\n\nลอยกระทง lɔɔi kràthong\nลอย lɔɔi＝float\nกระทง kràthong＝floating basket\n\nOn the full moon of the 12th lunar month, people float decorated baskets on rivers to thank the water spirits."
   },
   {
     "id": "tip_cluster",
     "kind": "tip",
     "text": "タイ語には子音2つを続けて読む音がある🐟\n\nปลา plaa 魚\nกรุง krung 都\nขวา khwǎa 右\n\n「プ・ラー」と分けず「プラー」と一息で。",
+    "ask": "2つ続く子音、うまく言えますか？",
     "text_en": "Some Thai words pronounce two consonants together🐟\n\nปลา plaa fish\nกรุง krung city／capital\nขวา khwǎa right\n\nSay \"plaa\" in one smooth syllable, not \"puh-laa.\""
   },
   {
@@ -527,12 +538,14 @@
     "id": "tip_tha",
     "kind": "tip",
     "text": "タイ語の「彼女」と「あなた」は同じ単語💬\n\nเธอ thəə\n\n恋人や親しい相手への「あなた」にも、話題の「彼女」にも使います。\n歌やドラマのセリフで本当によく出てきます。",
+    "ask": "เธอ thəə が出てくる好きなタイの歌、ありますか？",
     "text_en": "In Thai, \"she\" and an intimate \"you\" can be the same word💬\n\nเธอ thəə\n\nIt can mean \"you\" when addressing a partner or someone close, and \"she\" when talking about someone. You'll hear it constantly in songs and dramas."
   },
   {
     "id": "tip_555",
     "kind": "tip",
     "text": "タイ語で「笑」は 555😂\n\n5＝ห้า hâa\n555＝ฮ่าฮ่าฮ่า hâa hâa hâa\n\n数字の5の読みが笑い声と同じだから。SNSやチャットで、笑うほど5が増えます。",
+    "ask": "タイ人とのチャットで 555、使ったことありますか？",
     "text_en": "In Thai, \"lol\" is 555😂\n\n5＝ห้า hâa\n555＝ฮ่าฮ่าฮ่า hâa hâa hâa\n\nThe number 5 sounds just like a laugh. On social media and in chats, the funnier it is, the more 5s you'll see."
   },
   {
@@ -546,6 +559,7 @@
     "id": "tip_no_spaces",
     "kind": "tip",
     "text": "タイ語は単語の間にスペースを入れない📝\n\nฉันชอบกินข้าวผัด\nchǎn chɔ̂ɔp kin khâaw phàt\n私はチャーハンが好き\n\nスペースは文や句の区切りに入れます。単語の切れ目は、知っている単語から見つけていきます。",
+    "ask": "タイ語の文、単語の切れ目がわかりますか？",
     "text_en": "Thai doesn't put spaces between words📝\n\nฉันชอบกินข้าวผัด\nchǎn chɔ̂ɔp kin khâaw phàt\nI like fried rice\n\nSpaces mark breaks between phrases or sentences. You spot word boundaries by recognizing words you know.",
     "x_first": true
   },
@@ -559,6 +573,7 @@
     "id": "tip_four_s",
     "kind": "tip",
     "text": "タイ文字には「s」の字が4つある🐍\n\nส（เสือ sʉ̌a 虎）\nซ（โซ่ sôo 鎖）\nศ（ศาลา sǎalaa 東屋）\nษ（ฤๅษี rʉʉsǐi 仙人）\n\n語頭ではどれも s の音。ศ・ษ は主にサンスクリット由来の語の綴りに使われます。",
+    "ask": "4つの「s」、どれから覚えましたか？",
     "text_en": "The Thai alphabet has four letters for \"s\"🐍\n\nส (เสือ sʉ̌a tiger)\nซ (โซ่ sôo chain)\nศ (ศาลา sǎalaa pavilion)\nษ (ฤๅษี rʉʉsǐi hermit)\n\nAt the start of a syllable, all sound like s. ศ and ษ are used mainly in words from Sanskrit.",
     "x_first": true
   },
@@ -574,6 +589,7 @@
     "id": "tip_pai_nai_maa",
     "kind": "tip",
     "text": "「どこ行ってたの？」はタイのあいさつ👋\n\nไปไหนมา pai nǎi maa どこ行ってたの？\nไปไหน pai nǎi どこ行くの？\n\nあいさつ代わりにも使われ、詳しい行き先を求めていないことも多い声かけ。\nไปธุระมา pai thúrá maa（用事でね）くらいで返せばOKです。",
+    "ask": "タイで「どこ行ってたの？」と声をかけられたこと、ありますか？",
     "text_en": "\"Where have you been?\" is a Thai greeting👋\n\nไปไหนมา pai nǎi maa Where have you been?\nไปไหน pai nǎi Where are you going?\n\nIt's often used like \"Hey!\" without expecting a detailed answer.\nA reply like ไปธุระมา pai thúrá maa (Just running errands) is fine."
   },
   {
@@ -594,12 +610,14 @@
     "id": "tip_buddhist_year",
     "kind": "tip",
     "text": "タイの年は西暦＋543📅\n\nพ.ศ. phɔɔ sɔ̌ɔ 仏暦\n\n西暦2026年は仏暦2569年。公的な書類やカレンダー、ニュースの日付はこの年で書かれます。",
+    "ask": "タイで仏暦の日付を見て、戸惑ったことはありますか？",
     "text_en": "Thai years are the Western year + 543📅\n\nพ.ศ. phɔɔ sɔ̌ɔ Buddhist Era\n\n2026 is 2569 in the Buddhist Era. Official documents, calendars, and news dates use this year."
   },
   {
     "id": "tip_thai_time",
     "kind": "tip",
     "text": "タイ語の時刻は時間帯で言い方が変わる🕰️\n\n午前2時 ตีสอง tii sɔ̌ɔng\n朝7時 เจ็ดโมงเช้า jèt moong cháao\n午後2時 บ่ายสองโมง bàai sɔ̌ɔng moong\n夜8時 สองทุ่ม sɔ̌ɔng thûm\n\n夜8時が「2」になるのは、夜7時から数え直すから。",
+    "ask": "タイ語の時刻、とっさに言えますか？",
     "text_en": "Thai changes how it tells time depending on the part of the day🕰️\n\n2 a.m. ตีสอง tii sɔ̌ɔng\n7 a.m. เจ็ดโมงเช้า jèt moong cháao\n2 p.m. บ่ายสองโมง bàai sɔ̌ɔng moong\n8 p.m. สองทุ่ม sɔ̌ɔng thûm\n\n8 p.m. is \"two\" because the count starts over at 7 p.m."
   },
   {
@@ -670,6 +688,7 @@
     "id": "tip_phi_nong",
     "kind": "tip",
     "text": "タイでは他人も「兄・姉」「弟・妹」と呼ぶ👫\n\nพี่ phîi 年上（兄・姉）\nน้อง nɔ́ɔng 年下（弟・妹）\n\n血縁がなくても、店員さんを น้อง nɔ́ɔng と呼ぶなど、親しみを込めて使うことがあります。\nพี่ต้น phîi tôn（トンさん）のように名前の前にも付けます。",
+    "ask": "พี่ phîi や น้อง nɔ́ɔng と呼ばれたこと、ありますか？",
     "text_en": "In Thailand, even strangers are called \"older\" or \"younger sibling\"👫\n\nพี่ phîi older (brother／sister)\nน้อง nɔ́ɔng younger (brother／sister)\n\nPeople often call non-relatives พี่ phîi or น้อง nɔ́ɔng too—like calling a server น้อง nɔ́ɔng.\nIt also goes before names: พี่ต้น phîi tôn (Ton)."
   },
   {
@@ -689,12 +708,14 @@
     "id": "tip_khai_dao",
     "kind": "tip",
     "text": "「目玉焼きものせて」は เอาไข่ดาวด้วย🍳\n\nเอาไข่ดาวด้วย ao khài daao dûai＝目玉焼きものせて\n\n文末の ด้วย dûai で「〜も」と付け足します。ガパオご飯の定番の頼み方です。",
+    "ask": "ガパオの目玉焼き、のせる派ですか？",
     "text_en": "\"Add a fried egg\" is เอาไข่ดาวด้วย🍳\n\nเอาไข่ดาวด้วย ao khài daao dûai＝add a fried egg, too\n\nด้วย dûai at the end adds \"too.\" A classic order with basil stir-fry rice."
   },
   {
     "id": "tip_klap_baan",
     "kind": "tip",
     "text": "屋台で「持ち帰り」は เอากลับบ้าน🥡\n\nเอากลับบ้าน ao klàp bâan＝持ち帰り\nกินที่นี่ kin thîi nîi＝ここで食べる\n\n直訳は「家に持って帰る」。注文のときによく聞かれます。",
+    "ask": "タイの屋台で持ち帰るなら、何にしますか？",
     "text_en": "\"To go\" is เอากลับบ้าน🥡\n\nเอากลับบ้าน ao klàp bâan＝to go\nกินที่นี่ kin thîi nîi＝eat here\n\nLiterally \"take home.\" Shops often ask this when you order.",
     "x_first": true
   },
@@ -702,6 +723,7 @@
     "id": "tip_day_colors",
     "kind": "tip",
     "text": "タイでは曜日ごとに色がある🌈\n\n日 赤／月 黄／火 ピンク／水 緑\n木 オレンジ／金 水色／土 紫\n\nสีเหลือง sǐi lʉ̌ang 黄色\n\n生まれた曜日の色を大事にする人も多く、服やお守りの色選びにも使われます。",
+    "ask": "自分が生まれた曜日、知っていますか？",
     "text_en": "In Thailand, each day of the week has a color🌈\n\nSun red／Mon yellow／Tue pink／Wed green\nThu orange／Fri light blue／Sat purple\n\nสีเหลือง sǐi lʉ̌ang yellow\n\nMany people value the color of the day they were born, and use it when choosing clothes or amulets."
   },
   {
@@ -715,6 +737,7 @@
     "id": "tip_pen_can",
     "kind": "tip",
     "text": "「（習って）できる」は動詞のあとに เป็น pen🍳\n\nทำอาหารเป็น tham aahǎan pen＝料理ができる\nว่ายน้ำเป็น wâai náam pen＝泳げる\n\n習って身につけた「できる」です。",
+    "ask": "タイ料理、何か作れますか？",
     "text_en": "\"Know how to\" is เป็น pen after the verb🍳\n\nทำอาหารเป็น tham aahǎan pen＝can cook\nว่ายน้ำเป็น wâai náam pen＝can swim\n\nIt means a skill you have learned."
   },
   {
@@ -1088,6 +1111,7 @@
     "id": "tip_klai",
     "kind": "tip",
     "text": "「近い」と「遠い」が、声調だけの違い🗺️\n\nใกล้ klâi（下がる）＝近い\nไกล klai（平ら）＝遠い\n\n道を聞いて「ใกล้ klâi」と言われたら近い。平らに「ไกล klai」なら覚悟して。",
+    "ask": "「近い」と言われたのに遠かったこと、ありますか？",
     "text_en": "In Thai, \"near\" and \"far\" differ only by tone🗺️\n\nใกล้ klâi (falling)＝near\nไกล klai (mid)＝far\n\nAsk for directions and hear a falling klâi? It's close. A flat klai means it's a long way.",
     "youtube_first": true,
     "text_ko": "태국어 '가깝다'와 '멀다'는 성조만 달라요🗺️\n\nใกล้ klâi (내려감)＝가깝다\nไกล klai (평평)＝멀다\n\n길을 물었을 때 ใกล้ klâi 라고 하면 가까워요. 평평하게 ไกล klai 라고 하면 각오하세요."
@@ -1096,12 +1120,14 @@
     "id": "tip_khaaw",
     "kind": "tip",
     "text": "「カーオ」は3つある🍚📰\n\nข้าว khâaw（下がる）＝ご飯\nข่าว khàaw（低い）＝ニュース\nขาว khǎaw（上がる）＝白い\n\nข้าวขาว khâaw khǎaw は「白いご飯」。声調を変えて続けて言う練習にぴったり。",
+    "ask": "3つの「カーオ」、言い分けられますか？",
     "text_en": "\"Khaaw\" comes in three tones🍚📰\n\nข้าว khâaw (falling)＝rice\nข่าว khàaw (low)＝news\nขาว khǎaw (rising)＝white\n\nข้าวขาว khâaw khǎaw means \"white rice\"—a great drill for switching tones."
   },
   {
     "id": "tip_suea",
     "kind": "tip",
     "text": "「服」を買いに行って「虎」を探す人になる🐯👕\n\nเสื้อ sʉ̂a（下がる）＝服\nเสือ sʉ̌a（上がる）＝虎\n\n違いは記号 ้ ひとつ。服屋では上から下ろすように言いましょう。",
+    "ask": "タイで服を買ったこと、ありますか？",
     "text_en": "Go shopping for a \"shirt\" and end up asking for a \"tiger\"🐯👕\n\nเสื้อ sʉ̂a (falling)＝shirt\nเสือ sʉ̌a (rising)＝tiger\n\nThe only difference is one mark, ้. At a clothes shop, let your voice fall.",
     "youtube_first": true,
     "x_first": true,
@@ -1111,6 +1137,7 @@
     "id": "tip_mai_mai",
     "kind": "tip",
     "text": "タイ人も笑う早口言葉「マイ・マイ・マイ・マイ・マイ」🔥\n\nไม้ใหม่ไม่ไหม้ไหม\nmái mài mâi mâi mǎi\n新しい木は燃えないの？\n\nไม้ mái 木／ใหม่ mài 新しい／ไม่ mâi 〜ない／ไหม้ mâi 燃える／ไหม mǎi 〜か？\n全部「マイ」、違いは声調だけ。",
+    "ask": "この早口言葉、言えましたか？",
     "text_en": "A Thai tongue twister that's just \"mai\" five times🔥\n\nไม้ใหม่ไม่ไหม้ไหม\nmái mài mâi mâi mǎi\nDoesn't new wood burn?\n\nไม้ mái wood／ใหม่ mài new／ไม่ mâi not／ไหม้ mâi burn／ไหม mǎi question\nAll \"mai\"—only the tones differ.",
     "youtube_first": true,
     "text_ko": "태국 사람도 웃는 잰말놀이 '마이 마이 마이 마이 마이'🔥\n\nไม้ใหม่ไม่ไหม้ไหม\nmái mài mâi mâi mǎi\n새 나무는 안 타나요?\n\nไม้ mái 나무／ใหม่ mài 새롭다／ไม่ mâi 안／ไหม้ mâi 타다／ไหม mǎi ~나요?\n전부 '마이'이고, 차이는 성조뿐이에요."
@@ -1119,6 +1146,7 @@
     "id": "tip_puu",
     "kind": "tip",
     "text": "「カニ」と「おじいちゃん」は記号ひとつの差🦀👴\n\nปู puu（平ら）＝カニ\nปู่ pùu（低い）＝父方の祖父\n\nシーフード屋で ปู่ pùu と言うと、おじいちゃんを注文することに。",
+    "ask": "タイのカニ料理、何が好きですか？",
     "text_en": "\"Crab\" and \"grandpa\" are one mark apart🦀👴\n\nปู puu (mid)＝crab\nปู่ pùu (low)＝grandfather (father's side)\n\nSay ปู่ at a seafood place and you're ordering grandpa.",
     "x_first": true,
     "youtube_first": true,
@@ -1134,6 +1162,7 @@
     "id": "tip_check_bin",
     "kind": "tip",
     "text": "タイのお店で「お会計」はこれ💳\n\nเช็คบิล chék bin\nเก็บเงินด้วย kèp ngən dûay\n\nเช็คบิล chék bin は英語の check bill から。屋台なら เก็บเงินด้วย kèp ngən dûay＋ครับ khráp・ค่ะ khâ が自然です。",
+    "ask": "タイでお会計を頼むとき、何と言っていますか？",
     "text_en": "How to ask for the bill in Thailand💳\n\nเช็คบิล chék bin\nเก็บเงินด้วย kèp ngən dûay\n\nเช็คบิล comes from English \"check bill.\" At street stalls, เก็บเงินด้วย plus ครับ khráp／ค่ะ khâ sounds more natural.",
     "x_first": true
   },
@@ -1149,6 +1178,7 @@
     "id": "tip_hong_naam",
     "kind": "tip",
     "text": "旅行でいちばん助かるひとこと🚻\n\nห้องน้ำอยู่ที่ไหน\nhɔ̂ng náam yùu thîi nǎi\nトイレはどこですか？\n\nห้องน้ำ hɔ̂ng náam は「水の部屋」。最後に ครับ khráp・ค่ะ khâ を付けると丁寧です。",
+    "ask": "このひとこと、タイで使ったことありますか？",
     "text_en": "The most useful phrase when traveling🚻\n\nห้องน้ำอยู่ที่ไหน\nhɔ̂ng náam yùu thîi nǎi\nWhere is the restroom?\n\nห้องน้ำ literally means \"water room.\" Add ครับ khráp／ค่ะ khâ at the end to sound polite."
   },
   {
@@ -1161,24 +1191,28 @@
     "id": "tip_suu_suu",
     "kind": "tip",
     "text": "タイ語の「がんばって！」は สู้ๆ sûu sûu💪\n\nสู้ๆ sûu sûu\nสู้ๆน้า sûu sûu náa やわらかく、かわいく\nสู้เว้ย sûu wə́əi 親しい相手に荒っぽく\n\nสู้ sûu は「戦う」。試験前の友達にも、推しにも使えます。",
+    "ask": "いま、誰に สู้ๆ sûu sûu と言いたいですか？",
     "text_en": "Thai for \"You can do it!\" is สู้ๆ sûu sûu💪\n\nสู้ๆ sûu sûu\nสู้ๆน้า sûu sûu náa softer and cuter\nสู้เว้ย sûu wə́əi rough, among close friends\n\nสู้ sûu means \"to fight.\" Use it before exams or for your idol."
   },
   {
     "id": "tip_keng",
     "kind": "tip",
     "text": "タイ語の「すごい！上手！」は เก่ง kèng👏\n\nเก่งจัง kèng jang すごいね\nพูดไทยเก่ง phûut thai kèng タイ語が上手\n\nタイ語を少し話すと、よく言われる言葉。返事は ยังไม่เก่ง yang mâi kèng（まだまだです）。",
+    "ask": "タイ語をほめられたこと、ありますか？",
     "text_en": "Thai for \"Great! You're good at it!\" is เก่ง kèng👏\n\nเก่งจัง kèng jang so good\nพูดไทยเก่ง phûut thai kèng you speak Thai well\n\nYou'll hear this a lot once you speak a little Thai. Reply with ยังไม่เก่ง yang mâi kèng (not yet)."
   },
   {
     "id": "tip_khit_thueng",
     "kind": "tip",
     "text": "「会いたい」「恋しい」は คิดถึง khít thʉ̌ng💭\n\nคิดถึง khít thʉ̌ng\nคิดถึงนะ khít thʉ̌ng ná 会いたいな\n\n直訳は「〜のことを考える」。恋人にも家族にも、タイ料理にも使えます。",
+    "ask": "タイの何がいちばん恋しいですか？",
     "text_en": "\"I miss you\" is คิดถึง khít thʉ̌ng💭\n\nคิดถึง khít thʉ̌ng\nคิดถึงนะ khít thʉ̌ng ná I miss you\n\nLiterally \"to think of.\" Use it for a partner, family, or even Thai food."
   },
   {
     "id": "tip_yin_dii",
     "kind": "tip",
     "text": "初対面のあいさつ「はじめまして」🤝\n\nยินดีที่ได้รู้จัก\nyin-dii thîi dâai rúu-jàk\n\nยินดี yin-dii 嬉しい／ที่ได้ thîi dâai 〜できて／รู้จัก rúu-jàk 知り合う\n「知り合えて嬉しい」という言い方です。",
+    "ask": "タイ語で自己紹介、したことありますか？",
     "text_en": "How to say \"Nice to meet you\"🤝\n\nยินดีที่ได้รู้จัก\nyin-dii thîi dâai rúu-jàk\n\nยินดี yin-dii glad／ที่ได้ thîi dâai to get to／รู้จัก rúu-jàk know someone\nLiterally \"glad to get to know you.\""
   },
   {
@@ -1191,6 +1225,7 @@
     "id": "tip_khaaw_phat",
     "kind": "tip",
     "text": "タイ料理の名前は、並べ方がわかると読める🍛\n\nข้าว＋ผัด＋กุ้ง\nkhâaw phàt kûng ご飯＋炒める＋エビ＝エビチャーハン\n\nข้าวต้มปลา khâaw tôm plaa 魚の雑炊（ご飯＋煮る＋魚）\n\n主役→調理法→具の順です。",
+    "ask": "メニューのタイ文字、読めた料理はありますか？",
     "text_en": "Thai dish names make sense once you know the order🍛\n\nข้าว＋ผัด＋กุ้ง\nkhâaw phàt kûng rice＋fry＋shrimp＝shrimp fried rice\n\nข้าวต้มปลา khâaw tôm plaa fish rice soup (rice＋boil＋fish)\n\nBase → cooking method → topping."
   },
   {
@@ -1203,6 +1238,7 @@
     "id": "tip_big_numbers",
     "kind": "tip",
     "text": "タイ語には「万」の上に「十万」の単位もある💰\n\nหมื่น mʉ̀ʉn 1万\nแสน sɛ̌ɛn 10万\nล้าน láan 100万\n\n10万バーツは หนึ่งแสนบาท nʉ̀ng sɛ̌ɛn bàat。値段や家賃でよく見ます。",
+    "ask": "タイ語で大きな数、すぐ言えますか？",
     "text_en": "Thai has a word for \"hundred thousand\"💰\n\nหมื่น mʉ̀ʉn ten thousand\nแสน sɛ̌ɛn hundred thousand\nล้าน láan million\n\n100,000 baht is หนึ่งแสนบาท nʉ̀ng sɛ̌ɛn bàat. You'll see it in prices and rent."
   },
   {
@@ -1229,12 +1265,14 @@
     "id": "tip_pang",
     "kind": "tip",
     "text": "タイのSNSでよく見る ปัง pang💥\n\nปัง pang すごい・大当たり\nปังมาก pang mâak めちゃくちゃいい\n\n服・曲・ドラマが大当たりしたときに使います。",
+    "ask": "最近「ปัง pang」だったもの、何ですか？",
     "text_en": "ปัง pang, a word all over Thai social media💥\n\nปัง pang amazing, a hit\nปังมาก pang mâak absolutely amazing\n\nUsed when an outfit, song, or drama is a hit."
   },
   {
     "id": "tip_chill",
     "kind": "tip",
     "text": "英語の chill は、タイ語だと「チン」😎\n\nชิลๆ chin chin まったり\n\n語末の ล は n と読むので、chill が chin になります。休日の過ごし方を聞かれたら ชิลๆ chin chin でOK。",
+    "ask": "ชิลๆ chin chin したいとき、どこへ行きますか？",
     "text_en": "English \"chill\" becomes \"chin\" in Thai😎\n\nชิลๆ chin chin chill, relaxed\n\nA final ล is read as n, so chill turns into chin. If asked about your day off, just say ชิลๆ chin chin."
   },
   {
@@ -1255,12 +1293,14 @@
     "id": "tip_head_feet",
     "kind": "tip",
     "text": "タイで気をつけたい「頭」と「足」🙅\n\n頭は体でいちばん大事な所。子どもの頭もなでないのが無難です。\n\n足は低い所とされ、足で物を指したり、足の裏を人に向けたりは失礼になります。",
+    "ask": "ほかに、タイで気をつけていることはありますか？",
     "text_en": "Mind the head and the feet in Thailand🙅\n\nThe head is the most respected part of the body, so avoid patting even a child's head.\n\nFeet are considered low. Pointing at things with your feet or showing someone your soles is rude."
   },
   {
     "id": "tip_seasons",
     "kind": "tip",
     "text": "タイの季節は、多くの地域で3つ☀️🌧️\n\nหน้าร้อน nâa rɔ́ɔn 暑季（3〜5月）\nหน้าฝน nâa fǒn 雨季（6〜10月）\nหน้าหนาว nâa nǎaw 涼季（11〜2月）\n\nหน้า nâa は「顔」ですが、ここでは「季節」。時期は目安で、南部は暑季と雨季の2つです。",
+    "ask": "タイに行くなら、どの季節が好きですか？",
     "text_en": "Most of Thailand has three seasons☀️🌧️\n\nหน้าร้อน nâa rɔ́ɔn hot season (Mar–May)\nหน้าฝน nâa fǒn rainy season (Jun–Oct)\nหน้าหนาว nâa nǎaw cool season (Nov–Feb)\n\nหน้า usually means \"face,\" but here it means \"season.\" Months are approximate, and the south has just hot and rainy seasons."
   },
   {
@@ -1548,6 +1588,7 @@
     "id": "tip_diao_suay",
     "kind": "tip",
     "text": "「すぐキレイになるよ」は、タイ語だと脅し文句😏\n\nเดี๋ยวก็สวยหรอก\ndǐao kɔ̂ɔ sǔai rɔ̀ɔk\n\n話し言葉の สวย sǔai には「ひどい目にあう」の意味もあり、「今に痛い目を見るよ」になります。注意しても聞かない相手に言う言葉です。",
+    "ask": "意味を知って驚いたタイ語、ほかにありますか？",
     "text_en": "\"You'll be pretty soon\" is a threat in Thai😏\n\nเดี๋ยวก็สวยหรอก\ndǐao kɔ̂ɔ sǔai rɔ̀ɔk\n\nIn casual speech, สวย sǔai can also mean \"get into trouble,\" so this means \"You're going to regret this.\" It's said to someone who keeps ignoring a warning.",
     "x_first": true,
     "youtube_first": true,
@@ -1616,6 +1657,7 @@
     "id": "tip_lei_taam_leei",
     "kind": "tip",
     "text": "タイ人がよく言う「まあ、いっか」🤷\n\nเลยตามเลย\nləəi taam ləəi\n過ぎる に従う 過ぎる\n＝成り行きに任せよう\n\n予定がずれても「もうこのままでいいや」と流す言葉。ไม่เป็นไร mâi pen rai に近い感覚です。",
+    "ask": "最近「まあ、いっか」と思ったこと、ありますか？",
     "text_en": "A Thai way to say \"Oh well, let's go with it\"🤷\n\nเลยตามเลย\nləəi taam ləəi\npast follow past\n＝Let it be, go with the flow\n\nSaid when plans slip and you decide to roll with it. It's close in spirit to ไม่เป็นไร mâi pen rai.",
     "x_first": true
   },
@@ -1642,6 +1684,7 @@
     "id": "tip_duay_with",
     "kind": "tip",
     "text": "「手で食べる」の「で」は ด้วย dûai✋\n\nกินด้วยมือ kin dûai mʉʉ＝手で食べる\nเขียนด้วยปากกา khǐan dûai pàak-kaa＝ペンで書く\n\n名詞の前の ด้วย dûai は、道具や手段の「〜で」。",
+    "ask": "手で食べるとおいしいタイ料理、何ですか？",
     "text_en": "\"With (a tool)\" is ด้วย dûai✋\n\nกินด้วยมือ kin dûai mʉʉ＝eat with your hands\nเขียนด้วยปากกา khǐan dûai pàak-kaa＝write with a pen\n\nBefore a noun, ด้วย dûai shows the tool or means."
   },
   {
@@ -1696,12 +1739,14 @@
     "id": "tip_pen_into",
     "kind": "tip",
     "text": "「バーツに両替する」の「に」は เป็น pen🔄\n\nแลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat＝お金をバーツに両替する\n\n別のものに変わるときの「〜に」です。",
+    "ask": "バーツへの両替、いつもどこでしていますか？",
     "text_en": "The \"into\" in \"change money into baht\" is เป็น pen🔄\n\nแลกเงินเป็นบาท lɛ̂ɛk ngən pen bàat＝exchange money into baht\n\nUse it when something turns into something else."
   },
   {
     "id": "tip_pai_too",
     "kind": "tip",
     "text": "「高すぎる」は、タイ語だと「高い 行く」💸\n\nแพงไป phɛɛng pai＝高すぎる\nเผ็ดไป phèt pai＝辛すぎる\nเล็กไป lék pai＝小さすぎる\n\n形容詞のあとの ไป pai は「行く」ではなく「〜すぎる」。もっと強く言うなら แพงเกินไป phɛɛng kəən pai。",
+    "ask": "タイで「高すぎる！」と思ったもの、何ですか？",
     "text_en": "\"Too expensive\" is แพงไป phɛɛng pai💸\n\nแพงไป phɛɛng pai＝too expensive\nเผ็ดไป phèt pai＝too spicy\nเล็กไป lék pai＝too small\n\nAfter an adjective, ไป pai doesn't mean \"go\" but \"too\". For more emphasis: แพงเกินไป phɛɛng kəən pai.",
     "youtube_first": true,
     "text_ko": "'너무 비싸다'는 태국어로 '비싸다 가다'💸\n\nแพงไป phɛɛng pai＝너무 비싸다\nเผ็ดไป phèt pai＝너무 맵다\nเล็กไป lék pai＝너무 작다\n\n형용사 뒤의 ไป pai 는 '가다'가 아니라 '너무 ~하다'예요. 더 강하게 말하려면 แพงเกินไป phɛɛng kəən pai."
@@ -1710,6 +1755,7 @@
     "id": "tip_pai_gone",
     "kind": "tip",
     "text": "「なくなっちゃった」は หายไป hǎai pai💨\n\nหายไป hǎai pai＝なくなっちゃった\n\n動詞のあとの ไป pai は、何かが離れていく・消えていく感じを足します。",
+    "ask": "タイ旅行でなくしたもの、ありますか？",
     "text_en": "\"It's gone\" is หายไป hǎai pai💨\n\nหายไป hǎai pai＝it's gone / it went missing\n\nAfter a verb, ไป pai adds the sense of something moving away or disappearing."
   },
   {
@@ -1740,12 +1786,14 @@
     "id": "tip_tang",
     "kind": "tip",
     "text": "「3時間も！」の「も」は ตั้ง tâng😲\n\nรอตั้งสามชั่วโมง rɔɔ tâng sǎam chûa-moong＝3時間も待った\nตั้งพันบาท tâng phan bàat＝1000バーツも！\n\n数の前の ตั้ง tâng は「多い！」という驚きです。",
+    "ask": "タイの渋滞や行列、いちばん長くて何時間待ちましたか？",
     "text_en": "\"As much as ...!\" is ตั้ง tâng😲\n\nรอตั้งสามชั่วโมง rɔɔ tâng sǎam chûa-moong＝waited a whole three hours\nตั้งพันบาท tâng phan bàat＝a whole 1,000 baht!\n\nBefore a number, ตั้ง tâng shows surprise that it's a lot."
   },
   {
     "id": "tip_eeng_only",
     "kind": "tip",
     "text": "「たった〜」は数のあとに เอง eeng🪙\n\nร้อยบาทเอง rɔ́ɔi bàat eeng＝たった100バーツ\nห้านาทีเอง hâa naa-thii eeng＝たった5分\n\nตั้ง tâng（〜も）の反対で「少ない」気持ち。",
+    "ask": "100バーツあったら、タイで何を買いますか？",
     "text_en": "\"Only ...\" is เอง eeng after a number🪙\n\nร้อยบาทเอง rɔ́ɔi bàat eeng＝only 100 baht\nห้านาทีเอง hâa naa-thii eeng＝only five minutes\n\nThe opposite of ตั้ง tâng (as much as): it means \"just a little.\""
   },
   {
@@ -1773,6 +1821,7 @@
     "id": "tip_phae_kung",
     "kind": "tip",
     "text": "エビアレルギーは、タイ語だと「エビに負ける」🦐\n\nแพ้กุ้ง phɛ́ɛ kûng＝エビアレルギー\nแพ้ถั่ว phɛ́ɛ thùa＝豆・ナッツのアレルギー\n\nแพ้ phɛ́ɛ は「負ける」。あとに食べ物を置くと「〜のアレルギーがある」になります。",
+    "ask": "タイで食べられないものを伝えるのに困ったこと、ありますか？",
     "text_en": "In Thai, a shrimp allergy is \"losing to shrimp\"🦐\n\nแพ้กุ้ง phɛ́ɛ kûng＝allergic to shrimp\nแพ้ถั่ว phɛ́ɛ thùa＝allergic to beans or nuts\n\nแพ้ phɛ́ɛ means \"to lose.\" Put a food after it and it means \"allergic to ~.\"",
     "youtube_first": true,
     "text_ko": "새우 알레르기는 태국어로 '새우에게 지다'🦐\n\nแพ้กุ้ง phɛ́ɛ kûng＝새우 알레르기\nแพ้ถั่ว phɛ́ɛ thùa＝콩・견과류 알레르기\n\nแพ้ phɛ́ɛ 는 '지다'예요. 뒤에 음식을 붙이면 '~ 알레르기가 있다'가 돼요."
@@ -1781,6 +1830,7 @@
     "id": "tip_laa_kon",
     "kind": "tip",
     "text": "教科書の「さようなら」、友達に言うとちょっと重い👋\n\nลาก่อน laa kɔ̀ɔn＝さようなら\nไปก่อนนะ pai kɔ̀ɔn ná＝先に行くね\n\nลาก่อน laa kɔ̀ɔn は、もう会わないような別れに使う言葉。普段は ไปก่อนนะ pai kɔ̀ɔn ná で十分です。",
+    "ask": "タイの友達と別れるとき、何と言っていますか？",
     "text_en": "The textbook \"goodbye\" sounds a bit heavy with friends👋\n\nลาก่อน laa kɔ̀ɔn＝goodbye, farewell\nไปก่อนนะ pai kɔ̀ɔn ná＝I'm heading off\n\nลาก่อน laa kɔ̀ɔn is for partings where you may not meet again. Day to day, ไปก่อนนะ pai kɔ̀ɔn ná is all you need.",
     "x_first": true
   },
@@ -1788,12 +1838,14 @@
     "id": "tip_mao",
     "kind": "tip",
     "text": "車酔いも二日酔いも、タイ語では เมา mao（酔う）🚗\n\nเมารถ mao rót＝車に酔う\nเมาค้าง mao kháang＝二日酔い\n\nเมา mao だけなら「お酒に酔う」。船酔いは เมาเรือ mao rʉa と、乗り物の名前をあとに置きます。",
+    "ask": "タイの乗り物で酔ったこと、ありますか？",
     "text_en": "Carsick or hungover, Thai uses เมา mao (drunk) for both🚗\n\nเมารถ mao rót＝carsick\nเมาค้าง mao kháang＝hungover\n\nOn its own, เมา mao means \"drunk.\" For seasick, say เมาเรือ mao rʉa: just put the vehicle after it."
   },
   {
     "id": "tip_thong_sia",
     "kind": "tip",
     "text": "旅先でお腹を壊したら、薬局でこのひとこと🏥\n\nท้องเสีย thɔ́ɔng sǐa お腹を下しました\nมียาไหม mii yaa mǎi 薬はありますか？\n\nเสีย sǐa は「壊れる」。日本語の「お腹を壊す」と同じ発想です。",
+    "ask": "タイ旅行に必ず持っていく薬、ありますか？",
     "text_en": "Upset stomach on your trip? Say this at the pharmacy🏥\n\nท้องเสีย thɔ́ɔng sǐa I have diarrhea\nมียาไหม mii yaa mǎi Do you have medicine?\n\nเสีย sǐa means \"broken,\" so it's literally \"my stomach is broken.\"",
     "x_first": true
   },
@@ -1809,6 +1861,7 @@
     "id": "tip_duu_moo",
     "kind": "tip",
     "text": "「医者に診てもらう」のつもりが「占ってもらう」になる話🔮\n\nดูหมอ duu mɔ̌ɔ＝占ってもらう\nหาหมอ hǎa mɔ̌ɔ＝医者に行く\n\nดู duu は「見る」、หมอ mɔ̌ɔ は「医者」。でも並べると占いの意味に。病院に行くときは หา hǎa（探す・訪ねる）を使います。",
+    "ask": "タイで占ってもらったこと、ありますか？",
     "text_en": "Try to say \"see a doctor\" and you might say \"see a fortune teller\"🔮\n\nดูหมอ duu mɔ̌ɔ＝have your fortune told\nหาหมอ hǎa mɔ̌ɔ＝go to the doctor\n\nดู duu means \"look\" and หมอ mɔ̌ɔ means \"doctor,\" but together they mean fortune-telling. For a real doctor, use หา hǎa (look for, visit).",
     "youtube_first": true,
     "text_ko": "'의사에게 진찰받다'라고 했는데 '점을 보다'가 되는 이야기🔮\n\nดูหมอ duu mɔ̌ɔ＝점을 보다\nหาหมอ hǎa mɔ̌ɔ＝병원에 가다\n\nดู duu 는 '보다', หมอ mɔ̌ɔ 는 '의사'예요. 그런데 합치면 점을 본다는 뜻이 돼요. 병원에 갈 때는 หา hǎa(찾다)를 쓰세요."
@@ -1825,6 +1878,7 @@
     "id": "tip_rot_fai",
     "kind": "tip",
     "text": "タイ語で「火の車」は電車🚆\n\nรถไฟ rót fai＝電車（車＋火）\nไฟฟ้า fai fáa＝電気（火＋空）\n\n日本語の「火の車」はお金に困ること。タイ語ではただの電車です。中国語の「火車」も列車のことです。",
+    "ask": "タイの鉄道、乗ったことありますか？",
     "text_en": "In Thai, a train is a \"fire car\"🚆\n\nรถไฟ rót fai＝train (car + fire)\nไฟฟ้า fai fáa＝electricity (fire + sky)\n\nไฟ fai means \"fire.\" A train is a \"fire car,\" and electricity is \"sky fire.\" Chinese also calls a train a \"fire car\" (火車).",
     "youtube_first": true,
     "text_ko": "태국어로 '불의 차'는 기차🚆\n\nรถไฟ rót fai＝기차 (차＋불)\nไฟฟ้า fai fáa＝전기 (불＋하늘)\n\nไฟ fai 는 '불'이에요. 기차는 '불의 차', 전기는 '하늘의 불'인 셈이죠. 중국어로도 기차는 '火車(불의 차)'예요."
@@ -1833,6 +1887,7 @@
     "id": "tip_chaang",
     "kind": "tip",
     "text": "修理を頼んだら、ゾウが来る話🐘\n\nช่าง châang＝職人・修理屋さん\nช้าง cháang＝ゾウ\n\n違いは声調だけ。ช่าง châang は下がる音、ช้าง cháang は高い音です。",
+    "ask": "声調で意味が変わるタイ語、ほかに知っていますか？",
     "text_en": "Call a repairman, get an elephant🐘\n\nช่าง châang＝repairman, craftsman\nช้าง cháang＝elephant\n\nOnly the tone differs. ช่าง châang falls, and ช้าง cháang is high.",
     "youtube_first": true,
     "x_first": true,
@@ -1842,6 +1897,7 @@
     "id": "tip_day_planets",
     "kind": "tip",
     "text": "タイ語の曜日、日本語と同じ星の名前🪐\n\nวันจันทร์ wan jan＝月曜（月）\nวันพุธ wan phút＝水曜（水星）\nวันอาทิตย์ wan aa-thít＝日曜（太陽）\n\n7つとも日本語と同じ星。วัน wan は「日」です。",
+    "ask": "タイ語の曜日、全部言えますか？",
     "text_en": "Thai weekdays are named after planets🪐\n\nวันจันทร์ wan jan＝Monday (moon)\nวันพุธ wan phút＝Wednesday (Mercury)\nวันอาทิตย์ wan aa-thít＝Sunday (sun)\n\nJust like Monday and Sunday in English, every Thai weekday is named after a heavenly body. วัน wan means \"day.\"",
     "youtube_first": true,
     "text_ko": "태국어 요일은 한국어와 같은 별 이름🪐\n\nวันจันทร์ wan jan＝월요일 (달)\nวันพุธ wan phút＝수요일 (수성)\nวันอาทิตย์ wan aa-thít＝일요일 (해)\n\n7개 모두 한국어와 같은 별이에요. วัน wan 은 '날'이에요."
@@ -1850,6 +1906,7 @@
     "id": "tip_wan_phut_haircut",
     "kind": "tip",
     "text": "髪を切りに行ったら、床屋が閉まっている。タイの水曜あるある💇\n\nวันพุธ wan phút＝水曜日\nตัดผม tàt phǒm＝髪を切る\n\n水曜日に髪を切ると縁起が悪いとされ、今も水曜に休む床屋があります。昔、王族が水曜に髪を切っていたから、という説もあります。",
+    "ask": "タイで髪を切ったこと、ありますか？",
     "text_en": "Why some Thai barbershops close on Wednesdays💇\n\nวันพุธ wan phút＝Wednesday\nตัดผม tàt phǒm＝get a haircut\n\nCutting your hair on a Wednesday is considered bad luck, so some barbers still take that day off. One story says it was the day royals had their hair cut.",
     "youtube_first": true,
     "text_ko": "머리 자르러 갔더니 문을 닫았다. 태국의 흔한 수요일💇\n\nวันพุธ wan phút＝수요일\nตัดผม tàt phǒm＝머리를 자르다\n\n수요일에 머리를 자르면 운이 나쁘다고 여겨서, 지금도 수요일에 쉬는 이발소가 있어요. 옛날에 왕족이 수요일에 머리를 잘랐기 때문이라는 설도 있어요."
@@ -1858,6 +1915,7 @@
     "id": "tip_no_itadakimasu",
     "kind": "tip",
     "text": "タイ語には「いただきます」が無い🍚\n\nกินข้าวกัน kin khâaw kan＝ご飯にしよう\nอร่อยไหม à-rɔ̀i mǎi＝おいしい？\n\n食べる前に決まった一言を言う習慣はありません。代わりに「ご飯にしよう」と声をかけたり、食べながら「おいしい？」と聞いたりします。",
+    "ask": "タイの人と食事をして、驚いたことはありますか？",
     "text_en": "Thai has no \"itadakimasu\"🍚\n\nกินข้าวกัน kin khâaw kan＝Let's eat\nอร่อยไหม à-rɔ̀i mǎi＝Is it good?\n\nThere's no set phrase to say before a meal, like Japanese \"itadakimasu.\" People just say \"let's eat,\" or ask \"is it good?\" while eating.",
     "tiktok_first": true
   },
@@ -1872,6 +1930,7 @@
     "id": "tip_ask_age",
     "kind": "tip",
     "text": "タイ人が初対面で年齢を聞くのは、呼び方を決めるため🎂\n\nอายุเท่าไร aa-yú thâo-rai＝何歳？\nพี่ phîi＝年上の人\nน้อง nɔ́ɔng＝年下の人\n\n失礼な質問ではありません。相手を พี่ phîi と呼ぶか น้อง nɔ́ɔng と呼ぶかが、年齢で決まるからです。",
+    "ask": "タイで年齢を聞かれたこと、ありますか？",
     "text_en": "Thais ask your age to know what to call you🎂\n\nอายุเท่าไร aa-yú thâo-rai＝How old are you?\nพี่ phîi＝someone older\nน้อง nɔ́ɔng＝someone younger\n\nIt's not a rude question. Whether to call someone พี่ phîi or น้อง nɔ́ɔng depends on who's older.",
     "tiktok_first": true
   },
@@ -1886,6 +1945,7 @@
     "id": "tip_self_nickname",
     "kind": "tip",
     "text": "タイでは大人も、自分のことを名前で呼ぶ😊\n\nนิดหิวแล้ว nít hǐu lɛ́ɛw＝ニット、お腹すいた\n\n特に女性は、ฉัน chǎn（私）の代わりに自分のニックネームをよく使います。日本だと子どもっぽく聞こえますが、タイでは大人でも普通です。",
+    "ask": "タイ語で話すとき、自分のことを何と呼んでいますか？",
     "text_en": "Thai adults call themselves by name, too😊\n\nนิดหิวแล้ว nít hǐu lɛ́ɛw＝\"Nit's hungry\" (= I'm hungry)\n\nWomen especially often use their own nickname instead of ฉัน chǎn (I). It may sound childish in English, but it's normal for Thai adults.",
     "tiktok_first": true
   },
@@ -1893,6 +1953,7 @@
     "id": "tip_jai_yen",
     "kind": "tip",
     "text": "「心が冷たい」は、タイ語だと褒め言葉🧊\n\nใจเย็น jai yen＝落ち着いている（心＋冷たい）\nใจร้อน jai rɔ́ɔn＝短気（心＋熱い）\n\n日本語の「冷たい人」とは逆で、ใจเย็น jai yen は穏やかな人への褒め言葉です。",
+    "ask": "自分は ใจเย็น jai yen と ใจร้อน jai rɔ́ɔn、どちらですか？",
     "text_en": "In Thai, a \"cold heart\" is a compliment🧊\n\nใจเย็น jai yen＝calm (heart + cold)\nใจร้อน jai rɔ́ɔn＝short-tempered (heart + hot)\n\nUnlike \"cold-hearted\" in English, ใจเย็น jai yen praises someone calm and patient.",
     "tiktok_first": true
   },
@@ -1900,12 +1961,14 @@
     "id": "tip_tit",
     "kind": "tip",
     "text": "渋滞も、ドラマにハマるのも、タイ語では「くっつく」🚥\n\nรถติด rót tìt＝渋滞している\nติดซีรีส์ tìt sii-rîi＝ドラマにハマっている\n\nติด tìt は「くっつく」。車が動けないのも、ドラマから離れられないのも同じ語です。",
+    "ask": "いまハマっているタイのドラマ、ありますか？",
     "text_en": "Traffic jams and binge-watching are both \"stuck\" in Thai🚥\n\nรถติด rót tìt＝there's a traffic jam\nติดซีรีส์ tìt sii-rîi＝hooked on a series\n\nติด tìt means \"to stick.\" Cars that can't move and a show you can't leave use the same word."
   },
   {
     "id": "tip_paak_waan",
     "kind": "tip",
     "text": "タイ語で「口が甘い」人は、お世辞上手🍯\n\nปากหวาน pàak wǎan＝お世辞がうまい\nปากหวานจัง pàak wǎan jang＝お世辞がうまいね\n\nปาก pàak は「口」、หวาน wǎan は「甘い」。うまいことを言って人を喜ばせることで、「本心かな？」という含みもあります。たくさんほめられたときの軽い返しにも。",
+    "ask": "まわりに ปากหวาน pàak wǎan な人、いますか？",
     "text_en": "In Thai, a \"sweet mouth\" is a smooth talker🍯\n\nปากหวาน pàak wǎan＝sweet-talking\nปากหวานจัง pàak wǎan jang＝you're such a sweet talker\n\nปาก pàak means \"mouth\" and หวาน wǎan means \"sweet.\" It means charming people with nice words, often with a hint of \"do you really mean it?\" You can also say it playfully when someone showers you with compliments."
   },
   {
@@ -1924,6 +1987,7 @@
     "id": "tip_thaan_nii",
     "kind": "tip",
     "text": "タイの食堂で「家に帰る？」と聞かれたら、持ち帰りのこと🍴\n\nทานนี่หรือกลับบ้าน thaan nîi rʉ̌ʉ klàp bâan 店内ですか？持ち帰りですか？\nทานนี่ thaan nîi ここで食べます\n\nกลับบ้าน klàp bâan は「家に帰る」。お店では「持ち帰り」の意味になります。",
+    "ask": "「家に帰る？」と聞かれて戸惑ったこと、ありますか？",
     "text_en": "\"Eat here or go home?\" is a normal question at Thai eateries🍴\n\nทานนี่หรือกลับบ้าน thaan nîi rʉ̌ʉ klàp bâan For here or to go?\nทานนี่ thaan nîi For here\n\nกลับบ้าน klàp bâan literally means \"go home.\" When ordering food, it means \"to go.\"",
     "youtube_first": true,
     "text_ko": "태국 식당에서 '집에 가요?'라고 물으면 포장이라는 뜻🍴\n\nทานนี่หรือกลับบ้าน thaan nîi rʉ̌ʉ klàp bâan 드시고 가세요, 포장이세요?\nทานนี่ thaan nîi 먹고 갈게요\n\nกลับบ้าน klàp bâan 은 '집에 가다'예요. 가게에서는 '포장'이라는 뜻이 돼요."
@@ -1932,12 +1996,14 @@
     "id": "tip_rap_naam",
     "kind": "tip",
     "text": "「お水は何にしますか？」と聞かれたら、飲み物の注文🥤\n\nรับน้ำอะไรดี ráp náam à-rai dii お飲み物は何にしますか？\nน้ำเปล่า náam plàao お水をください\n\nน้ำ náam は「水」だけでなく、飲み物全般も指します。お茶やジュースを頼んでも大丈夫。",
+    "ask": "タイの食堂で、いつも頼む飲み物は何ですか？",
     "text_en": "Asked \"what water would you like?\" They mean any drink🥤\n\nรับน้ำอะไรดี ráp náam à-rai dii What would you like to drink?\nน้ำเปล่า náam plàao Plain water\n\nน้ำ náam means \"water,\" but it also covers drinks in general. Feel free to order tea or juice."
   },
   {
     "id": "tip_kin_phet",
     "kind": "tip",
     "text": "タイ人によく聞かれる「辛いの、食べられる？」🌶️\n\nกินเผ็ดได้ไหม kin phèt dâai mǎi 辛いもの食べられる？\nได้นิดหน่อย dâai nít nɔ̀i 少しなら\n\n苦手なら ไม่ได้ mâi dâai（食べられません）。タイの「少し」は、日本人には辛いこともあります。",
+    "ask": "「辛いの食べられる？」と聞かれたら、何と答えますか？",
     "text_en": "Thais will often ask you, \"Can you eat spicy food?\"🌶️\n\nกินเผ็ดได้ไหม kin phèt dâai mǎi Can you eat spicy food?\nได้นิดหน่อย dâai nít nɔ̀i A little\n\nIf you can't, say ไม่ได้ mâi dâai (I can't). Even \"a little\" spicy in Thailand can be hot for visitors.",
     "x_first": true
   },
@@ -1945,6 +2011,7 @@
     "id": "tip_waan_percent",
     "kind": "tip",
     "text": "タイのドリンク店で聞かれる「甘さは何％？」🧋\n\nหวานกี่เปอร์เซ็นต์ wǎan kìi pəə-sen 甘さは何％にしますか？\nห้าสิบ hâa sìp 50で\n\n甘さを％で選べるお店があります。数字だけで答えればOK。",
+    "ask": "タイのドリンク、甘さは何％にしますか？🧋",
     "text_en": "At Thai drink shops you may hear, \"How many percent sweet?\"🧋\n\nหวานกี่เปอร์เซ็นต์ wǎan kìi pəə-sen How sweet would you like it?\nห้าสิบ hâa sìp 50 (percent)\n\nSome shops let you choose the sweetness by percentage. Just answer with the number.",
     "x_first": true,
     "youtube_first": true,
@@ -1954,6 +2021,7 @@
     "id": "tip_phrik_met",
     "kind": "tip",
     "text": "ソムタムの屋台で聞かれる「唐辛子、何本？」🌶️\n\nใส่พริกกี่เม็ด sài phrík kìi mét 唐辛子は何本入れますか？\nเม็ดเดียว mét diao 1本で\nไม่ใส่พริก mâi sài phrík 入れないで\n\n辛さを唐辛子の本数で頼むお店があります。เม็ด mét は粒を数える語。",
+    "ask": "ソムタムの唐辛子、何本までいけますか？",
     "text_en": "At som tam stalls you may hear, \"How many chilies?\"🌶️\n\nใส่พริกกี่เม็ด sài phrík kìi mét How many chilies would you like?\nเม็ดเดียว mét diao Just one\nไม่ใส่พริก mâi sài phrík No chilies\n\nSome shops let you choose the heat by the number of chilies. เม็ด mét is the counter for small round things.",
     "text_ko": "솜땀 노점에서 묻는 '고추 몇 개?'🌶️\n\nใส่พริกกี่เม็ด sài phrík kìi mét 고추 몇 개 넣을까요?\nเม็ดเดียว mét diao 한 개요\nไม่ใส่พริก mâi sài phrík 넣지 마세요\n\n맵기를 고추 개수로 고를 수 있는 가게가 있어요. เม็ด mét 는 알갱이를 세는 말이에요."
   },
@@ -1961,6 +2029,7 @@
     "id": "tip_all_member",
     "kind": "tip",
     "text": "タイのセブンのレジで「メンバー？」と聞かれて固まる🏪\n\nมีออลเมมเบอร์ไหม mii ɔɔn mem-bə̂ə mǎi オールメンバーの会員ですか？\nไม่มี mâi mii ありません\n\nออลเมมเบอร์ ɔɔn mem-bə̂ə はポイント会員のこと。旅行中なら ไม่มี mâi mii で大丈夫。",
+    "ask": "レジで聞き取れずに固まったこと、ありますか？",
     "text_en": "The mystery question at 7-Eleven registers in Thailand🏪\n\nมีออลเมมเบอร์ไหม mii ɔɔn mem-bə̂ə mǎi Do you have ALL Member?\nไม่มี mâi mii No, I don't\n\nออลเมมเบอร์ ɔɔn mem-bə̂ə is the store's points membership. If you're just visiting, ไม่มี mâi mii is all you need.",
     "x_first": true,
     "youtube_first": true,
@@ -1970,6 +2039,7 @@
     "id": "tip_cash_scan",
     "kind": "tip",
     "text": "タイのお会計で「スキャン？」と聞かれたら📱\n\nเงินสดหรือสแกน ngən sòt rʉ̌ʉ sà-kɛɛn 現金ですか？スキャンですか？\nเงินสด ngən sòt 現金で\n\nสแกน sà-kɛɛn は、スマホで QR コードを読み取る支払いのことです。",
+    "ask": "タイでの支払い、現金派ですか？スキャン派ですか？",
     "text_en": "When a Thai cashier asks, \"Scan?\"📱\n\nเงินสดหรือสแกน ngən sòt rʉ̌ʉ sà-kɛɛn Cash or scan?\nเงินสด ngən sòt Cash\n\nสแกน sà-kɛɛn means paying by scanning a QR code with your phone.",
     "x_first": true
   },
@@ -1977,18 +2047,21 @@
     "id": "tip_jep_mai",
     "kind": "tip",
     "text": "タイマッサージの途中で聞かれるひとこと💆\n\nเจ็บไหม jèp mǎi 痛いですか？\nเบาๆ หน่อย bao bao nɔ̀i もう少しやさしく\n\n平気なら ไม่เจ็บ mâi jèp（痛くない）。ちょうどいいときは พอดี phɔɔ dii。",
+    "ask": "タイマッサージ、強めと弱めのどちらが好きですか？",
     "text_en": "What you'll be asked during a Thai massage💆\n\nเจ็บไหม jèp mǎi Does it hurt?\nเบาๆ หน่อย bao bao nɔ̀i A little softer, please\n\nIf you're fine, say ไม่เจ็บ mâi jèp (it doesn't hurt). If it's just right, say พอดี phɔɔ dii."
   },
   {
     "id": "tip_tom_yam",
     "kind": "tip",
     "text": "トムヤムクンは「煮る・和える・エビ」🍲\n\nต้มยำกุ้ง tôm yam kûng\nต้ม tôm 煮る＋ยำ yam 和える＋กุ้ง kûng エビ\n\n名前がそのまま作り方と具になっています。กุ้ง kûng を ไก่ kài（鶏）に替えれば、鶏のトムヤムです。",
+    "ask": "トムヤムクンの好きな具は何ですか？",
     "text_en": "Tom yum goong means \"boil, mix, shrimp\"🍲\n\nต้มยำกุ้ง tôm yam kûng\nต้ม tôm boil + ยำ yam mix + กุ้ง kûng shrimp\n\nThe name is the cooking method plus the main ingredient. Swap กุ้ง kûng for ไก่ kài (chicken) and you get chicken tom yum."
   },
   {
     "id": "tip_kaphrao",
     "kind": "tip",
     "text": "ガパオは料理名ではなく、葉っぱの名前🌿\n\nกะเพรา kà-phrao＝ホーリーバジル\nผัดกะเพรา phàt kà-phrao＝ホーリーバジル炒め\n\nผัด phàt は「炒める」。会話では กะเพรา kà-phrao だけでも、この炒め物を指します。",
+    "ask": "ガパオの具、何がいちばん好きですか？",
     "text_en": "Kaphrao is the name of a leaf, not a dish🌿\n\nกะเพรา kà-phrao＝holy basil\nผัดกะเพรา phàt kà-phrao＝holy basil stir-fry\n\nผัด phàt means \"stir-fry.\" In conversation, กะเพรา kà-phrao alone can also mean the dish.",
     "youtube_first": true,
     "text_ko": "카파오는 요리 이름이 아니라 잎 이름🌿\n\nกะเพรา kà-phrao＝홀리바질\nผัดกะเพรา phàt kà-phrao＝홀리바질 볶음\n\nผัด phàt 은 '볶다'예요. 회화에서는 กะเพรา kà-phrao 만으로도 이 볶음을 가리켜요."
@@ -1997,18 +2070,21 @@
     "id": "tip_khiao_waan",
     "kind": "tip",
     "text": "グリーンカレーは、直訳すると「緑・甘い」カレー🍛\n\nแกงเขียวหวาน kɛɛng khǐao wǎan\nเขียว khǐao 緑＋หวาน wǎan 甘い\n\n「甘い」は味ではなく、やわらかい緑色のこと。甘口だと思って頼むと、辛くて驚くかもしれません。",
+    "ask": "タイのカレー、どれが好きですか？",
     "text_en": "Thai green curry literally means \"green sweet\" curry🍛\n\nแกงเขียวหวาน kɛɛng khǐao wǎan\nเขียว khǐao green + หวาน wǎan sweet\n\n\"Sweet\" describes the soft shade of green, not the taste. Expect it to be spicy."
   },
   {
     "id": "tip_khaaw_man_kai",
     "kind": "tip",
     "text": "カオマンガイは「脂・ご飯・鶏」🍗\n\nข้าวมันไก่ khâaw man kài\nข้าว khâaw ご飯＋มัน man 脂＋ไก่ kài 鶏\n\nข้าวมัน khâaw man は、脂のうまみで炊いたご飯のこと。名前の先頭は、鶏ではなくご飯です。",
+    "ask": "カオマンガイのおすすめの店、ありますか？",
     "text_en": "Khao man gai means \"rice, fat, chicken\"🍗\n\nข้าวมันไก่ khâaw man kài\nข้าว khâaw rice + มัน man fat + ไก่ kài chicken\n\nข้าวมัน khâaw man is rice cooked with rich, savory fat. The rice comes first in the name, not the chicken."
   },
   {
     "id": "tip_som_tam",
     "kind": "tip",
     "text": "ソムタムの名前に、パパイヤは入っていない🥗\n\nส้มตำ sôm tam\nส้ม sôm 酸っぱい＋ตำ tam つく\n\n臼でトントンつく、酸っぱい料理という名前。青いパパイヤは มะละกอ má-lá-kɔɔ です。",
+    "ask": "ソムタム、どの種類が好きですか？",
     "text_en": "There's no \"papaya\" in the name som tam🥗\n\nส้มตำ sôm tam\nส้ม sôm sour + ตำ tam pound\n\nIt's named for being sour and pounded in a mortar. Papaya is มะละกอ má-lá-kɔɔ.",
     "youtube_first": true,
     "text_ko": "쏨땀이라는 이름에 파파야는 없다🥗\n\nส้มตำ sôm tam\nส้ม sôm 시다＋ตำ tam 찧다\n\n절구에 콩콩 찧는 새콤한 요리라는 이름이에요. 파파야는 มะละกอ má-lá-kɔɔ 예요."
@@ -2017,6 +2093,7 @@
     "id": "tip_sii_soo",
     "kind": "tip",
     "text": "タイの「馬の耳に念仏」は、水牛に楽器を聴かせる🐃\n\nสีซอให้ควายฟัง\nsǐi sɔɔ hâi khwaai fang\n\nซอ sɔɔ はタイの弦楽器、ควาย khwaai は水牛。言っても無駄という意味です。相手を見下す言い方なので、人に直接言わないように。",
+    "ask": "好きなタイのことわざ、ありますか？",
     "text_en": "Thai for \"talking to a brick wall\": playing the fiddle to a buffalo🐃\n\nสีซอให้ควายฟัง\nsǐi sɔɔ hâi khwaai fang\n\nซอ sɔɔ is a Thai fiddle and ควาย khwaai is a water buffalo. It means your advice is wasted. It looks down on the listener, so don't say it to anyone's face.",
     "youtube_first": true,
     "text_ko": "태국의 '쇠귀에 경 읽기'는 물소에게 악기 들려주기🐃\n\nสีซอให้ควายฟัง\nsǐi sɔɔ hâi khwaai fang\n\nซอ sɔɔ 는 태국의 현악기, ควาย khwaai 는 물소예요. 말해 봐야 소용없다는 뜻이에요. 상대를 얕보는 말이니 직접 하지는 마세요."
@@ -2043,6 +2120,7 @@
     "id": "tip_plaa_soong_mue",
     "kind": "tip",
     "text": "タイ語で「両手で魚を捕まえる」とは？🐟\n\nจับปลาสองมือ\njàp plaa sɔ̌ɔng mʉʉ\n\n一度に2つのことを追いかけるという意味。日本語の「二兎を追う」に近い言い方です。",
+    "ask": "いま、二兎を追っていることはありますか？",
     "text_en": "In Thai, what does \"catching fish with two hands\" mean?🐟\n\nจับปลาสองมือ\njàp plaa sɔ̌ɔng mʉʉ\n\nIt means going after two things at once, one fish in each hand."
   },
   {
