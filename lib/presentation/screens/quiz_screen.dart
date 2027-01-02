@@ -1608,52 +1608,39 @@ class _QuizQuestionViewState extends ConsumerState<_QuizQuestionView>
         borderRadius: BorderRadius.circular(AppConfig.cardBorderRadius),
         border: Border.all(color: accent.withValues(alpha: 0.35)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Semantics(
-            key: const ValueKey('quiz_inline_feedback'),
-            container: true,
-            liveRegion: true,
-            label: '$resultLabel $body',
-            child: ExcludeSemantics(
-                child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: Semantics(
+        key: const ValueKey('quiz_inline_feedback'),
+        container: true,
+        liveRegion: true,
+        label: '$resultLabel $body',
+        child: ExcludeSemantics(
+            child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    Icon(
-                      isCorrect ? Icons.check_rounded : Icons.close_rounded,
-                      size: 18,
-                      color: accent,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      resultLabel,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: accent,
-                            fontWeight: FontWeight.w700,
-                          ),
-                    ),
-                  ],
+                Icon(
+                  isCorrect ? Icons.check_rounded : Icons.close_rounded,
+                  size: 18,
+                  color: accent,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(width: 6),
                 Text(
-                  body,
-                  style: Theme.of(context).textTheme.bodyMedium,
+                  resultLabel,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        color: accent,
+                        fontWeight: FontWeight.w700,
+                      ),
                 ),
               ],
-            )),
-          ),
-          // 右側には矢印が浮くので、左に寄せて押し間違いを防ぐ。
-          // 押すと上の Listener が自動で次へ進むのを止める。
-          if (widget.showHints)
-            _SentenceDetailLink(
-              question: widget.question,
-              source: 'quiz_inline_result',
-              inCard: true,
             ),
-        ],
+            const SizedBox(height: 8),
+            Text(
+              body,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ],
+        )),
       ),
     );
   }
@@ -2172,6 +2159,12 @@ class _QuizQuestionViewState extends ConsumerState<_QuizQuestionView>
                   _buildFeedbackBox(context),
                   if (question.isWordOrder) const _WordOrderGuideButton(),
                   if (_tip != null) _TipGuideButton(link: _tip!.guide),
+                  // 押すと上の Listener が自動で次へ進むのを止める。
+                  if (widget.showHints)
+                    _SentenceDetailLink(
+                      question: question,
+                      source: 'quiz_inline_result',
+                    ),
                 ],
                 if (!_hasResult &&
                     widget.showHints &&
@@ -3042,14 +3035,7 @@ class _SentenceDetailLink extends StatelessWidget {
   final QuizQuestion question;
   final String source;
 
-  /// カードの中に左揃えで置くか。false なら中身の下に中央揃えで置く。
-  final bool inCard;
-
-  const _SentenceDetailLink({
-    required this.question,
-    required this.source,
-    this.inCard = false,
-  });
+  const _SentenceDetailLink({required this.question, required this.source});
 
   @override
   Widget build(BuildContext context) {
@@ -3058,19 +3044,18 @@ class _SentenceDetailLink extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final button = TextButton.icon(
-      key: const ValueKey('quiz_sentence_detail_link'),
-      style: inCard ? TextButton.styleFrom(padding: EdgeInsets.zero) : null,
-      onPressed: () => unawaited(
-        showExplanationSheet(context, sentence, source: source),
-      ),
-      icon: const Icon(Icons.menu_book_outlined, size: 20),
-      label: Text(L10n.of(context).quizOpenSentenceDetail),
-    );
-    if (inCard) return button;
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Center(child: button),
+      child: Center(
+        child: TextButton.icon(
+          key: const ValueKey('quiz_sentence_detail_link'),
+          onPressed: () => unawaited(
+            showExplanationSheet(context, sentence, source: source),
+          ),
+          icon: const Icon(Icons.menu_book_outlined, size: 20),
+          label: Text(L10n.of(context).quizOpenSentenceDetail),
+        ),
+      ),
     );
   }
 }

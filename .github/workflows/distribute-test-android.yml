@@ -1,7 +1,7 @@
 name: Distribute to Testers (Android)
 
 # push では動かさず、配信するときだけ手で起動する:
-#   gh workflow run distribute-test-android.yml --ref test
+#   gh workflow run distribute-test-android.yml --ref tester
 on:
   workflow_dispatch:
 
