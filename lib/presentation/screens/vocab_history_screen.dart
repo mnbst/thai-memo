@@ -1,7 +1,9 @@
 // =============================================================================
 // vocab_history_screen.dart
-// 復習タブ。出会った語を語彙ランクの大きい順に並べ、覚え具合をゲージで示す。
-// 語をタップすると語の詳細、右上のアイコンから全例文の一覧（HistoryScreen）へ。
+// 復習タブ。出会った語をサムネイルで並べ、覚え具合（P）を円グラフで示す。
+// まとめクイズに出やすい語を先に置く。
+// 語をタップするとその語の例文（ReviewFeedScreen）、右上のアイコンから
+// 全例文の一覧（HistoryScreen）へ。
 // =============================================================================
 
 import 'dart:async';
@@ -17,25 +19,14 @@ import '../../data/models/vocab_word.dart';
 import '../../l10n/app_localizations.dart';
 import '../providers/analytics_provider.dart';
 import '../providers/remaining_quota_provider.dart';
+import '../providers/streak_provider.dart';
 import '../providers/vocab_progress_provider.dart';
 import '../providers/vocab_stats_provider.dart';
+import '../widgets/topic_style.dart';
 import '../widgets/vocab_gauge.dart';
 import '../widgets/vocab_guide_card.dart';
 import 'history_screen.dart';
-import 'vocab_word_screen.dart';
-
-/// 一覧の中で語彙スコアの線を入れる位置を返す。
-///
-/// [entries] は語彙ランクの大きい順。スコアが無い人（0）は線を引かない。
-@visibleForTesting
-int? scoreMarkerIndex(List<VocabEntry> entries, int score) {
-  if (score <= 0 || entries.isEmpty) return null;
-  for (var i = 0; i < entries.length; i++) {
-    final rank = entries[i].progress.rank;
-    if (rank == 0 || rank <= score) return i;
-  }
-  return entries.length;
-}
+import 'review_feed_screen.dart';
 
 /// まとめクイズのスコア枠（low〜high）。サーバーの uvm.QuizScoreBand と同じ計算。
 /// サーバーから枠を取れなかったとき（通信失敗・旧サーバー）だけ使う。
@@ -65,61 +56,28 @@ int? scoreMarkerIndex(List<VocabEntry> entries, int score) {
   return (low, min(current + 8, keyWordHigh));
 }
 
-enum VocabListMarker { rangeTop, score, rangeBottom }
-
-/// 語の間にスコア行と出題範囲の区切りを挟んだ、一覧の行を返す。
+/// 一覧を「クイズに出やすい単語」と「そのほか」に分ける。
 ///
-/// [entries] は語彙ランクの大きい順。範囲内の語が無ければ区切りは出さない。
+/// 出やすい語は覚え具合の低い順（クイズもその順に選ぶ）。覚えた語は、ほかの語が
+/// 足りないときにしか出ないので「そのほか」に入れる。そのほかは元の並びのまま。
 @visibleForTesting
-List<Object> vocabListRows(
+(List<VocabEntry> likely, List<VocabEntry> others) splitByQuizBand(
   List<VocabEntry> entries,
-  int score,
   (int, int)? band,
 ) {
-  final marks = <(int, int, VocabListMarker)>[];
-  final scoreAt = scoreMarkerIndex(entries, score);
-  if (scoreAt != null) marks.add((scoreAt, score, VocabListMarker.score));
-  if (band != null) {
-    final (low, high) = band;
-    bool isBelow(VocabEntry e) => e.progress.rank < low;
-    final top = entries.indexWhere(
-      (e) => e.progress.rank > 0 && e.progress.rank <= high,
-    );
-    final below = entries.indexWhere(isBelow);
-    final bottom = below < 0 ? entries.length : below;
-    if (top >= 0 && top < bottom) {
-      marks.add((top, high, VocabListMarker.rangeTop));
-      marks.add((bottom, low - 1, VocabListMarker.rangeBottom));
-    }
+  final likely = <VocabEntry>[], others = <VocabEntry>[];
+  for (final e in entries) {
+    final rank = e.progress.rank;
+    final isLikely = band != null &&
+        rank > 0 &&
+        rank >= band.$1 &&
+        rank <= band.$2 &&
+        e.progress.mastery != VocabMastery.learned;
+    (isLikely ? likely : others).add(e);
   }
-  // 同じ位置なら語彙ランクの大きい順に並べる。
-  marks.sort((a, b) {
-    final byIndex = a.$1.compareTo(b.$1);
-    return byIndex != 0 ? byIndex : b.$2.compareTo(a.$2);
-  });
-
-  final rows = <Object>[];
-  var next = 0;
-  for (var i = 0; i <= entries.length; i++) {
-    while (next < marks.length && marks[next].$1 == i) {
-      rows.add(marks[next++].$3);
-    }
-    if (i < entries.length) rows.add(entries[i]);
-  }
-  return rows;
+  likely.sort((a, b) => a.progress.p.compareTo(b.progress.p));
+  return (likely, others);
 }
-
-/// 復習タブへ切り替えた知らせ。切り替えのたびに [seq] を進め、語彙スコアを
-/// 一覧の真ん中へ送り直す。[filters] があればその絞り込みにする。
-class VocabTabRequest {
-  final int seq;
-  final Set<VocabMastery>? filters;
-
-  const VocabTabRequest(this.seq, {this.filters});
-}
-
-final vocabTabRequestProvider =
-    StateProvider<VocabTabRequest>((ref) => const VocabTabRequest(0));
 
 class VocabHistoryScreen extends ConsumerStatefulWidget {
   static const routeName = 'vocab_history';
@@ -131,24 +89,12 @@ class VocabHistoryScreen extends ConsumerStatefulWidget {
 }
 
 class _VocabHistoryScreenState extends ConsumerState<VocabHistoryScreen> {
-  final GlobalKey<NestedScrollViewState> _nestedKey = GlobalKey();
   final TextEditingController _searchController = TextEditingController();
 
-  /// 一覧のスクロール位置。出題範囲の貼り付け表示だけが購読する。
-  final ValueNotifier<double> _listPixels = ValueNotifier(0);
-
-  /// 絞り込み（複数選択）。空なら「すべて」。
-  Set<VocabMastery> _filters = {};
-
-  /// タブ切り替えで、次の描画時にスコアを真ん中へ送る。
-  bool _centerScore = false;
+  /// 絞り込み。null なら「すべて」。
+  VocabMastery? _filter;
   bool _searching = false;
   String _query = '';
-
-  /// 開いたときに自分の位置へ一度だけ動かす。
-  bool _positioned = false;
-
-  bool _guideChecked = false;
   bool _showGuide = false;
 
   @override
@@ -161,7 +107,6 @@ class _VocabHistoryScreenState extends ConsumerState<VocabHistoryScreen> {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
-      _guideChecked = true;
       _showGuide =
           !(prefs.getBool(AppConfig.prefKeyVocabGuideDismissed) ?? false);
     });
@@ -179,18 +124,7 @@ class _VocabHistoryScreenState extends ConsumerState<VocabHistoryScreen> {
   @override
   void dispose() {
     _searchController.dispose();
-    _listPixels.dispose();
     super.dispose();
-  }
-
-  bool _onListNotification(Notification n) {
-    // 絞り込みで一覧が縮むと、スクロールせずに位置だけが変わることがある。
-    if (n is ScrollNotification && n.depth == 0) {
-      _listPixels.value = n.metrics.pixels;
-    } else if (n is ScrollMetricsNotification && n.depth == 0) {
-      _listPixels.value = n.metrics.pixels;
-    }
-    return false;
   }
 
   void _closeSearch() {
@@ -220,27 +154,27 @@ class _VocabHistoryScreenState extends ConsumerState<VocabHistoryScreen> {
     );
   }
 
-  List<VocabEntry> _visible(List<VocabEntry> all) {
-    return all.where((e) {
-      if (_filters.isNotEmpty && !_filters.contains(e.progress.mastery)) {
-        return false;
-      }
-      if (_query.isEmpty) return true;
-      return e.progress.word.contains(_query) ||
-          e.pronunciation.toLowerCase().contains(_query) ||
-          e.meaning.toLowerCase().contains(_query);
-    }).toList();
+  void _openWord(VocabEntry entry) {
+    _logReview('word_open', value: entry.progress.mastery.name);
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        settings: const RouteSettings(name: ReviewFeedScreen.routeName),
+        builder: (_) => ReviewFeedScreen(entry: entry),
+      ),
+    );
   }
+
+  List<VocabEntry> _visible(List<VocabEntry> all) => all.where((e) {
+        if (_filter != null && e.progress.mastery != _filter) return false;
+        if (_query.isEmpty) return true;
+        return e.progress.word.contains(_query) ||
+            e.pronunciation.toLowerCase().contains(_query) ||
+            e.meaning.toLowerCase().contains(_query);
+      }).toList();
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<VocabTabRequest>(vocabTabRequestProvider, (_, next) {
-      setState(() {
-        if (next.filters != null) _filters = {...next.filters!};
-        _positioned = false;
-        _centerScore = true;
-      });
-    });
     final l10n = L10n.of(context);
     final entriesAsync = ref.watch(vocabEntriesProvider);
     final all = entriesAsync.valueOrNull ?? const <VocabEntry>[];
@@ -255,6 +189,8 @@ class _VocabHistoryScreenState extends ConsumerState<VocabHistoryScreen> {
                 tested: stats.testedVocab,
                 premium: premium,
               ));
+    final visible = _visible(all);
+    final (likely, others) = splitByQuizBand(visible, band);
 
     return Scaffold(
       appBar: AppBar(
@@ -286,304 +222,170 @@ class _VocabHistoryScreenState extends ConsumerState<VocabHistoryScreen> {
           const SizedBox(width: 4),
         ],
       ),
-      // 案内カードだけを見出しとして一緒に流し、下の一覧の高さはカードの有無で変えない。
-      body: NestedScrollView(
-        key: _nestedKey,
-        headerSliverBuilder: (context, _) => [
-          if (_showGuide)
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                    AppConfig.screenPadding, 4, AppConfig.screenPadding, 0),
-                child: VocabGuideCard(onClose: _closeGuide),
-              ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+                AppConfig.screenPadding, 0, AppConfig.screenPadding, 14),
+            child: _Summary(
+              entries: all,
+              score: score,
+              streak: ref.watch(streakProvider).current,
             ),
-        ],
-        body: Padding(
-          padding: const EdgeInsets.fromLTRB(
-              AppConfig.screenPadding, 4, AppConfig.screenPadding, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _Summary(entries: all, score: score),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  _chip(l10n.vocabFilterAll, all.length, null),
-                  for (final m in VocabMastery.values) ...[
-                    const SizedBox(width: 6),
-                    _chip(
-                      m.label(l10n),
-                      all.where((e) => e.progress.mastery == m).length,
-                      m,
-                    ),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 10),
-              Padding(
-                padding: const EdgeInsets.only(left: 4, bottom: 6),
-                child: Text(
-                  l10n.vocabRankHeader,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                ),
-              ),
-              Expanded(child: _buildList(entriesAsync, all, score, band, l10n)),
-            ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _chip(String label, int count, VocabMastery? value) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final selected =
-        value == null ? _filters.isEmpty : _filters.contains(value);
-    final ink = value?.inkColor(context);
-    final fill = ink ?? cs.primary;
-    final foreground = selected ? cs.onPrimary : (ink ?? cs.onSurfaceVariant);
-    final style = theme.textTheme.bodyMedium?.copyWith(
-      fontWeight: FontWeight.w700,
-      color: foreground,
-    );
-    return Expanded(
-      child: Material(
-        color: selected ? fill : cs.surface,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          onTap: () {
-            _logReview('filter', value: value?.name ?? 'all');
-            setState(() {
-              if (value == null) {
-                _filters = {};
-              } else if (!_filters.remove(value)) {
-                _filters.add(value);
-                // 全部選んだら「すべて」と同じなので、そちらに寄せる。
-                if (_filters.length == VocabMastery.values.length) {
-                  _filters = {};
-                }
-              }
-              // 一覧が入れ替わるので、スコアを真ん中へ送り直す。
-              _positioned = false;
-              _centerScore = true;
-            });
-          },
-          borderRadius: BorderRadius.circular(14),
-          child: Ink(
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: selected
-                    ? fill
-                    : (ink?.withValues(alpha: 0.55) ?? cs.outlineVariant),
-              ),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+          Padding(
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppConfig.screenPadding - 3),
+            child: Row(
               children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(label, maxLines: 1, style: style),
-                ),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    '$count',
-                    maxLines: 1,
-                    style: style?.copyWith(
-                      color: foreground.withValues(alpha: 0.65),
-                    ),
-                  ),
-                ),
+                _chip(l10n.vocabFilterAll, null),
+                for (final m in VocabMastery.values) _chip(m.label(l10n), m),
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildList(
-    AsyncValue<List<VocabEntry>> async,
-    List<VocabEntry> all,
-    int score,
-    (int, int)? band,
-    L10n l10n,
-  ) {
-    if (all.isEmpty && async.isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    final visible = _visible(all);
-    if (visible.isEmpty) {
-      return Center(
-        child: Text(all.isEmpty ? l10n.vocabEmpty : l10n.vocabSearchEmpty),
-      );
-    }
-
-    // 行の高さを固定して、1万語でも自分の位置まで計算だけで飛べるようにする。
-    final theme = Theme.of(context);
-    final scaler = MediaQuery.textScalerOf(context);
-    final bodySize = theme.textTheme.bodyMedium?.fontSize ?? 14;
-    final rowExtent =
-        28 + scaler.scale(18) * 1.5 + scaler.scale(bodySize) * 1.5 + 1;
-    final markerExtent = 16 + scaler.scale(bodySize) * 1.5;
-
-    final rows = vocabListRows(visible, score, band);
-    final count = rows.length;
-    double extentOf(Object row) => row is VocabEntry ? rowExtent : markerExtent;
-    double offsetOf(int index) =>
-        rows.take(index).fold<double>(0, (sum, row) => sum + extentOf(row));
-    final marker = rows.indexOf(VocabListMarker.score);
-    final rangeTop = rows.indexOf(VocabListMarker.rangeTop);
-    final rangeTopOffset = rangeTop < 0 ? 0.0 : offsetOf(rangeTop);
-    final rangeBottomOffset = rangeTop < 0
-        ? 0.0
-        : offsetOf(rows.indexOf(VocabListMarker.rangeBottom));
-
-    // NestedScrollView は一覧を動かすと見出しも畳むので、案内を閉じるまで飛ばない。
-    if (!_positioned &&
-        _guideChecked &&
-        !_showGuide &&
-        marker >= 0 &&
-        (_filters.isEmpty || _centerScore) &&
-        _query.isEmpty) {
-      _positioned = true;
-      final center = _centerScore;
-      _centerScore = false;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final scroll = _nestedKey.currentState?.innerController;
-        if (scroll == null || !scroll.hasClients) return;
-        // タブ切り替えでは、スコアの行を一覧の縦の真ん中に置く。
-        final target = center
-            ? offsetOf(marker) -
-                (scroll.position.viewportDimension - markerExtent) / 2
-            : offsetOf(marker) - rowExtent * 2;
-        final to = target.clamp(0.0, scroll.position.maxScrollExtent);
-        if (center) {
-          // タブ切り替えでは、スコアまで流れて見せる（飛ぶと位置関係が分からない）。
-          unawaited(scroll.animateTo(
-            to,
-            duration: const Duration(milliseconds: 600),
-            curve: Curves.easeOutCubic,
-          ));
-        } else {
-          scroll.jumpTo(to);
-        }
-      });
-    }
-
-    return Material(
-      color: theme.colorScheme.surface,
-      borderRadius: BorderRadius.circular(14),
-      clipBehavior: Clip.antiAlias,
-      child: LayoutBuilder(
-        builder: (context, constraints) => Stack(
-          children: [
-            RefreshIndicator(
+          const SizedBox(height: 12),
+          Expanded(
+            child: RefreshIndicator(
               onRefresh: () async {
                 ref.invalidate(vocabProgressProvider);
                 await ref.read(vocabEntriesProvider.future);
               },
-              child: NotificationListener<Notification>(
-                onNotification: _onListNotification,
-                child: ListView.builder(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.zero,
-                  itemCount: count,
-                  itemExtentBuilder: (i, _) {
-                    if (i >= count) return null;
-                    return extentOf(rows[i]);
-                  },
-                  itemBuilder: (context, i) {
-                    final row = rows[i];
-                    return switch (row) {
-                      VocabListMarker.score => _ScoreMarker(score: score),
-                      VocabListMarker.rangeTop => const _RangeEdge(top: true),
-                      VocabListMarker.rangeBottom =>
-                        const _RangeEdge(top: false),
-                      _ => _VocabRow(
-                          entry: row as VocabEntry,
-                          onTap: () {
-                            _logReview(
-                              'word_open',
-                              value: row.progress.mastery.name,
-                            );
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                settings: const RouteSettings(
-                                  name: VocabWordScreen.routeName,
-                                ),
-                                builder: (_) => VocabWordScreen(entry: row),
-                              ),
-                            );
-                          },
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  if (_showGuide)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: AppConfig.screenPadding),
+                        child: VocabGuideCard(onClose: _closeGuide),
+                      ),
+                    ),
+                  if (visible.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: all.isEmpty && entriesAsync.isLoading
+                            ? const CircularProgressIndicator()
+                            : Text(all.isEmpty
+                                ? l10n.vocabEmpty
+                                : l10n.vocabSearchEmpty),
+                      ),
+                    ),
+                  if (likely.isNotEmpty) ...[
+                    _header(l10n.vocabQuizLikely),
+                    _grid(likely),
+                  ],
+                  if (others.isNotEmpty) ...[
+                    // 出やすい語が1つも無ければ、分けて見せる意味がない。
+                    if (likely.isNotEmpty) _header(l10n.vocabQuizOthers),
+                    _grid(others),
+                  ],
+                  // 下のタブは画面に重ねてあるので、その高さを空ける。
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: MediaQuery.paddingOf(context).bottom + 16,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 絞り込み。色の点が円グラフの凡例を兼ねる。
+  Widget _chip(String label, VocabMastery? value) {
+    final cs = Theme.of(context).colorScheme;
+    final selected = _filter == value;
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3),
+        child: Semantics(
+          selected: selected,
+          child: Material(
+            color: selected ? cs.outlineVariant : cs.surface,
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () {
+                _logReview('filter', value: value?.name ?? 'all');
+                setState(() => _filter = value);
+              },
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 44),
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    children: [
+                      if (value != null) ...[
+                        Icon(Icons.circle, size: 9, color: value.chartColor),
+                        const SizedBox(width: 4),
+                      ],
+                      Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: cs.onSurface,
                         ),
-                    };
-                  },
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-            if (rangeTop >= 0)
-              ValueListenableBuilder<double>(
-                valueListenable: _listPixels,
-                builder: (context, pixels, _) {
-                  if (pixels < rangeTopOffset) return const SizedBox.shrink();
-                  final past = pixels >= rangeBottomOffset;
-                  // 上端の区切りは、下端の区切りに押し出されて入れ替わる。
-                  final y = past
-                      ? 0.0
-                      : (rangeBottomOffset - pixels - markerExtent)
-                          .clamp(-markerExtent, 0.0);
-                  return Positioned(
-                    top: y,
-                    left: 0,
-                    right: 0,
-                    height: markerExtent,
-                    child: _RangeEdge(top: !past),
-                  );
-                },
-              ),
-            // 範囲を見ている間は、下端の区切りを一覧の一番下で止めておく。
-            if (rangeTop >= 0)
-              ValueListenableBuilder<double>(
-                valueListenable: _listPixels,
-                builder: (context, pixels, _) {
-                  final viewport = constraints.maxHeight;
-                  final topInView =
-                      pixels + viewport >= rangeTopOffset + markerExtent;
-                  final bottomInView =
-                      rangeBottomOffset - pixels <= viewport - markerExtent;
-                  if (!topInView || bottomInView) {
-                    return const SizedBox.shrink();
-                  }
-                  return Positioned(
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    height: markerExtent,
-                    child: const _RangeEdge(top: false),
-                  );
-                },
-              ),
-          ],
+          ),
         ),
       ),
     );
   }
+
+  Widget _header(String title) => SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+              AppConfig.screenPadding, 12, AppConfig.screenPadding, 10),
+          child: Text(
+            title,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          ),
+        ),
+      );
+
+  Widget _grid(List<VocabEntry> entries) => SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        sliver: SliverGrid.builder(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3,
+            mainAxisSpacing: 2,
+            crossAxisSpacing: 2,
+            childAspectRatio: 3 / 4,
+          ),
+          itemCount: entries.length,
+          itemBuilder: (_, i) => _Thumbnail(
+            key: ValueKey(entries[i].progress.word),
+            entry: entries[i],
+            onTap: () => _openWord(entries[i]),
+          ),
+        ),
+      );
 }
 
-/// 上部の集計。出会った語数・語彙スコアと、状態ごとの割合の帯。
+/// 上部の集計。出会った語数・連続日数・語彙スコアと、状態ごとの割合の帯。
 class _Summary extends StatelessWidget {
+  const _Summary({
+    required this.entries,
+    required this.score,
+    required this.streak,
+  });
+
   final List<VocabEntry> entries;
   final int score;
-
-  const _Summary({required this.entries, required this.score});
+  final int streak;
 
   int _count(VocabMastery m) =>
       entries.where((e) => e.progress.mastery == m).length;
@@ -591,210 +393,163 @@ class _Summary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-      decoration: BoxDecoration(
-        color: AppColors.indigo,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                '${entries.length}',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 26,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Text(
-                  l10n.vocabWordsMet,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontSize: 15),
-                ),
-              ),
-              Text(
-                l10n.vocabScoreValue(score),
-                style: const TextStyle(
-                  color: AppColors.gold,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-          if (entries.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(5),
-              child: SizedBox(
-                height: 10,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (m, color) in const [
-                      (VocabMastery.learned, Color(0xFF58B89A)),
-                      (VocabMastery.learning, AppColors.gold),
-                      (VocabMastery.seen, Color(0xFF8A93A8)),
-                    ])
-                      if (_count(m) > 0)
-                        Expanded(
-                          flex: _count(m),
-                          child: ColoredBox(color: color),
-                        ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
+    final cs = Theme.of(context).colorScheme;
+    final strong = TextStyle(
+      color: cs.onSurface,
+      fontSize: 15,
+      fontWeight: FontWeight.w700,
     );
-  }
-}
-
-/// 語彙スコアの位置を示す線。
-class _ScoreMarker extends StatelessWidget {
-  final int score;
-
-  const _ScoreMarker({required this.score});
-
-  @override
-  Widget build(BuildContext context) {
-    const ink = Color(0xFF6B5220);
-    return ColoredBox(
-      color: const Color(0xFFF2E7CF),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        child: Row(
+    return Column(
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
           children: [
-            const Icon(Icons.place, size: 15, color: ink),
-            const SizedBox(width: 6),
-            Text(
-              L10n.of(context).vocabScoreValue(score),
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: ink,
-                  ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// まとめクイズの出題範囲の上端・下端を示す区切り。
-class _RangeEdge extends StatelessWidget {
-  final bool top;
-
-  const _RangeEdge({required this.top});
-
-  @override
-  Widget build(BuildContext context) {
-    const ink = Color(0xFF2E7D66);
-    return ColoredBox(
-      color: const Color(0xFFE3F1EC),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        child: Row(
-          children: [
-            Icon(
-              top ? Icons.arrow_downward : Icons.arrow_upward,
-              size: 15,
-              color: ink,
-            ),
-            const SizedBox(width: 6),
+            Text('${entries.length}', style: strong.copyWith(fontSize: 26)),
+            const SizedBox(width: 4),
             Expanded(
               child: Text(
-                L10n.of(context).vocabQuizRange,
+                l10n.vocabWordsMet,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: ink,
+                style: TextStyle(color: cs.onSurface, fontSize: 15),
+              ),
+            ),
+            if (streak > 0) ...[
+              // 学習タブは例文だけの画面なので、連続日数はここで見せる。
+              Text.rich(
+                TextSpan(children: [
+                  const WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: Icon(
+                      Icons.local_fire_department,
+                      size: 20,
+                      color: AppColors.vermilion,
                     ),
+                  ),
+                  TextSpan(text: ' ${l10n.streakChipDays(streak)}'),
+                ]),
+                semanticsLabel: l10n.streakTitle(streak),
+                style: strong,
+              ),
+              const SizedBox(width: 12),
+            ],
+            Text(
+              l10n.vocabScoreValue(score),
+              style: strong.copyWith(
+                color: VocabMastery.learning.inkColor(context),
               ),
             ),
           ],
         ),
-      ),
+        if (entries.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(5),
+            child: SizedBox(
+              height: 10,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final m in VocabMastery.values.reversed)
+                    if (_count(m) > 0)
+                      Expanded(
+                        flex: _count(m),
+                        child: ColoredBox(color: m.chartColor),
+                      ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
 
-class _VocabRow extends StatelessWidget {
+/// 1語のサムネイル。読みと意味を添える。背景は、その語が出たいちばん新しい例文の
+/// テーマの色。
+class _Thumbnail extends StatelessWidget {
+  const _Thumbnail({super.key, required this.entry, required this.onTap});
+
   final VocabEntry entry;
   final VoidCallback onTap;
 
-  const _VocabRow({required this.entry, required this.onTap});
-
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final muted = theme.textTheme.bodyMedium?.copyWith(
-      color: cs.onSurfaceVariant,
-    );
     final word = entry.progress;
-    return InkWell(
+    final topic = entry.sentences.firstOrNull?.context?.topic;
+    return Semantics(
+      button: true,
+      label: '${word.word} ${entry.meaning} '
+          '${word.mastery.label(L10n.of(context))}',
+      excludeSemantics: true,
       onTap: onTap,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: cs.outlineVariant)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 44,
-                child: Text(
-                  word.rank > 0 ? '${word.rank}' : '-',
-                  textAlign: TextAlign.right,
-                  maxLines: 1,
-                  style: muted?.copyWith(
-                    fontFeatures: const [FontFeature.tabularFigures()],
+      child: GestureDetector(
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: topicDecoration(topic),
+          // 枠の大きさが決まっているので、文字の拡大は収まる範囲に抑える。
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.2,
+            child: Stack(
+              children: [
+                Positioned(
+                  left: 8,
+                  top: 9,
+                  child: Icon(
+                    topicStyle(topic).icon,
+                    size: 16,
+                    color: Colors.white70,
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${word.word}  ${entry.meaning}'.trimRight(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontSize: 18,
-                        // タイ文字は太らせると声調記号が潰れる。
-                        fontWeight: FontWeight.w500,
-                        height: 1.5,
-                      ),
+                Positioned.fill(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 34, 8, 8),
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                word.word,
+                                style: const TextStyle(
+                                  fontSize: 30,
+                                  height: 1.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        for (final text in [entry.pronunciation, entry.meaning])
+                          SizedBox(
+                            height: 23,
+                            child: Text(
+                              text,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                height: 1.4,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                    Text(
-                      entry.pronunciation,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: muted,
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              VocabGauge(word: word),
-            ],
+                Positioned(
+                  right: 6,
+                  top: 6,
+                  child: VocabPie(word: word),
+                ),
+              ],
+            ),
           ),
         ),
       ),

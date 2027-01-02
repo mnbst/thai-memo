@@ -1,10 +1,11 @@
 // =============================================================================
 // first_run_flow_mock_app.dart
 // 初回ユーザーの動線を、最初から通しで触れるモック。Firebase なし。
-//   ヒアリング → 使い方 → 1例文 → 確認クイズ → まとめクイズ（単語1問＋コツ1問）
-//   → ペイウォール → 通知の案内 → 2セット目（2例文、綴り問題あり）
-// 画面と文言は本物（InterviewScreen / QuickGuideScreen / TodayScreen / QuizScreen /
-// PaywallScreen）を使い、データだけ差し替える。
+//   ヒアリング → 使い方 → 1例文（解説・確認クイズ） → まとめクイズ（単語1問＋コツ1問）
+//   → ペイウォール → 通知の案内 → 2セット目（5例文、綴り問題あり）
+// 画面と文言はすべて本物（InterviewScreen / QuickGuideScreen / TodayScreen /
+// QuizScreen / PaywallScreen / VocabHistoryScreen）で、データだけ差し替える。
+// 下のタブの「復習」「設定」も押せる（設定はテーマの選択だけ反映する）。発音練習は録音せず、点は見せかけ。
 // 語彙テストの出題・階段・採点は本番と同じ式を手元で動かす。まとめクイズでの
 // スコアの伸びは見せかけの値。
 // 保存はメモリ上だけで、起動し直すと最初に戻る。
@@ -12,8 +13,9 @@
 //   scripts/run_mock.sh test/screenshots/first_run_flow_mock_app.dart
 //   （保存するたびにホットリロードされる）
 //   START= で途中から始める: guide（使い方）/ vocab（語彙テスト）/ learn（例文）/
-//   set2（2セット目）/ confirm・confirm-wrong（確認クイズに正解・不正解した結果）/
-//   paywall（--dart-define）。
+//   settings（設定タブ。お知らせの見本もここ。プレミアム扱いでテーマも選べる）/
+//   set2（2セット目）/ long（長い例文・長い学習単語の見え方）/ notify（まとめクイズの途中で通知が届く）/ unread（通知を
+//   タップせず、まとめクイズの途中のアプリを開く）/ paywall（--dart-define）。
 //   PAYWALL_SET=1 で、ペイウォールを1セット目のまとめクイズのあとに出す（既定）。2 は語彙テスト100語超の人の順。
 //   「最初からもう一度」はいつもヒアリングへ戻る。
 // =============================================================================
@@ -28,45 +30,90 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thai_memo/core/config/app_config.dart';
 import 'package:thai_memo/core/constants/tips_quiz.dart';
+import 'package:thai_memo/core/pronunciation/pronunciation_analyzer.dart';
+import 'package:thai_memo/core/pronunciation/transcript_match.dart';
+import 'package:thai_memo/core/thai_tone_analyzer.dart';
 import 'package:thai_memo/core/theme/app_theme.dart';
+import 'package:thai_memo/presentation/screens/settings_screen.dart';
+import 'package:thai_memo/presentation/providers/leaderboard_provider.dart';
 import 'package:thai_memo/data/datasources/backend_api_service.dart';
 import 'package:thai_memo/data/datasources/local/database_helper.dart';
 import 'package:thai_memo/data/models/quiz_question.dart';
 import 'package:thai_memo/data/models/thai_sentence.dart';
 import 'package:thai_memo/data/models/vocab_test_step.dart';
+import 'package:thai_memo/data/models/vocab_word.dart';
+import 'package:thai_memo/data/sentence_repository.dart';
 import 'package:thai_memo/l10n/app_localizations.dart';
 import 'package:thai_memo/presentation/providers/analytics_provider.dart';
 import 'package:thai_memo/presentation/providers/auth_provider.dart';
 import 'package:thai_memo/presentation/providers/daily_set_provider.dart';
+import 'package:thai_memo/presentation/providers/learning_stage_provider.dart';
 import 'package:thai_memo/presentation/providers/loading_hold_provider.dart';
+import 'package:thai_memo/presentation/providers/pronunciation_provider.dart';
 import 'package:thai_memo/presentation/providers/quiz_provider.dart';
 import 'package:thai_memo/presentation/providers/remaining_quota_provider.dart';
 import 'package:thai_memo/presentation/providers/review_prompt_provider.dart';
+import 'package:thai_memo/presentation/providers/sentence_marks_provider.dart';
 import 'package:thai_memo/presentation/providers/sentence_provider.dart';
 import 'package:thai_memo/presentation/providers/settings_provider.dart';
 import 'package:thai_memo/presentation/providers/streak_provider.dart';
 import 'package:thai_memo/presentation/providers/subscription_provider.dart';
+import 'package:thai_memo/presentation/providers/notice_provider.dart';
 import 'package:thai_memo/presentation/providers/tts_provider.dart';
+import 'package:thai_memo/data/models/notice.dart';
+import 'package:thai_memo/presentation/providers/vocab_progress_provider.dart';
 import 'package:thai_memo/presentation/providers/vocab_stats_provider.dart';
+import 'package:thai_memo/presentation/screens/guide_list_screen.dart';
 import 'package:thai_memo/presentation/screens/interview_screen.dart';
+import 'package:thai_memo/presentation/screens/notified_sentence_screen.dart';
 import 'package:thai_memo/presentation/screens/paywall_screen.dart';
 import 'package:thai_memo/presentation/screens/quick_guide_screen.dart';
 import 'package:thai_memo/presentation/screens/quiz_screen.dart';
 import 'package:thai_memo/presentation/screens/today_screen.dart';
+import 'package:thai_memo/presentation/screens/vocab_history_screen.dart';
 import 'package:thai_memo/presentation/screens/vocab_test_screen.dart';
-import 'package:thai_memo/presentation/widgets/first_set_cycle_bar.dart';
+import 'package:thai_memo/presentation/widgets/confirmation_quiz_sheet.dart';
 import 'package:thai_memo/presentation/widgets/first_set_steps.dart';
-import 'package:thai_memo/presentation/widgets/learning_app_bar.dart';
+import 'package:thai_memo/presentation/widgets/floating_tab_bar.dart';
 import 'package:thai_memo/presentation/widgets/notification_coach_dialog.dart';
 import 'package:thai_memo/presentation/widgets/streak_widgets.dart';
 import 'package:thai_memo/services/analytics_service.dart';
 import 'package:thai_memo/services/daily_sentence_service.dart';
+import 'package:thai_memo/services/learning_progress_store.dart';
 import 'package:thai_memo/services/purchase_service.dart';
 import 'package:thai_memo/services/review_prompt_service.dart';
 import 'package:thai_memo/services/sentence_audio_cache.dart';
 import 'package:thai_memo/services/tts_service.dart';
 
+import '../helpers/f0_synthesizer.dart';
 import 'vocab_test_mock_items.dart';
+
+/// お知らせの見本。文面は scripts/notice.py の定型と同じ。
+final _notices = [
+  Notice(
+    id: 'update',
+    kind: NoticeKind.update,
+    publishedAt: DateTime(2027, 1, 2, 12),
+    version: '1.4.52',
+    title: const {
+      'ja': '新しいバージョンがあります',
+      'en': 'A new version is available',
+      'ko': '새 버전이 나왔어요',
+    },
+    body: const {
+      'ja': 'アップデートして、新しくなった\nまいにちタイ語を使ってみてください。',
+      'en': 'Update the app to get the latest features and improvements.',
+      'ko': '업데이트하고 새로워진 앱을 사용해 보세요.',
+    },
+  ),
+  Notice(
+    id: 'info',
+    kind: NoticeKind.info,
+    publishedAt: DateTime(2026, 12, 28, 12),
+    title: const {'ja': 'タイ文字ガイドを公開しました'},
+    body: const {'ja': '文字の形と声調の決まりを、\n順番に読めるようにまとめました。'},
+  ),
+];
 
 const _start = String.fromEnvironment('START', defaultValue: 'interview');
 
@@ -86,11 +133,11 @@ void main() {
 // ---------------------------------------------------------------------------
 
 Map<String, dynamic> _w(String word, String pron, String meaning, String role,
-        [String notes = '']) =>
+        [String notes = '', List<String>? syllables]) =>
     {
       'word': word,
       'pronunciation': pron,
-      'syllables': [word],
+      'syllables': syllables ?? [word],
       'meaning': meaning,
       'grammatical_role': role,
       'notes': notes,
@@ -104,6 +151,8 @@ ThaiSentence _sentence(
   required String keyWord,
   required List<Map<String, dynamic>> words,
   required String usage,
+  String topic = '食べ物',
+  String createdAt = '2026-12-16T09:41:00+09:00',
 }) =>
     DailySentenceService.toSentence(id, {
       'thai_text': thai,
@@ -111,7 +160,7 @@ ThaiSentence _sentence(
       'japanese_translation': ja,
       'word_breakdown': words,
       'context': {
-        'topic': '食べ物・料理',
+        'topic': topic,
         'style': '日常の口語',
         'emotion': '自然・ふつう',
         'usage_scenarios': usage,
@@ -120,7 +169,7 @@ ThaiSentence _sentence(
       'key_word': keyWord,
       'generation_tier': 'free',
       'lang': 'ja',
-      'created_at': '2026-12-16T09:41:00+09:00',
+      'created_at': createdAt,
     });
 
 ThaiSentence get _s1 => _sentence(
@@ -130,7 +179,7 @@ ThaiSentence get _s1 => _sentence(
       ja: '料理がとてもおいしいです。',
       keyWord: 'อร่อย',
       words: [
-        _w('อาหาร', 'aa-hǎan', '料理', '名詞'),
+        _w('อาหาร', 'aa-hǎan', '料理', '名詞', '', ['อา', 'หาร']),
         _w('อร่อย', 'à-rɔ̀i', 'おいしい', '形容詞', '食べ物の味をほめる基本の言葉。'),
         _w('มาก', 'mâak', 'とても', '副詞'),
       ],
@@ -167,43 +216,140 @@ ThaiSentence get _s3 => _sentence(
       usage: '友達に手ごろな店をすすめるとき。',
     );
 
-/// 確認クイズ（意味4択）。
-QuizQuestion _meaning(
-  ThaiSentence s,
-  String word,
-  String pron,
-  String meaning,
-  List<String> choices,
-  String explanation,
-) =>
-    QuizQuestion(
-      sentenceId: s.id!,
-      thaiText: s.thaiText,
-      blankText: s.thaiText.replaceFirst(word, '___'),
-      correctAnswer: word,
-      correctAnswerMeaning: meaning,
-      choices: choices,
-      pronunciation: pron,
-      explanation: explanation,
-      japaneseTranslation: s.japaneseTranslation,
-      sentencePronunciation: s.pronunciation,
-      sentenceDetail: s,
-      quizFormat: QuizQuestion.meaningChoiceFormat,
+ThaiSentence get _s4 => _sentence(
+      'mock-4',
+      topic: 'タイ旅行',
+      thai: 'โรงแรมอยู่ใกล้สถานี',
+      pron: 'roong-rɛɛm yùu klâi sà-thǎa-nii',
+      ja: 'ホテルは駅の近くにあります。',
+      keyWord: 'ใกล้',
+      words: [
+        _w('โรงแรม', 'roong-rɛɛm', 'ホテル', '名詞', '', ['โรง', 'แรม']),
+        _w('อยู่', 'yùu', '〜にある', '動詞', '', ['อ', 'ยู่']),
+        _w('ใกล้', 'klâi', '近い', '形容詞', '「遠い」は ไกล（klai）。声調だけが違う。'),
+        _w('สถานี', 'sà-thǎa-nii', '駅', '名詞', '', ['ส', 'ถา', 'นี']),
+      ],
+      usage: '宿の場所を説明するとき。',
     );
 
-Map<String, QuizQuestion> get _confirmations => {
-      'mock-1': _meaning(_s1, 'อร่อย', 'à-rɔ̀i', 'おいしい',
-          const ['とても', 'おいしい', '料理', '高い'], '食べ物や飲み物の味をほめるときの、いちばん基本の言葉です。'),
-      'mock-2': _meaning(_s2, 'น้ำ', 'náam', '水',
-          const ['水', '店', 'ちょっと', 'この'], '飲み水を指します。「ขอ＋もの」で「〜をください」と頼めます。'),
-      'mock-3': _meaning(
-          _s3,
-          'แพง',
-          'phɛɛng',
-          '（値段が）高い',
-          const ['おいしい', 'この', '（値段が）高い', '〜ない'],
-          '値段が高いことを表します。ไม่แพง で「高くない」です。'),
-    };
+ThaiSentence get _s5 => _sentence(
+      'mock-5',
+      topic: '仕事',
+      thai: 'วันนี้มีประชุมตอนบ่าย',
+      pron: 'wan-níi mii prà-chum tɔɔn bàai',
+      ja: '今日は午後に会議があります。',
+      keyWord: 'ประชุม',
+      words: [
+        _w('วันนี้', 'wan-níi', '今日', '名詞', '', ['วัน', 'นี้']),
+        _w('มี', 'mii', 'ある', '動詞'),
+        _w('ประชุม', 'prà-chum', '会議', '名詞', '', ['ประ', 'ชุม']),
+        _w('ตอนบ่าย', 'tɔɔn bàai', '午後に', '名詞', '', ['ตอน', 'บ่าย']),
+      ],
+      usage: '同僚に予定を伝えるとき。',
+    );
+
+ThaiSentence get _s6 => _sentence(
+      'mock-6',
+      topic: '恋愛・男女関係',
+      thai: 'ฉันคิดถึงเธอ',
+      pron: 'chǎn khít-thʉ̌ng thəə',
+      ja: 'あなたが恋しい。',
+      keyWord: 'คิดถึง',
+      words: [
+        _w('ฉัน', 'chǎn', '私', '代名詞'),
+        _w('คิดถึง', 'khít-thʉ̌ng', '恋しく思う', '動詞', '', ['คิด', 'ถึง']),
+        _w('เธอ', 'thəə', 'あなた', '代名詞'),
+      ],
+      usage: '離れている相手に気持ちを伝えるとき。',
+    );
+
+/// 長い例文・長い学習単語の折り返しを見るための見本（START=long）。
+List<ThaiSentence> get _longSentences => [
+      _sentence(
+        'mock-long-1',
+        topic: 'タイ旅行',
+        thai: 'พี่สาวของฉันเรียนอยู่ที่มหาวิทยาลัยใกล้สถานีรถไฟฟ้า',
+        pron: 'phîi-sǎao khɔ̌ɔng chǎn rian yùu thîi '
+            'má-hǎa-wít-thá-yaa-lai klâi sà-thǎa-nii rót-fai-fáa',
+        ja: '私の姉は電車の駅の近くの大学に通っています。',
+        keyWord: 'มหาวิทยาลัย',
+        words: [
+          _w('พี่สาว', 'phîi-sǎao', '姉', '名詞', '', ['พี่', 'สาว']),
+          _w('ของ', 'khɔ̌ɔng', '〜の', '前置詞'),
+          _w('ฉัน', 'chǎn', '私', '代名詞'),
+          _w('เรียน', 'rian', '学ぶ', '動詞'),
+          _w('อยู่', 'yùu', '〜している', '助動詞'),
+          _w('ที่', 'thîi', '〜で', '前置詞'),
+          _w('มหาวิทยาลัย', 'má-hǎa-wít-thá-yaa-lai', '大学', '名詞', '',
+              ['ม', 'หา', 'วิท', 'ยา', 'ลัย']),
+          _w('ใกล้', 'klâi', '近い', '形容詞'),
+          _w('สถานี', 'sà-thǎa-nii', '駅', '名詞', '', ['ส', 'ถา', 'นี']),
+          _w('รถไฟฟ้า', 'rót-fai-fáa', '電車', '名詞', '', ['รถ', 'ไฟ', 'ฟ้า']),
+        ],
+        usage: '家族のことを話すとき。',
+      ),
+      _sentence(
+        'mock-long-2',
+        topic: '日常生活',
+        thai: 'ช่วยปิดเครื่องปรับอากาศก่อนออกจากห้องด้วยนะครับ '
+            'เพราะค่าไฟเดือนนี้แพงมาก',
+        pron: 'chûai pìt khrʉ̂ang-pràp-aa-kàat kɔ̀ɔn ɔ̀ɔk càak hɔ̂ng dûai '
+            'ná khráp phrɔ́ khâa-fai dʉan níi phɛɛng mâak',
+        ja: '今月は電気代がとても高いので、部屋を出る前にエアコンを消してくださいね。',
+        keyWord: 'เครื่องปรับอากาศ',
+        words: [
+          _w('ช่วย', 'chûai', '〜してください', '動詞'),
+          _w('ปิด', 'pìt', '消す', '動詞'),
+          _w('เครื่องปรับอากาศ', 'khrʉ̂ang-pràp-aa-kàat', 'エアコン（空気を調整する機械）',
+              '名詞', '', ['เครื่อง', 'ปรับ', 'อา', 'กาศ']),
+          _w('ก่อน', 'kɔ̀ɔn', '〜の前に', '前置詞'),
+          _w('ออกจาก', 'ɔ̀ɔk càak', '〜を出る', '動詞', '', ['ออก', 'จาก']),
+          _w('ห้อง', 'hɔ̂ng', '部屋', '名詞'),
+          _w('ด้วย', 'dûai', '〜も', '副詞'),
+          _w('นะ', 'ná', '〜ね', '文末詞'),
+          _w('ครับ', 'khráp', '〜です（男性の丁寧語）', '文末詞'),
+          _w('เพราะ', 'phrɔ́', '〜なので', '接続詞'),
+          _w('ค่าไฟ', 'khâa-fai', '電気代', '名詞', '', ['ค่า', 'ไฟ']),
+          _w('เดือน', 'dʉan', '月', '名詞'),
+          _w('นี้', 'níi', 'この', '限定詞'),
+          _w('แพง', 'phɛɛng', '（値段が）高い', '形容詞'),
+          _w('มาก', 'mâak', 'とても', '副詞'),
+        ],
+        usage: '一緒に住む人に頼むとき。',
+      ),
+      _sentence(
+        'mock-long-3',
+        thai: 'แวะซูเปอร์มาร์เก็ตก่อนกลับบ้าน',
+        pron: 'wɛ́ suu-pə̂ə-maa-kèt kɔ̀ɔn klàp bâan',
+        ja: '家に帰る前にスーパーに寄ります。',
+        keyWord: 'ซูเปอร์มาร์เก็ต',
+        words: [
+          _w('แวะ', 'wɛ́', '立ち寄る', '動詞'),
+          _w('ซูเปอร์มาร์เก็ต', 'suu-pə̂ə-maa-kèt', 'スーパーマーケット', '名詞', '',
+              ['ซู', 'เปอร์', 'มาร์', 'เก็ต']),
+          _w('ก่อน', 'kɔ̀ɔn', '〜の前に', '前置詞'),
+          _w('กลับบ้าน', 'klàp bâan', '家に帰る', '動詞', '', ['กลับ', 'บ้าน']),
+        ],
+        usage: '帰りの予定を伝えるとき。',
+      ),
+    ];
+
+/// 復習タブの語。P と回答の有無は見た目の確認用の値。
+List<VocabEntry> get _reviewEntries => VocabEntry.build(
+      const [
+        VocabWord(word: 'อาหาร', rank: 30, p: .62, answered: true),
+        VocabWord(word: 'อร่อย', rank: 45, p: .38, answered: true),
+        VocabWord(word: 'มาก', rank: 8, p: .91, answered: true),
+        VocabWord(word: 'น้ำ', rank: 22, p: .55, answered: true),
+        VocabWord(word: 'แพง', rank: 52, p: .24, answered: true),
+        VocabWord(word: 'ร้าน', rank: 41, p: .35, answered: false),
+        VocabWord(word: 'โรงแรม', rank: 90, p: .3, answered: false),
+        VocabWord(word: 'สถานี', rank: 130, p: .25, answered: false),
+        VocabWord(word: 'ประชุม', rank: 75, p: .28, answered: false),
+        VocabWord(word: 'คิดถึง', rank: 61, p: .72, answered: true),
+      ],
+      [_s6, _s5, _s4, _s3, _s2, _s1],
+    );
 
 /// 1セット目のまとめクイズ。綴りは問わず、読んだ例文の穴埋めにする。
 List<QuizQuestion> get _summary1 => [
@@ -261,7 +407,11 @@ List<QuizQuestion> get _summary2 => [
 // アプリ
 // ---------------------------------------------------------------------------
 
-final _vocabProvider = StateProvider<int>((ref) => 0);
+final _vocabProvider =
+    StateProvider<int>((ref) => _start == 'settings' ? 320 : 0);
+
+/// 確認クイズに正解した例文。
+final _clearedProvider = StateProvider<Set<String>>((ref) => const {});
 
 class _MockApp extends StatefulWidget {
   const _MockApp();
@@ -279,15 +429,21 @@ class _MockAppState extends State<_MockApp> {
       key: ValueKey(_run),
       overrides: [
         analyticsServiceProvider.overrideWithValue(_NoopAnalytics()),
+        noticeFeedProvider.overrideWith((ref) => Stream.value(_notices)),
+        personalNoticeFeedProvider
+            .overrideWith((ref) => Stream.value(const [])),
+        appVersionProvider.overrideWith((ref) async => '1.4.51'),
         ttsServiceProvider.overrideWithValue(_DeviceTts()),
         reviewPromptServiceProvider.overrideWithValue(_NoopReviewPrompt()),
         authControllerProvider.overrideWith((ref) => _StubAuth()),
-        effectivePremiumProvider.overrideWithValue(false),
-        planStatusProvider
-            .overrideWithValue(const AsyncValue.data(PlanStatus.free)),
+        effectivePremiumProvider.overrideWithValue(_start == 'settings'),
+        planStatusProvider.overrideWithValue(AsyncValue.data(
+            _start == 'settings' ? PlanStatus.premium : PlanStatus.free)),
+        settingsControllerProvider.overrideWith((ref) => _StubSettings()),
+        lifetimeMigrationOfferedProvider.overrideWith((ref) async => false),
+        myNicknameProvider.overrideWith((ref) => Stream.value('ソムチャイ')),
         userDocSnapshotProvider.overrideWith((ref) => Stream.value(
             const UserDocSnapshot(data: null, isFromCache: false))),
-        generationParamsProvider.overrideWithValue(const {}),
         quizStatsProvider.overrideWith((ref) async => const QuizStatsData()),
         vocabStatsProvider.overrideWith((ref) => Stream.value(
             VocabStats(estimatedVocab: ref.watch(_vocabProvider)))),
@@ -309,8 +465,31 @@ class _MockAppState extends State<_MockApp> {
           return controller;
         }),
         dailySetProvider.overrideWith((ref) => _StubDailySet()),
-        quizControllerProvider.overrideWith((ref) => _StubQuiz()),
+        sentenceRepositoryProvider.overrideWithValue(_StubRepository()),
+        allSentencesProvider
+            .overrideWith((ref) async => [_s6, _s5, _s4, _s3, _s2, _s1]),
+        clearedSentenceIdsProvider
+            .overrideWith((ref) async => ref.watch(_clearedProvider)),
+        vocabEntriesProvider.overrideWith((ref) async => _reviewEntries),
+        quizBandProvider.overrideWith((ref) async => (0, 60)),
+        quizControllerProvider.overrideWith(
+          (ref) => _StubQuiz(
+            onCleared: (id) => ref
+                .read(_clearedProvider.notifier)
+                .update((ids) => {...ids, id}),
+          ),
+        ),
+        detachedQuizControllerProvider.overrideWith(
+          (ref) => _StubQuiz(
+            onCleared: (id) => ref
+                .read(_clearedProvider.notifier)
+                .update((ids) => {...ids, id}),
+          ),
+        ),
         subscriptionControllerProvider.overrideWith((ref) => _StubStore()),
+        pronunciationTodayCountProvider.overrideWith((ref) async => 0),
+        pronunciationControllerProvider
+            .overrideWith((ref, key) => _MockPronunciation(key)),
         firstSentenceIdProvider
             .overrideWith((ref) => FirstSentenceIdController.fixed('mock-1')),
       ],
@@ -329,7 +508,7 @@ class _MockAppState extends State<_MockApp> {
   }
 }
 
-enum _Stage { interview, guide, sentence, confirm, summary, done }
+enum _Stage { interview, guide, sentence, summary, done }
 
 class _Flow extends ConsumerStatefulWidget {
   const _Flow({required this.start, required this.onRestart});
@@ -346,14 +525,19 @@ class _FlowState extends ConsumerState<_Flow> {
   _Stage _stage = _Stage.interview;
   bool _beginner = true;
 
-  /// 何セット目か（1 / 2）と、そのセットの何本目か。
+  /// 何セット目か（1 / 2）。
   int _set = 1;
-  int _index = 0;
   bool _busy = false;
+  int _tab = _start == 'settings' ? 3 : 0;
 
-  List<ThaiSentence> get _sentences => _set == 1 ? [_s1] : [_s2, _s3];
-  ThaiSentence get _current => _sentences[_index];
-  bool get _isLast => _index == _sentences.length - 1;
+  /// 通知の見本を出しているか。
+  bool _notified = false;
+
+  List<ThaiSentence> get _sentences => _start == 'long'
+      ? _longSentences
+      : _set == 1
+          ? [_s1]
+          : [_s2, _s3, _s4, _s5, _s6];
 
   _StubQuiz get _quiz => ref.read(quizControllerProvider.notifier) as _StubQuiz;
 
@@ -361,24 +545,26 @@ class _FlowState extends ConsumerState<_Flow> {
   void initState() {
     super.initState();
     final start = widget.start;
-    if (start == 'learn' || start == 'set2') {
+    if (start == 'learn' ||
+        start == 'set2' ||
+        start == 'long' ||
+        start == 'settings') {
       _stage = _Stage.sentence;
       WidgetsBinding.instance
-          .addPostFrameCallback((_) => _openSet(start == 'set2' ? 2 : 1));
-    } else if (start == 'confirm' || start == 'confirm-wrong') {
-      // 1例文目の確認クイズに答えたところ（結果画面）から始める。
-      _stage = _Stage.sentence;
+          .addPostFrameCallback((_) => _openSet(start == 'learn' ? 1 : 2));
+    } else if (start == 'notify' || start == 'unread') {
+      _stage = _Stage.summary;
+      _set = 2;
       WidgetsBinding.instance.addPostFrameCallback((_) async {
-        await _openSet(1);
+        _syncSet();
+        await _startSummary();
+        await Future<void>.delayed(const Duration(seconds: 2));
         if (!mounted) return;
-        _startConfirm();
-        // 問題の画面が出そろってから答える（すぐだと選択が捨てられることがある）。
-        await Future<void>.delayed(const Duration(milliseconds: 1200));
-        if (!mounted) return;
-        final q = _confirmations[_current.id]!;
-        final right = q.choices.indexOf(q.correctChoice);
-        await _quiz.answerQuestion(
-            start == 'confirm' ? right : (right + 1) % q.choices.length);
+        if (start == 'unread') {
+          _openNotified();
+        } else {
+          setState(() => _notified = true);
+        }
       });
     } else if (start == 'guide') {
       _stage = _Stage.guide;
@@ -392,6 +578,10 @@ class _FlowState extends ConsumerState<_Flow> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _afterSummary());
     }
   }
+
+  void _openNotified() => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => NotifiedSentenceScreen(sentence: Future.value(_s4)),
+      ));
 
   Future<void> _afterInterview() async {
     final prefs = await SharedPreferences.getInstance();
@@ -433,9 +623,9 @@ class _FlowState extends ConsumerState<_Flow> {
   Future<void> _openSet(int set) async {
     setState(() {
       _set = set;
-      _index = 0;
       _stage = _Stage.sentence;
     });
+    ref.read(learningStageProvider.notifier).state = LearningStage.sentence;
     // 登録のお願いは、1セット終えたあとから出す。
     (ref.read(authControllerProvider.notifier) as _StubAuth)
         .setLinked(set == 1);
@@ -445,7 +635,7 @@ class _FlowState extends ConsumerState<_Flow> {
     _syncSet();
     await Future<void>.delayed(const Duration(seconds: 2));
     if (!mounted) return;
-    sentence.show(SentenceStateSuccess(_current, generated: true));
+    sentence.show(SentenceStateSuccess(_sentences.first, generated: true));
   }
 
   void _syncSet() =>
@@ -453,26 +643,11 @@ class _FlowState extends ConsumerState<_Flow> {
           setId: _set == 1
               ? 'mock-set-1${DailySetState.firstSetIdSuffix}'
               : 'mock-set-2',
-          sentences: _sentences,
-          index: _index));
+          sentences: _sentences));
 
-  void _startConfirm() {
-    _quiz.startLearning(_confirmations[_current.id]!);
-    setState(() => _stage = _Stage.confirm);
-  }
-
-  Future<void> _afterConfirm() async {
-    if (!_isLast) {
-      setState(() {
-        _index++;
-        _stage = _Stage.sentence;
-      });
-      _syncSet();
-      (ref.read(sentenceControllerProvider.notifier) as _StubSentence)
-          .show(SentenceStateSuccess(_current));
-      return;
-    }
+  Future<void> _startSummary() async {
     setState(() => _stage = _Stage.summary);
+    ref.read(learningStageProvider.notifier).state = LearningStage.summaryQuiz;
     final base = _set == 1 ? _summary1 : _summary2;
     await _quiz.startSummary(
       () => TipQuizPicker.fill(base, base.length + 1),
@@ -516,15 +691,9 @@ class _FlowState extends ConsumerState<_Flow> {
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    // 読み込み中（Tips を出している間）は、現在地を隠す。
-    final sentenceState = ref.watch(sentenceControllerProvider);
-    final hold = ref.watch(tipsHoldProvider);
-    final sentenceVisible = sentenceState is SentenceStateSuccess &&
-        hold != null &&
-        !hold.holdsSentence(sentenceState.sentence.id);
     final summaryLoading = summaryQuizTipsShowing(
         ref.watch(tipsHoldProvider), ref.watch(quizControllerProvider));
-    return switch (_stage) {
+    final page = switch (_stage) {
       _Stage.interview => InterviewScreen(
           onComplete: _afterInterview,
           onExistingAccount: () {},
@@ -533,42 +702,27 @@ class _FlowState extends ConsumerState<_Flow> {
           measureNext: !_beginner,
           onDone: () => _beginner ? _openSet(1) : _openVocabTest(),
         ),
-      _Stage.sentence => _learnTab(
-          0,
-          loading: !sentenceVisible,
-          TodayScreen(onStartQuiz: (_, __) => _startConfirm()),
-        ),
-      _Stage.confirm => _learnTab(
-          1,
-          Scaffold(
-            appBar: LearningAppBar(title: l10n.learnQuizTitle),
-            body: Column(
-              children: [
-                // 本番の LearningScreen と同じく、確認クイズの間も進み具合を出す。
-                const DailySetProgress(),
-                Expanded(
-                  child: QuizScreen(
-                    key: ValueKey('confirm-${_current.id}'),
-                    showAppBar: false,
-                    learningSentence: _current,
-                    onBackToLearningStart: () =>
-                        setState(() => _stage = _Stage.sentence),
-                    nextButtonLabel: _isLast
-                        ? l10n.learnGoToSummaryQuiz
-                        : l10n.learnNextSentence,
-                    onNextSentence: _afterConfirm,
-                  ),
-                ),
-              ],
-            ),
+      _Stage.sentence => _tabs(TodayScreen(
+          onStartQuiz: (sentence, {required isLast, offerSource}) =>
+              showConfirmationQuizSheet(
+            context,
+            sentence: sentence,
+            nextLabel:
+                isLast ? l10n.learnGoToSummaryQuiz : l10n.learnNextSentence,
           ),
-        ),
-      _Stage.summary => _learnTab(
-          2,
-          loading: summaryLoading,
-          _quizScaffold(
-            summaryLoading ? null : l10n.learnSummaryQuizTitle,
-            QuizScreen(
+          onStartSummaryQuiz: () => unawaited(_startSummary()),
+        )),
+      _Stage.summary => _tabs(Scaffold(
+          appBar: summaryLoading
+              ? null
+              : AppBar(
+                  title: Text(l10n.learnSummaryQuizTitle),
+                  automaticallyImplyLeading: false,
+                ),
+          body: SafeArea(
+            top: summaryLoading,
+            bottom: false,
+            child: QuizScreen(
               key: ValueKey('summary-$_set'),
               showAppBar: false,
               showVocabScoreTransition: true,
@@ -577,7 +731,7 @@ class _FlowState extends ConsumerState<_Flow> {
               onNextSentence: _afterSummary,
             ),
           ),
-        ),
+        )),
       _Stage.done => _Placeholder(
           title: '動線はここまで',
           body: 'このあとは3セット目（無料は今日あと1セット）へ続きます。',
@@ -585,58 +739,72 @@ class _FlowState extends ConsumerState<_Flow> {
           onPressed: widget.onRestart,
         ),
     };
+    return Stack(children: [
+      page,
+      if (_notified)
+        _NotificationBanner(
+          sentence: _s4,
+          onTap: () {
+            setState(() => _notified = false);
+            _openNotified();
+          },
+        ),
+    ]);
   }
 
-  Widget _quizScaffold(String? title, Widget body) => Scaffold(
-        appBar: title == null
-            ? null
-            : AppBar(title: Text(title), automaticallyImplyLeading: false),
-        body: body,
+  /// 本番の HomeScreen と同じ、下のタブの枠。
+  Widget _tabs(Widget learn) => Scaffold(
+        extendBody: true,
+        // 本番の LearningScreen と同じく、その日の1問目で炎を出す。
+        body: IndexedStack(
+          index: _tab,
+          children: [
+            TickerMode(
+              enabled: _tab == 0,
+              child: StreakCelebrator(child: learn),
+            ),
+            const VocabHistoryScreen(),
+            const GuideListScreen(),
+            const SettingsScreen(),
+          ],
+        ),
+        bottomNavigationBar: FloatingTabBar(
+          index: _tab,
+          dark: _tab == 0 && ref.watch(learnFeedVisibleProvider),
+          settingsBadge: ref.watch(hasUnreadNoticeProvider),
+          onSelect: (i) => setState(() => _tab = i),
+        ),
       );
+}
 
-  /// 学習タブの枠。下のタブは本番（HomeScreen）と同じ見た目で、押しても動かない。
-  /// 最初のセットの間だけ、いまどこかを上に出す（まとめクイズの間は出さない）。
-  Widget _learnTab(int step, Widget child, {bool loading = false}) {
-    final l10n = L10n.of(context);
-    final showCycle = _set == 1 && !loading && step < 2;
-    return Scaffold(
-      body: Column(
-        children: [
-          if (showCycle)
-            SafeArea(bottom: false, child: FirstSetCycleBar(step: step)),
-          Expanded(
-            key: const ValueKey('learn-body'),
-            // Scaffold の中の context で外す。外側の context だと、タブの
-            // 下で消えたはずの下端の余白（ホームバーの分）が戻ってしまう。
-            child: Builder(
-              builder: (context) => MediaQuery.removePadding(
-                context: context,
-                removeTop: showCycle,
-                // 本番の LearningScreen と同じく、その日の1問目で炎を出す。
-                child: StreakCelebrator(child: child),
+/// 端末の通知の見本（本物は OS が出す）。
+class _NotificationBanner extends StatelessWidget {
+  const _NotificationBanner({required this.sentence, required this.onTap});
+
+  final ThaiSentence sentence;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Card(
+              elevation: 12,
+              color: const Color(0xFFF2F2F7),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22)),
+              child: ListTile(
+                onTap: onTap,
+                leading: const Icon(Icons.notifications_rounded, size: 34),
+                title: Text(sentence.thaiText),
+                subtitle: Text(sentence.japaneseTranslation),
               ),
             ),
           ),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.school),
-            label: l10n.navLearn,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.menu_book_outlined),
-            label: l10n.navHistory,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.settings_outlined),
-            label: l10n.navSettings,
-          ),
-        ],
-      ),
-    );
-  }
+        ),
+      );
 }
 
 class _Placeholder extends StatelessWidget {
@@ -676,25 +844,50 @@ class _Placeholder extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _StubQuiz extends StateNotifier<QuizState> implements QuizController {
-  _StubQuiz() : super(const QuizInitial());
+  _StubQuiz({required this.onCleared}) : super(const QuizInitial());
 
-  bool _learning = false;
+  final ValueChanged<String> onCleared;
   VoidCallback? _onFinished;
+  bool _learning = false;
 
   @override
   bool get isSummaryQuiz => !_learning;
 
-  void startLearning(QuizQuestion question) {
+  /// 確認クイズ。学習単語の意味を問う。
+  @override
+  Future<void> startLearningQuiz(ThaiSentence sentence,
+      {String? offerSource}) async {
     _learning = true;
-    state = QuizAnswering([question], 0, const []);
+    state = const QuizGenerating();
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    final word = sentence.wordBreakdowns
+        .firstWhere((w) => sentence.targetWords!.contains(w.wordText));
+    final choices = {word.meaning, '水', '店', '速い', '会う'}.take(4).toList()
+      ..shuffle();
+    state = QuizAnswering(
+        [
+          QuizQuestion(
+            sentenceId: sentence.id!,
+            thaiText: sentence.thaiText,
+            blankText: '',
+            correctAnswer: word.wordText,
+            correctAnswerMeaning: word.meaning,
+            choices: choices,
+            pronunciation: word.pronunciation,
+            explanation: '',
+            quizFormat: QuizQuestion.meaningChoiceFormat,
+          ),
+        ],
+        0,
+        const []);
   }
 
   Future<void> startSummary(
     Future<List<QuizQuestion>> Function() build, {
     required VoidCallback onFinished,
   }) async {
-    _learning = false;
     _onFinished = onFinished;
+    _learning = false;
     state = const QuizGenerating();
     final questions = await build();
     await Future<void>.delayed(const Duration(seconds: 2));
@@ -718,7 +911,12 @@ class _StubQuiz extends StateNotifier<QuizState> implements QuizController {
       [...?s.hintLevels, hintLevel],
       [...?s.sentenceReviewFlags, reviewedSentence],
     );
-    _learning ? _finish(result) : state = result;
+    if (_learning) {
+      if (correct) onCleared(q.sentenceId);
+      _finish(result);
+    } else {
+      state = result;
+    }
   }
 
   @override
@@ -755,6 +953,10 @@ class _StubSentence extends StateNotifier<SentenceState>
   void show(SentenceState next) => state = next;
 
   @override
+  Future<void> showSentence(ThaiSentence sentence) async =>
+      state = SentenceStateSuccess(sentence);
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
 }
 
@@ -765,7 +967,91 @@ class _StubDailySet extends StateNotifier<DailySetState>
   void show(DailySetState next) => state = next;
 
   @override
+  Future<void> advanceTo(String setId, int index) async => state =
+      DailySetState(setId: setId, sentences: state.sentences, index: index);
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}
+
+class _StubRepository implements SentenceRepository {
+  @override
+  Future<void> toggleFavorite(String id, bool isFavorite) async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// 発音練習を録音なしで動かす。
+class _MockPronunciation extends PronunciationController {
+  _MockPronunciation(PronunciationKey key)
+      : super(
+          database: DatabaseHelper.instance,
+          analytics: _NoopAnalytics(),
+          tts: _DeviceTts(),
+          sentenceId: key.sentenceId,
+          scope: key.scope,
+        );
+
+  static const _scores = [72.0, 84.0, 96.0];
+  int _attempt = 0;
+
+  @override
+  Future<void> startRecording() async =>
+      state = const PronunciationState(phase: PronunciationPhase.recording);
+
+  @override
+  Future<void> stopAndAnalyze({
+    required List<ThaiTone> tones,
+    required List<bool> shortSyllables,
+    required List<int> syllablePoints,
+    required List<String> expectedWords,
+    List<int> clauseStarts = const [],
+    List<String> syllableLabels = const [],
+    int? Function(PronunciationResult, List<WordRecognition>)? initialWord,
+  }) async {
+    if (state.phase != PronunciationPhase.recording) return;
+    state = const PronunciationState(phase: PronunciationPhase.analyzing);
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    if (!mounted) return;
+
+    final n = min(_attempt++, _scores.length - 1);
+    final recognition =
+        List.filled(expectedWords.length, WordRecognition.recognized);
+    // 1回目だけ、最後の語が聞き取れなかったことにする。
+    if (n == 0) recognition.last = WordRecognition.missing;
+    final result = analyzePronunciation(
+      f0Hz: synthesizeF0(
+        tones: tones,
+        shortSyllables: shortSyllables,
+        syllablePoints: syllablePoints,
+        // 2回目までは、2音節目を別の声調で言ったことにする。
+        substitutions: {
+          if (n < 2)
+            1: tones[1] == ThaiTone.rising ? ThaiTone.falling : ThaiTone.rising,
+        },
+        unvoicedOnsetFrames: 3,
+      ),
+      tones: tones,
+      shortSyllables: shortSyllables,
+      syllablePoints: syllablePoints,
+      clauseStarts: clauseStarts,
+      recognition: recognition,
+    );
+    final scored = PronunciationResult(
+      syllables: result.syllables,
+      overallScore: _scores[n],
+      failure: result.failure,
+    );
+    state = PronunciationState(
+      phase: PronunciationPhase.result,
+      result: scored,
+      recognition: recognition,
+      recognitionStatus: 'ok',
+      previousBestScore: n == 0 ? null : _scores[n - 1],
+      selectedWordIndex: initialWord?.call(scored, recognition),
+    );
+  }
 }
 
 /// 連続日数の記録をメモリだけに持つ。
@@ -1006,6 +1292,22 @@ class _NoopReviewPrompt implements ReviewPromptService {
 }
 
 class _NoopAnalytics implements AnalyticsService {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}
+
+/// 設定。テーマの選択だけを覚え、ほかの操作は何もしない。
+class _StubSettings extends StateNotifier<SettingsState>
+    implements SettingsController {
+  _StubSettings()
+      : super(SettingsState.initial().copyWith(isFirstLaunch: false));
+
+  @override
+  Future<void> setGenerationParam(String key, String? value,
+          {bool logChange = true}) async =>
+      state = state
+          .copyWith(generationParams: {...state.generationParams, key: value});
+
   @override
   dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
 }

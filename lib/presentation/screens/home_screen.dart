@@ -1,4 +1,3 @@
-import '../../data/models/vocab_word.dart';
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -7,10 +6,8 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/config/app_config.dart';
-import '../../core/constants/whats_new.dart';
 import '../../core/constants/generation_constants.dart';
 import '../../l10n/app_localizations.dart';
 import '../../data/models/thai_sentence.dart';
@@ -27,6 +24,8 @@ import '../../services/sentence_view_marker.dart';
 import '../../services/streak_rescue_notifier.dart';
 import '../../services/uvm_update_queue.dart';
 import '../providers/daily_set_provider.dart';
+import '../providers/learning_stage_provider.dart';
+import '../providers/notice_provider.dart';
 import '../providers/streak_provider.dart';
 import '../providers/analytics_provider.dart';
 import '../providers/sentence_provider.dart';
@@ -35,12 +34,14 @@ import '../providers/settings_provider.dart';
 import '../providers/subscription_provider.dart';
 import '../providers/tts_provider.dart';
 import '../providers/remaining_quota_provider.dart';
+import '../widgets/floating_tab_bar.dart';
 import '../widgets/premium_lifetime_migration_dialog.dart';
 import '../widgets/premium_trial_ended_dialog.dart';
 import '../widgets/premium_trial_started_dialog.dart';
-import '../widgets/whats_new_dialog.dart';
+import 'guide_list_screen.dart';
 import 'vocab_history_screen.dart';
 import 'interview_screen.dart';
+import 'notified_sentence_screen.dart';
 import 'quick_guide_screen.dart';
 import 'vocab_test_screen.dart';
 import 'paywall_screen.dart';
@@ -62,9 +63,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   int _currentIndex = 0;
   bool _initialLoadCompleted = false;
 
-  /// この起動が新規インストール後の初回起動だったか。アップデートのお知らせを
-  /// 出さない判定に使う（初めての人に「直しました」は意味がない）。
-  bool _launchedAsFirst = false;
   Future<void>? _initialLoadFuture;
   final _dailySentenceService = DailySentenceService();
   final _learningKey = GlobalKey<LearningScreenState>();
@@ -219,11 +217,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   /// 配信された今日の例文を取り込む。
   ///
+  /// 通知をタップせずに開いたとき（[sentenceId] なし）も、未読の配信があれば
+  /// 通知の例文の画面を開く。
+  ///
   /// 複数日ぶん溜まっていても取りこぼさない。結果は取り込んだ全セットの
   /// 論理和で返す（[DeliveredOutcome] を参照）。
   Future<DeliveredOutcome> _showDeliveredIfAny({
     String? sentenceId,
-    bool force = false,
   }) async {
     // 自分で生成した例文・ほかの端末でのお気に入りと削除もここで反映される。
     final synced = await _dailySentenceService.syncAll(sentenceId: sentenceId);
@@ -236,21 +236,43 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       if (!mounted) break;
       result = mergeDeliveredOutcome(
         result,
-        await _acceptDeliveredSet(delivered, force: force),
+        await _acceptDeliveredSet(delivered),
       );
     }
+    if (sentenceId == null && mounted) _openUnreadDelivery(synced.sets);
     return result;
   }
 
+  /// 新しく届いていた未読の例文を、通知をタップしたときと同じ画面で開く。
+  ///
+  /// ほかの画面やシート（課金・発音練習など）が重なっているときは割り込まない。
+  /// その例文は学習タブのセットか待機列に入っている。
+  void _openUnreadDelivery(List<DailySentenceSet> sets) {
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    final state = ref.read(sentenceControllerProvider);
+    final sentence = unreadDeliveryToOpen(
+      sets,
+      handledIds: _handledNotifiedIds,
+      visibleId: _currentIndex == 0 &&
+              _isOnLearningSentenceStage &&
+              state is SentenceStateSuccess
+          ? state.sentence.id
+          : null,
+    );
+    if (sentence == null) return;
+    _handledNotifiedIds.add(sentence.id!);
+    unawaited(ref.read(ttsServiceProvider).stopAll());
+    _pushNotifiedSentence(Future.value(sentence), id: sentence.id!);
+  }
+
   Future<DeliveredOutcome> _acceptDeliveredSet(
-    DailySentenceSet delivered, {
-    bool force = false,
-  }) async {
+    DailySentenceSet delivered,
+  ) async {
     final activeSet = ref.read(dailySetProvider);
     // 同じ通知をもう一度開いても、途中まで進めたカーソルを先頭へ戻さない。
     if (isSameDailySet(activeSet, delivered)) {
       return (
-        displayed: _showIfNotVisible(activeSet.current!, force: force),
+        displayed: _showIfNotVisible(activeSet.current!),
         imported: true,
       );
     }
@@ -271,7 +293,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
     final shown = ref.read(dailySetProvider).current ?? delivered.first;
     return (
-      displayed: _showIfNotVisible(shown, force: force),
+      displayed: _showIfNotVisible(shown),
       imported: true,
     );
   }
@@ -279,15 +301,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// 表示中の例文と違うときだけ差し替える。同じものを入れ直すと画面が瞬く。
   ///
   /// クイズを解いている最中は差し替えない。裏の例文だけ変わると、いま答えて
-  /// いる問題と本文がずれる。通知タップのように本人が開いたとき（force）だけ
-  /// 例文ステージへ戻して差し替える。
+  /// いる問題と本文がずれる。
   ///
   /// 戻り値は、その例文が画面に出ているか。差し替えを見送ったのに「出した」と
   /// 答えると、呼び出し側は何も表示されていない画面のまま先へ進んでしまう。
-  bool _showIfNotVisible(ThaiSentence sentence, {bool force = false}) {
-    if (!force && !(_learningKey.currentState?.isOnSentenceStage ?? true)) {
-      return false;
-    }
+  bool _showIfNotVisible(ThaiSentence sentence) {
+    if (!(_learningKey.currentState?.isOnSentenceStage ?? true)) return false;
     final current = ref.read(sentenceControllerProvider);
     if (current is SentenceStateSuccess && current.sentence.id == sentence.id) {
       return true;
@@ -348,7 +367,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     await _maybeShowPremiumTrialStarted();
     await _maybeShowPremiumTrialEnded();
     await _maybeShowLifetimeMigration();
-    await _maybeShowWhatsNew();
   }
 
   /// サンプル表示から本人がやり直す導線。起動時と同じ手順（配信の取り込み →
@@ -493,32 +511,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     );
   }
 
-  /// アップデート内容を、そのバージョンの最初の起動で一度だけ知らせる。
-  ///
-  /// お知らせのバージョン（whats_new.dart）とアプリのバージョンが一致するとき
-  /// だけ出す。新規インストールの人には出さず、出したことにして閉じる。
-  Future<void> _maybeShowWhatsNew() async {
-    final whatsNew = currentWhatsNew(L10n.of(context));
-    final prefs = await SharedPreferences.getInstance();
-    if (prefs.getString(AppConfig.prefKeyWhatsNewShownVersion) ==
-        whatsNew.version) {
-      return;
-    }
-    final info = await PackageInfo.fromPlatform();
-    if (info.version != whatsNew.version) return;
-    if (_launchedAsFirst) {
-      await prefs.setString(
-          AppConfig.prefKeyWhatsNewShownVersion, whatsNew.version);
-      return;
-    }
-    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-
-    await prefs.setString(
-        AppConfig.prefKeyWhatsNewShownVersion, whatsNew.version);
-    if (!mounted) return;
-    await showWhatsNewDialog(context, whatsNew);
-  }
-
   Future<void> _handleInitialNotificationOpen() async {
     final message = await FirebaseMessaging.instance.getInitialMessage();
     if (message != null) {
@@ -526,12 +518,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
   }
 
-  /// 通知タップ時は配信例文を取得できた場合だけ画面を切り替える。
-  /// 取得前に切り替えると、オフライン等で失敗したときにクイズの進行だけが失われる。
+  /// 通知で開いた例文の画面。続けて別の通知を開いたら入れ替える。
+  Route<void>? _notifiedRoute;
+  String? _notifiedId;
+
+  /// この起動で開いた通知の例文。タップと復帰時の取り込みは同時に走るので、
+  /// 閉じたあとに同じ例文をもう一度開かないために覚えておく。
+  final _handledNotifiedIds = <String>{};
+
+  /// 通知の例文を、いまの画面の上に重ねて開く。
   ///
-  /// クイズ中は表示を差し替えず、学習タブへ戻すだけにする。切り替えると
-  /// reset() でまとめクイズの途中経過が消える（圏外から戻った直後に、溜まって
-  /// いた通知を開くと起きる）。配信は取り込んであるので、クイズのあとに出る。
+  /// 下の画面（クイズの途中など）には触らないので、閉じれば元の所へ戻る。
+  /// 端末にまだ無い例文は、開いた画面で取り込みを待つ。
   Future<void> _handleNotificationOpen(
     RemoteMessage message, {
     required String launch,
@@ -541,21 +539,85 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           launch: launch,
           bodyArm: message.data['body_arm']?.toString() ?? 'none',
         ));
-    final sentenceId = message.data['sentence_id']?.toString();
-    final delivered = await _showDeliveredIfAny(
-      sentenceId: sentenceId,
-      force: _isOnLearningSentenceStage,
-    );
-    if (!mounted) return;
-    // 取り込みを待つあいだにクイズへ進んでいることもあるので、ここで見直す。
-    if (!_isOnLearningSentenceStage) {
-      _openLearningTab();
+    final id = message.data['sentence_id']?.toString() ?? '';
+    if (id.isEmpty) {
+      await _showDeliveredIfAny();
       return;
     }
-    if (!delivered.displayed) return;
-    _openLearningTab();
-    _learningKey.currentState?.showSentenceStage();
+    _handledNotifiedIds.add(id);
+    // 起動時の取り込みが先に開いていれば、そのままにする。
+    if (_notifiedId == id && (_notifiedRoute?.isActive ?? false)) return;
+    unawaited(ref.read(ttsServiceProvider).stopAll());
+
+    final local = await _localSentence(id);
+    if (!mounted) return;
+    if (_isShowingSentence(id)) {
+      unawaited(_showDeliveredIfAny(sentenceId: id));
+      return;
+    }
+    if (local != null) {
+      _pushNotifiedSentence(Future.value(local), id: id);
+      unawaited(_showDeliveredIfAny(sentenceId: id));
+      return;
+    }
+
+    final onLearningTab =
+        _currentIndex == 0 && ModalRoute.of(context)?.isCurrent == true;
+    final loaded = Completer<ThaiSentence?>();
+    final route = _pushNotifiedSentence(loaded.future, id: id);
+    ThaiSentence? sentence;
+    try {
+      await _showDeliveredIfAny(sentenceId: id);
+      sentence = await _localSentence(id);
+    } catch (e) {
+      debugPrint('HomeScreen: notified sentence failed: $e');
+    }
+    // 取り込んだ例文がそのまま今日の1本目になったなら、重ねる意味がない。
+    if (mounted && onLearningTab && route.isActive && _isSentenceInFeed(id)) {
+      Navigator.of(context).removeRoute(route);
+    }
+    loaded.complete(sentence);
   }
+
+  Future<ThaiSentence?> _localSentence(String id) async {
+    try {
+      return await ref.read(sentenceRepositoryProvider).getSentenceById(id);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Route<void> _pushNotifiedSentence(
+    Future<ThaiSentence?> sentence, {
+    required String id,
+  }) {
+    final navigator = Navigator.of(context);
+    final previous = _notifiedRoute;
+    if (previous != null && previous.isActive) navigator.removeRoute(previous);
+    final route = MaterialPageRoute<void>(
+      settings: const RouteSettings(name: NotifiedSentenceScreen.routeName),
+      builder: (_) => NotifiedSentenceScreen(sentence: sentence),
+    );
+    _notifiedRoute = route;
+    _notifiedId = id;
+    unawaited(navigator.push(route));
+    return route;
+  }
+
+  /// その例文が、学習タブの全画面の例文に出ているか（タブや重なりは見ない）。
+  bool _isSentenceInFeed(String id) {
+    final state = ref.read(sentenceControllerProvider);
+    return _isOnLearningSentenceStage &&
+        ref.read(learnFeedVisibleProvider) &&
+        state is SentenceStateSuccess &&
+        state.sentence.id == id;
+  }
+
+  /// その例文が、いま目の前に出ているか。
+  bool _isShowingSentence(String id) =>
+      _currentIndex == 0 &&
+      ModalRoute.of(context)?.isCurrent == true &&
+      _isSentenceInFeed(id);
 
   bool get _isOnLearningSentenceStage =>
       _learningKey.currentState?.isOnSentenceStage ?? true;
@@ -633,7 +695,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     // 設定の読み込み完了を待ってから判定する
     await ref.read(settingsControllerProvider.notifier).initialized;
     final isFirstLaunch = ref.read(isFirstLaunchProvider);
-    _launchedAsFirst = isFirstLaunch;
+    // 入れる前に配信されたお知らせは、初めての人には未読にしない。
+    if (isFirstLaunch) {
+      unawaited(
+          ref.read(noticeReadProvider.notifier).startFrom(DateTime.now()));
+    }
     unawaited(ref.read(analyticsServiceProvider).logStartup(
           action: 'home',
           value: isFirstLaunch ? 'first_launch' : 'returning',
@@ -884,18 +950,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   @override
   Widget build(BuildContext context) {
-    final l10n = L10n.of(context);
     final screens = [
       LearningScreen(
         key: _learningKey,
         onReload: _reloadToday,
-        // まとめクイズに出るのは、まだ覚えていない語。
-        onOpenQuizRange: () => _selectTab(
-          1,
-          filters: const {VocabMastery.seen, VocabMastery.learning},
-        ),
       ),
       const VocabHistoryScreen(),
+      const GuideListScreen(),
       const SettingsScreen(),
     ];
 
@@ -918,38 +979,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               TickerMode(enabled: i == _currentIndex, child: screen),
           ],
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _currentIndex,
-          onDestinationSelected: _selectTab,
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.school_outlined),
-              selectedIcon: const Icon(Icons.school),
-              label: l10n.navLearn,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.menu_book_outlined),
-              selectedIcon: const Icon(Icons.menu_book),
-              label: l10n.navHistory,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.settings_outlined),
-              selectedIcon: const Icon(Icons.settings),
-              label: l10n.navSettings,
-            ),
-          ],
+        // 下のタブは画面に浮かせる。後ろまで描かせて、透けて見せる。
+        extendBody: true,
+        bottomNavigationBar: FloatingTabBar(
+          index: _currentIndex,
+          dark: _currentIndex == 0 && ref.watch(learnFeedVisibleProvider),
+          settingsBadge: ref.watch(hasUnreadNoticeProvider),
+          onSelect: _selectTab,
         ),
       ),
     );
   }
 
-  void _selectTab(int index, {Set<VocabMastery>? filters}) {
+  void _selectTab(int index) {
     // クイズで変わった習熟度を、履歴を開くたびに取り直す。
     if (index == 1 && _currentIndex != 1) {
       ref.invalidate(vocabProgressProvider);
-      // 切り替えのたびに語彙スコアを一覧の真ん中へ送り直す。
-      final req = ref.read(vocabTabRequestProvider.notifier);
-      req.state = VocabTabRequest(req.state.seq + 1, filters: filters);
     }
     // IndexedStack は他タブを破棄しないため、再生中の例文が
     // 鳴り続けてしまう。タブを離れたら明示的に止める。
@@ -965,7 +1010,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final screenName = switch (currentIndex) {
       0 => 'learning',
       1 => 'history',
-      2 => 'settings',
+      2 => 'guide_list',
+      3 => 'settings',
       _ => 'home',
     };
 
@@ -987,6 +1033,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 typedef DeliveredOutcome = ({bool displayed, bool imported});
 
 const DeliveredOutcome noDelivery = (displayed: false, imported: false);
+
+/// 自分でアプリを開いたときに、通知の例文の画面で見せる1本。無ければ null。
+///
+/// 何日ぶんも届いていたら、いちばん新しいものだけ。もう見たもの・いま学習タブに
+/// 出ているもの（[visibleId]）・この起動で開いたもの（[handledIds]）は除く。
+@visibleForTesting
+ThaiSentence? unreadDeliveryToOpen(
+  List<DailySentenceSet> sets, {
+  required String? visibleId,
+  required Set<String> handledIds,
+}) {
+  if (sets.isEmpty || sets.last.viewed) return null;
+  final sentence = sets.last.first;
+  final id = sentence.id;
+  if (id == null || id == visibleId || handledIds.contains(id)) return null;
+  return sentence;
+}
 
 /// ヒアリング回答が users doc に着地してから初回セットを生成する。
 ///

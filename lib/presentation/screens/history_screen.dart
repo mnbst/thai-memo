@@ -3,9 +3,11 @@
 // 過去に生成されたタイ語例文の一覧画面（履歴タブの右上から開く）。
 // 検索・お気に入り絞り込み・選択削除に対応。
 // 絞り込みの行のゴミ箱で選択モードに入り、選んだ例文をまとめて削除する。
-// 各行をタップすると詳細画面（DetailScreen）へ遷移する。
+// 各行をタップすると解説シート（explanation_sheet.dart）が開く。
 // 左スワイプで個別削除も可能。
 // =============================================================================
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,9 +17,10 @@ import '../../core/constants/generation_labels.dart';
 import '../../core/theme/app_colors.dart';
 import '../../l10n/app_localizations.dart';
 import '../../data/models/thai_sentence.dart';
+import '../providers/sentence_marks_provider.dart';
 import '../providers/sentence_provider.dart';
+import '../widgets/explanation_sheet.dart';
 import '../widgets/thai_highlight.dart';
-import 'detail_screen.dart';
 
 /// 過去の例文一覧（履歴）画面。
 ///
@@ -67,6 +70,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final all = sentencesAsync.valueOrNull ?? const <ThaiSentence>[];
 
     return Scaffold(
+      // 削除ボタンの後ろまで一覧を通す。
+      extendBody: true,
       appBar: _selecting
           ? _buildSelectionAppBar(l10n)
           : AppBar(
@@ -139,6 +144,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           style: FilledButton.styleFrom(
             backgroundColor: cs.error,
             foregroundColor: cs.onError,
+            // 既定の半透明だと、後ろの一覧が透けて読みにくい。
+            disabledBackgroundColor: cs.surfaceContainerHighest,
             minimumSize: const Size.fromHeight(48),
           ),
           onPressed: _selectedIds.isEmpty ? null : _confirmDeleteSelected,
@@ -320,12 +327,10 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             // 一覧が短くても引いて更新できるようにする。
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppConfig.screenPadding,
-                  0,
-                  AppConfig.screenPadding,
-                  AppConfig.screenPadding,
+              SliverSafeArea(
+                top: false,
+                minimum: const EdgeInsets.symmetric(
+                  horizontal: AppConfig.screenPadding,
                 ),
                 sliver: DecoratedSliver(
                   decoration: BoxDecoration(
@@ -347,6 +352,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     ),
                   ),
                 ),
+              ),
+              const SliverToBoxAdapter(
+                child: SizedBox(height: AppConfig.screenPadding),
               ),
             ],
           ),
@@ -541,14 +549,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       confirmDismiss: (direction) => _confirmDelete(sentence),
       child: InkWell(
         onTap: () async {
-          await Navigator.push(
-            context,
-            MaterialPageRoute(
-              settings: const RouteSettings(name: DetailScreen.routeName),
-              builder: (context) =>
-                  DetailScreen(sentence: sentence, source: 'history'),
-            ),
-          );
+          await showExplanationSheet(context, sentence, source: 'history');
           ref.invalidate(allSentencesProvider);
         },
         child: Padding(
@@ -681,12 +682,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           : l10n.detailFavoriteAdd,
       onPressed: id == null
           ? null
-          : () async {
-              await ref
-                  .read(sentenceRepositoryProvider)
-                  .toggleFavorite(id, !sentence.isFavorite);
-              ref.invalidate(allSentencesProvider);
-            },
+          : () => unawaited(toggleSentenceFavorite(ref, sentence)),
     );
   }
 

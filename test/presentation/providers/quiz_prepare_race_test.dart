@@ -89,6 +89,7 @@ void main() {
   // 片方が 409 で落ちてエラー画面になる（「1回目は必ず失敗、2回目で通る」）。
   test('事前生成の最中に開始しても、APIは1回しか呼ばない', () async {
     unawaited(controller.prepareQuiz(_sentence));
+    await Future<void>.delayed(Duration.zero);
     expect(api.calls, 1);
 
     final started = controller.startLearningQuiz(_sentence);
@@ -101,6 +102,48 @@ void main() {
 
     expect(api.calls, 1);
     expect(controller.state, isA<QuizAnswering>());
+  });
+
+  test('別の例文の生成が残っていれば、終わるのを待ってから頼む', () async {
+    final other = ThaiSentence(
+      id: 'sentence-0',
+      thaiText: 'ก',
+      pronunciation: '',
+      japaneseTranslation: '',
+      wordBreakdowns: const [],
+    );
+    unawaited(controller.prepareQuiz(other));
+    final started = controller.startLearningQuiz(_sentence);
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(api.calls, 1);
+
+    api.release();
+    await started;
+    expect(api.calls, 2);
+    expect(controller.state, isA<QuizAnswering>());
+  });
+
+  test('切り離した確認クイズは、解きかけのまとめクイズを消さない', () async {
+    final store = LearningProgressStore();
+    await store.update(
+      (record) => record.copyWith(summaryQuiz: {'phase': 'answering'}),
+    );
+    final detached = QuizController(
+      api,
+      FakeAnalyticsService(),
+      () => lookupL10n(const Locale('ja')),
+      databaseHelper: _FakeDatabaseHelper(),
+      progressStore: store,
+      detached: true,
+    );
+    api.release();
+    await detached.startLearningQuiz(_sentence);
+    await detached.answerQuestion(0);
+    expect(detached.state, isA<QuizSummary>());
+
+    final record = await store.load();
+    expect(record.stage, LearningStage.summaryQuiz);
+    expect(record.confirmationQuiz, isNull);
   });
 
   test('事前生成が失敗したときだけ、その場で生成し直す', () async {

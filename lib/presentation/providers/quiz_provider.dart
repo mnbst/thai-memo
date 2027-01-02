@@ -225,6 +225,22 @@ class QuizStatsData {
 //   - クイズ統計（累積正答数・連続日数）のDB更新
 // =============================================================================
 
+/// クイズの生成を1本ずつ順に走らせる待ち行列。
+///
+/// 同じユーザーが同時に頼むと、サーバーの生成ロックに弾かれて 409 になる。
+/// 例文は次々に送れるので前の1本を作っている間に次を頼むことがあり、まとめ
+/// クイズの裏で別の例文の確認クイズ（[detachedQuizControllerProvider]）を頼む
+/// こともある。
+class QuizGenerationQueue {
+  Future<void> _tail = Future.value();
+
+  Future<T> run<T>(Future<T> Function() generate) {
+    final result = _tail.then((_) => generate());
+    _tail = result.then((_) {}, onError: (_) {});
+    return result;
+  }
+}
+
 class QuizController extends StateNotifier<QuizState> {
   final _pending = PendingOperations();
   final DatabaseHelper _db;
@@ -278,12 +294,21 @@ class QuizController extends StateNotifier<QuizState> {
         onConfirmationQuizAnswered,
     this.summaryQuizSize = learningSetSize,
     bool Function()? isFirstSet,
-  })  : _db = databaseHelper ?? DatabaseHelper.instance,
+    QuizGenerationQueue? generationQueue,
+    this.detached = false,
+  })  : _generation = generationQueue ?? QuizGenerationQueue(),
+        _db = databaseHelper ?? DatabaseHelper.instance,
         _progress = progressStore,
         _onSummaryQuizSaved = onSummaryQuizSaved,
         _onConfirmationQuizAnswered = onConfirmationQuizAnswered,
         _isFirstSet = isFirstSet,
         super(const QuizInitial());
+
+  final QuizGenerationQueue _generation;
+
+  /// 学習の進み具合から切り離した1問か。学習レコードを読み書きしないので、
+  /// 解きかけのまとめクイズや、学習タブの確認クイズを消さない。
+  final bool detached;
 
   /// まとめクイズの本来の問題数。サーバーの問題がこれに満たなければコツ問題を
   /// 1問足す。0 なら足さない（サーバーの問題数をそのまま見るテスト用）。
@@ -325,12 +350,20 @@ class QuizController extends StateNotifier<QuizState> {
     return run;
   }
 
+  Future<List<QuizQuestion>> _generateLearningQuestions(
+          ThaiSentence sentence) =>
+      _generation.run(() => _apiService.generateLearningQuiz(sentence));
+
+  /// 何回目の開始か。生成を待つあいだに別の例文やまとめクイズが始まったら、
+  /// 遅れて届いた問題を画面に出さない。
+  int _startGeneration = 0;
+
   /// 実行中の事前生成。開始側（startLearningQuiz）が待ち合わせるために持つ。
   Future<void>? _prepareInFlight;
 
   Future<void> _runPrepareQuiz(ThaiSentence sentence, String sentenceId) async {
     try {
-      final questions = await _apiService.generateLearningQuiz(sentence);
+      final questions = await _generateLearningQuestions(sentence);
       // 学習クイズは1問のみ。バリデーション通過かつ、生成中に対象が変わっていなければ採用
       if (questions.length == 1 &&
           !_hasInvalidQuizChoices(questions) &&
@@ -375,6 +408,7 @@ class QuizController extends StateNotifier<QuizState> {
     ThaiSentence sentence, {
     String? offerSource,
   }) async {
+    final generation = ++_startGeneration;
     _isLearningQuiz = true;
     _quizOfferSource = offerSource;
     _quizOfferStartedLogged = false;
@@ -385,6 +419,7 @@ class QuizController extends StateNotifier<QuizState> {
     // 1. SP保存済み状態を復元（途中回答やサマリー完了状態も含む）
     final savedState =
         await _loadQuizState(_QuizSlot.confirmation, sentenceId: sentenceId);
+    if (generation != _startGeneration) return;
     if (savedState != null) {
       _preparedSentenceId = sentenceId;
       state = savedState;
@@ -421,6 +456,7 @@ class QuizController extends StateNotifier<QuizState> {
     if (isPreparingFor(sentenceId)) {
       state = const QuizGenerating();
       await _prepareInFlight;
+      if (generation != _startGeneration) return;
       if (hasQuizFor(sentenceId)) {
         _enterAnswering(_preparedQuestions!);
         return;
@@ -432,7 +468,8 @@ class QuizController extends StateNotifier<QuizState> {
     state = const QuizGenerating();
 
     try {
-      final questions = await _apiService.generateLearningQuiz(sentence);
+      final questions = await _generateLearningQuestions(sentence);
+      if (generation != _startGeneration) return;
       if (questions.length != 1 || _hasInvalidQuizChoices(questions)) {
         state = QuizError(_l10n().errQuizGenerationFailed);
         _logQuizOfferError();
@@ -443,9 +480,11 @@ class QuizController extends StateNotifier<QuizState> {
       _preparedQuestions = questions;
       _enterAnswering(questions);
     } on BackendApiRateLimitException {
+      if (generation != _startGeneration) return;
       state = QuizError(_l10n().quotaQuizReached);
       _logQuizOfferError();
     } catch (e) {
+      if (generation != _startGeneration) return;
       debugPrint('学習クイズ生成エラー: $e');
       state = QuizError(_l10n().errQuizGenerationFailed);
       _logQuizOfferError();
@@ -466,6 +505,7 @@ class QuizController extends StateNotifier<QuizState> {
       _pending.track(_generateAndStartQuiz());
 
   Future<void> _generateAndStartQuiz() async {
+    _startGeneration++;
     _isLearningQuiz = false;
     _quizOfferSource = null;
     _quizOfferStartedLogged = false;
@@ -473,7 +513,7 @@ class QuizController extends StateNotifier<QuizState> {
 
     try {
       state = const QuizGenerating();
-      final generated = await _apiService.generateQuiz();
+      final generated = await _generation.run(_apiService.generateQuiz);
       if (generated.isEmpty || _hasInvalidQuizChoices(generated)) {
         _reportSummaryQuizFailure(
           StateError(generated.isEmpty
@@ -545,6 +585,7 @@ class QuizController extends StateNotifier<QuizState> {
   /// 全状態をリセットしてQuizInitialに戻す。
   /// メモリ上の事前生成データ・SP保存データ・UVM更新キューをすべてクリアする。
   void reset() {
+    _startGeneration++;
     _preparedQuestions = null;
     _preparedSentenceId = null;
     _isLearningQuiz = false;
@@ -967,6 +1008,7 @@ class QuizController extends StateNotifier<QuizState> {
   Future<void> _enqueueQuizStateWrite(
     Future<void> Function() operation,
   ) {
+    if (detached) return Future.value();
     final queued = _quizStateWriteQueue.then<void>((_) async {
       try {
         await operation();
@@ -1108,6 +1150,7 @@ class QuizController extends StateNotifier<QuizState> {
     _QuizSlot slot, {
     String? sentenceId,
   }) async {
+    if (detached) return null;
     try {
       await _waitForQuizStateWrites();
       final record = await _progress.load();
@@ -1228,6 +1271,23 @@ class QuizController extends StateNotifier<QuizState> {
 
 /// クイズコントローラーのプロバイダー。
 /// UIはこのプロバイダーを通じてクイズの状態を監視し、操作を行う。
+final _quizGenerationQueueProvider = Provider((ref) => QuizGenerationQueue());
+
+/// 学習タブの流れの外で開いた例文（通知・復習タブ）の確認クイズ。
+///
+/// 下に残した学習タブのクイズと状態を分け、途中の問題を消さないようにする。
+final detachedQuizControllerProvider =
+    StateNotifierProvider<QuizController, QuizState>((ref) {
+  return QuizController(
+    BackendApiService(lang: () => ref.read(appLanguageProvider).code),
+    ref.watch(analyticsServiceProvider),
+    () => ref.read(l10nProvider),
+    progressStore: ref.read(learningProgressStoreProvider),
+    generationQueue: ref.read(_quizGenerationQueueProvider),
+    detached: true,
+  );
+});
+
 final quizControllerProvider =
     StateNotifierProvider<QuizController, QuizState>((ref) {
   return QuizController(
@@ -1243,6 +1303,7 @@ final quizControllerProvider =
         .read(dailySetProvider.notifier)
         .pushConfirmationQuiz(sentenceId, quiz),
     isFirstSet: () => ref.read(dailySetProvider).isFirstSet,
+    generationQueue: ref.read(_quizGenerationQueueProvider),
   );
 });
 

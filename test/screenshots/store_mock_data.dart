@@ -8,6 +8,7 @@ import 'package:thai_memo/core/constants/generation_constants.dart';
 import 'package:thai_memo/data/models/thai_sentence.dart';
 import 'package:thai_memo/data/models/vocab_test_step.dart';
 import 'package:thai_memo/data/models/vocab_word.dart';
+import 'package:thai_memo/services/daily_sentence_service.dart';
 
 /// 描く見本の組。`--dart-define=SET=travel` / `SET=work` でカスタムプロダクトページ用の
 /// 例文（旅行・仕事）に替える。空なら既定のページ用（食べ物の例文）。
@@ -126,6 +127,63 @@ Map<String, dynamic> storeSentenceJson(String lang) {
   };
 }
 
+/// 1枚目で、食べ物の例文の左右に並べる例文（背景の色が違うテーマ）。
+ThaiSentence storeFeedSentence(String id, String lang) {
+  String t(String ja, String en, String ko) => _pick(lang, ja, en, ko);
+  Map<String, dynamic> json(
+    String thai,
+    String pronunciation,
+    String translation,
+    String topic,
+    (String, String, String) word,
+  ) =>
+      {
+        'thai_text': thai,
+        'pronunciation': pronunciation,
+        'japanese_translation': translation,
+        'word_breakdown': [
+          {
+            'word': word.$1,
+            'pronunciation': word.$2,
+            'syllables': [word.$1],
+            'meaning': word.$3,
+            'grammatical_role': '',
+            'notes': '',
+          },
+        ],
+        'context': {
+          'topic': topic,
+          'style': '',
+          'emotion': '',
+          'usage_scenarios': '',
+          'cultural_notes': '',
+        },
+        'key_word': word.$1,
+        'generation_tier': 'free',
+        'lang': lang,
+        'created_at': '2026-10-06T09:41:00+09:00',
+      };
+  return DailySentenceService.toSentence(
+    id,
+    switch (id) {
+      'travel' => json(
+          'สนามบินอยู่ไกลไหม',
+          'sà-nǎam-bin yùu klai mǎi',
+          t('空港は遠いですか？', 'Is the airport far?', '공항은 멀어요?'),
+          GenerationConstants.topics[5],
+          ('สนามบิน', 'sà-nǎam-bin', t('空港', 'airport', '공항')),
+        ),
+      _ => json(
+          'คอนเสิร์ตสนุกมาก',
+          'khɔɔn-sə̀ət sà-nùk mâak',
+          t('ライブ、すごく楽しかった。', 'The concert was so fun.', '콘서트 정말 재미있었어.'),
+          GenerationConstants.topics[16],
+          ('สนุก', 'sà-nùk', t('楽しい', 'fun', '재미있다')),
+        ),
+    },
+  );
+}
+
 /// まとめクイズ（穴埋め4択）の1問。
 Map<String, dynamic> storeQuizJson(String lang) {
   String t(String ja, String en, String ko) => _pick(lang, ja, en, ko);
@@ -133,22 +191,28 @@ Map<String, dynamic> storeQuizJson(String lang) {
   if (storeSet == 'work') return _workQuiz(t);
   return {
     'sentence_id': 'store-sentence',
-    'thai_text': storeThaiText,
-    'blank_text': 'ร้านนี้___มากเลยนะ',
+    // 浮いた「→」が解説の文字に重ならないよう、2行になる文にしてある。
+    'thai_text': '$storeThaiText ไปกินด้วยกันไหม',
+    'blank_text': 'ร้านนี้___มากเลยนะ ไปกินด้วยกันไหม',
     'correct_answer': storeBlankWord,
     'correct_answer_meaning': t('おいしい', 'delicious', '맛있다'),
     'choices': ['สวย', storeBlankWord, 'ไกล', 'แพง'],
     'choice_pronunciations': ['sǔai', 'à-rɔ̀i', 'klai', 'phɛɛng'],
     'pronunciation': 'à-rɔ̀i',
     'explanation': t(
-      '「มาก（とても）」の前に入り、店の料理をほめる語が必要。สวย（きれい）・ไกล（遠い）・แพง（高い）では「本当に〜ね」と喜ぶ文脈に合わない。',
-      'The blank needs a word that praises the food before มาก (very). สวย (beautiful), ไกล (far) and แพง (expensive) don\'t fit the happy tone.',
-      '빈칸에는 มาก(아주) 앞에서 가게 음식을 칭찬하는 말이 들어가야 해요. สวย(예쁘다)・ไกล(멀다)・แพง(비싸다)는 "정말 ~네"라며 기뻐하는 문맥에 맞지 않아요.',
+      '「มาก（とても）」の前に入り、店の料理をほめる語が必要。สวย（きれい）・ไกล（遠い）・แพง（高い）では、食べに誘う文に合わない。',
+      'The blank needs a word that praises the food before มาก (very). สวย (beautiful), ไกล (far) and แพง (expensive) don\'t fit an invitation to eat.',
+      '빈칸에는 มาก(아주) 앞에서 가게 음식을 칭찬하는 말이 들어가야 해요. สวย(예쁘다)・ไกล(멀다)・แพง(비싸다)는 같이 먹으러 가자고 권하는 문장에 맞지 않아요.',
     ),
-    'japanese_translation':
-        t('このお店、本当においしいね。', 'The food here is so good!', '이 가게 정말 맛있네.'),
-    'sentence_pronunciation': 'ráan níi à-rɔ̀i mâak ləəi ná',
-    'blank_sentence_pronunciation': 'ráan níi ___ mâak ləəi ná',
+    'japanese_translation': t(
+      'このお店、本当においしいよ。一緒に食べに行かない？',
+      'The food here is so good! Want to go eat together?',
+      '이 가게 정말 맛있어. 같이 먹으러 갈래?',
+    ),
+    'sentence_pronunciation':
+        'ráan níi à-rɔ̀i mâak ləəi ná pai kin dûai-kan mǎi',
+    'blank_sentence_pronunciation':
+        'ráan níi ___ mâak ləəi ná pai kin dûai-kan mǎi',
     'quiz_format': 'cloze_choice',
   };
 }
@@ -361,6 +425,7 @@ const List<(String, int, String, String, String, String, double)> _reviewWords =
   ('ป้า', 647, 'pâa', 'おば', 'aunt', '이모', 0),
   ('หนุ่ม', 644, 'nùm', '若い男性', 'young man', '젊은 남자', 0.38),
   ('เงียบ', 642, 'ngîap', '静かな', 'quiet', '조용하다', 0.46),
+  ('สั่ง', 640, 'sàng', '注文する', 'to order', '주문하다', 0.5),
   ('ถนน', 629, 'thà-nǒn', '道路', 'road', '도로', 0.82),
   ('ประเทศ', 626, 'prà-thêet', '国', 'country', '나라', 0.94),
   ('กระเป๋า', 623, 'krà-pǎo', 'かばん', 'bag', '가방', 0.74),
@@ -379,6 +444,24 @@ const List<(String, int, String, String, String, String, double)> _reviewWords =
   ('ตอบ', 575, 'tɔ̀ɔp', '答える', 'to answer', '대답하다', 0.76),
 ];
 
+/// 復習タブの語に付ける例文のテーマ（GenerationConstants.topics の番号）と訳。
+const Map<String, (int, String, String, String)> _reviewSentences = {
+  'ค่อย': (12, 'だんだん分かってきた。', 'I\'m starting to get it.', '점점 알 것 같아.'),
+  'ป้า': (6, 'おばは市場で働いている。', 'My aunt works at the market.', '이모는 시장에서 일해.'),
+  'มั่นใจ': (
+    16,
+    '次のライブは自信がある。',
+    'I\'m confident about the show.',
+    '이번 공연은 자신 있어.'
+  ),
+  'เดินทาง': (5, '明日、旅行に出る。', 'I\'m traveling tomorrow.', '내일 여행을 떠나.'),
+  'หนุ่ม': (0, 'あの若い人は誰？', 'Who is that young man?', '저 젊은 남자는 누구야?'),
+  'นักเรียน': (2, '生徒が30人いる。', 'There are 30 students.', '학생이 30명 있어.'),
+  'ภาพ': (11, 'この絵、きれいだね。', 'This picture is pretty.', '이 그림 예쁘다.'),
+  'เงียบ': (13, 'お寺はとても静かだ。', 'The temple is so quiet.', '절은 아주 조용해.'),
+  'สั่ง': (4, '何を注文する？', 'What will you order?', '뭐 주문할래?'),
+};
+
 /// 復習タブの一覧。画面に映らない前後は埋め草で、上の集計の語数と割合だけを作る。
 List<VocabEntry> storeVocabEntries(String lang) {
   VocabEntry filler(int rank, double p) => VocabEntry(
@@ -392,6 +475,23 @@ List<VocabEntry> storeVocabEntries(String lang) {
         progress: VocabWord(word: word, rank: rank, p: p, answered: p > 0),
         pronunciation: pronunciation,
         meaning: _pick(lang, ja, en, ko),
+        sentences: [
+          if (_reviewSentences[word]
+              case (final topic, final ja, final en, final ko))
+            ThaiSentence(
+              thaiText: word,
+              pronunciation: '',
+              japaneseTranslation: _pick(lang, ja, en, ko),
+              wordBreakdowns: const [],
+              context: SentenceContext(
+                topic: GenerationConstants.topics[topic],
+                style: '',
+                emotion: '',
+                usageScenarios: '',
+                culturalNotes: '',
+              ),
+            ),
+        ],
       ),
     // スコアより下の語は、ほとんど覚えている。
     for (var i = 0; i < 260; i++) filler(560 - i * 2, i % 5 == 0 ? 0.4 : 0.8),

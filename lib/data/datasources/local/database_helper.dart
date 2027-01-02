@@ -551,6 +551,17 @@ class DatabaseHelper {
     return {for (final row in rows) row['id'] as String};
   }
 
+  /// クイズに1度でも正解した例文のID。
+  Future<Set<String>> clearedSentenceIds() async {
+    final db = await database;
+    final rows = await db.rawQuery(
+      'SELECT DISTINCT ${DatabaseConstants.columnQuizSentenceId} AS id '
+      'FROM ${DatabaseConstants.tableQuizResults} '
+      'WHERE ${DatabaseConstants.columnQuizIsCorrect} = 1',
+    );
+    return {for (final row in rows) row['id'] as String};
+  }
+
   /// Get quiz stats (total answers and correct count)
   Future<Map<String, int>> getQuizStats() async {
     final db = await database;

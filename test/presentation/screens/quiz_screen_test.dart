@@ -20,7 +20,7 @@ import 'package:thai_memo/services/learning_progress_store.dart';
 import 'package:thai_memo/presentation/providers/remaining_quota_provider.dart';
 import 'package:thai_memo/presentation/providers/settings_provider.dart';
 import 'package:thai_memo/presentation/providers/vocab_stats_provider.dart';
-import 'package:thai_memo/presentation/screens/detail_screen.dart';
+import 'package:thai_memo/presentation/widgets/explanation_sheet.dart';
 import 'package:thai_memo/presentation/screens/quiz_screen.dart';
 
 import '../../helpers/fake_firebase.dart';
@@ -532,11 +532,11 @@ void main() {
     final link = find.byKey(const ValueKey('quiz_sentence_detail_link'));
     await tester.ensureVisible(link);
     await tester.pumpAndSettle();
-    expect(find.text('例文の詳細を見る'), findsOneWidget);
+    expect(find.text('解説を見る'), findsOneWidget);
 
     await tester.tap(link);
     await tester.pumpAndSettle();
-    expect(find.byType(DetailScreen), findsOneWidget);
+    expect(find.byType(ExplanationSheet), findsOneWidget);
     expect(harness.analytics.viewDetailSources, ['quiz_result']);
   });
 
@@ -571,11 +571,11 @@ void main() {
     await tester.pump();
     await tester.tap(link);
     await tester.pumpAndSettle();
-    expect(find.byType(DetailScreen), findsOneWidget);
+    expect(find.byType(ExplanationSheet), findsOneWidget);
     expect(harness.analytics.viewDetailSources, ['quiz_inline_result']);
 
     // 戻っても同じ問題のまま（自動で次へ進んでいない）。
-    Navigator.of(tester.element(find.byType(DetailScreen))).pop();
+    Navigator.of(tester.element(find.byType(ExplanationSheet))).pop();
     await tester.pumpAndSettle();
     expect((harness.controller.state as QuizShowResult).index, 0);
   });
@@ -810,7 +810,7 @@ void main() {
     expect(nextButton.hitTestable(), findsOneWidget);
   });
 
-  testWidgets('次がコツ問題でも、ボタンは「次の問題へ」になる', (tester) async {
+  testWidgets('次がコツ問題でも、ボタンは次の問題への矢印になる', (tester) async {
     for (final (choice, button) in [
       (0, 'quiz_next_button'), // 正解：その場に正誤を重ねる
       (1, 'quiz_result_next_button'), // 不正解：結果画面
@@ -828,7 +828,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(ValueKey(button)),
-          matching: find.text('次の問題へ'),
+          matching: find.byIcon(Icons.arrow_forward_rounded),
         ),
         findsOneWidget,
       );
@@ -859,7 +859,7 @@ void main() {
     expect(
       find.descendant(
         of: resultsButton,
-        matching: find.text('結果を見る'),
+        matching: find.byTooltip('結果を見る'),
       ),
       findsOneWidget,
     );
@@ -907,7 +907,7 @@ void main() {
     expect(
       find.descendant(
         of: resultsButton,
-        matching: find.text('結果を見る'),
+        matching: find.byTooltip('結果を見る'),
       ),
       findsOneWidget,
     );

@@ -13,6 +13,7 @@ import '../../core/l10n/app_language.dart';
 import '../../core/notify_slots.dart';
 import '../../core/theme/app_colors.dart';
 import '../../l10n/app_localizations.dart';
+import '../providers/notice_provider.dart';
 import '../providers/analytics_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/learning_data_reset_provider.dart';
@@ -33,14 +34,10 @@ import '../widgets/topic_picker.dart';
 import '../widgets/vocab_cap_sheet.dart';
 import '../widgets/vocab_level.dart';
 import 'contact_form_screen.dart';
+import 'notice_list_screen.dart';
 import 'notification_schedule_screen.dart';
-import 'pronunciation_guide_screen.dart';
 import 'paywall_screen.dart';
 import 'ranking_screen.dart';
-import 'guide_screen.dart';
-import 'thai_script_guide_screen.dart';
-import 'tone_guide_screen.dart';
-import 'word_order_guide_screen.dart';
 
 /// Settings screen
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -88,13 +85,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
         controller: _scrollController,
-        padding: const EdgeInsets.fromLTRB(
+        padding: EdgeInsets.fromLTRB(
           AppConfig.screenPadding,
           4,
           AppConfig.screenPadding,
-          AppConfig.screenPadding,
+          // 下のタブは画面に重ねてあるので、その高さを空ける。
+          AppConfig.screenPadding + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
+          _buildNoticeCard(),
           // 語彙スコアは設定ではなく成果なので、設定の並びの外に置く。
           _buildVocabScoreCard(),
           const Padding(
@@ -103,7 +102,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           _buildPremiumPitch(),
           _buildSection(l10n.settingsAccount, _buildAccountTiles()),
-          _buildSection(l10n.settingsGuideSection, _buildGuideTiles()),
           _buildSection(l10n.settingsLearningSection, _buildLearningTiles()),
           _buildSection(l10n.settingsDisplay, _buildDisplayTiles()),
           _buildSection(l10n.settingsAbout, _buildAboutTiles()),
@@ -113,6 +111,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
     );
   }
+
+  /// お知らせの一覧への入口。見落とさないよう、いちばん上に置く。
+  Widget _buildNoticeCard() => Card(
+        margin: const EdgeInsets.only(bottom: 12),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          leading: Badge(
+            isLabelVisible: ref.watch(hasUnreadNoticeProvider),
+            smallSize: 10,
+            child: const Icon(Icons.campaign_outlined),
+          ),
+          title: Text(L10n.of(context).settingsNotices),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            settings: const RouteSettings(name: NoticeListScreen.routeName),
+            builder: (_) => const NoticeListScreen(),
+          )),
+        ),
+      );
 
   /// 見出し＋1枚のカード。設定項目はカードを分けず、罫線で区切って積む。
   Widget _buildSection(String label, List<Widget> tiles) {
@@ -682,93 +699,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ],
       ),
     );
-  }
-
-  /// 学習用の読み物。設定ではないので学習設定から分け、
-  /// 項目数が増えすぎた学習設定を短く保つ。
-  List<Widget> _buildGuideTiles() {
-    final l10n = L10n.of(context);
-    return [
-      ListTile(
-        leading: const Icon(Icons.menu_book_outlined),
-        title: Text(l10n.guideTitle),
-        subtitle: Text(l10n.guideSettingsSubtitle),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () {
-          Navigator.push(
-            context,
-            CupertinoPageRoute(
-              settings: const RouteSettings(name: GuideScreen.routeName),
-              builder: (context) => const GuideScreen(),
-            ),
-          );
-        },
-      ),
-      ListTile(
-        leading: const Icon(Icons.translate),
-        title: Text(l10n.settingsThaiScriptGuide),
-        subtitle: Text(l10n.settingsThaiScriptGuideSubtitle),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () {
-          Navigator.push(
-            context,
-            CupertinoPageRoute(
-              settings:
-                  const RouteSettings(name: ThaiScriptGuideScreen.routeName),
-              builder: (context) => const ThaiScriptGuideScreen(),
-            ),
-          );
-        },
-      ),
-      ListTile(
-        leading: const Icon(Icons.record_voice_over_outlined),
-        title: Text(l10n.settingsPronGuide),
-        subtitle: Text(l10n.settingsPronGuideSubtitle),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () {
-          Navigator.push(
-            context,
-            CupertinoPageRoute(
-              settings:
-                  const RouteSettings(name: PronunciationGuideScreen.routeName),
-              builder: (context) => const PronunciationGuideScreen(),
-            ),
-          );
-        },
-      ),
-      ListTile(
-        leading: const Icon(Icons.graphic_eq),
-        title: Text(l10n.settingsToneGuide),
-        subtitle: Text(l10n.settingsToneGuideSubtitle),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () {
-          // Cupertino ルートにすると Android でも右スワイプで戻れる
-          Navigator.push(
-            context,
-            CupertinoPageRoute(
-              settings: const RouteSettings(name: ToneGuideScreen.routeName),
-              builder: (context) => const ToneGuideScreen(),
-            ),
-          );
-        },
-      ),
-      ListTile(
-        leading: const Icon(Icons.swap_horiz),
-        title: Text(l10n.settingsWordOrderGuide),
-        subtitle: Text(l10n.settingsWordOrderGuideSubtitle),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () {
-          Navigator.push(
-            context,
-            CupertinoPageRoute(
-              settings:
-                  const RouteSettings(name: WordOrderGuideScreen.routeName),
-              builder: (context) => const WordOrderGuideScreen(),
-            ),
-          );
-        },
-      ),
-    ];
   }
 
   /// 学習設定。

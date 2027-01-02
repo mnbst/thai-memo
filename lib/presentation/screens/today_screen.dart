@@ -14,24 +14,20 @@ import '../providers/daily_set_provider.dart';
 import '../providers/analytics_provider.dart';
 import '../providers/loading_hold_provider.dart';
 import '../providers/sentence_provider.dart';
-import '../providers/quiz_offer_experiment_provider.dart';
 import '../providers/quiz_provider.dart';
+import '../providers/sentence_marks_provider.dart';
 import '../providers/settings_provider.dart';
-import '../providers/tts_provider.dart';
 import '../providers/remaining_quota_provider.dart';
 import '../providers/vocab_stats_provider.dart';
 import '../widgets/learning_app_bar.dart';
+import '../widgets/explanation_sheet.dart';
 import '../widgets/first_set_steps.dart';
-import '../widgets/topic_picker.dart';
-import '../widgets/quiz_offer.dart';
-import '../widgets/sentence_audio_section.dart';
-import '../widgets/thai_highlight.dart';
+import '../widgets/sentence_feed.dart';
 import '../widgets/sign_in_reminder_banner.dart';
 import '../widgets/tone_guide_offer.dart';
 import '../widgets/vocab_retest_offer.dart';
 import '../widgets/loading_tip_carousel.dart';
 import '../widgets/vocab_level.dart';
-import 'detail_screen.dart';
 import 'paywall_screen.dart';
 
 /// 例文の生成上限に当たった画面から開くペイウォールの source。
@@ -39,10 +35,16 @@ import 'paywall_screen.dart';
 /// learning_banner_* と同じ形で比べられるようにしている。
 const String _quotaPaywallSource = 'sentence_quota_error';
 
-typedef LearningQuizStartCallback = void Function(
-  ThaiSentence sentence,
+/// 例文画面の確認クイズボタン（右側の丸いボタン）の計測名。以前の、例文の下に
+/// 置いていたカード（learning_quiz_inline_v1）と分けて比べる。
+const String feedQuizOfferSource = 'learning_quiz_feed_v1';
+
+/// 確認クイズを開く。答えて「次へ」で閉じたら true。
+typedef LearningQuizStartCallback = Future<bool> Function(
+  ThaiSentence sentence, {
+  required bool isLast,
   String? offerSource,
-);
+});
 
 /// 配信セットの進み具合（「1 / 5」）。
 ///
@@ -50,6 +52,9 @@ typedef LearningQuizStartCallback = void Function(
 /// 全体の本数が見えないと伝わらない。元の課題（サイクルがわかりにくい）への
 /// 直接の答えがこの表示で、5本まとめ配信はその前提条件にすぎない。
 /// セットを消化していないとき（自発生成）は何も出さない。
+///
+/// 全画面の例文では SentenceFeed が上にバーを出すので、ここで出すのは
+/// エラーなど例文の出ない面だけ。
 class DailySetProgress extends ConsumerWidget {
   const DailySetProgress({super.key});
 
@@ -126,6 +131,12 @@ class DailySetProgress extends ConsumerWidget {
 class TodayScreen extends ConsumerStatefulWidget {
   final LearningQuizStartCallback? onStartQuiz;
 
+  /// セットの最後の次のページから、まとめクイズを始める。
+  final VoidCallback? onStartSummaryQuiz;
+
+  /// まとめクイズの無い1本だけのセットのあと、次のセットへ進む。
+  final VoidCallback? onNextSet;
+
   /// 今日の例文を取り直す。サンプル表示から抜ける唯一の手段なので、
   /// 空状態のカードにこの導線を出す。
   final Future<void> Function()? onReload;
@@ -133,6 +144,8 @@ class TodayScreen extends ConsumerStatefulWidget {
   const TodayScreen({
     super.key,
     this.onStartQuiz,
+    this.onStartSummaryQuiz,
+    this.onNextSet,
     this.onReload,
   });
 
@@ -203,14 +216,11 @@ class TodayScreen extends ConsumerStatefulWidget {
 }
 
 class _TodayScreenState extends ConsumerState<TodayScreen> {
-  /// 「確認クイズへ」ボタンの位置特定用（導線が画面内にあるかの判定に使う）。
-  final GlobalKey _quizButtonKey = GlobalKey();
-  final GlobalKey _sentenceScrollViewportKey = GlobalKey();
-  final ScrollController _sentenceScrollController = ScrollController();
-  final Set<String> _scheduledQuizOfferShown = {};
   final Set<String> _loggedQuizOfferShown = {};
-  final Set<String> _handledQuizOfferTaps = {};
-  bool _quizOfferAssignmentHandled = false;
+  final Set<String> _loggedQuizOfferTaps = {};
+
+  /// いま見ている例文の確認クイズを先に作っておくためのタイマー。
+  Timer? _prepareTimer;
 
   /// 再読み込み中か。押しっぱなしを防ぐためだけの状態。
   bool _reloading = false;
@@ -220,16 +230,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   bool _quotaPaywallImpressionLogged = false;
 
   @override
-  void initState() {
-    super.initState();
-    _sentenceScrollController.addListener(_maybeLogVisibleQuizOffer);
-  }
-
-  @override
   void dispose() {
-    _sentenceScrollController
-      ..removeListener(_maybeLogVisibleQuizOffer)
-      ..dispose();
+    _prepareTimer?.cancel();
     super.dispose();
   }
 
@@ -245,286 +247,160 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final sentenceState = ref.watch(sentenceControllerProvider);
     // 読み込みの始まりを見逃さないよう、最初から見ておく。
     ref.watch(tipsHoldProvider);
-    final quizOfferVariant = ref.watch(quizOfferVariantProvider).valueOrNull;
 
-    return Scaffold(
-      appBar: LearningAppBar(title: L10n.of(context).learnSentenceTitle),
-      body: _buildSentenceContent(
-        context,
-        sentenceState,
-        quizOfferVariant,
-      ),
-    );
-  }
-
-  /// Build sentence content based on state
-  Widget _buildSentenceContent(
-    BuildContext context,
-    SentenceState state,
-    QuizOfferVariant? quizOfferVariant,
-  ) {
-    // セットの進み具合は state の外に置く。success の中だけに置くと、free が
-    // クォータ切れでエラー／サンプル表示へ落ちたとき、カーソルが5本セットの
-    // 途中でも「あと4本でまとめクイズ」が消え、残りが飛んだように見える。
-    // 読み込み中の Tips を出している間は出さない。読み込み画面に
-    // 「あと何本でまとめクイズ」が載ると、Tips より先に目に入る。
-    final hold = ref.watch(tipsHoldProvider);
-    final showingTips = state is SentenceStateLoading ||
-        (state is SentenceStateSuccess &&
-            (hold == null || hold.holdsSentence(state.sentence.id)));
-    return Column(
-      children: [
-        if (!showingTips) const DailySetProgress(),
-        Expanded(child: _buildSentenceBody(context, state, quizOfferVariant)),
-      ],
-    );
-  }
-
-  Widget _buildSentenceBody(
-    BuildContext context,
-    SentenceState state,
-    QuizOfferVariant? quizOfferVariant,
-  ) {
-    if (state is SentenceStateLoading) {
-      return _buildLoadingState();
-    } else if (state is SentenceStateSuccess) {
+    if (sentenceState is SentenceStateSuccess) {
       // 読み込み中の Tips を出していたら、右矢印が押されるまで残す
       // （再起動しても矢印から。端末から読み終わるまでは待ちの面のまま）。
       final hold = ref.watch(tipsHoldProvider);
-      if (hold == null) return _buildLoadingState();
-      if (hold.holdsSentence(state.sentence.id)) {
-        return LoadingCard(
-          message: L10n.of(context).sentencePreparing,
-          vocabScore: _tipsVocabScore(),
-          continueLabel: L10n.of(context).loadingReadSentence,
+      if (hold == null) return _loadingPage();
+      if (hold.holdsSentence(sentenceState.sentence.id)) {
+        return _loadingPage(
           onContinue: () =>
               ref.read(tipsHoldProvider.notifier).releaseSentence(),
         );
       }
-      return _buildSuccessState(
-        context,
-        state.sentence,
-        quizOfferVariant,
-      );
-    } else if (state is SentenceStateError) {
-      return _buildErrorState(context, state.message);
-    } else if (state is SentenceStateEmpty) {
-      return _buildEmptyState(context);
+      return _buildFeed(sentenceState.sentence);
     }
-    // 読み込み中。ここでサンプルを出すと、起動処理が終わらないときに
-    // 「サンプルのまま切り替わらない」ようにしか見えない。
-    return _buildLoadingState();
-  }
-
-  /// Build loading state
-  Widget _buildLoadingState() {
-    return LoadingCard(
-      message: L10n.of(context).sentencePreparing,
-      vocabScore: _tipsVocabScore(),
+    final body = switch (sentenceState) {
+      SentenceStateError(:final message) => _buildErrorState(context, message),
+      SentenceStateEmpty() => _buildEmptyState(context),
+      // 読み込み中。ここでサンプルを出すと、起動処理が終わらないときに
+      // 「サンプルのまま切り替わらない」ようにしか見えない。
+      _ => null,
+    };
+    if (body == null) return _loadingPage();
+    return Scaffold(
+      appBar: LearningAppBar(title: L10n.of(context).learnSentenceTitle),
+      // 下のタブは画面に重ねてあるので、その高さを空ける。
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            // セットの途中でクォータ切れのエラーになったとき、残りが
+            // 飛んだように見えないよう、進み具合を残す。
+            const DailySetProgress(),
+            Expanded(child: body),
+          ],
+        ),
+      ),
     );
   }
+
+  /// 読み込み中。Tips だけを見せる（見出しや日数は出さない）。
+  Widget _loadingPage({VoidCallback? onContinue}) => Scaffold(
+        body: SafeArea(
+          child: LoadingCard(
+            message: L10n.of(context).sentencePreparing,
+            vocabScore: _tipsVocabScore(),
+            continueLabel: onContinue == null
+                ? null
+                : L10n.of(context).loadingReadSentence,
+            onContinue: onContinue,
+          ),
+        ),
+      );
 
   /// Tips の難しさを決める語彙スコア。まだ取れていなければ 0（入門の Tips）。
   int _tipsVocabScore() =>
       ref.watch(vocabStatsProvider).valueOrNull?.estimatedVocab ?? 0;
 
-  /// Build success state with single sentence
-  Widget _buildSuccessState(
-    BuildContext context,
-    ThaiSentence sentence,
-    QuizOfferVariant? quizOfferVariant,
-  ) {
-    if (quizOfferVariant != null && quizOfferVariant.participatesInExperiment) {
-      _scheduleQuizOfferShown(sentence, quizOfferVariant);
-    }
-    // 最初の例文を決める（学習の手順カードはこの例文でだけ出る）。
+  /// 今日のセットを全画面で1本ずつ。
+  Widget _buildFeed(ThaiSentence sentence) {
+    // 最初の例文を決める（次の一手の案内はこの例文でだけ出る）。
     _scheduleFirstSentenceClaim(sentence);
 
-    return Column(
-      children: [
-        Expanded(
-          child: SingleChildScrollView(
-            key: _sentenceScrollViewportKey,
-            controller: _sentenceScrollController,
-            padding: const EdgeInsets.fromLTRB(
-              AppConfig.screenPadding,
-              AppConfig.defaultPadding,
-              AppConfig.screenPadding,
-              AppConfig.screenPadding,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // 登録のお願いは、最初の1セットを終えてから。
-                if (!ref.watch(dailySetProvider.select((s) => s.isFirstSet)))
-                  const SignInReminderBanner(),
-                // 例文 → 聞く/話す → 学習単語 の順。例文を先に読ませ、そのあとで
-                // 単語を確かめる。テーマは例文カードのタグに出ているので、
-                // ここには重ねない（変更はまとめクイズの後だけ）。
-                // 初級者の初回セット1本目だけ、例文の上に手順を出す。
-                FirstSetSteps(sentenceId: sentence.id),
-                _buildSentenceCard(context, sentence),
-                // 聞くは例文の付属。ここだけ詰めて1組に見せる。
-                const SizedBox(height: 8),
-                SentenceAudioSection(
-                  sentence: sentence,
-                  analyticsSource: 'today_sentence',
-                  practiceScope: 'home_card',
-                  // 発音練習も詳細画面と同じく並べる。確認クイズの導線は下端に
-                  // 固定してあるので、練習に寄っても次の一手は見えたまま。
-                ),
-                // ここで組が変わる（読む → 覚える）。上の間隔より広く取る。
-                // ボタン自身が上下に余白を持つので、見た目の差は数値より開く。
-                const SizedBox(height: 14),
-                _buildTargetWordsSection(context, sentence),
-                // ヒアリングで「声調が難しい」と答えた人にだけ1回出す。
-                const ToneGuideOffer(),
-                // 30日以上あけて戻ったプレミアムの人に、語彙テストの受け直しを勧める。
-                const VocabRetestOffer(),
-              ],
-            ),
-          ),
-        ),
-        // 導線はスクロールの外、下端に固定する。学習単語の下に置いていた頃は、
-        // 手順カードの出る初回の例文で画面の外へ押し出され、入門者の多くが
-        // 例文を読んだまま確認クイズへ進まずに閉じていた。
-        if (quizOfferVariant != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppConfig.screenPadding,
-              8,
-              AppConfig.screenPadding,
-              AppConfig.defaultPadding,
-            ),
-            child: QuizOffer(
-              variant: quizOfferVariant,
-              targetKey: _quizButtonKey,
-              onPressed: () => _handleQuizOfferTap(sentence, quizOfferVariant),
-            ),
-          ),
+    final l10n = L10n.of(context);
+    final set = ref.watch(dailySetProvider);
+    final inSet = set.isActive && set.sentences.any((s) => s.id == sentence.id);
+    // セットを消化していないとき（前回の例文だけが残っている等）は、その1本だけ。
+    final sentences = inSet ? set.sentences : [sentence];
+    final hasSummary = inSet && (set.total > 1 || set.isFirstSet);
+    return SentenceFeed(
+      key: ValueKey('feed_${inSet ? set.setId : sentence.id}'),
+      sentences: sentences,
+      index: inSet ? sentences.indexWhere((s) => s.id == sentence.id) : 0,
+      source: 'today',
+      showProgress: hasSummary,
+      isFirstSet: hasSummary && set.isFirstSet,
+      notices: [
+        // 登録のお願いは、最初の1セットを終えてから。
+        if (!set.isFirstSet) const SignInReminderBanner(),
+        // ヒアリングで「声調が難しい」と答えた人にだけ1回出す。
+        const ToneGuideOffer(),
+        // 30日以上あけて戻ったプレミアムの人に、語彙テストの受け直しを勧める。
+        const VocabRetestOffer(),
       ],
+      endPage: hasSummary
+          ? FeedEndPage(
+              title: l10n.learnSummaryQuizTitle,
+              buttonLabel: l10n.feedStart,
+              swipeHint: l10n.feedSwipeSummary,
+              onPressed: () => widget.onStartSummaryQuiz?.call(),
+            )
+          : FeedEndPage(
+              title: l10n.learnNextSet,
+              buttonLabel: l10n.feedStart,
+              swipeHint: l10n.feedSwipeNextSet,
+              onPressed: () => widget.onNextSet?.call(),
+              isGoal: false,
+            ),
+      onPageShown: (i) => _onSentenceShown(sentences, i),
+      onStartQuiz: _startQuiz,
     );
   }
 
-  String _quizOfferEventKey(
-    ThaiSentence sentence,
-    QuizOfferVariant variant,
-  ) {
-    final sentenceKey = sentence.id ??
-        '${sentence.thaiText}|${sentence.createdAt?.millisecondsSinceEpoch}';
-    return '$sentenceKey|${variant.analyticsSource}';
-  }
-
-  void _scheduleQuizOfferShown(
-    ThaiSentence sentence,
-    QuizOfferVariant variant,
-  ) {
-    final eventKey = _quizOfferEventKey(sentence, variant);
-    if (_loggedQuizOfferShown.contains(eventKey) ||
-        !_scheduledQuizOfferShown.add(eventKey)) {
-      return;
+  /// 例文が画面に出た。初めて読む1本なら、そこまで進んだことにする。
+  void _onSentenceShown(List<ThaiSentence> sentences, int index) {
+    if (!mounted) return;
+    final sentence = sentences[index];
+    final set = ref.read(dailySetProvider);
+    final setId = set.setId;
+    if (setId != null &&
+        index > set.index &&
+        index < set.total &&
+        set.sentences[index].id == sentence.id) {
+      // 位置の保存を待たずに表示中の1本を替える（既読もここで付く）。
+      ref.read(sentenceControllerProvider.notifier).showSentence(sentence);
+      unawaited(
+        ref.read(dailySetProvider.notifier).advanceTo(setId, index),
+      );
     }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      _scheduledQuizOfferShown.remove(eventKey);
-      if (!mounted) return;
+    final id = sentence.id;
+    if (id != null &&
+        TickerMode.valuesOf(context).enabled &&
+        _loggedQuizOfferShown.add(id)) {
+      _logQuizOffer('shown');
+    }
 
-      final currentState = ref.read(sentenceControllerProvider);
-      final currentVariant = ref.read(quizOfferVariantProvider).valueOrNull;
-      if (currentState is! SentenceStateSuccess ||
-          currentVariant != variant ||
-          _quizOfferEventKey(currentState.sentence, variant) != eventKey) {
+    // 確認クイズの生成を先に済ませる。送っただけの例文の分まで作らないよう、
+    // 少し止まって読んでいる1本だけ。正解済みの例文は作らない。
+    _prepareTimer?.cancel();
+    _prepareTimer = Timer(const Duration(seconds: 2), () {
+      if (!mounted ||
+          (ref.read(clearedSentenceIdsProvider).valueOrNull ?? const {})
+              .contains(id)) {
         return;
       }
-
-      await _logQuizOfferAssignmentOnce(variant);
-      if (!mounted) return;
-
-      _logQuizOfferShownIfVisible(eventKey, variant);
+      unawaited(
+          ref.read(quizControllerProvider.notifier).prepareQuiz(sentence));
     });
   }
 
-  Future<void> _logQuizOfferAssignmentOnce(QuizOfferVariant variant) async {
-    if (_quizOfferAssignmentHandled) return;
-    _quizOfferAssignmentHandled = true;
+  Future<bool> _startQuiz(ThaiSentence sentence, bool isLast) async {
+    final start = widget.onStartQuiz;
+    if (start == null) return false;
+    _prepareTimer?.cancel();
+    final id = sentence.id;
+    if (id != null && _loggedQuizOfferTaps.add(id)) _logQuizOffer('tapped');
+    return start(sentence, isLast: isLast, offerSource: feedQuizOfferSource);
+  }
 
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final loggedSource =
-          prefs.getString(AppConfig.prefKeyQuizOfferAssignmentLoggedV1);
-      if (loggedSource == variant.analyticsSource) return;
-
-      unawaited(
-        ref.read(analyticsServiceProvider).logQuizOffer(
-              action: 'assigned',
-              source: variant.analyticsSource,
-            ),
+  void _logQuizOffer(String action) => unawaited(
+        ref
+            .read(analyticsServiceProvider)
+            .logQuizOffer(action: action, source: feedQuizOfferSource),
       );
-      unawaited(
-        prefs.setString(
-          AppConfig.prefKeyQuizOfferAssignmentLoggedV1,
-          variant.analyticsSource,
-        ),
-      );
-    } catch (_) {
-      // 保存領域が使えなくても、この画面ライフサイクル中は上のboolで一度に抑える。
-      unawaited(
-        ref.read(analyticsServiceProvider).logQuizOffer(
-              action: 'assigned',
-              source: variant.analyticsSource,
-            ),
-      );
-    }
-  }
-
-  void _maybeLogVisibleQuizOffer() {
-    if (!mounted) return;
-    final sentenceState = ref.read(sentenceControllerProvider);
-    final variant = ref.read(quizOfferVariantProvider).valueOrNull;
-    if (sentenceState is! SentenceStateSuccess || variant == null) return;
-
-    _logQuizOfferShownIfVisible(
-      _quizOfferEventKey(sentenceState.sentence, variant),
-      variant,
-    );
-  }
-
-  void _logQuizOfferShownIfVisible(
-    String eventKey,
-    QuizOfferVariant variant,
-  ) {
-    // 割り当て保存に失敗した端末は control UI を見せるだけで実験母集団には
-    // 入れない。初回描画だけでなくスクロール経由でも必ず除外する。
-    if (!variant.participatesInExperiment ||
-        _loggedQuizOfferShown.contains(eventKey) ||
-        !_isQuizOfferVisible(variant)) {
-      return;
-    }
-    _loggedQuizOfferShown.add(eventKey);
-
-    unawaited(
-      ref.read(analyticsServiceProvider).logQuizOffer(
-            action: 'shown',
-            source: variant.analyticsSource,
-          ),
-    );
-  }
-
-  bool _isQuizOfferVisible(QuizOfferVariant variant) {
-    final targetContext = _quizButtonKey.currentContext;
-    final targetBox = targetContext?.findRenderObject() as RenderBox?;
-    if (targetContext == null ||
-        !targetContext.mounted ||
-        !TickerMode.getValuesNotifier(targetContext).value.enabled ||
-        ModalRoute.of(context)?.isCurrent != true ||
-        targetBox == null ||
-        !targetBox.hasSize) {
-      return false;
-    }
-
-    // 導線は下端に固定して必ず描画するので、描画済みなら可視とみなす。
-    return true;
-  }
 
   bool _firstSentenceClaimScheduled = false;
 
@@ -545,399 +421,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         },
       ));
     });
-  }
-
-  void _handleQuizOfferTap(
-    ThaiSentence sentence,
-    QuizOfferVariant variant,
-  ) {
-    markFirstStep(ref, sentence.id, FirstSetStep.quiz);
-    if (variant.participatesInExperiment) {
-      final eventKey = _quizOfferEventKey(sentence, variant);
-      if (!_handledQuizOfferTaps.add(eventKey)) return;
-
-      unawaited(
-        ref.read(analyticsServiceProvider).logQuizOffer(
-              action: 'tapped',
-              source: variant.analyticsSource,
-            ),
-      );
-    }
-    widget.onStartQuiz?.call(
-      sentence,
-      variant.participatesInExperiment ? variant.analyticsSource : null,
-    );
-  }
-
-  Widget _buildTargetWordsSection(
-    BuildContext context,
-    ThaiSentence sentence,
-  ) {
-    final targetWords = sentence.targetWords;
-    if (targetWords == null || targetWords.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    final breakdownMap = {
-      for (final wb in sentence.wordBreakdowns) wb.wordText: wb,
-    };
-
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // 見出しは字だけだと本文に埋もれるので、右へ罫線を伸ばして区切る。
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Row(
-            children: [
-              Text(
-                L10n.of(context).todaysWords(targetWords.length),
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: cs.onSurfaceVariant,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.08 * 12,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(child: Divider(color: cs.outlineVariant, height: 1)),
-            ],
-          ),
-        ),
-        ...targetWords.map((word) {
-          final wb = breakdownMap[word] ??
-              breakdownMap['$wordๆ'] ??
-              (word.endsWith('ๆ')
-                  ? breakdownMap[word.replaceAll('ๆ', '')]
-                  : null);
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            // 面はテーマの Card（白＋1px罫線）に任せる。塗り分けると
-            // 例文カードの深藍と競って、どちらが主役か分からなくなる。
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // 長い語は読みを次の行へ送る。
-                          Wrap(
-                            spacing: 10,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Text(
-                                word,
-                                // タイ文字は bold だと声調記号が潰れる。
-                                // 色は読みと揃える。例文カードの金と同じ語だと
-                                // 一目で結び付く。確認クイズで問う語なので、
-                                // すぐ下の緑のボタンに負けない大きさにする。
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.goldInk,
-                                ),
-                              ),
-                              if (wb != null)
-                                Text(
-                                  wb.pronunciation,
-                                  style: theme.textTheme.bodyLarge?.copyWith(
-                                    color: AppColors.goldInk,
-                                    fontStyle: FontStyle.italic,
-                                  ),
-                                ),
-                            ],
-                          ),
-                          if (wb != null) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              wb.meaning,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                color: cs.onSurface,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    if (wb != null)
-                      // 44px の丸を敷いて、押せる場所と大きさを見せる。
-                      IconButton(
-                        icon: const Icon(Icons.volume_up_outlined, size: 20),
-                        onPressed: () {
-                          ref.read(ttsServiceProvider).speak(word);
-                        },
-                        style: IconButton.styleFrom(
-                          backgroundColor: cs.surfaceContainerHigh,
-                          foregroundColor: cs.primary,
-                          minimumSize: const Size.square(
-                            AppConfig.minTapTarget,
-                          ),
-                        ),
-                        tooltip: L10n.of(context).playPronunciation,
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }),
-      ],
-    );
-  }
-
-  /// Build a sentence card (shared between single and batch views)
-  Widget _buildSentenceCard(
-    BuildContext context,
-    ThaiSentence sentence,
-  ) {
-    final borderRadius = BorderRadius.circular(AppConfig.heroBorderRadius);
-    // カードの中身（再生ボタン・シークバー・ティアバッジ）は ColorScheme から
-    // 色を引くので、面を深藍にする代わりにスキームごと差し替える。
-    // 各ウィジェットに「濃い面の上か」を渡して回らずに済む。
-    return Theme(
-      data: Theme.of(context).copyWith(colorScheme: AppColors.onIndigo),
-      child: Builder(
-          builder: (context) => _buildSentenceCardBody(
-                context,
-                sentence,
-                borderRadius: borderRadius,
-              )),
-    );
-  }
-
-  Widget _buildSentenceCardBody(
-    BuildContext context,
-    ThaiSentence sentence, {
-    required BorderRadius borderRadius,
-  }) {
-    final cs = Theme.of(context).colorScheme;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      color: AppColors.indigo,
-      shape: RoundedRectangleBorder(borderRadius: borderRadius),
-      child: Stack(
-        children: [
-          InkWell(
-            onTap: () async {
-              // 遷移してもこのカードは破棄されない。詳細画面のプレイヤーと
-              // TTSを奪い合わないよう、ここで再生を止めておく。
-              unawaited(ref.read(ttsServiceProvider).stopAll());
-              await Navigator.push(
-                context,
-                MaterialPageRoute(
-                  settings: const RouteSettings(name: DetailScreen.routeName),
-                  builder: (context) => DetailScreen(
-                    sentence: sentence,
-                    source: 'today',
-                  ),
-                ),
-              );
-            },
-            borderRadius: borderRadius,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppConfig.defaultPadding * 1.5,
-                AppConfig.defaultPadding * 2.5,
-                AppConfig.defaultPadding * 1.5,
-                AppConfig.defaultPadding * 1.5,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text.rich(
-                    buildHighlightedThaiText(
-                      sentence.thaiText,
-                      sentence.targetWords ?? [],
-                      Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                color: cs.onSurface,
-                                fontWeight: FontWeight.w500,
-                                height: 1.5,
-                                fontSize: 32,
-                              ) ??
-                          TextStyle(fontSize: 32, color: cs.onSurface),
-                      cs.primary,
-                      words: sentence.wordBreakdowns,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  // Pronunciation
-                  Text.rich(
-                    buildHighlightedPronunciation(
-                      sentence,
-                      Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                color: cs.onSurfaceVariant,
-                                fontStyle: FontStyle.italic,
-                              ) ??
-                          TextStyle(
-                            color: cs.onSurfaceVariant,
-                            fontStyle: FontStyle.italic,
-                          ),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  // 金の細罫。タイ語と訳文のあいだに一本だけ引いて面を分ける。
-                  Container(
-                    height: 1,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          AppColors.gold,
-                          AppColors.gold.withValues(alpha: 0),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    sentence.japaneseTranslation,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyLarge
-                        ?.copyWith(color: cs.onSurface),
-                  ),
-                  const SizedBox(height: 14),
-                  // カードの足元。テーマ・お気に入り・詳細への続きを1行にまとめる。
-                  Row(
-                    children: [
-                      if (sentence.context?.topic != null)
-                        _buildSentenceTopicTag(context, sentence),
-                      const Spacer(),
-                      _buildFavoriteButton(context, sentence),
-                      // 「>」だけだと何へ続くのか読めない。語を添える。
-                      Text(
-                        L10n.of(context).learnOpenDetail,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color:
-                                  cs.onSurfaceVariant.withValues(alpha: 0.85),
-                            ),
-                      ),
-                      const SizedBox(width: 3),
-                      Icon(
-                        Icons.chevron_right,
-                        size: 18,
-                        color: cs.onSurfaceVariant.withValues(alpha: 0.85),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Positioned(
-            top: 14,
-            right: 16,
-            child: _buildSentenceTierBadge(context, sentence),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// カード足元のお気に入り。タップ領域は 44px。
-  Widget _buildFavoriteButton(BuildContext context, ThaiSentence sentence) {
-    if (sentence.id == null) return const SizedBox.shrink();
-    final cs = Theme.of(context).colorScheme;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () async {
-        await ref
-            .read(sentenceRepositoryProvider)
-            .toggleFavorite(sentence.id!, !sentence.isFavorite);
-        final updated = sentence.copyWith(isFavorite: !sentence.isFavorite);
-        ref.read(sentenceControllerProvider.notifier).showSentence(updated);
-      },
-      child: SizedBox(
-        width: AppConfig.minTapTarget,
-        height: AppConfig.minTapTarget,
-        child: Icon(
-          sentence.isFavorite ? Icons.favorite : Icons.favorite_border,
-          size: 24,
-          color: sentence.isFavorite
-              ? AppColors.vermilion
-              : cs.onSurfaceVariant.withValues(alpha: 0.8),
-        ),
-      ),
-    );
-  }
-
-  /// カード足元のテーマタグ。この例文がどの場面のものかを示す。
-  Widget _buildSentenceTopicTag(BuildContext context, ThaiSentence sentence) {
-    final cs = Theme.of(context).colorScheme;
-    final label = topicShortLabel(L10n.of(context), sentence.context?.topic);
-    return Container(
-      height: 26,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.09),
-        borderRadius: BorderRadius.circular(13),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.sell_outlined, size: 14, color: AppColors.gold),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: Theme.of(context)
-                .textTheme
-                .labelSmall
-                ?.copyWith(color: cs.onSurfaceVariant),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSentenceTierBadge(
-    BuildContext context,
-    ThaiSentence sentence,
-  ) {
-    final cs = Theme.of(context).colorScheme;
-    final hasStoredTier = sentence.generationTier != null;
-    final showPremium = hasStoredTier
-        ? sentence.wasGeneratedWithPremiumSpec
-        : _legacySentenceLooksPremium();
-    final foreground = cs.onSurfaceVariant;
-
-    return Tooltip(
-      message: showPremium
-          ? L10n.of(context).badgePremiumSentence
-          : L10n.of(context).badgeFreeSentence,
-      // カードの角に食い込ませると角丸が欠けて見える。内側のピルにする。
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
-        decoration: BoxDecoration(
-          color: Colors.transparent,
-          border: Border.all(
-            color: showPremium
-                ? AppColors.gold.withValues(alpha: 0.45)
-                : cs.outlineVariant.withValues(alpha: 0.55),
-          ),
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Text(
-          showPremium ? 'PREMIUM' : 'FREE',
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                fontSize: 10,
-                letterSpacing: 0.6,
-                color: showPremium
-                    ? AppColors.gold
-                    : foreground.withValues(alpha: 0.82),
-                fontWeight: FontWeight.w700,
-              ),
-        ),
-      ),
-    );
-  }
-
-  bool _legacySentenceLooksPremium() {
-    // 体験中も premium スペックで生成しているので premium 表示にする。
-    return ref.watch(effectivePremiumProvider);
   }
 
   static const _levelThresholds = [100, 300, 600, 1500];
@@ -1188,10 +671,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             ),
             const SizedBox(height: 16),
           ],
-          _buildSentenceCard(
-            context,
-            TodayScreen.defaultGreetingSentence(L10n.of(context)),
-          ),
+          const _SampleSentenceCard(),
         ],
       ),
     );
@@ -1206,5 +686,54 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     } finally {
       if (mounted) setState(() => _reloading = false);
     }
+  }
+}
+
+/// まだ自分の例文が1本も無いときに見せる、あいさつの見本。押すと解説が開く。
+class _SampleSentenceCard extends StatelessWidget {
+  const _SampleSentenceCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final sentence = TodayScreen.defaultGreetingSentence(L10n.of(context));
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      color: AppColors.indigo,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppConfig.heroBorderRadius),
+      ),
+      child: InkWell(
+        onTap: () => unawaited(
+          showExplanationSheet(context, sentence, source: 'sample'),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppConfig.defaultPadding * 1.5),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                sentence.thaiText,
+                style: const TextStyle(
+                  fontSize: 32,
+                  height: 1.5,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                sentence.pronunciation,
+                style: const TextStyle(fontSize: 16.5, color: Colors.white70),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                sentence.japaneseTranslation,
+                style: const TextStyle(fontSize: 16.5, color: Colors.white),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

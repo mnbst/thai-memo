@@ -200,6 +200,10 @@ class SentenceRepository {
     }
   }
 
+  /// クイズに1度でも正解した例文のID。
+  Future<Set<String>> clearedSentenceIds() =>
+      _databaseHelper.clearedSentenceIds();
+
   /// Get all sentences from the database
   Future<List<ThaiSentence>> getAllSentences() async {
     try {

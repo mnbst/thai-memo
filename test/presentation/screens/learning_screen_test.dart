@@ -22,7 +22,6 @@ import 'package:thai_memo/l10n/app_localizations.dart';
 import 'package:thai_memo/presentation/providers/analytics_provider.dart';
 import 'package:thai_memo/presentation/providers/auth_provider.dart';
 import 'package:thai_memo/presentation/providers/daily_set_provider.dart';
-import 'package:thai_memo/presentation/providers/quiz_offer_experiment_provider.dart';
 import 'package:thai_memo/presentation/providers/quiz_provider.dart';
 import 'package:thai_memo/presentation/providers/remaining_quota_provider.dart';
 import 'package:thai_memo/presentation/providers/sentence_provider.dart';
@@ -32,9 +31,8 @@ import 'package:thai_memo/presentation/providers/tts_provider.dart';
 import 'package:thai_memo/presentation/providers/vocab_stats_provider.dart';
 import 'package:thai_memo/presentation/screens/learning_screen.dart';
 import 'package:thai_memo/presentation/screens/quiz_screen.dart';
-import 'package:thai_memo/presentation/screens/today_screen.dart';
 import 'package:thai_memo/presentation/widgets/first_set_cycle_bar.dart';
-import 'package:thai_memo/presentation/widgets/learning_app_bar.dart';
+import 'package:thai_memo/presentation/widgets/sentence_feed.dart';
 import 'package:thai_memo/services/analytics_service.dart';
 import 'package:thai_memo/services/daily_set_progress_store.dart';
 import 'package:thai_memo/services/firebase_auth_service.dart';
@@ -74,6 +72,15 @@ class _FakeBackendApiService extends Fake implements BackendApiService {
     return [_question(99)];
   }
 
+  /// 確認クイズを作った例文。
+  final learningQuizIds = <String?>[];
+
+  @override
+  Future<List<QuizQuestion>> generateLearningQuiz(ThaiSentence sentence) async {
+    learningQuizIds.add(sentence.id);
+    return [_question(99)];
+  }
+
   @override
   Future<void> updateUvm({
     required List<Map<String, dynamic>> results,
@@ -103,12 +110,32 @@ class _FakeQuizAnalytics extends Fake implements AnalyticsService {
     int? questionCount,
     String? source,
   }) async {}
+
+  @override
+  Future<void> logQuizOffer({
+    required String action,
+    required String source,
+  }) async {}
+
+  @override
+  Future<void> logQuizAnswer({
+    required bool correct,
+    required String category,
+    int? questionIndex,
+    String? source,
+    String? quizFormat,
+    int? srsInterval,
+    int? responseMs,
+  }) async {}
 }
 
 class _FakeSentenceRepository extends Fake implements SentenceRepository {
   _FakeSentenceRepository(this.byId);
 
   final Map<String, ThaiSentence> byId;
+
+  @override
+  Future<Set<String>> clearedSentenceIds() async => const {};
 
   @override
   Future<ThaiSentence?> getSentenceById(String id) async => byId[id];
@@ -212,8 +239,6 @@ Future<ProviderContainer> _pumpLearningScreen(
       sentenceControllerProvider
           .overrideWith((ref) => _sentenceController(analytics)),
       analyticsServiceProvider.overrideWithValue(analytics),
-      quizOfferVariantProvider
-          .overrideWith((ref) async => QuizOfferVariant.controlBottom),
       ttsServiceProvider.overrideWithValue(_FakeTtsService()),
       authControllerProvider.overrideWith(
         (ref) => AuthController(
@@ -224,6 +249,10 @@ Future<ProviderContainer> _pumpLearningScreen(
       ),
       effectivePremiumProvider.overrideWithValue(false),
       generationParamsProvider.overrideWithValue(const {}),
+      // 素で読むと SQLite を開いてしまう。
+      quizStatsProvider.overrideWith(
+        (ref) async => const QuizStatsData(totalAnswered: 3),
+      ),
       isPremiumProvider.overrideWithValue(false),
       premiumTrialExpiresAtProvider.overrideWithValue(const AsyncData(null)),
       vocabStatsProvider.overrideWith(
@@ -320,7 +349,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(container.read(dailySetProvider).setId, 'set-a');
-    expect(find.text('まとめクイズ'), findsWidgets);
+    expect(find.text('クイズ'), findsWidgets);
     expect(backend.generateQuizCalls, 0);
   });
 
@@ -332,7 +361,7 @@ void main() {
     await container.read(dailySetProvider.notifier).restore();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('まとめクイズ'), findsWidgets);
+    expect(find.text('クイズ'), findsWidgets);
     expect(container.read(quizControllerProvider), isA<QuizSummary>());
     expect(backend.generateQuizCalls, 0);
   });
@@ -400,58 +429,119 @@ void main() {
     expect(record.set.activeSentenceId, 'e', reason: 'カーソルが動いている');
   });
 
-  testWidgets('セットの進み具合を確認クイズ中も出す', (tester) async {
+  /// 例文を画面に出す。セットを始めるだけでは、表示中の1本は替わらない。
+  Future<void> showSet(
+    WidgetTester tester,
+    ProviderContainer container,
+    List<String> ids, {
+    bool firstSet = false,
+  }) async {
+    final set = container.read(dailySetProvider.notifier);
+    await set.restore();
+    if (firstSet) {
+      await set.acceptGeneratedSet(
+        [for (final id in ids) _sentence(id)],
+        firstSet: true,
+      );
+    } else {
+      await set.start([for (final id in ids) _sentence(id)], setId: 'set-a');
+    }
+    container
+        .read(sentenceControllerProvider.notifier)
+        .showSentence(_sentence(ids.first));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> swipeUp(WidgetTester tester) async {
+    await tester.fling(find.byType(PageView), const Offset(0, -300), 1500);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('スワイプで読み進めると位置が進み、戻っても巻き戻らない', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    final container = await _pumpLearningScreen(
-      tester,
-      backend: _FakeBackendApiService(),
-    );
-    await container.read(dailySetProvider.notifier).start(
-      [
-        for (final id in ['a', 'b', 'c']) _sentence(id)
-      ],
-      setId: 'set-a',
-    );
-    await tester.pump(const Duration(milliseconds: 100));
+    final container =
+        await _pumpLearningScreen(tester, backend: _FakeBackendApiService());
+    await showSet(tester, container, ['a', 'b', 'c']);
+    expect(find.text('上にスワイプで次の例文'), findsOneWidget);
 
-    expect(find.widgetWithText(LearningAppBar, '例文'), findsOneWidget);
+    await swipeUp(tester);
+    await swipeUp(tester);
+    expect(container.read(dailySetProvider).index, 2);
+    expect(find.text('上にスワイプでクイズ'), findsOneWidget);
 
-    // 回答中のクイズがあれば、確認クイズの段はそれをそのまま表示する。
-    await container
-        .read(quizControllerProvider.notifier)
-        .generateAndStartQuiz();
-    tester.widget<TodayScreen>(find.byType(TodayScreen)).onStartQuiz!(
-        _sentence('a'), null);
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(find.byType(QuizScreen), findsOneWidget);
-    expect(find.widgetWithText(LearningAppBar, '確認クイズ'), findsOneWidget);
-    expect(find.text('あと2本でまとめクイズ'), findsOneWidget);
-    expect(find.text('1 / 3'), findsOneWidget);
+    await tester.fling(find.byType(PageView), const Offset(0, 300), 1500);
+    await tester.pumpAndSettle();
+    expect(container.read(dailySetProvider).index, 2);
+    expect(find.text('上にスワイプで次の例文'), findsOneWidget);
+    expect((await LearningProgressStore().load()).set.activeSentenceId, 'c');
   });
 
-  testWidgets('最初の1セットは流れの帯を出し、確認クイズからまとめクイズへ進む',
-      (tester) async {
+  testWidgets('確認クイズを1問も解かなくても、まとめクイズへ進める', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    final container = await _pumpLearningScreen(
-      tester,
-      backend: _FakeBackendApiService(),
-    );
-    expect(find.byType(FirstSetCycleBar), findsNothing);
-    await container
-        .read(dailySetProvider.notifier)
-        .acceptGeneratedSet([_sentence('a')], firstSet: true);
-    await container
-        .read(quizControllerProvider.notifier)
-        .generateAndStartQuiz();
-    tester.widget<TodayScreen>(find.byType(TodayScreen)).onStartQuiz!(
-        _sentence('a'), null);
+    final backend = _FakeBackendApiService();
+    final container = await _pumpLearningScreen(tester, backend: backend);
+    await showSet(tester, container, ['a', 'b']);
+
+    await swipeUp(tester);
+    expect(find.byTooltip('はじめる'), findsNothing);
+    await swipeUp(tester);
+    expect(find.text('クイズ'), findsOneWidget);
+    await tester.tap(find.byTooltip('はじめる'));
     await tester.pump(const Duration(milliseconds: 100));
 
+    expect(backend.generateQuizCalls, 1);
+    expect(find.byType(QuizScreen), findsOneWidget);
+    expect(container.read(dailySetProvider).index, 1);
+  });
+
+  testWidgets('確認クイズはシートで解き、「次の例文へ」で次へ送る', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final backend = _FakeBackendApiService();
+    final container = await _pumpLearningScreen(tester, backend: backend);
+    await showSet(tester, container, ['a', 'b']);
+    final state =
+        tester.state<LearningScreenState>(find.byType(LearningScreen));
+    expect(state.isOnSentenceStage, isTrue);
+
+    await tester.tap(find.text('確認'));
+    await tester.pumpAndSettle();
+    // 解いているあいだは、裏で例文を差し替えさせない。
+    expect(state.isOnSentenceStage, isFalse);
+    expect(backend.learningQuizIds, ['a']);
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'ภาษาไทย'));
+    await tester.pumpAndSettle();
+    expect(container.read(quizControllerProvider), isA<QuizSummary>());
+    await tester.tap(find.byTooltip('次の例文へ'));
+    await tester.pumpAndSettle();
+
+    expect(state.isOnSentenceStage, isTrue);
+    expect(container.read(dailySetProvider).index, 1);
+  });
+
+  testWidgets('送っただけの例文の確認クイズは作らない', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final backend = _FakeBackendApiService();
+    final container = await _pumpLearningScreen(tester, backend: backend);
+    await showSet(tester, container, ['a', 'b', 'c']);
+
+    await swipeUp(tester);
+    await swipeUp(tester);
+    expect(backend.learningQuizIds, isEmpty);
+    await tester.pump(const Duration(seconds: 3));
+    expect(backend.learningQuizIds, ['c']);
+  });
+
+  testWidgets('最初の1セットは流れの帯を出し、例文1つの次がまとめクイズ', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final container =
+        await _pumpLearningScreen(tester, backend: _FakeBackendApiService());
+    expect(find.byType(FirstSetCycleBar), findsNothing);
+    await showSet(tester, container, ['a'], firstSet: true);
+
     expect(find.byType(FirstSetCycleBar), findsOneWidget);
-    expect(
-      tester.widget<QuizScreen>(find.byType(QuizScreen)).nextButtonLabel,
-      'まとめクイズへ',
-    );
+    await swipeUp(tester);
+    expect(find.byTooltip('はじめる'), findsOneWidget);
   });
 
   testWidgets('まとめクイズ中はセットの進み具合を出さない', (tester) async {
@@ -465,7 +555,7 @@ void main() {
 
     expect(container.read(dailySetProvider).total, 5);
     expect(find.byType(QuizScreen), findsOneWidget);
-    expect(find.byType(DailySetProgress), findsNothing);
+    expect(find.byType(SentenceFeed), findsNothing);
   });
 
   testWidgets('カーソル復元が終わるまで段を決めない', (tester) async {

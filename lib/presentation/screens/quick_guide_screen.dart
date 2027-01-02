@@ -15,6 +15,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../providers/analytics_provider.dart';
+import '../widgets/floating_actions_layout.dart';
+import '../widgets/next_arrow_button.dart';
 
 class QuickGuideScreen extends ConsumerStatefulWidget {
   static const routeName = 'quick_guide';
@@ -85,60 +87,62 @@ class _QuickGuideScreenState extends ConsumerState<QuickGuideScreen> {
       canPop: false,
       child: Scaffold(
         body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: Center(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.quickGuideTitle,
-                            style: theme.textTheme.titleLarge
-                                ?.copyWith(fontWeight: FontWeight.bold),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            l10n.quickGuideLead,
-                            style: theme.textTheme.bodyMedium
-                                ?.copyWith(color: cs.onSurfaceVariant),
-                          ),
-                          const SizedBox(height: 28),
-                          for (final (i, (icon, title, hint))
-                              in steps.indexed) ...[
-                            // 丸の真下に矢印を置き、上から順に進むことを示す。
-                            if (i > 0)
-                              SizedBox(
-                                width: 56,
-                                height: 44,
-                                child: Icon(
-                                  Icons.arrow_downward_rounded,
-                                  size: 26,
-                                  color: cs.primary,
-                                ),
-                              ),
-                            _CycleStep(
-                              icon: icon,
-                              title: '${i + 1}. $title',
-                              hint: hint,
-                            ),
-                          ],
-                        ],
-                      ),
+          bottom: false,
+          child: FloatingActionsLayout(
+            builder: (bottomInset) => Center(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(24, 16, 24, 16 + bottomInset),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.quickGuideTitle,
+                      style: theme.textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.bold),
                     ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.quickGuideLead,
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(color: cs.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 28),
+                    for (final (i, (icon, title, hint)) in steps.indexed) ...[
+                      // 丸の真下に矢印を置き、上から順に進むことを示す。
+                      if (i > 0)
+                        SizedBox(
+                          width: 56,
+                          height: 44,
+                          child: Icon(
+                            Icons.arrow_downward_rounded,
+                            size: 26,
+                            color: cs.primary,
+                          ),
+                        ),
+                      _CycleStep(
+                        icon: icon,
+                        title: '${i + 1}. $title',
+                        hint: hint,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            actions: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+                child: Center(
+                  heightFactor: 1,
+                  child: NextArrowButton(
+                    label: widget.measureNext
+                        ? l10n.guideStart
+                        : l10n.quickGuideStartLearning,
+                    onPressed: _done,
                   ),
                 ),
-                FilledButton(
-                  onPressed: _done,
-                  child: Text(widget.measureNext
-                      ? l10n.guideStart
-                      : l10n.quickGuideStartLearning),
-                ),
-              ],
+              ),
             ),
           ),
         ),

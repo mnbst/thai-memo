@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:thai_memo/l10n/app_localizations.dart';
 import 'package:thai_memo/presentation/providers/analytics_provider.dart';
 import 'package:thai_memo/presentation/screens/guide_screen.dart';
+import 'package:thai_memo/presentation/widgets/guide_figures.dart';
 
 import '../../helpers/fake_firebase.dart';
 
@@ -39,26 +40,27 @@ void main() {
 
     // 概要は学習の流れ3段（初回の簡易ガイドと共用）。
     expect(find.text('レベルに合った例文を読む'), findsOneWidget);
-    expect(find.text('例文ごとに確認クイズ'), findsOneWidget);
-    expect(find.text('まとめクイズでスコアを更新'), findsOneWidget);
+    expect(find.text('例文ごとに確認'), findsOneWidget);
+    expect(find.text('クイズでスコアを更新'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('操作のしかた'), 400);
     expect(find.text('操作のしかた'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('復習タブで単語を振り返る'), 400);
     expect(find.text('復習タブで単語を振り返る'), findsOneWidget);
-    expect(find.textContaining('クイズ出題範囲の目安'), findsOneWidget);
+    expect(find.textContaining('次のクイズで出やすい語'), findsOneWidget);
     expect(find.textContaining('「見ただけ」「覚えかけ」「覚えた」'), findsOneWidget);
-    expect(find.textContaining('例文の一覧が'), findsOneWidget);
-    expect(find.textContaining('右上のアイコン'), findsOneWidget);
+    expect(find.textContaining('右にスワイプすると一覧に戻ります'), findsOneWidget);
+    expect(find.textContaining('右上の虫めがね'), findsOneWidget);
 
-    // 例文カードの図・判定の色の図まで描けている。
-    await tester.scrollUntilVisible(find.text('タイ文字'), 400);
+    // 円グラフの図・判定の色の図まで描けている。
+    expect(find.byType(GuideMasteryFigure), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('通知を設定する'), 400);
     await tester.scrollUntilVisible(find.text('惜しい'), 400);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('初回はスキップと「はじめる」で閉じられる', (tester) async {
+  testWidgets('初回はスキップと矢印で閉じられる', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     var done = 0;
@@ -72,10 +74,10 @@ void main() {
     await tester.pump();
     expect(done, 1);
 
-    await tester.scrollUntilVisible(find.text('語彙力を測る'), 400);
-    await tester.ensureVisible(find.text('語彙力を測る'));
+    await tester.scrollUntilVisible(find.byTooltip('語彙力を測る'), 400);
+    await tester.ensureVisible(find.byTooltip('語彙力を測る'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('語彙力を測る'));
+    await tester.tap(find.byTooltip('語彙力を測る'));
     await tester.pump();
     expect(done, 2);
   });

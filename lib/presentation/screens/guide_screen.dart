@@ -23,6 +23,7 @@ import '../providers/analytics_provider.dart';
 import '../widgets/guide_figures.dart';
 import '../widgets/learning_flow_steps.dart';
 import '../widgets/plan_compare_table.dart';
+import '../widgets/next_arrow_button.dart';
 
 /// 説明書の1節。見出し＋本文の行。
 class _GuideSection {
@@ -139,9 +140,11 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
             ],
             const SizedBox(height: 24),
             if (widget.isFirstLaunch)
-              FilledButton(
-                onPressed: () => _close(context, skipped: false),
-                child: Text(l10n.guideStart),
+              Center(
+                child: NextArrowButton(
+                  label: l10n.guideStart,
+                  onPressed: () => _close(context, skipped: false),
+                ),
               )
             else
               OutlinedButton(
@@ -361,7 +364,7 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
               l10n.guideHowSentenceStep3,
               l10n.guideHowSentenceStep4,
             ],
-            figure: const GuideSentenceCardFigure(),
+            figure: const GuideFeedFigure(),
           ),
           _GuideSection(
             icon: Icons.list_alt,
@@ -387,9 +390,8 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
               l10n.guideHowQuizStep3,
               l10n.guideHowQuizStep4,
             ],
-            figure: const GuideQuizOfferFigure(),
-            // 指しているのは1行目の「画面下の導線」。最後に置くと、
-            // どの話の図なのか分からなくなる。
+            figure: const GuideCheckFigure(),
+            // 1行目の「確認」ボタンの図なので、そのすぐ下に置く。
             figureAfterLine: 0,
           ),
           _GuideSection(
@@ -399,7 +401,6 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
               l10n.guideHowReviewQuizStep1,
               l10n.guideHowReviewQuizStep2,
               l10n.guideHowReviewQuizStep3,
-              l10n.guideHowReviewQuizStep4,
               l10n.guideHowReviewQuizStep5,
               l10n.guideHowReviewQuizStep6,
             ],
@@ -413,6 +414,8 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
               l10n.guideHowHistoryStep3,
               l10n.guideHowHistoryStep4,
             ],
+            figure: const GuideMasteryFigure(),
+            figureAfterLine: 1,
           ),
           _GuideSection(
             icon: Icons.notifications_active_outlined,

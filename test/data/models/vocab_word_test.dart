@@ -88,67 +88,25 @@ void main() {
     });
   });
 
-  group('vocabListRows', () {
-    List<Object> rows(List<int> ranks, int score, (int, int)? band) {
-      final entries =
-          ranks.map((r) => VocabEntry(progress: _w('w$r', r))).toList();
-      return vocabListRows(entries, score, band)
-          .map((e) => e is VocabEntry ? e.progress.rank : e)
-          .toList();
-    }
-
-    test('範囲の上端・スコア・下端を語の間に挟む', () {
-      expect(rows([342, 306, 296, 240], 300, (250, 308)), [
-        342,
-        VocabListMarker.rangeTop,
-        306,
-        VocabListMarker.score,
-        296,
-        VocabListMarker.rangeBottom,
-        240,
-      ]);
-    });
-    test('範囲内の語が無ければ区切りを出さない', () {
-      expect(rows([400, 100], 300, (250, 308)), [
-        400,
-        VocabListMarker.score,
-        100,
-      ]);
-    });
-    test('下端より下の語が無ければ末尾に下端を置く', () {
-      expect(rows([300, 280], 0, (250, 308)), [
-        VocabListMarker.rangeTop,
-        300,
-        280,
-        VocabListMarker.rangeBottom,
-      ]);
-    });
-    test('スコアが範囲の下にあれば下端の後に置く', () {
-      expect(rows([120, 80], 90, (100, 130)), [
-        VocabListMarker.rangeTop,
-        120,
-        VocabListMarker.rangeBottom,
-        VocabListMarker.score,
-        80,
-      ]);
-    });
-  });
-
-  group('scoreMarkerIndex', () {
-    List<VocabEntry> list(List<int> ranks) => [
-          for (final r in ranks) VocabEntry(progress: _w('w$r', r)),
+  group('splitByQuizBand', () {
+    List<VocabEntry> list(List<(int, double)> words) => [
+          for (final (r, p) in words)
+            VocabEntry(progress: _w('w$r', r, p: p, answered: true)),
         ];
-    test('スコア以下の語の手前に入れる', () {
-      expect(scoreMarkerIndex(list([61, 34, 27, 3]), 30), 2);
+    List<int> ranks(List<VocabEntry> l) => [for (final e in l) e.progress.rank];
+
+    test('範囲内は覚え具合の低い順。範囲外と覚えた語は元の並びのまま', () {
+      final (likely, others) = splitByQuizBand(
+        list([(342, .2), (308, .9), (296, .3), (250, .5), (240, .1), (0, .2)]),
+        (250, 308),
+      );
+      expect(ranks(likely), [296, 250]);
+      expect(ranks(others), [342, 308, 240, 0]);
     });
-    test('全語がスコアより上なら最後', () {
-      expect(scoreMarkerIndex(list([61, 34]), 30), 2);
-    });
-    test('ランク無しの語より手前', () {
-      expect(scoreMarkerIndex(list([61, 0]), 30), 1);
-    });
-    test('スコア0は線を引かない', () {
-      expect(scoreMarkerIndex(list([61]), 0), isNull);
+    test('範囲が分からなければ分けない', () {
+      final (likely, others) = splitByQuizBand(list([(3, .2)]), null);
+      expect(likely, isEmpty);
+      expect(ranks(others), [3]);
     });
   });
 }

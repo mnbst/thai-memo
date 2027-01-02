@@ -35,6 +35,8 @@ Future<void> showPronunciationSheet(
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    // 判定結果で高くなっても、×が時計や Dynamic Island の下へ潜らないようにする。
+    useSafeArea: true,
     enableDrag: false,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),

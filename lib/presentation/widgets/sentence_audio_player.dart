@@ -288,8 +288,7 @@ class _SentenceAudioPlayerState extends ConsumerState<SentenceAudioPlayer> {
 
   /// 速度を次の段に進める。再生中なら、いま読んでいる単語から新しい速度で読み直す。
   void _cycleSpeed() {
-    final notifier = ref.read(ttsSpeedProvider.notifier);
-    notifier.state = notifier.state.next;
+    unawaited(ref.read(ttsSpeedProvider.notifier).cycle());
     if (!_playing) return;
     unawaited(_seekAndResume(wordIndexAtProgress(
       offsets: _wordOffsets,

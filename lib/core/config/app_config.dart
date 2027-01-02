@@ -110,9 +110,10 @@ class AppConfig {
   static const String prefKeyPremiumTrialStartedNotified =
       'premium_trial_started_notified';
 
-  /// アップデートのお知らせ（WhatsNewDialog）を最後に出したバージョン。
-  /// 新規インストールの初回起動でも、そのバージョンを記録して出さない。
-  static const String prefKeyWhatsNewShownVersion = 'whats_new_shown_version';
+  /// お知らせの既読（一覧で見た id・未読にし始める時刻・中身を開いた id）。
+  static const String prefKeyNoticeSince = 'notice_since';
+  static const String prefKeyNoticeReadIds = 'notice_read_ids';
+  static const String prefKeyNoticeOpenedIds = 'notice_opened_ids';
 
   /// 買い切りへの無償移行の案内を、この端末で処理し終えたか。
   ///
@@ -163,16 +164,15 @@ class AppConfig {
   static const String prefKeyVocabRetestOfferPending =
       'vocab_retest_offer_pending';
 
-  /// quiz_offer(assigned)を送信済みの実験群。画面再生成での重複を防ぐ。
-  static const String prefKeyQuizOfferAssignmentLoggedV1 =
-      'quiz_offer_assignment_logged_v1';
-
-  /// 最初の例文の ID（学習の手順カード・詳細の案内カードを出す例文）。
+  /// 最初の例文の ID（次の一手の案内を出す例文）。
   /// 空文字は対象外（既存ユーザー）。
   static const String prefKeyFirstSentenceId = 'first_sentence_id';
 
   /// 学習の手順カードで済んだ手順（FirstSetStep.name の並び）。
   static const String prefKeyFirstStepsDone = 'first_steps_done';
+
+  /// お手本の再生速度（[TtsSpeed] の名前）。
+  static const String prefKeyTtsSpeed = 'tts_speed';
 
   /// クローズドテストの特典を自動で配る期間が終わった（以後問い合わせない）。
   static const String prefKeyClosedTesterClaimEnded =

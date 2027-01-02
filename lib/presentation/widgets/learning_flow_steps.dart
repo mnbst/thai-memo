@@ -22,12 +22,14 @@ class LearningFlowSteps extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const GuideSentenceCardFigure(),
+            const GuideFeedFigure(),
             const SizedBox(height: 10),
             // 声調チェック・綴りの確認は使っても使わなくてもよいので、段に
             // せず例文の下に添える。
-            _Option(icon: Icons.mic_none, text: l10n.quickGuideOptSpeak),
-            _Option(icon: Icons.spellcheck, text: l10n.quickGuideOptSpelling),
+            _Option(icon: Icons.mic_rounded, text: l10n.quickGuideOptSpeak),
+            _Option(
+                icon: Icons.menu_book_rounded,
+                text: l10n.quickGuideOptSpelling),
           ],
         ),
       ),
@@ -37,7 +39,7 @@ class LearningFlowSteps extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const GuideQuizOfferFigure(),
+            const GuideCheckFigure(),
             const SizedBox(height: 10),
             _Option(
               icon: Icons.menu_book_outlined,
