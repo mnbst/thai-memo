@@ -809,7 +809,7 @@ class _WordCard extends StatelessWidget {
             Text(
               word,
               style: const TextStyle(
-                fontSize: 32,
+                fontSize: 44,
                 height: 1.5,
                 fontWeight: FontWeight.w600,
                 color: AppColors.goldInk,
@@ -819,7 +819,7 @@ class _WordCard extends StatelessWidget {
               Text(
                 breakdown.pronunciation,
                 style: const TextStyle(
-                  fontSize: 16.5,
+                  fontSize: 20,
                   color: AppColors.goldInk,
                 ),
               ),
@@ -829,7 +829,7 @@ class _WordCard extends StatelessWidget {
           Text(
             breakdown.meaning,
             style: const TextStyle(
-              fontSize: 18,
+              fontSize: 22,
               fontWeight: FontWeight.w600,
               color: AppColors.indigo,
             ),
