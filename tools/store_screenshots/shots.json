@@ -6,13 +6,20 @@
      "ja": ["今のレベルに合うタイ語を", "スワイプで学ぶ"], "en": ["Thai at your level", "Swipe to learn"], "ko": ["내 수준에 딱 맞는 태국어", "넘기며 배워요"]},
     {"id": "03_pronunciation", "bg": ["#C2603F", "#6B2A1B"], "ink": "#FFFFFF", "accent": "#FFD98A",
      "ja": ["タイ語の声調、合ってる？", "その場で採点"], "en": ["Are your tones right?", "Get a score"], "ko": ["태국어 성조, 맞나요?", "바로 채점"]},
-    {"id": "08_word_dialog", "bg": ["#C98A2E", "#6E420F"], "ink": "#FFFFFF", "accent": "#FFF0C9",
-     "ja": ["タイ文字、なぜそう読む？", "押せばわかる"], "en": ["Why is it read that way?", "Tap any word"], "ko": ["태국 글자, 왜 그렇게 읽죠?", "누르면 보여요"]},
+    {"id": "08_word",
+     "zoom": {"src": "08_word_dialog",
+       "iphone": {"crop": [0.045, 0.415, 0.91, 0.265], "width": 0.94, "down": 0.42},
+       "ipad": {"crop": [0.195, 0.428, 0.61, 0.188], "width": 0.84, "down": 0.42},
+       "android": {"crop": [0.045, 0.395, 0.91, 0.285], "width": 0.9, "down": 0.42}},
+     "bg": ["#C98A2E", "#6E420F"], "ink": "#FFFFFF", "accent": "#FFF0C9",
+     "ja": ["タイ文字、なぜそう読む？", "解説でわかる"], "en": ["Why is it read that way?", "See it explained"], "ko": ["태국 글자, 왜 그렇게 읽죠?", "해설로 이해"]},
     {"id": "04_quiz", "bg": ["#2F869F", "#123F52"], "ink": "#FFFFFF", "accent": "#FFD98A",
      "ja": ["覚えたつもりを", "クイズで確認"], "en": ["Think you know it?", "Quiz yourself"], "ko": ["외운 줄 알았다면", "퀴즈로 확인"]},
     {"id": "07_review", "bg": ["#4F8868", "#1F4232"], "ink": "#FFFFFF", "accent": "#FFE3A0",
      "ja": ["どこまで覚えた？", "ひと目でわかる"], "en": ["How much do you know?", "See it at a glance"], "ko": ["얼마나 외웠을까?", "한눈에 보여요"]},
-    {"id": "05_topics", "bg": ["#8760B8", "#3B2660"], "ink": "#FFFFFF", "accent": "#FFD98A",
+    {"id": "05_topics",
+     "sheet": {"iphone": [0, 0.153, 1, 0.847], "ipad": [0.19, 0.113, 0.62, 0.887], "android": [0, 0.153, 1, 0.847]},
+     "bg": ["#8760B8", "#3B2660"], "ink": "#FFFFFF", "accent": "#FFD98A",
      "ja": ["推し活もBLドラマも", "好きで学べる"], "en": ["From daily life to travel", "Learn by topic"], "ko": ["덕질도 BL 드라마도", "좋아하는 걸로"]}
   ]
 }
