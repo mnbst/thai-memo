@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -28,9 +30,12 @@ Notice _notice(
 Future<ProviderContainer> _container(
   List<Notice> notices, {
   String version = '1.4.52',
+  Stream<List<Notice>>? personal,
 }) async {
   final container = ProviderContainer(overrides: [
     noticeFeedProvider.overrideWith((ref) => Stream.value(notices)),
+    personalNoticeFeedProvider
+        .overrideWith((ref) => personal ?? Stream.value(const [])),
     appVersionProvider.overrideWith((ref) async => version),
   ]);
   addTearDown(container.dispose);
@@ -75,7 +80,7 @@ void main() {
   test('古い版の人には、一覧を開くまで赤い点を付ける', () async {
     final c = await _container([_notice(3), _notice(2)]);
     expect(c.read(hasUnreadNoticeProvider), isTrue);
-    await c.read(noticeReadProvider.notifier).markOpened(DateTime(2027, 1, 3));
+    await c.read(noticeReadProvider.notifier).markOpened(['3', '2']);
     expect(c.read(hasUnreadNoticeProvider), isFalse);
 
     final restarted = await _container([_notice(3)]);
@@ -101,7 +106,7 @@ void main() {
   test('行の赤い点は、中身を開いたものだけ消える', () async {
     final c = await _container([_notice(3), _notice(2)]);
     final read = c.read(noticeReadProvider.notifier);
-    await read.markOpened(DateTime(2027, 1, 3));
+    await read.markOpened(['3', '2']);
     expect(c.read(unreadNoticeIdsProvider), {'3', '2'});
     await read.markRead('3');
     expect(c.read(unreadNoticeIdsProvider), {'2'});
@@ -115,6 +120,48 @@ void main() {
     await c.read(noticeReadProvider.notifier).startFrom(DateTime(2027, 1, 2));
     expect(c.read(unreadNoticeIdsProvider), {'3'});
     expect(c.read(hasUnreadNoticeProvider), isTrue);
+  });
+
+  test('本人宛てを、全員宛てと新しい順に混ぜる', () async {
+    final c = await _container([_notice(4), _notice(2)],
+        personal: Stream.value([_notice(3)]));
+    expect([for (final n in c.read(noticesProvider)) n.id], ['4', '3', '2']);
+  });
+
+  test('一覧を開いたあとに古い本人宛てが届いても、赤い点を付ける', () async {
+    final personal = StreamController<List<Notice>>();
+    addTearDown(personal.close);
+    final c = await _container([_notice(4)], personal: personal.stream);
+    await c.read(noticeReadProvider.notifier).markOpened(['4']);
+    expect(c.read(hasUnreadNoticeProvider), isFalse);
+    personal.add([_notice(3)]);
+    await pumpEventQueue();
+    expect([for (final n in c.read(noticesProvider)) n.id], ['4', '3']);
+    expect(c.read(hasUnreadNoticeProvider), isTrue);
+  });
+
+  test('本人宛てを読めなくても、全員宛ては出す', () async {
+    final c = await _container([_notice(4)],
+        personal: Stream.error(StateError('permission-denied')));
+    expect([for (final n in c.read(noticesProvider)) n.id], ['4']);
+  });
+
+  test('アカウントを替えた直後に、前の人宛てを出さない', () async {
+    final uid = StateProvider((ref) => 'a');
+    final next = StreamController<List<Notice>>();
+    addTearDown(next.close);
+    final c = ProviderContainer(overrides: [
+      noticeFeedProvider.overrideWith((ref) => Stream.value([_notice(4)])),
+      personalNoticeFeedProvider.overrideWith((ref) =>
+          ref.watch(uid) == 'a' ? Stream.value([_notice(3)]) : next.stream),
+    ]);
+    addTearDown(c.dispose);
+    c.listen(noticesProvider, (_, __) {});
+    await pumpEventQueue();
+    expect([for (final n in c.read(noticesProvider)) n.id], ['4', '3']);
+    c.read(uid.notifier).state = 'b';
+    await pumpEventQueue();
+    expect([for (final n in c.read(noticesProvider)) n.id], ['4']);
   });
 
   test('ほかの OS 向けは出さない', () async {

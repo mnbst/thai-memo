@@ -110,10 +110,10 @@ class AppConfig {
   static const String prefKeyPremiumTrialStartedNotified =
       'premium_trial_started_notified';
 
-  /// お知らせの既読（一覧を開いたところ・未読にし始める時刻・中身を開いた id）。
+  /// お知らせの既読（一覧で見た id・未読にし始める時刻・中身を開いた id）。
   static const String prefKeyNoticeSince = 'notice_since';
   static const String prefKeyNoticeReadIds = 'notice_read_ids';
-  static const String prefKeyNoticeOpenedUntil = 'notice_opened_until';
+  static const String prefKeyNoticeOpenedIds = 'notice_opened_ids';
 
   /// 買い切りへの無償移行の案内を、この端末で処理し終えたか。
   ///
