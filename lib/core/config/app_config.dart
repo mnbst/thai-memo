@@ -110,9 +110,10 @@ class AppConfig {
   static const String prefKeyPremiumTrialStartedNotified =
       'premium_trial_started_notified';
 
-  /// アップデートのお知らせ（WhatsNewDialog）を最後に出したバージョン。
-  /// 新規インストールの初回起動でも、そのバージョンを記録して出さない。
-  static const String prefKeyWhatsNewShownVersion = 'whats_new_shown_version';
+  /// お知らせの既読（一覧を開いたところ・未読にし始める時刻・中身を開いた id）。
+  static const String prefKeyNoticeSince = 'notice_since';
+  static const String prefKeyNoticeReadIds = 'notice_read_ids';
+  static const String prefKeyNoticeOpenedUntil = 'notice_opened_until';
 
   /// 買い切りへの無償移行の案内を、この端末で処理し終えたか。
   ///

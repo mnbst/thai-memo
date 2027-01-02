@@ -16,6 +16,7 @@ enum StorePlatform {
     subscriptionsUrl: 'https://apps.apple.com/account/subscriptions',
     writeReviewUrl: 'https://apps.apple.com/app/id6759669680'
         '?action=write-review',
+    updateUrl: 'https://apps.apple.com/app/id6759669680',
   ),
   googlePlay(
     id: 'android',
@@ -23,12 +24,15 @@ enum StorePlatform {
         '?package=$_androidPackageName',
     writeReviewUrl: 'https://play.google.com/store/apps/details'
         '?id=$_androidPackageName',
+    updateUrl: 'https://play.google.com/store/apps/details'
+        '?id=$_androidPackageName',
   );
 
   const StorePlatform({
     required this.id,
     required this.subscriptionsUrl,
     required this.writeReviewUrl,
+    required this.updateUrl,
   });
 
   /// サーバー（verifySubscription）と Firestore の subscription.platform に
@@ -41,6 +45,9 @@ enum StorePlatform {
   /// ストアのレビュー投稿画面。iOS はレビュー欄を開いた状態で、Play は
   /// アプリのページ（投稿画面へ直接は飛べない）。
   final String writeReviewUrl;
+
+  /// アプリのページ。「アップデート」のボタンがここにある。
+  final String updateUrl;
 
   /// Apple でのサインインを出すか。Android は Google のみ。
   bool get supportsAppleSignIn => this == appStore;

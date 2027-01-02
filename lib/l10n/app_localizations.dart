@@ -1443,6 +1443,12 @@ abstract class L10n {
   /// **'タイ語に、たっぷりふれよう'**
   String get settingsTagline;
 
+  /// No description provided for @settingsNotices.
+  ///
+  /// In ja, this message translates to:
+  /// **'お知らせ'**
+  String get settingsNotices;
+
   /// No description provided for @settingsPrivacyPolicy.
   ///
   /// In ja, this message translates to:
@@ -2388,19 +2394,19 @@ abstract class L10n {
   /// No description provided for @philosophy2None.
   ///
   /// In ja, this message translates to:
-  /// **'タイ文字が読めなくても大丈夫です。発音に迷ったら、設定の**発音ガイド**を見てください。'**
+  /// **'タイ文字が読めなくても大丈夫です。発音に迷ったら、ガイドタブの**発音ガイド**を見てください。'**
   String get philosophy2None;
 
   /// No description provided for @philosophy2Script.
   ///
   /// In ja, this message translates to:
-  /// **'設定の**タイ文字ガイド**で、よく使う文字と綴りの読み方を学べます。'**
+  /// **'ガイドタブの**タイ文字ガイド**で、よく使う文字と綴りの読み方を学べます。'**
   String get philosophy2Script;
 
   /// No description provided for @philosophy2Tone.
   ///
   /// In ja, this message translates to:
-  /// **'**発音練習**で録音すると、どの単語の声調がズレているかがわかります。声調のきまりは設定の**声調ガイド**にあります。'**
+  /// **'**発音練習**で録音すると、どの単語の声調がズレているかがわかります。声調のきまりはガイドタブの**声調ガイド**にあります。'**
   String get philosophy2Tone;
 
   /// No description provided for @philosophy2Vocab.
@@ -2540,12 +2546,6 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'確認クイズへ'**
   String get quizOfferToQuiz;
-
-  /// No description provided for @quizOfferOneQuestion.
-  ///
-  /// In ja, this message translates to:
-  /// **'確認クイズを解く'**
-  String get quizOfferOneQuestion;
 
   /// No description provided for @quizOfferTryOne.
   ///
@@ -7165,13 +7165,13 @@ abstract class L10n {
   /// No description provided for @quickGuideOptSpeak.
   ///
   /// In ja, this message translates to:
-  /// **'声に出して声調をチェック'**
+  /// **'「発音」でお手本を聞いて練習'**
   String get quickGuideOptSpeak;
 
   /// No description provided for @quickGuideOptSpelling.
   ///
   /// In ja, this message translates to:
-  /// **'単語をタップして綴りを確認'**
+  /// **'「解説」で単語の意味と綴りを確認'**
   String get quickGuideOptSpelling;
 
   /// No description provided for @quickGuideStepCheck.
@@ -7243,26 +7243,8 @@ abstract class L10n {
   /// No description provided for @guideLead.
   ///
   /// In ja, this message translates to:
-  /// **'基本の使い方をまとめました。設定からいつでも読み返せます。'**
+  /// **'基本の使い方をまとめました。ガイドタブからいつでも読み返せます。'**
   String get guideLead;
-
-  /// No description provided for @guideFigureCardThai.
-  ///
-  /// In ja, this message translates to:
-  /// **'タイ文字'**
-  String get guideFigureCardThai;
-
-  /// No description provided for @guideFigureCardPronunciation.
-  ///
-  /// In ja, this message translates to:
-  /// **'読み方'**
-  String get guideFigureCardPronunciation;
-
-  /// No description provided for @guideFigureCardTranslation.
-  ///
-  /// In ja, this message translates to:
-  /// **'日本語訳'**
-  String get guideFigureCardTranslation;
 
   /// No description provided for @guideFigureCardTranslationSample.
   ///
@@ -7303,7 +7285,7 @@ abstract class L10n {
   /// No description provided for @guideRoleSentenceBody.
   ///
   /// In ja, this message translates to:
-  /// **'詳細画面で単語の使い方を確認できます。使う場面と一緒に覚えると、記憶に残りやすくなります。'**
+  /// **'「解説」で単語の使い方を確認できます。使う場面と一緒に覚えると、記憶に残りやすくなります。'**
   String get guideRoleSentenceBody;
 
   /// No description provided for @guideRoleSoundTitle.
@@ -7327,7 +7309,7 @@ abstract class L10n {
   /// No description provided for @guideRoleQuizCheck.
   ///
   /// In ja, this message translates to:
-  /// **'確認クイズ：例文ごとに、学習単語の意味を選びます。'**
+  /// **'確認クイズ：例文ごとに1問、学習単語の意味を選びます。解かずに次の例文へ進んでもかまいません。'**
   String get guideRoleQuizCheck;
 
   /// No description provided for @guideRoleQuizSummary.
@@ -7351,7 +7333,7 @@ abstract class L10n {
   /// No description provided for @guideRoleReviewBody.
   ///
   /// In ja, this message translates to:
-  /// **'出会った単語の覚え具合を確認できます。ゲージが少ない単語は、まとめクイズで優先して出題されます。'**
+  /// **'出会った単語の覚え具合を、円グラフで確認できます。まだ覚えていない単語は、まとめクイズで優先して出題されます。'**
   String get guideRoleReviewBody;
 
   /// No description provided for @guideRoleScoreTitle.
@@ -7519,31 +7501,31 @@ abstract class L10n {
   /// No description provided for @guideHowSentenceStep1.
   ///
   /// In ja, this message translates to:
-  /// **'学習タブに、その日の例文が表示されます。例文は最大5つで1セットです。上部で進み具合を確認できます。'**
+  /// **'学習タブに、例文が1本ずつ画面いっぱいに出ます。上にスワイプすると次の例文、下で前の例文です。'**
   String get guideHowSentenceStep1;
 
   /// No description provided for @guideHowSentenceStep3.
   ///
   /// In ja, this message translates to:
-  /// **'金色の語が学習単語です。クイズでここが問われます。'**
+  /// **'大きい金色の語が学習単語です。クイズでここが問われます。'**
   String get guideHowSentenceStep3;
 
   /// No description provided for @guideHowSentenceStep4.
   ///
   /// In ja, this message translates to:
-  /// **'例文カードをタップすると詳細画面が開きます。'**
+  /// **'上のバーは進み具合です。1セットは最大5本で、確認クイズに正解した例文は緑になります。旗の付いた金色のバーはまとめクイズです。'**
   String get guideHowSentenceStep4;
 
   /// No description provided for @guideHowDetailTitle.
   ///
   /// In ja, this message translates to:
-  /// **'詳細画面'**
+  /// **'解説を見る'**
   String get guideHowDetailTitle;
 
   /// No description provided for @guideHowDetailLead.
   ///
   /// In ja, this message translates to:
-  /// **'詳細画面では、例文の場面・文体・綴り・声調を確認できます。複数の手がかりと結びつけると、単語が記憶に残りやすくなります。'**
+  /// **'右側の「解説」を押すと、使う場面と単語の意味が下から出ます。単語を押すと、綴りと声調の解説が開きます。'**
   String get guideHowDetailLead;
 
   /// No description provided for @guideHowSoundTitle.
@@ -7555,13 +7537,13 @@ abstract class L10n {
   /// No description provided for @guideHowSoundStep1.
   ///
   /// In ja, this message translates to:
-  /// **'「お手本を聞く」で、例文をループ再生します。'**
+  /// **'右側の「聞く」でお手本が流れます。くり返し聞くときや、読む速さを変えるときは「発音」を開きます。速さは「1.0x」を押すと0.7倍まで変えられます。'**
   String get guideHowSoundStep1;
 
   /// No description provided for @guideHowSoundStep2.
   ///
   /// In ja, this message translates to:
-  /// **'詳細画面の「発音練習」で「押したまま話す」を長押しし、表示された読み方を見ながら例文を声に出します。タイ文字がまだ読めなくても大丈夫です。その場で声調を判定できます。'**
+  /// **'「発音」の「押したまま話す」を長押しして、表示された読み方を見ながら例文を声に出します。タイ文字がまだ読めなくても大丈夫です。その場で声調を判定できます。'**
   String get guideHowSoundStep2;
 
   /// No description provided for @guideHowSoundStep3.
@@ -7579,13 +7561,13 @@ abstract class L10n {
   /// No description provided for @guideHowQuizStep1.
   ///
   /// In ja, this message translates to:
-  /// **'画面下の「確認クイズを解く」から進みます。'**
+  /// **'右側の丸い「確認」を押すと、1問だけ出ます。正解すると緑のチェックに変わります。'**
   String get guideHowQuizStep1;
 
   /// No description provided for @guideHowQuizStep2.
   ///
   /// In ja, this message translates to:
-  /// **'直前の例文にある金色の語の意味を、4択で選びます。'**
+  /// **'例文にある金色の語の意味を、4択で選びます。'**
   String get guideHowQuizStep2;
 
   /// No description provided for @guideHowQuizStep3.
@@ -7597,7 +7579,7 @@ abstract class L10n {
   /// No description provided for @guideHowQuizStep4.
   ///
   /// In ja, this message translates to:
-  /// **'結果画面から次の例文へ進みます。セットの最後の例文のあとは「まとめクイズ」です。'**
+  /// **'あとからもう一度解けます。解かずに、上にスワイプして次の例文へ進むこともできます。'**
   String get guideHowQuizStep4;
 
   /// No description provided for @guideHowReviewQuizTitle.
@@ -7609,7 +7591,7 @@ abstract class L10n {
   /// No description provided for @guideHowReviewQuizStep1.
   ///
   /// In ja, this message translates to:
-  /// **'1セット（最大5つ）の例文を学ぶごとに、穴埋めや並び替えなどの問題が出ます。'**
+  /// **'セットの最後の例文で上にスワイプすると始められます。穴埋めや並び替えなどの問題が出ます。'**
   String get guideHowReviewQuizStep1;
 
   /// No description provided for @guideHowReviewQuizStep2.
@@ -7623,12 +7605,6 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'ヒントは1回目に発音、2回目に訳が出ます。使わずに正解すると、語彙スコアが伸びやすくなります。'**
   String get guideHowReviewQuizStep3;
-
-  /// No description provided for @guideHowReviewQuizStep4.
-  ///
-  /// In ja, this message translates to:
-  /// **'迷ったら「例文を確認」で例文に戻れます。'**
-  String get guideHowReviewQuizStep4;
 
   /// No description provided for @guideHowReviewQuizStep5.
   ///
@@ -7651,25 +7627,25 @@ abstract class L10n {
   /// No description provided for @guideHowHistoryStep1.
   ///
   /// In ja, this message translates to:
-  /// **'復習タブには、出会った単語が語彙ランクの大きい順に並びます。語彙スコアとクイズ出題範囲の目安も表示されます。'**
+  /// **'復習タブには、出会った単語がカードで並びます。「クイズに出やすい単語」は、次のまとめクイズで出やすい語の目安です。'**
   String get guideHowHistoryStep1;
 
   /// No description provided for @guideHowHistoryStep2.
   ///
   /// In ja, this message translates to:
-  /// **'ゲージは覚え具合です。上部で「見ただけ」「覚えかけ」「覚えた」に絞り込めます。'**
+  /// **'円グラフは覚え具合です。上部で「見ただけ」「覚えかけ」「覚えた」に絞り込めます。'**
   String get guideHowHistoryStep2;
 
   /// No description provided for @guideHowHistoryStep3.
   ///
   /// In ja, this message translates to:
-  /// **'単語をタップすると例文の一覧が、例文をタップすると詳細画面が開きます。'**
+  /// **'単語をタップすると、その単語の例文が開きます。右にスワイプすると一覧に戻ります。'**
   String get guideHowHistoryStep3;
 
   /// No description provided for @guideHowHistoryStep4.
   ///
   /// In ja, this message translates to:
-  /// **'全例文の検索・お気に入り・削除は、右上のアイコンから行えます。'**
+  /// **'右上の虫めがねで単語を探せます。隣のアイコンからは、全例文の検索・お気に入り・削除ができます。'**
   String get guideHowHistoryStep4;
 
   /// No description provided for @guideHowNotifyTitle.
@@ -7693,7 +7669,7 @@ abstract class L10n {
   /// No description provided for @guideHowNotifyStep3.
   ///
   /// In ja, this message translates to:
-  /// **'通知を開かなくても、アプリを開けば届いた例文セットが学習タブに表示されます。'**
+  /// **'通知をタップすると、届いた例文が開きます。「戻る」で元の画面に戻れます。通知を開かなくても、次にアプリを開いたときに表示されます。'**
   String get guideHowNotifyStep3;
 
   /// No description provided for @guideHowNotifyStep4.
@@ -7711,7 +7687,7 @@ abstract class L10n {
   /// No description provided for @guideHowSettingsTitle.
   ///
   /// In ja, this message translates to:
-  /// **'設定でできること'**
+  /// **'設定とガイドでできること'**
   String get guideHowSettingsTitle;
 
   /// No description provided for @guideHowSettingsStep1.
@@ -7729,7 +7705,7 @@ abstract class L10n {
   /// No description provided for @guideHowSettingsStep3.
   ///
   /// In ja, this message translates to:
-  /// **'このガイドは設定の「使い方ガイド」からいつでも開けます。'**
+  /// **'このガイドはガイドタブの「使い方ガイド」からいつでも開けます。'**
   String get guideHowSettingsStep3;
 
   /// No description provided for @guideChapterTips.
@@ -8881,7 +8857,7 @@ abstract class L10n {
   /// No description provided for @guideHowSettingsGuides.
   ///
   /// In ja, this message translates to:
-  /// **'「タイ文字ガイド」「発音ガイド」「声調ガイド」「語順ガイド」で、文字・読み・声調・語順のきまりを読み返せます。'**
+  /// **'ガイドタブの「タイ文字ガイド」「発音ガイド」「声調ガイド」「語順ガイド」で、文字・読み・声調・語順のきまりを読み返せます。'**
   String get guideHowSettingsGuides;
 
   /// No description provided for @streakChipDays.
@@ -9586,53 +9562,29 @@ abstract class L10n {
   /// **'4つ|2つ|3つ|5つ'**
   String get tipQuizS7Choices;
 
-  /// No description provided for @whatsNewTitle.
-  ///
-  /// In ja, this message translates to:
-  /// **'アップデートのお知らせ'**
-  String get whatsNewTitle;
-
-  /// No description provided for @whatsNewVersion.
+  /// No description provided for @noticeVersion.
   ///
   /// In ja, this message translates to:
   /// **'バージョン {version}'**
-  String whatsNewVersion(String version);
+  String noticeVersion(String version);
 
-  /// No description provided for @whatsNewKindFeature.
+  /// No description provided for @noticeKindUpdate.
   ///
   /// In ja, this message translates to:
-  /// **'新機能'**
-  String get whatsNewKindFeature;
+  /// **'アップデート'**
+  String get noticeKindUpdate;
 
-  /// No description provided for @whatsNewKindImprovement.
+  /// No description provided for @noticeUpdateButton.
   ///
   /// In ja, this message translates to:
-  /// **'改善'**
-  String get whatsNewKindImprovement;
+  /// **'アップデートする'**
+  String get noticeUpdateButton;
 
-  /// No description provided for @whatsNewKindBugFix.
+  /// No description provided for @noticeEmpty.
   ///
   /// In ja, this message translates to:
-  /// **'不具合修正'**
-  String get whatsNewKindBugFix;
-
-  /// No description provided for @whatsNewOk.
-  ///
-  /// In ja, this message translates to:
-  /// **'OK'**
-  String get whatsNewOk;
-
-  /// No description provided for @whatsNew1450StreakTitle.
-  ///
-  /// In ja, this message translates to:
-  /// **'継続記録がつながりやすくなりました'**
-  String get whatsNew1450StreakTitle;
-
-  /// No description provided for @whatsNew1450StreakBody.
-  ///
-  /// In ja, this message translates to:
-  /// **'1日休んでも、翌日の昼の12時までに1問解けば継続記録が途切れません（7日に1回まで）。'**
-  String get whatsNew1450StreakBody;
+  /// **'お知らせはまだありません'**
+  String get noticeEmpty;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

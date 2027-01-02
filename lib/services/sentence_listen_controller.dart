@@ -42,11 +42,6 @@ class SentenceListenController extends ChangeNotifier {
         stopOnly: _active == sentence.thaiText,
       );
 
-  /// [sentence] を読み込み中か再生中なら、いまの速度で頭から鳴らし直す。
-  Future<void> restartIfActive(ThaiSentence sentence) async {
-    if (_active == sentence.thaiText) await _start(sentence, stopOnly: false);
-  }
-
   Future<void> _start(ThaiSentence sentence, {required bool stopOnly}) async {
     final request = ++_request;
     _set(stopOnly ? null : sentence.thaiText);

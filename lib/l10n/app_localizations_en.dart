@@ -777,6 +777,9 @@ class L10nEn extends L10n {
   String get settingsTagline => 'Immerse yourself in Thai';
 
   @override
+  String get settingsNotices => 'News';
+
+  @override
   String get settingsPrivacyPolicy => 'Privacy policy';
 
   @override
@@ -1383,15 +1386,15 @@ class L10nEn extends L10n {
 
   @override
   String get philosophy2None =>
-      'You don\'t need to read Thai yet. If you\'re unsure how to pronounce something, check the **pronunciation guide** in Settings.';
+      'You don\'t need to read Thai yet. If you\'re unsure how to pronounce something, check the **pronunciation guide** in the Guide tab.';
 
   @override
   String get philosophy2Script =>
-      'The **Thai script guide** in Settings teaches common letters and how spellings are read.';
+      'The **Thai script guide** in the Guide tab teaches common letters and how spellings are read.';
 
   @override
   String get philosophy2Tone =>
-      'Record yourself in **pronunciation practice** to see which words have the wrong tone. Tone rules are in the **tone guide** in Settings.';
+      'Record yourself in **pronunciation practice** to see which words have the wrong tone. Tone rules are in the **tone guide** in the Guide tab.';
 
   @override
   String get philosophy2Vocab =>
@@ -1472,9 +1475,6 @@ class L10nEn extends L10n {
 
   @override
   String get quizOfferToQuiz => 'Start quiz';
-
-  @override
-  String get quizOfferOneQuestion => 'Take the check quiz';
 
   @override
   String get quizOfferTryOne => 'Check';
@@ -4399,10 +4399,10 @@ class L10nEn extends L10n {
   String get quickGuideStepRead => 'Read sentences at your level';
 
   @override
-  String get quickGuideOptSpeak => 'Say it aloud to check your tones';
+  String get quickGuideOptSpeak => 'Tap Speak to listen and practice';
 
   @override
-  String get quickGuideOptSpelling => 'Tap a word to see its spelling';
+  String get quickGuideOptSpelling => 'Tap Explain for meanings and spelling';
 
   @override
   String get quickGuideStepCheck => 'Quick quiz after each sentence';
@@ -4441,16 +4441,7 @@ class L10nEn extends L10n {
 
   @override
   String get guideLead =>
-      'Learn the basics; reopen this guide anytime from Settings.';
-
-  @override
-  String get guideFigureCardThai => 'Thai script';
-
-  @override
-  String get guideFigureCardPronunciation => 'Pronunciation';
-
-  @override
-  String get guideFigureCardTranslation => 'Translation';
+      'Learn the basics; reopen this guide anytime from the Guide tab.';
 
   @override
   String get guideFigureCardTranslationSample => 'I like coffee.';
@@ -4472,7 +4463,7 @@ class L10nEn extends L10n {
 
   @override
   String get guideRoleSentenceBody =>
-      'Open Details to see each word in context and remember it more easily.';
+      'Tap “Explain” to see how each word is used. Words stick better when you learn them in context.';
 
   @override
   String get guideRoleSoundTitle => 'Pronunciation practice';
@@ -4486,7 +4477,7 @@ class L10nEn extends L10n {
 
   @override
   String get guideRoleQuizCheck =>
-      'Check quiz: choose the target word\'s meaning.';
+      'Check quiz: one question per sentence on the target word\'s meaning. It\'s optional.';
 
   @override
   String get guideRoleQuizSummary =>
@@ -4501,7 +4492,7 @@ class L10nEn extends L10n {
 
   @override
   String get guideRoleReviewBody =>
-      'Check how well you remember words you’ve seen. Low-gauge words appear first in summary quizzes.';
+      'Pie charts show how well you remember each word you\'ve seen. Words you haven\'t learned yet come first in summary quizzes.';
 
   @override
   String get guideRoleScoreTitle => 'Vocabulary score';
@@ -4598,32 +4589,33 @@ class L10nEn extends L10n {
 
   @override
   String get guideHowSentenceStep1 =>
-      'Open Learn for today\'s sentence. Sets contain up to five, with progress shown at the top.';
+      'The Learn tab shows one sentence at a time, full screen. Swipe up for the next one, down for the previous one.';
 
   @override
   String get guideHowSentenceStep3 =>
-      'Gold marks target words used in quizzes.';
+      'The large gold word is the target word. Quizzes ask about it.';
 
   @override
-  String get guideHowSentenceStep4 => 'Tap the sentence card for details.';
+  String get guideHowSentenceStep4 =>
+      'The bars at the top show your progress. A set has up to five sentences, and a bar turns green when you pass its check quiz. The gold bar with a flag is the summary quiz.';
 
   @override
-  String get guideHowDetailTitle => 'The detail screen';
+  String get guideHowDetailTitle => 'See the explanation';
 
   @override
   String get guideHowDetailLead =>
-      'Details connect context, style, spelling, and tones to help words stick.';
+      'Tap “Explain” on the right to see when to use the sentence and what each word means. Tap a word for its spelling and tones.';
 
   @override
   String get guideHowSoundTitle => 'Listen and repeat';
 
   @override
   String get guideHowSoundStep1 =>
-      '“Listen to the model” plays the sentence on a loop.';
+      'Tap “Listen” on the right to hear the model. To repeat it or change the speed, open “Speak.” Tap “1.0x” to slow it down, to as low as 0.7x.';
 
   @override
   String get guideHowSoundStep2 =>
-      'In “Pronunciation practice,” hold “Hold to speak” and say the sentence aloud while following the pronunciation shown. You do not need to read Thai script yet. Your tones are checked instantly.';
+      'In “Speak,” hold “Hold to speak” and say the sentence aloud while following the pronunciation shown. You do not need to read Thai script yet. Your tones are checked instantly.';
 
   @override
   String get guideHowSoundStep3 =>
@@ -4634,24 +4626,25 @@ class L10nEn extends L10n {
 
   @override
   String get guideHowQuizStep1 =>
-      'Tap “Take the check quiz” at the bottom of the screen to start.';
+      'Tap the round “Check” button on the right for one question. It turns into a green check when you get it right.';
 
   @override
-  String get guideHowQuizStep2 => 'Choose the gold word\'s meaning.';
+  String get guideHowQuizStep2 =>
+      'Choose the gold word\'s meaning from four options.';
 
   @override
   String get guideHowQuizStep3 => 'Then review the word\'s meaning and use.';
 
   @override
   String get guideHowQuizStep4 =>
-      'Continue to the next sentence; the set ends with a summary quiz.';
+      'You can take it again later, or skip it and swipe up to the next sentence.';
 
   @override
   String get guideHowReviewQuizTitle => 'Take the summary quiz';
 
   @override
   String get guideHowReviewQuizStep1 =>
-      'After each set (up to five sentences), you’ll get fill-in-the-blank, reordering, and other questions.';
+      'Swipe up on the last sentence of a set to start. You\'ll get fill-in-the-blank, reordering, and other questions.';
 
   @override
   String get guideHowReviewQuizStep2 =>
@@ -4660,10 +4653,6 @@ class L10nEn extends L10n {
   @override
   String get guideHowReviewQuizStep3 =>
       'Tap Hint once for pronunciation, twice for translation. No-hint answers raise your score faster.';
-
-  @override
-  String get guideHowReviewQuizStep4 =>
-      'Not sure? “Check sentence” takes you back.';
 
   @override
   String get guideHowReviewQuizStep5 =>
@@ -4678,19 +4667,19 @@ class L10nEn extends L10n {
 
   @override
   String get guideHowHistoryStep1 =>
-      'The Words tab lists words you’ve seen, highest vocabulary rank first. It also shows your vocabulary score and quiz range.';
+      'The Words tab shows the words you\'ve seen as cards. “Likely in the quiz” is a rough guide to what the next summary quiz may ask.';
 
   @override
   String get guideHowHistoryStep2 =>
-      'The gauge shows mastery. Filter by “Seen,” “Learning,” or “Learned” at the top.';
+      'The pie chart shows mastery. Filter by “Seen,” “Learning,” or “Learned” at the top.';
 
   @override
   String get guideHowHistoryStep3 =>
-      'Tap a word for its sentences, then a sentence for details.';
+      'Tap a word to open its sentences. Swipe right to go back to the list.';
 
   @override
   String get guideHowHistoryStep4 =>
-      'Use the top-right icon to search, favorite, or delete all sentences.';
+      'Use the magnifying glass at the top right to find a word. The icon next to it lets you search, favorite, or delete sentences.';
 
   @override
   String get guideHowNotifyTitle => 'Set up reminders';
@@ -4705,7 +4694,7 @@ class L10nEn extends L10n {
 
   @override
   String get guideHowNotifyStep3 =>
-      'Delivered sets appear in the Learn tab even if you skip the notification.';
+      'Tap a notification to open its sentence, then tap “Back” to return to where you were. If you skip it, the sentence appears the next time you open the app.';
 
   @override
   String get guideHowNotifyStep4 =>
@@ -4716,7 +4705,7 @@ class L10nEn extends L10n {
       'No reminders? Check that notifications are allowed in your device settings. On Free, none comes once you\'ve finished the day\'s sets.';
 
   @override
-  String get guideHowSettingsTitle => 'Settings';
+  String get guideHowSettingsTitle => 'Settings and Guide';
 
   @override
   String get guideHowSettingsStep1 =>
@@ -4728,7 +4717,7 @@ class L10nEn extends L10n {
 
   @override
   String get guideHowSettingsStep3 =>
-      'Reopen this guide anytime from Settings.';
+      'Reopen this guide anytime from the Guide tab.';
 
   @override
   String get guideChapterTips => 'Learning tips';
@@ -5369,7 +5358,7 @@ class L10nEn extends L10n {
 
   @override
   String get guideHowSettingsGuides =>
-      'Review script, pronunciation, tone, and word-order rules in their guides.';
+      'Review script, pronunciation, tone, and word-order rules in the Guide tab.';
 
   @override
   String streakChipDays(int count) {
@@ -5786,29 +5775,16 @@ class L10nEn extends L10n {
   String get tipQuizS7Choices => '4|2|3|5';
 
   @override
-  String get whatsNewTitle => 'What\'s New';
-
-  @override
-  String whatsNewVersion(String version) {
+  String noticeVersion(String version) {
     return 'Version $version';
   }
 
   @override
-  String get whatsNewKindFeature => 'New';
+  String get noticeKindUpdate => 'Update';
 
   @override
-  String get whatsNewKindImprovement => 'Improved';
+  String get noticeUpdateButton => 'Update';
 
   @override
-  String get whatsNewKindBugFix => 'Bug fix';
-
-  @override
-  String get whatsNewOk => 'OK';
-
-  @override
-  String get whatsNew1450StreakTitle => 'Easier to keep your streak';
-
-  @override
-  String get whatsNew1450StreakBody =>
-      'Miss a day? Answer 1 question by noon the next day and your streak continues (once every 7 days).';
+  String get noticeEmpty => 'No news yet';
 }

@@ -11,115 +11,183 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/pronunciation/pronunciation_scorer.dart';
+import '../../data/models/vocab_word.dart';
 import '../../l10n/app_localizations.dart';
 import 'pronunciation_practice.dart';
+import 'topic_style.dart';
+import 'vocab_gauge.dart';
 import 'word_order_example.dart';
 
-/// 例文カードの並びを示す図。深藍の面に3段、学習単語だけ金。
-/// 実物と同じ配色にして、画面で見たときに同じものだと分かるようにする。
-class GuideSentenceCardFigure extends StatelessWidget {
-  const GuideSentenceCardFigure({super.key});
+/// 全画面の例文の模式図。上に進み具合のバー、右に操作のボタン、学習単語は金。
+/// 実物と同じ配色と並びにして、画面で見たときに同じものだと分かるようにする。
+class GuideFeedFigure extends StatelessWidget {
+  const GuideFeedFigure({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
 
-    Widget row(String caption, Widget sample) => Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+    Widget bar(Color color) => Expanded(
+          child: Container(
+            height: 4,
+            margin: const EdgeInsets.symmetric(horizontal: 2),
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+        );
+
+    Widget button(IconData icon, String label) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
             children: [
-              Expanded(child: sample),
-              const SizedBox(width: 10),
-              SizedBox(
-                width: 88,
-                // 長い見出し（英語の Pronunciation）は折り返さず縮めて1行に収める。
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    caption,
-                    maxLines: 1,
-                    textAlign: TextAlign.right,
-                    style: theme.textTheme.labelSmall
-                        ?.copyWith(color: cs.onSurfaceVariant),
-                  ),
-                ),
-              ),
+              Icon(icon, size: 20, color: Colors.white),
+              _FigureLabel(label, color: Colors.white),
             ],
           ),
         );
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 14, 10, 6),
-      decoration: BoxDecoration(
-        color: AppColors.indigo,
+      padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+      decoration: topicDecoration('食べ物').copyWith(
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          row(
-            l10n.guideFigureCardThai,
-            Text.rich(
-              TextSpan(
-                children: [
-                  const TextSpan(text: 'ผม '),
-                  TextSpan(
-                    text: 'ชอบ',
-                    style: const TextStyle(color: AppColors.gold),
-                  ),
-                  const TextSpan(text: ' กาแฟ'),
-                ],
-                style: const TextStyle(color: Colors.white, fontSize: 20),
-              ),
-            ),
+          Row(
+            children: [
+              bar(AppColors.cleared),
+              bar(Colors.white),
+              for (var i = 0; i < 3; i++) bar(Colors.white38),
+              bar(AppColors.goldBright),
+              const Icon(Icons.flag_rounded,
+                  size: 14, color: AppColors.goldBright),
+            ],
           ),
-          row(
-            l10n.guideFigureCardPronunciation,
-            Text(
-              'phǒm chɔ̂ɔp kaafɛɛ',
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.72),
-                fontSize: 13,
-              ),
-            ),
-          ),
-          row(
-            l10n.guideFigureCardTranslation,
-            Text(
-              l10n.guideFigureCardTranslationSample,
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.88),
-                fontSize: 13,
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
-              children: [
-                Container(
-                  width: 10,
-                  height: 10,
-                  decoration: const BoxDecoration(
-                    color: AppColors.gold,
-                    shape: BoxShape.circle,
-                  ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: 'ผม'),
+                          TextSpan(
+                            text: 'ชอบ',
+                            style: TextStyle(color: AppColors.goldBright),
+                          ),
+                          TextSpan(text: 'กาแฟ'),
+                        ],
+                        style: TextStyle(color: Colors.white, fontSize: 24),
+                      ),
+                    ),
+                    Text(
+                      'phǒm chɔ̂ɔp kaafɛɛ',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: .8),
+                        fontSize: 13,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.guideFigureCardTranslationSample,
+                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Container(
+                          width: 10,
+                          height: 10,
+                          decoration: const BoxDecoration(
+                            color: AppColors.goldBright,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            l10n.guideFigureCardTargetWord,
+                            style: const TextStyle(
+                                color: Colors.white, fontSize: 12),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  l10n.guideFigureCardTargetWord,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.72),
-                    fontSize: 12,
-                  ),
+              ),
+              const SizedBox(width: 8),
+              SizedBox(
+                width: 60,
+                child: Column(
+                  children: [
+                    button(Icons.menu_book_rounded, l10n.feedExplain),
+                    button(Icons.favorite_border_rounded, l10n.feedSave),
+                    button(Icons.mic_rounded, l10n.feedSpeak),
+                    const _CheckButton(cleared: false, size: 48),
+                    button(Icons.volume_up_rounded, l10n.feedListen),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 図の中の小さな文字。長い言語でも1行に収める。
+class _FigureLabel extends StatelessWidget {
+  const _FigureLabel(this.text, {required this.color});
+
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          text,
+          maxLines: 1,
+          style: TextStyle(
+              fontSize: 10, color: color, fontWeight: FontWeight.w600),
+        ),
+      );
+}
+
+/// 例文の画面の丸い「確認」ボタン。正解すると緑のチェックになる。
+class _CheckButton extends StatelessWidget {
+  const _CheckButton({required this.cleared, required this.size});
+
+  final bool cleared;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final color = cleared ? Colors.white : AppColors.indigo;
+    return Container(
+      width: size,
+      height: size,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      decoration: BoxDecoration(
+        color: cleared ? AppColors.cleared : Colors.white,
+        shape: BoxShape.circle,
+        boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 6)],
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(cleared ? Icons.check_rounded : Icons.quiz_rounded,
+              size: size * .42, color: color),
+          _FigureLabel(cleared ? l10n.feedCheckAgain : l10n.feedCheck,
+              color: color),
         ],
       ),
     );
@@ -184,40 +252,51 @@ class GuideVerdictFigure extends StatelessWidget {
   }
 }
 
-/// 画面下端に固定した確認クイズの導線を、実物と同じ翡翠の枠で見せる図。
-/// 「画面下の導線」がどれを指すのか、文だけでは分からない。
-class GuideQuizOfferFigure extends StatelessWidget {
-  const GuideQuizOfferFigure({super.key});
+/// 「確認」ボタンが、正解すると緑のチェックに変わることを示す図。
+class GuideCheckFigure extends StatelessWidget {
+  const GuideCheckFigure({super.key});
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          const _CheckButton(cleared: false, size: 60),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Icon(Icons.arrow_forward_rounded,
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
+          ),
+          const _CheckButton(cleared: true, size: 60),
+        ],
+      );
+}
+
+/// 復習タブの円グラフの色の意味。実物と同じ円グラフを並べる。
+class GuideMasteryFigure extends StatelessWidget {
+  const GuideMasteryFigure({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    final theme = Theme.of(context);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-      decoration: BoxDecoration(
-        color: AppColors.jade,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
+    Widget item(double p, {required bool answered}) {
+      final word = VocabWord(word: '', rank: 0, p: p, answered: answered);
+      return Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // 右の › と同じ幅を空け、文字をカードの真ん中に置く。
-          const SizedBox(width: 28),
-          Expanded(
-            child: Text(
-              l10n.quizOfferOneQuestion,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          const Icon(Icons.chevron_right, size: 20, color: Colors.white),
+          VocabPie(word: word),
+          const SizedBox(width: 6),
+          Text(word.mastery.label(l10n)),
         ],
-      ),
+      );
+    }
+
+    return Wrap(
+      spacing: 18,
+      runSpacing: 10,
+      children: [
+        item(.3, answered: false),
+        item(.4, answered: true),
+        item(.8, answered: true),
+      ],
     );
   }
 }

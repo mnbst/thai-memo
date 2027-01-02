@@ -13,7 +13,7 @@
 //   scripts/run_mock.sh test/screenshots/first_run_flow_mock_app.dart
 //   （保存するたびにホットリロードされる）
 //   START= で途中から始める: guide（使い方）/ vocab（語彙テスト）/ learn（例文）/
-//   settings（設定タブ。プレミアム扱いでテーマも選べる）/
+//   settings（設定タブ。お知らせの見本もここ。プレミアム扱いでテーマも選べる）/
 //   set2（2セット目）/ long（長い例文・長い学習単語の見え方）/ notify（まとめクイズの途中で通知が届く）/ unread（通知を
 //   タップせず、まとめクイズの途中のアプリを開く）/ paywall（--dart-define）。
 //   PAYWALL_SET=1 で、ペイウォールを1セット目のまとめクイズのあとに出す（既定）。2 は語彙テスト100語超の人の順。
@@ -58,9 +58,12 @@ import 'package:thai_memo/presentation/providers/sentence_provider.dart';
 import 'package:thai_memo/presentation/providers/settings_provider.dart';
 import 'package:thai_memo/presentation/providers/streak_provider.dart';
 import 'package:thai_memo/presentation/providers/subscription_provider.dart';
+import 'package:thai_memo/presentation/providers/notice_provider.dart';
 import 'package:thai_memo/presentation/providers/tts_provider.dart';
+import 'package:thai_memo/data/models/notice.dart';
 import 'package:thai_memo/presentation/providers/vocab_progress_provider.dart';
 import 'package:thai_memo/presentation/providers/vocab_stats_provider.dart';
+import 'package:thai_memo/presentation/screens/guide_list_screen.dart';
 import 'package:thai_memo/presentation/screens/interview_screen.dart';
 import 'package:thai_memo/presentation/screens/notified_sentence_screen.dart';
 import 'package:thai_memo/presentation/screens/paywall_screen.dart';
@@ -84,6 +87,33 @@ import 'package:thai_memo/services/tts_service.dart';
 
 import '../helpers/f0_synthesizer.dart';
 import 'vocab_test_mock_items.dart';
+
+/// お知らせの見本。文面は scripts/notice.py の定型と同じ。
+final _notices = [
+  Notice(
+    id: 'update',
+    kind: NoticeKind.update,
+    publishedAt: DateTime(2027, 1, 2, 12),
+    version: '1.4.52',
+    title: const {
+      'ja': '新しいバージョンがあります',
+      'en': 'A new version is available',
+      'ko': '새 버전이 나왔어요',
+    },
+    body: const {
+      'ja': 'アップデートして、新しくなった\nまいにちタイ語を使ってみてください。',
+      'en': 'Update the app to get the latest features and improvements.',
+      'ko': '업데이트하고 새로워진 앱을 사용해 보세요.',
+    },
+  ),
+  Notice(
+    id: 'info',
+    kind: NoticeKind.info,
+    publishedAt: DateTime(2026, 12, 28, 12),
+    title: const {'ja': 'タイ文字ガイドを公開しました'},
+    body: const {'ja': '文字の形と声調の決まりを、\n順番に読めるようにまとめました。'},
+  ),
+];
 
 const _start = String.fromEnvironment('START', defaultValue: 'interview');
 
@@ -399,6 +429,8 @@ class _MockAppState extends State<_MockApp> {
       key: ValueKey(_run),
       overrides: [
         analyticsServiceProvider.overrideWithValue(_NoopAnalytics()),
+        noticeFeedProvider.overrideWith((ref) => Stream.value(_notices)),
+        appVersionProvider.overrideWith((ref) async => '1.4.51'),
         ttsServiceProvider.overrideWithValue(_DeviceTts()),
         reviewPromptServiceProvider.overrideWithValue(_NoopReviewPrompt()),
         authControllerProvider.overrideWith((ref) => _StubAuth()),
@@ -494,7 +526,7 @@ class _FlowState extends ConsumerState<_Flow> {
   /// 何セット目か（1 / 2）。
   int _set = 1;
   bool _busy = false;
-  int _tab = _start == 'settings' ? 2 : 0;
+  int _tab = _start == 'settings' ? 3 : 0;
 
   /// 通知の見本を出しているか。
   bool _notified = false;
@@ -730,12 +762,14 @@ class _FlowState extends ConsumerState<_Flow> {
               child: StreakCelebrator(child: learn),
             ),
             const VocabHistoryScreen(),
+            const GuideListScreen(),
             const SettingsScreen(),
           ],
         ),
         bottomNavigationBar: FloatingTabBar(
           index: _tab,
           dark: _tab == 0 && ref.watch(learnFeedVisibleProvider),
+          settingsBadge: ref.watch(hasUnreadNoticeProvider),
           onSelect: (i) => setState(() => _tab = i),
         ),
       );

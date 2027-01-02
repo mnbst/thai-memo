@@ -46,7 +46,7 @@ void main() {
     await tester.pumpAndSettle();
     final end = _pill(tester);
 
-    expect(selected, [2]);
+    expect(selected, [3]);
     expect(middle, greaterThan(start));
     expect(middle, lessThan(end));
     expect(find.byIcon(Icons.settings), findsOneWidget);
@@ -63,7 +63,7 @@ void main() {
     expect(selected, isEmpty);
     await gesture.up();
     await tester.pumpAndSettle();
-    expect(selected, [2]);
+    expect(selected, [3]);
   });
 
   testWidgets('タブが変わらなければ、面は元の位置へ戻る', (tester) async {

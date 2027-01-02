@@ -70,8 +70,8 @@ lib/core/loading_tip_deck.dart
 lib/core/constants/tips_quiz.dart
 コツ問題（ガイド出典の4択）のデータと出題の選び方。まとめクイズが5問に満たないとき端末で1問だけ足し（最初の例文1つのセットには足さない）、出した問題は一巡するまで重ねない。一覧は docs/tips_quiz_questions.md。
 
-lib/core/constants/whats_new.dart
-起動時に一度だけ出すアップデートのお知らせの中身。アプリのバージョンと一致するときだけ出すので、リリースごとに書き換える。
+lib/data/models/notice.dart
+手動で配信するお知らせ1件（Firestore の notices）。文面の言語選びと、更新が要る版かの判定を持つ。
 
 lib/core/constants/guide_sections.dart
 ガイド画面の節の名前（声調・タイ文字）と発音ガイドの「読みの記号」の番号。コツ問題から出典の節を開くのに使う。
@@ -169,6 +169,9 @@ lib/presentation/providers/settings_provider.dart
 lib/presentation/providers/tts_provider.dart
 タイ語発音再生のText-to-Speechサービスと、端末に覚えておく再生速度。
 
+lib/presentation/providers/notice_provider.dart
+お知らせの購読（送信した瞬間に届く）と、一覧でどこまで読んだかの記録。赤い点の有無もここで決める。
+
 lib/presentation/providers/leaderboard_provider.dart
 語彙スコアランキング（leaderboard コレクション）。上位100人のストリームと、自分の順位（count集計。一覧の外でも出せる）。同点は同順位。
 
@@ -208,7 +211,7 @@ lib/presentation/screens/quiz_screen.dart
 クイズ画面（問題出題、回答、結果確認）。進み具合は上端の金の帯とAppBarの「2 / 5」（QuizProgressCounter）で示し、正誤は緑と朱、進む導線は下端の固定バー。ヒント（発音→訳文の2段階、使い切っても不活性で残す）は5問テストのみ。確認クイズはヒント無しで例文へ戻るだけ。
 
 lib/presentation/screens/settings_screen.dart
-設定画面。語彙スコアの深藍カード＋Free向け課金導線を先頭に置き、以下はアカウント/学習設定/表示/アプリについての4カード（見出し＋罫線区切り）。学習設定の先頭は読み物（使い方ガイド・声調ガイド）。毎日例文の通知はオンの時刻を並べた1行で、通知時刻一覧へ入る。
+設定画面。語彙スコアの深藍カード＋Free向け課金導線を先頭に置き、以下はアカウント/学習設定/表示/アプリについての4カード（見出し＋罫線区切り）。毎日例文の通知はオンの時刻を並べた1行で、通知時刻一覧へ入る。
 
 lib/presentation/screens/notification_schedule_screen.dart
 毎日例文の通知時刻一覧（アラーム風）。トグルでオン・オフ、行タップで時刻変更。free は1枠＋プレミアム案内、premium は3枠＋例文セット入れ替えの注意書き。開いたときにプラン変更を検知して枠を作り直す。
@@ -296,9 +299,6 @@ test/screenshots/loading_tips_mock_app.dart
 test/screenshots/notify_schedule_screenshot.dart
 通知時刻の設定画面を Firebase なしで描画して PNG に書き出すモック（X 告知・見た目確認用）。プラン（premium/free）・言語を dart-define で切り替える。
 
-test/screenshots/whats_new_mock_app.dart / whats_new_screenshot.dart
-アップデート内容ダイアログを Firebase なしでシミュレーターに出すモックと PNG 書き出し（中身は whats_new.dart）。
-
 test/screenshots/settings_screenshot.dart
 設定画面を Firebase なしで描画して PNG に書き出す見た目確認用モック。プラン（trial/free/premium）・言語・高さを dart-define で切り替える。
 
@@ -308,8 +308,14 @@ test/screenshots/contact_form_screenshot.dart
 lib/presentation/screens/ranking_screen.dart
 語彙スコアの全期間ランキング。自分の順位カードを上に置き、その下に上位100人を張り出す。表示名はサーバー採番のタイ人名。
 
+lib/presentation/screens/notice_list_screen.dart
+これまでのお知らせの一覧。設定タブのいちばん上から開く。未読の行には中身を開くまで赤い点を付ける。
+
+lib/presentation/screens/guide_list_screen.dart
+ガイドタブ。使い方・タイ文字・発音・声調・語順の各ガイドへの入口を色付きのカードで並べる。
+
 lib/presentation/screens/guide_screen.dart
-アプリの使い方を1枚にまとめた説明書。並びは 概要 → 学習のコツ → 各機能の役割 → 操作のしかた。初回起動では出さず（初回は簡易版 quick_guide_screen.dart）、設定「使い方ガイド」から読む。概要は learning_flow_steps.dart。画面に重ねるコーチマークは持たない。要所には guide_figures.dart の図を挟む。
+アプリの使い方を1枚にまとめた説明書。並びは 概要 → 学習のコツ → 各機能の役割 → 操作のしかた。初回起動では出さず（初回は簡易版 quick_guide_screen.dart）、ガイドタブの「使い方ガイド」から読む。概要は learning_flow_steps.dart。画面に重ねるコーチマークは持たない。要所には guide_figures.dart の図を挟む。
 
 lib/presentation/screens/quick_guide_screen.dart
 初回起動の使い方の簡易版（1画面）。学習サイクル3段（例文→確認クイズ→まとめクイズ）と、各クイズで何を選ぶかを矢印でつないで見せる。ヒアリングの後・語彙テストの前。
@@ -418,8 +424,8 @@ lib/presentation/widgets/premium_lifetime_migration_dialog.dart
 lib/presentation/widgets/premium_trial_ended_dialog.dart
 プレミアム体験トライアル終了を伝えて登録へ誘導するダイアログ。起動時に一度だけ表示。失う実数（例文の回数、語彙テストで測った値→free上限）だけを並べる。
 
-lib/presentation/widgets/whats_new_dialog.dart
-アップデート内容（バージョンと項目の一覧）を知らせるダイアログ。起動時に一度だけ出す判定は home_screen.dart の _maybeShowWhatsNew。
+lib/presentation/widgets/notice_sheet.dart
+お知らせを下から出すシート。古い版のアプリには「アップデートする」（ストアを開く）を付ける。一覧から押したときだけ開く。
 
 lib/presentation/widgets/premium_trial_started_dialog.dart
 後から配られたプレミアム体験の開放を伝えるダイアログ（premium_trial_backfilled_at が目印）。課金は勧めない。
@@ -468,7 +474,7 @@ lib/services/tts_service.dart
 タイ語発音のText-to-Speechエンジン。Android でタイ語の声が無いときは thaiVoiceMissing を流し、音声データの取得画面を開ける。お手本の全文（speakSentence）はサーバー音声を just_audio で鳴らし、取れなければ端末の読み上げに戻す。
 
 lib/services/sentence_listen_controller.dart
-全画面の例文の「聞く」（再生・停止・読み込み中）の制御。
+全画面の例文の「聞く」と解説シートの音声ボタン（再生・停止・読み込み中）の制御。
 
 lib/services/sentence_audio_cache.dart
 お手本のサーバー音声（getSentenceAudio）を取って端末に保存する（30MB を超えたら最後に聞いたのが古い順に消す）。保存済みならオフラインでも鳴る。取れなければ null。
@@ -1551,6 +1557,9 @@ public/notif/
 通知に付けるスースーの絵（betta_cheer/normal/happy.png）。Firebase Hosting（prod）で公開し、deliverDailySentence が URL を載せる。
 
 ## Scripts
+
+scripts/notice.py
+アプリ内のお知らせ（種別・タイトル・バージョン・本文）を送信・一覧・取り消しする（tester / prod）。`--send` を付けるまでは文面を見せるだけ。
 
 scripts/play_release.py
 Google Play Developer API でトラック一覧・draft公開・トラック昇格・段階公開の操作をする。skill: play-release。
