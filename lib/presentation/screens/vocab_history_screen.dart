@@ -467,7 +467,8 @@ class _Summary extends StatelessWidget {
   }
 }
 
-/// 1語のサムネイル。背景と訳は、その語が出たいちばん新しい例文のもの。
+/// 1語のサムネイル。読みと意味を添える。背景は、その語が出たいちばん新しい例文の
+/// テーマの色。
 class _Thumbnail extends StatelessWidget {
   const _Thumbnail({super.key, required this.entry, required this.onTap});
 
@@ -477,8 +478,7 @@ class _Thumbnail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final word = entry.progress;
-    final sentence = entry.sentences.firstOrNull;
-    final topic = sentence?.context?.topic;
+    final topic = entry.sentences.firstOrNull?.context?.topic;
     return Semantics(
       button: true,
       label: '${word.word} ${entry.meaning} '
@@ -524,20 +524,21 @@ class _Thumbnail extends StatelessWidget {
                             ),
                           ),
                         ),
-                        SizedBox(
-                          height: 46,
-                          child: Text(
-                            sentence?.japaneseTranslation ?? entry.meaning,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              height: 1.4,
-                              color: Colors.white,
+                        for (final text in [entry.pronunciation, entry.meaning])
+                          SizedBox(
+                            height: 23,
+                            child: Text(
+                              text,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                height: 1.4,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
-                        ),
                       ],
                     ),
                   ),

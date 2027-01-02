@@ -1871,6 +1871,9 @@ shots/en を store_screenshots.dart で作り直すときの見出しと切り�
 
 ## App Store スクリーンショット
 
+tools/store_screenshots/compose.py / shots.json
+ストア用スクショ（例文のテーマの色を背景にした6枚。ja/en/ko × iPhone/iPad/Android）の合成と、その並び・見出し・色。出力は build/store_shots/v2。
+
 tools/store_screenshots/captions.json
 ストア用スクショの並び順・撮る画面・見出し（ja/en/ko、`**` で強調）。
 
