@@ -6,21 +6,22 @@
 //   flutter test test/screenshots/store_mock_screens.dart
 //
 // - 01_today:         学習タブ（プレミアム・642語）
-// - 02_detail:        例文の詳細（単語の分解と使い方）
+// - 01_today_travel / _oshi: 01_today と同じ画面の、背景の色が違うテーマの例文
+// - 02_detail:        解説のシート（使い方と単語の分解）
 // - 03_pronunciation: 発音練習の結果（1音節だけ惜しい）。判定は本物の採点に
 //                     合成したピッチを通して出す
 // - 04_quiz:          まとめクイズで正解した直後
-// - 05_topics:        テーマ選択（推し活を選択中。英語はタイ暮らし）
+// - 05_topics:        テーマ選択のシート（推し活を選択中。英語はタイ暮らし）
 // - 06_ranking:       語彙ランキング（学習者が十分いる状態）
 // - 07_review:        復習タブ（語彙スコアの位置まで送った語の一覧）
-// - 08_word:          例文の詳細を単語の一覧まで送ったところ
+// - 08_word:          解説のシートを単語の一覧まで送ったところ
 // - 08_word_dialog:   そこで語を押して開く文字の解説（08_word に重ねる切り抜きの素材）
-// - 09_audio:         例文の詳細で「お手本を聞く」を押し、再生バーが出ている状態
+// - 09_audio:         例文の画面で「聞く」を押し、再生している状態
 // - 10_notify:        通知時刻の設定（プレミアムの3枠）
 // - 11_streak:        設定タブ（語彙スコアと連続日数のカード）
 //
 // - 12_vocabtest:      語彙テストの設問（4択）
-// - 13_usage:          例文の詳細を「使い方」まで送ったところ
+// - 13_usage:          解説のシートの「使い方」
 // - 14_word_sentences: 復習タブの語の詳細（その語が出てきた例文の一覧）
 // - 15_word_order:     並び替え問題（2語まで置いたところ）
 // - 16_flow:           学習の流れ（初回の簡易ガイド）
@@ -68,6 +69,7 @@ import 'package:thai_memo/presentation/screens/interview_screen.dart';
 import 'package:thai_memo/presentation/screens/quick_guide_screen.dart';
 import 'package:thai_memo/presentation/screens/vocab_test_screen.dart';
 import 'package:thai_memo/presentation/screens/vocab_word_screen.dart';
+import 'package:thai_memo/presentation/widgets/floating_tab_bar.dart';
 import 'package:thai_memo/presentation/widgets/learned_word_card.dart';
 import 'package:thai_memo/presentation/widgets/mascot.dart';
 import 'package:thai_memo/data/models/thai_sentence.dart';
@@ -85,7 +87,6 @@ import 'package:thai_memo/presentation/providers/streak_provider.dart';
 import 'package:thai_memo/presentation/providers/tts_provider.dart';
 import 'package:thai_memo/presentation/providers/vocab_progress_provider.dart';
 import 'package:thai_memo/presentation/providers/vocab_stats_provider.dart';
-import 'package:thai_memo/presentation/screens/detail_screen.dart';
 import 'package:thai_memo/presentation/screens/notification_schedule_screen.dart';
 import 'package:thai_memo/presentation/screens/quiz_screen.dart';
 import 'package:thai_memo/presentation/screens/ranking_screen.dart';
@@ -145,6 +146,7 @@ class _Shot {
     this.topicByLang,
     this.act,
     this.overrides,
+    this.feed,
   });
 
   final String id;
@@ -157,6 +159,9 @@ class _Shot {
   final Map<String, String>? topicByLang;
   final Future<void> Function(WidgetTester tester, L10n l10n)? act;
 
+  /// 別の例文（storeFeedSentence の id）を出す。
+  final String? feed;
+
   /// この枚だけに足す差し替え（共通の差し替えと重ならないもの）。
   final List<Override> Function()? overrides;
 }
@@ -164,24 +169,26 @@ class _Shot {
 final _shots = [
   _Shot(
     '01_today',
-    (s, lang) => const _TabShell(child: TodayScreen()),
+    (s, lang) => _feed,
     topic: storeSet == 'work'
         ? GenerationConstants.topics[2]
         : GenerationConstants.travelTopic,
   ),
+  for (final id in ['travel', 'oshi'])
+    _Shot('01_today_$id', (s, lang) => _feed, feed: id),
   _Shot(
     '02_detail',
-    (s, lang) => DetailScreen(sentence: s, source: 'store'),
+    (s, lang) => _feed,
+    act: _openExplanation,
   ),
   _Shot(
     '03_pronunciation',
-    (s, lang) => DetailScreen(sentence: s, source: 'store'),
+    (s, lang) => _feed,
     act: _practice,
   ),
   _Shot(
     '04_quiz',
-    (s, lang) =>
-        _TabShell(child: QuizScreen(title: lookupL10n(Locale(lang)).navLearn)),
+    (s, lang) => _quizTab(lang),
   ),
   _Shot(
     '05_topics',
@@ -201,17 +208,17 @@ final _shots = [
   ),
   _Shot(
     '08_word',
-    (s, lang) => DetailScreen(sentence: s, source: 'store'),
+    (s, lang) => _feed,
     act: _showWords,
   ),
   _Shot(
     '08_word_dialog',
-    (s, lang) => DetailScreen(sentence: s, source: 'store'),
+    (s, lang) => _feed,
     act: _openWord,
   ),
   _Shot(
     '09_audio',
-    (s, lang) => DetailScreen(sentence: s, source: 'store'),
+    (s, lang) => _feed,
     act: _listen,
   ),
   _Shot(
@@ -221,7 +228,7 @@ final _shots = [
   ),
   _Shot(
     '11_streak',
-    (s, lang) => const _TabShell(tab: 2, child: SettingsScreen()),
+    (s, lang) => const _TabShell(tab: 3, child: SettingsScreen()),
     overrides: _settingsOverrides,
   ),
   _Shot(
@@ -237,9 +244,11 @@ final _shots = [
   ),
   _Shot(
     '13_usage',
-    (s, lang) => DetailScreen(sentence: s, source: 'store'),
-    act: (tester, l10n) =>
-        _scrollTo(tester, find.text(l10n.detailUsageSection), offset: 160),
+    (s, lang) => _feed,
+    act: (tester, l10n) async {
+      await _openExplanation(tester, l10n);
+      await _scrollTo(tester, find.text(l10n.detailUsageSection), offset: 90);
+    },
   ),
   _Shot(
     '14_word_sentences',
@@ -247,8 +256,7 @@ final _shots = [
   ),
   _Shot(
     '15_word_order',
-    (s, lang) =>
-        _TabShell(child: QuizScreen(title: lookupL10n(Locale(lang)).navLearn)),
+    (s, lang) => _quizTab(lang),
     overrides: () {
       final q = QuizQuestion.fromJson(storeWordOrderQuizJson('ja'));
       return [
@@ -284,8 +292,7 @@ final _shots = [
   ),
   _Shot(
     '18_learned',
-    (s, lang) =>
-        _TabShell(child: QuizScreen(title: lookupL10n(Locale(lang)).navLearn)),
+    (s, lang) => _quizTab(lang),
     act: (tester, l10n) async {
       final lang = l10n.localeName;
       unawaited(showLearnedWordCard(
@@ -377,10 +384,15 @@ void main() {
       for (final shot in _shots) {
         testWidgets('${device.id}/$lang ${shot.id}', (tester) async {
           _setView(tester, device);
+          // テストでは影が黒い輪で描かれるので、本物の影に戻す。
+          debugDisableShadows = false;
           var sentence = DailySentenceService.toSentence(
             'store-sentence',
             storeSentenceJson(lang),
           );
+          if (shot.feed case final feed?) {
+            sentence = storeFeedSentence(feed, lang);
+          }
           // 1枚目は入門の人に向けた枚なので、有料の人だけの例文に見せない。
           if (shot.id == '01_today') {
             sentence = sentence.copyWith(generationTier: 'free');
@@ -390,6 +402,10 @@ void main() {
           await shot.act?.call(tester, lookupL10n(Locale(lang)));
           await tester.pumpAndSettle();
           await _save(tester, device, lang, shot.id);
+          debugDisableShadows = true;
+          // 画面が残した待ち（採点の演出など）を終わらせる。
+          await tester.pumpWidget(const SizedBox());
+          await tester.pump(const Duration(seconds: 10));
         }, variant: device.id == 'android' ? _android : _ios);
       }
     }
@@ -410,27 +426,28 @@ void _setView(WidgetTester tester, _Device device) {
   addTearDown(tester.view.reset);
 }
 
-/// 対象の要素がアプリバーのすぐ下に来るまでスクロールする。
+/// 対象の要素が、それを載せた一覧の上端から [offset] の所に来るまで送る。
 Future<void> _scrollTo(
   WidgetTester tester,
   Finder target, {
-  double offset = 230,
+  double offset = 0,
 }) async {
-  final position =
-      tester.state<ScrollableState>(find.byType(Scrollable).first).position;
-  final top = tester.getTopLeft(target.first).dy;
-  final viewportTop = tester.getTopLeft(find.byType(Scrollable).first).dy;
+  final list =
+      find.ancestor(of: target.first, matching: find.byType(Scrollable)).first;
+  final position = tester.state<ScrollableState>(list).position;
   position.jumpTo(
-    (position.pixels + top - viewportTop - offset)
+    (position.pixels +
+            tester.getTopLeft(target.first).dy -
+            tester.getTopLeft(list).dy -
+            offset)
         .clamp(0.0, position.maxScrollExtent),
   );
   await tester.pumpAndSettle();
 }
 
-/// 発音練習を開き、押したまま話して離す。録音は合成したピッチに差し替えてある。
-/// 惜しかった語のカーブは最初から開いているので、結果が画面に収まるよう送るだけ。
+/// 発音のシートを開き、押したまま話して離す。録音は合成したピッチに差し替えてある。
 Future<void> _practice(WidgetTester tester, L10n l10n) async {
-  await tester.tap(find.text(l10n.sentencePractice).first);
+  await tester.tap(find.text(l10n.feedSpeak).first);
   await tester.pumpAndSettle();
   final hold = find.text(l10n.pronunciationHoldToSpeak).first;
   final gesture = await tester.startGesture(tester.getCenter(hold));
@@ -439,13 +456,18 @@ Future<void> _practice(WidgetTester tester, L10n l10n) async {
   await tester
       .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
   await tester.pumpAndSettle();
-  await _scrollTo(tester, find.text(l10n.pronunciationTitle));
 }
 
-/// 「お手本を聞く」を押して再生バーを開く。読み上げは文の途中で止めてある。
+/// 「聞く」を押す。読み上げは文の途中で止めてある。
 Future<void> _listen(WidgetTester tester, L10n l10n) async {
-  await tester.tap(find.text(l10n.sentenceListenModel).first);
+  await tester.tap(find.text(l10n.feedListen).first);
   await tester.pump(const Duration(milliseconds: 600));
+}
+
+/// 解説のシートを開く。
+Future<void> _openExplanation(WidgetTester tester, L10n l10n) async {
+  await tester.tap(find.text(l10n.feedExplain).first);
+  await tester.pumpAndSettle();
 }
 
 /// 文字の解説を開く語。
@@ -453,7 +475,8 @@ String get _explainedWord => storeExplainedWord;
 
 /// 単語の一覧の先頭まで送る。
 Future<void> _showWords(WidgetTester tester, L10n l10n) async {
-  // 切り抜きを行のすぐ下に重ねるので、行はアプリバーの近くまで上げる。
+  await _openExplanation(tester, l10n);
+  // 切り抜きを行のすぐ下に重ねるので、行はシートの上端の近くまで上げる。
   await _scrollTo(tester, find.text(_explainedWord).last, offset: 60);
 }
 
@@ -471,6 +494,11 @@ Future<void> _openWord(WidgetTester tester, L10n l10n) async {
 
 Widget _host(String lang, _Device device, _Shot shot, ThaiSentence sentence) {
   final quiz = QuizQuestion.fromJson(storeQuizJson(lang));
+  // 全画面の例文は暗い面なので、ステータスバーを白にする。
+  final statusColor =
+      device.id != 'ipad' && identical(shot.build(sentence, lang), _feed)
+          ? Colors.white
+          : const Color(0xFF111111);
   return ProviderScope(
     overrides: [
       analyticsServiceProvider.overrideWithValue(_NoopAnalytics()),
@@ -543,9 +571,13 @@ Widget _host(String lang, _Device device, _Shot shot, ThaiSentence sentence) {
           children: [
             TabletWidthLimit(child: child!),
             if (device.id == 'android')
-              _AndroidStatusBar(height: device.top)
+              _AndroidStatusBar(height: device.top, color: statusColor)
             else
-              _StatusBar(height: device.top, isPhone: device.id == 'iphone'),
+              _StatusBar(
+                height: device.top,
+                isPhone: device.id == 'iphone',
+                color: statusColor,
+              ),
           ],
         ),
       ),
@@ -559,41 +591,44 @@ Widget _host(String lang, _Device device, _Shot shot, ThaiSentence sentence) {
   );
 }
 
-/// 下のタブ（学習／復習／設定）。HomeScreen と同じ並び。
+/// 下のタブ（学習／復習／ガイド／設定）。HomeScreen と同じく画面に浮かせる。
 class _TabShell extends StatelessWidget {
-  const _TabShell({required this.child, this.tab = 0});
+  const _TabShell({required this.child, this.tab = 0, this.dark = false});
 
   final Widget child;
   final int tab;
 
+  /// 全画面の例文（暗い面）の上に置くか。
+  final bool dark;
+
   @override
-  Widget build(BuildContext context) {
-    final l10n = L10n.of(context);
-    return Scaffold(
-      body: child,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: tab,
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.school_outlined),
-            selectedIcon: const Icon(Icons.school),
-            label: l10n.navLearn,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.history_outlined),
-            selectedIcon: const Icon(Icons.history),
-            label: l10n.navHistory,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.settings_outlined),
-            selectedIcon: const Icon(Icons.settings),
-            label: l10n.navSettings,
-          ),
-        ],
+  Widget build(BuildContext context) => Scaffold(
+        body: child,
+        extendBody: true,
+        bottomNavigationBar:
+            FloatingTabBar(index: tab, dark: dark, onSelect: (_) {}),
+      );
+}
+
+/// 学習タブの全画面の例文。解説・発音はここから開く。
+const _feed = _TabShell(dark: true, child: TodayScreen());
+
+/// まとめクイズ。LearningScreen と同じ見出しで出す。
+Widget _quizTab(String lang) => _TabShell(
+      child: Builder(
+        builder: (context) {
+          final title = L10n.of(context).learnSummaryQuizTitle;
+          return Scaffold(
+            appBar: AppBar(
+              title: Text(title),
+              automaticallyImplyLeading: false,
+              actions: const [QuizProgressCounter()],
+            ),
+            body: QuizScreen(showAppBar: false, title: title),
+          );
+        },
       ),
     );
-  }
-}
 
 /// 録音の代わりに、例文の声調どおりのピッチを返す。
 /// [storeMissedSyllable] の音節だけ別の声調で言ったことにして「惜しい」を作る。
@@ -813,21 +848,21 @@ class _TopicPickerHostState extends ConsumerState<_TopicPickerHost> {
 
 /// Android のステータスバー（左に時刻、右に Wi-Fi・電波・電池満タン）。
 class _AndroidStatusBar extends StatelessWidget {
-  const _AndroidStatusBar({required this.height});
+  const _AndroidStatusBar({required this.height, required this.color});
 
   final double height;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    const color = Color(0xFF111111);
     const size = 15.0;
     return Positioned(
       top: 0,
       left: 0,
       right: 0,
       height: height,
-      child: const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
         child: Row(
           children: [
             Text(
@@ -854,14 +889,18 @@ class _AndroidStatusBar extends StatelessWidget {
 
 /// iOS のステータスバー（9:41・電波・Wi-Fi・電池満タン）。
 class _StatusBar extends StatelessWidget {
-  const _StatusBar({required this.height, required this.isPhone});
+  const _StatusBar({
+    required this.height,
+    required this.isPhone,
+    required this.color,
+  });
 
   final double height;
   final bool isPhone;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    const color = Color(0xFF111111);
     final size = isPhone ? 17.0 : 14.0;
     return Positioned(
       top: 0,
@@ -888,7 +927,7 @@ class _StatusBar extends StatelessWidget {
             const SizedBox(width: 5),
             Icon(Icons.wifi, size: size + 1, color: color),
             const SizedBox(width: 5),
-            _Battery(height: size * 0.72),
+            _Battery(height: size * 0.72, color: color),
           ],
         ),
       ),
@@ -897,13 +936,13 @@ class _StatusBar extends StatelessWidget {
 }
 
 class _Battery extends StatelessWidget {
-  const _Battery({required this.height});
+  const _Battery({required this.height, required this.color});
 
   final double height;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    const color = Color(0xFF111111);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

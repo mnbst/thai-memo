@@ -88,8 +88,9 @@ void main() {
       expect(find.text('そのほか'), findsOneWidget);
       final pies = tester.widgetList<VocabPie>(find.byType(VocabPie));
       expect([for (final p in pies) p.word.word], ['ค', 'ง', 'ก', 'ข']);
-      // 訳はいちばん新しい例文のもの。
-      expect(find.text('新しい例文ค'), findsOneWidget);
+      // 例文の訳ではなく、その語の意味を出す。
+      expect(find.text('意味ค'), findsOneWidget);
+      expect(find.text('新しい例文ค'), findsNothing);
     });
 
     testWidgets('絞り込みは1つずつ切り替わる', (tester) async {
