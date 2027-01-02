@@ -154,8 +154,11 @@ lib/presentation/providers/quiz_provider.dart
 lib/presentation/providers/loading_hold_provider.dart
 読み込み中の Tips を、読み込み後も右矢印が押されるまで残すかの状態（例文生成・まとめクイズ）。正本は学習レコード（learning_progress_store）の tipsHeldSentenceId・summaryQuizTipsHeld で、再起動しても矢印から。
 
-lib/presentation/providers/quiz_offer_experiment_provider.dart
-例文→1問確認クイズ導線のvariant定義。v1のA/Bテストはinlineカードで確定済み（全端末inline）。
+lib/presentation/providers/learning_stage_provider.dart
+学習タブの段（例文/まとめクイズ）と、全画面の例文が出ているか（下のタブの明暗を決める）。
+
+lib/presentation/providers/sentence_marks_provider.dart
+確認クイズに正解した例文の ID と、お気に入りの付け外し（画面をまたいで即時に反映）。
 
 lib/presentation/providers/subscription_provider.dart
 ティア状態（free/premium）。Firestoreと同期、課金サービス連携。月額・年額・買い切りのどれを買うかは purchase(plan:) で選ぶ。無料トライアル対象ならトライアル付きで買う。
@@ -187,13 +190,13 @@ lib/presentation/screens/home_screen.dart
 メイン画面。3タブナビゲーション（今日/復習/設定）、配信例文の取り込みと通知タップの受け口、起動時の初回ロード。
 
 lib/presentation/screens/learning_screen.dart
-学習タブの段（例文→確認クイズ→まとめクイズ）の進行。カーソルを進めてよいかの判定（shouldAdvanceDailySetCursor）はここ。
+学習タブの段（例文→まとめクイズ）の進行。確認クイズは例文の上のシートで開く。次のセットへ進めてよいかの判定（shouldAdvanceDailySetCursor）はここ。
 
 lib/presentation/screens/today_screen.dart
-例文表示の本体（例文カード・クイズ導線・セットの進み具合 DailySetProgress）。
+今日の例文。SentenceFeed に今日のセットを渡し、読み進めた位置の保存・確認クイズの先読み・計測をする。エラーや例文が無いときの画面もここ。
 
 lib/presentation/screens/detail_screen.dart
-例文詳細表示（初回の案内カード・例文カード・聞く／話す・使い方・単語・語順ガイド導線）。
+例文詳細の旧画面。アプリでは explanation_sheet.dart に置き換え済みで、ストア画像・投稿用動画の書き出しだけが使う。
 
 lib/presentation/screens/history_screen.dart
 すべての例文（検索・お気に入り・削除）。履歴タブの右上から開く。
@@ -222,11 +225,8 @@ test/screenshots/listen_mock_screenshot.dart
 test/screenshots/pass_effect_mock_app.dart
 合格演出のアニメーションを例文詳細の見た目でシミュレーターに出すモック（flutter run -t、場面・スロー切替）。
 
-test/screenshots/first_set_steps_mock_app.dart
-学習の手順カードと詳細の案内カードを、本物の学習タブ・詳細画面に載せて Firebase なしでシミュレーターに出すモック（flutter run -t、下のボタンで場面切替）。
-
 test/screenshots/first_run_flow_mock_app.dart
-初回動線（ヒアリング → 1例文 → 確認クイズ → まとめクイズ → ペイウォール → 通知の案内 → 2セット目）を Firebase なしで通しで触れるモック（flutter run -t、START=learn / set2 で途中から）。
+初回動線（ヒアリング → 1例文 → まとめクイズ → ペイウォール → 通知の案内 → 2セット目）と復習タブを、本物の画面で Firebase なしに触れるモック（flutter run -t、START=learn / set2 で途中から）。
 
 test/screenshots/vocab_test_mock_items.dart
 初回動線モックの語彙テストに出す単語（順位・単語・訳）。scripts/bank_out の写し。
@@ -239,9 +239,6 @@ test/screenshots/recognition_notice_mock_app.dart
 
 test/screenshots/recognition_notice_screenshot.dart
 判定できないときの案内を iOS／Android の各状態で PNG に書き出す。
-
-test/screenshots/quiz_range_mock_app.dart
-セット最後の確認クイズの結果（「先に復習する」と「まとめクイズへ」）と、そこから復習タブへ切り替えた一覧を Firebase なしでシミュレーターに出すモック（flutter run -t）。
 
 test/screenshots/tips_quiz_mock_app.dart
 コツ問題の初期案（発音・語順の2問）を、まとめクイズの見た目でシミュレーターに出すモック（flutter run -t）。
@@ -419,18 +416,30 @@ lib/presentation/widgets/premium_trial_started_dialog.dart
 後から配られたプレミアム体験の開放を伝えるダイアログ（premium_trial_backfilled_at が目印）。課金は勧めない。
 
 lib/presentation/widgets/first_set_steps.dart
-最初の例文（端末で1つ決める）でだけ学習タブに出す手順カード（例文カードをタップ→確認クイズ）と、最初の例文IDと済んだ手順の保持。
+最初の例文（端末で1つ決める）の ID と、済んだ手順（解説・確認クイズ）の保持。案内の表示は sentence_feed.dart。
 
 lib/presentation/widgets/first_set_cycle_bar.dart
-最初の1セット（例文1つ）の間だけ学習タブの上に出す、例文→確認クイズ→まとめクイズの現在地。
+最初の1セット（例文1つ）の間だけ全画面の例文の上に出す、例文→確認クイズ→まとめクイズの現在地。
+
+lib/presentation/widgets/sentence_feed.dart
+例文を1画面1本で縦スワイプする画面（上のバー・右の操作・最初の例文の案内・最後のページ）。学習タブと復習タブで共用。
+
+lib/presentation/widgets/explanation_sheet.dart
+例文の解説を下から出すシート（訳・使い方・単語・語順ガイド・共有）。開く入口は showExplanationSheet。
+
+lib/presentation/widgets/confirmation_quiz_sheet.dart
+確認クイズ1問を下から出すシート。答えて「次へ」で閉じると true を返す。
+
+lib/presentation/widgets/floating_tab_bar.dart
+下のタブ。画面に浮かせた半透明のカプセル（Scaffold の extendBody と組で使う）。
+
+lib/presentation/widgets/topic_style.dart
+テーマごとの背景色とアイコン（全画面の例文・復習のサムネイル）。
 
 lib/presentation/widgets/detail_guide_card.dart
 最初の例文の詳細でだけ出す「この画面でできること」カード（発音・使い方・声調ルール、押すとその場所へ寄せる）。
 test/presentation/widgets/detail_guide_card_test.dart
 案内カードの戻る導線の出し分け（学習タブから・クイズ未完了のときだけ）のテスト。
-
-lib/presentation/widgets/quiz_offer.dart
-1問確認クイズ導線の表示（現行はinlineカード。controlは実験再開用に残置）。
 
 lib/presentation/widgets/swipe_back.dart
 右フリックで前画面へ戻すラッパー。Cupertinoの戻るジェスチャが左端20px限定なので、その補助として全面で拾う。
@@ -448,6 +457,9 @@ lib/services/storefront_service.dart
 
 lib/services/tts_service.dart
 タイ語発音のText-to-Speechエンジン。Android でタイ語の声が無いときは thaiVoiceMissing を流し、音声データの取得画面を開ける。お手本の全文（speakSentence）はサーバー音声を just_audio で鳴らし、取れなければ端末の読み上げに戻す。
+
+lib/services/sentence_listen_controller.dart
+全画面の例文の「聞く」（再生・停止・読み込み中）の制御。
 
 lib/services/sentence_audio_cache.dart
 お手本のサーバー音声（getSentenceAudio）を取って端末に保存する（30MB を超えたら最後に聞いたのが古い順に消す）。保存済みならオフラインでも鳴る。取れなければ null。
@@ -1656,6 +1668,9 @@ test/services/quiz_stats_sync_test.dart
 test/presentation/screens/today_screen_initial_state_test.dart
 起動直後（読み込み前・読み込み中）にサンプル例文を出さないことのテスト。
 
+test/presentation/screens/today_screen_feed_test.dart
+全画面の例文のテスト（最初の例文の案内・確認クイズ導線の計測・保存）。
+
 test/presentation/providers/quiz_prepare_race_test.dart
 確認クイズの事前生成中に開始しても生成APIを二重に叩かないことのテスト（サーバーの生成ロックで409になる回帰）。
 
@@ -1870,13 +1885,16 @@ Maestroの実行手順（起動コマンド、studio、スクショの出力先�
 ## 語彙一覧（履歴タブ）
 
 lib/presentation/screens/vocab_history_screen.dart
-出会った語を語彙ランク順に並べる履歴タブ本体。絞り込みは複数選択。タブ切り替え・絞り込みのたびに語彙スコアを真ん中へ送る（vocabTabRequestProvider で絞り込みも渡せる）
+復習タブ本体。出会った語を3列のサムネイルで並べ、P を円グラフで示す。まとめクイズに出やすい語を先に置く（splitByQuizBand）
+
+lib/presentation/screens/review_feed_screen.dart
+復習タブで選んだ語の例文を全画面の縦スワイプで見る画面（SentenceFeed を使う）
 
 lib/presentation/screens/vocab_word_screen.dart
-語の詳細と、その語を含む例文の一覧
+語の詳細の旧画面。アプリでは review_feed_screen.dart に置き換え済みで、ストア画像の書き出しだけが使う
 
 lib/presentation/widgets/vocab_gauge.dart
-覚え具合のゲージと状態ラベル・色
+覚え具合の円グラフ（VocabPie）・ゲージと状態ラベル・色
 
 lib/presentation/widgets/vocab_guide_card.dart
 復習タブの上に閉じるまで出す案内カード

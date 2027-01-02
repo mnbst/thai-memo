@@ -7,7 +7,6 @@ import 'package:thai_memo/presentation/providers/daily_set_provider.dart';
 import 'package:thai_memo/presentation/screens/home_screen.dart';
 import 'package:thai_memo/presentation/screens/learning_screen.dart';
 import 'package:thai_memo/services/daily_sentence_service.dart';
-import 'package:thai_memo/services/learning_progress_store.dart';
 
 ThaiSentence _sentence(String id) => ThaiSentence(
       id: id,
@@ -20,63 +19,26 @@ ThaiSentence _sentence(String id) => ThaiSentence(
 void main() {
   group('shouldAdvanceDailySetCursor', () {
     final sentences = [_sentence('a'), _sentence('b'), _sentence('c')];
-    final active = DailySetState(sentences: sentences, index: 0);
 
-    test('確認クイズを解いた1本がカーソルと同じなら進める', () {
-      expect(
-        shouldAdvanceDailySetCursor(set: active, answered: _sentence('a')),
-        isTrue,
-      );
-    });
-
-    test('確認クイズを経ていなければ進めない', () {
-      // 終了済みのまとめクイズが再起動で復元され、その「次のセット」を押した
-      // 場合。ここで進めると1本目と、その確認クイズが飛ぶ。
-      expect(
-        shouldAdvanceDailySetCursor(set: active, answered: null),
-        isFalse,
-      );
-    });
-
-    test('解いた1本がカーソルと違えば進めない', () {
-      expect(
-        shouldAdvanceDailySetCursor(set: active, answered: _sentence('c')),
-        isFalse,
-      );
-    });
-
-    test('まとめクイズを解き終えたら、確認クイズの記録が無くても次のセットへ進む', () {
-      // まとめクイズを始めるときの reset() で answered が落ちる。ここで
-      // 進めないと同じセットの最後の1本へ戻り、まとめクイズを繰り返す。
+    test('まとめクイズを解き終えたら次のセットへ進む', () {
       expect(
         shouldAdvanceDailySetCursor(
-          set: DailySetState(sentences: sentences, index: 2),
-          answered: null,
-          stage: LearningStage.summaryQuiz,
+          DailySetState(sentences: sentences, index: 2),
         ),
         isTrue,
       );
     });
 
     test('最後の1本まで来ていないまとめクイズの復元では進めない', () {
+      // 進めると、まだ読んでいない例文が飛ぶ。
       expect(
-        shouldAdvanceDailySetCursor(
-          set: active,
-          answered: null,
-          stage: LearningStage.summaryQuiz,
-        ),
+        shouldAdvanceDailySetCursor(DailySetState(sentences: sentences)),
         isFalse,
       );
     });
 
     test('セットを消化していなければ従来どおり進める', () {
-      expect(
-        shouldAdvanceDailySetCursor(
-          set: const DailySetState(),
-          answered: null,
-        ),
-        isTrue,
-      );
+      expect(shouldAdvanceDailySetCursor(const DailySetState()), isTrue);
     });
   });
 

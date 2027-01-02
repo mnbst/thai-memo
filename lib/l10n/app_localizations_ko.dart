@@ -61,6 +61,54 @@ class L10nKo extends L10n {
   String get learnNextSet => '다음 세트';
 
   @override
+  String get feedExplain => '해설';
+
+  @override
+  String get feedSave => '저장';
+
+  @override
+  String get feedSpeak => '발음';
+
+  @override
+  String get feedListen => '듣기';
+
+  @override
+  String get feedCheck => '확인';
+
+  @override
+  String get feedCheckAgain => '다시';
+
+  @override
+  String get feedCheckLabel => '확인 퀴즈 풀기';
+
+  @override
+  String get feedCheckAgainLabel => '확인 퀴즈 다시 풀기';
+
+  @override
+  String get feedSwipeNext => '위로 밀면 다음 예문';
+
+  @override
+  String get feedSwipeSummary => '위로 밀면 종합 퀴즈';
+
+  @override
+  String get feedSwipeNextSet => '위로 밀면 다음 세트';
+
+  @override
+  String get feedLast => '마지막 예문이에요';
+
+  @override
+  String get feedStepExplain => '‘해설’에서 단어 뜻 보기';
+
+  @override
+  String get feedStepCheck => '‘확인’에서 딱 한 문제 풀기';
+
+  @override
+  String get feedStart => '시작하기';
+
+  @override
+  String get feedAudioLoading => '음성을 불러오는 중';
+
+  @override
   String get learnGoToSummaryQuiz => '종합 퀴즈로';
 
   @override
@@ -211,7 +259,7 @@ class L10nKo extends L10n {
   String get quizReviewSentence => '예문 복습';
 
   @override
-  String get quizOpenSentenceDetail => '예문 상세 보기';
+  String get quizOpenSentenceDetail => '해설 보기';
 
   @override
   String get quizHint => '힌트';
@@ -4962,18 +5010,6 @@ class L10nKo extends L10n {
   String get streakWeekdayLetters => '월화수목금토일';
 
   @override
-  String get firstStepsOpenDetail => '예문 카드 누르기';
-
-  @override
-  String get firstStepsOpenDetailHint => '단어별 뜻과 쓰임새';
-
-  @override
-  String get firstStepsQuiz => '확인 퀴즈 풀기';
-
-  @override
-  String get firstStepsQuizHint => '화면 아래 버튼에서 딱 한 문제';
-
-  @override
   String get detailGuideTitle => '이 화면에서 할 수 있어요';
 
   @override
@@ -4998,7 +5034,7 @@ class L10nKo extends L10n {
   String get vocabGuideTitle => '복습하는 법';
 
   @override
-  String get vocabGuideMeaning => '각 게이지는 단어를 외운 정도';
+  String get vocabGuideMeaning => '원그래프는 단어를 외운 정도';
 
   @override
   String get vocabGuideMeaningHint => '퀴즈 결과에 따라 오르내려요';
@@ -5007,13 +5043,16 @@ class L10nKo extends L10n {
   String get vocabGuideQuiz => '종합 퀴즈에 대비해 복습해요';
 
   @override
-  String get vocabGuideQuizHint => '게이지가 낮은 단어가 먼저 출제돼요';
+  String get vocabGuideQuizHint => '아직 못 외운 단어부터 출제돼요';
 
   @override
-  String get vocabGuideRangeHint => '퀴즈 출제 범위는 대략적인 기준이에요';
+  String get vocabGuideRangeHint => '‘퀴즈에 나오기 쉬운 단어’는 대략적인 기준이에요';
 
   @override
-  String get vocabQuizRange => '퀴즈 출제 범위';
+  String get vocabQuizLikely => '퀴즈에 나오기 쉬운 단어';
+
+  @override
+  String get vocabQuizOthers => '그 외';
 
   @override
   String get vocabGuideTapWord => '단어를 눌러 예문 확인';
@@ -5030,9 +5069,6 @@ class L10nKo extends L10n {
   String vocabScoreValue(int score) {
     return '어휘 점수 $score';
   }
-
-  @override
-  String get vocabRankHeader => '어휘 순위';
 
   @override
   String vocabRankValue(int rank) {

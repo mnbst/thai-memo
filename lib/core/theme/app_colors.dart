@@ -23,6 +23,15 @@ abstract final class AppColors {
   /// 正解・肯定。
   static const Color jade = Color(0xFF2F7A63);
 
+  /// 確認クイズに正解した例文の印。濃い面の上でも紙の上でも見分けられる緑。
+  static const Color cleared = Color(0xFF22B573);
+
+  /// 濃い面の上で目を引かせる金（まとめクイズのバー・次に押すボタン）。
+  static const Color goldBright = Color(0xFFF0B840);
+
+  /// 濃い面の上のお気に入り。
+  static const Color heart = Color(0xFFFF6B62);
+
   /// 誤答・お気に入り・エラー。アプリアイコンの赤と同一。
   static const Color vermilion = Color(0xFFFB2621);
 

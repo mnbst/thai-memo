@@ -15,7 +15,6 @@ import 'package:thai_memo/domain/generate_sentence_usecase.dart';
 import 'package:thai_memo/domain/get_sentences_usecase.dart';
 import 'package:thai_memo/presentation/providers/analytics_provider.dart';
 import 'package:thai_memo/presentation/providers/auth_provider.dart';
-import 'package:thai_memo/presentation/providers/quiz_offer_experiment_provider.dart';
 import 'package:thai_memo/presentation/providers/remaining_quota_provider.dart';
 import 'package:thai_memo/presentation/providers/sentence_provider.dart';
 import 'package:thai_memo/presentation/providers/settings_provider.dart';
@@ -85,8 +84,6 @@ Future<void> _pumpTodayScreen(
       overrides: [
         analyticsServiceProvider.overrideWithValue(analytics),
         sentenceControllerProvider.overrideWith((ref) => controller),
-        quizOfferVariantProvider
-            .overrideWith((ref) async => QuizOfferVariant.controlBottom),
         ttsServiceProvider.overrideWithValue(_FakeTtsService()),
         authControllerProvider.overrideWith(
           (ref) => AuthController(

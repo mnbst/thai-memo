@@ -198,7 +198,6 @@ final _shots = [
   _Shot(
     '07_review',
     (s, lang) => const _TabShell(tab: 1, child: VocabHistoryScreen()),
-    act: _alignReviewList,
   ),
   _Shot(
     '08_word',
@@ -467,23 +466,6 @@ Future<void> _openWord(WidgetTester tester, L10n l10n) async {
   ));
   await _showWords(tester, l10n);
   await tester.tap(find.text(_explainedWord).last);
-  await tester.pumpAndSettle();
-}
-
-/// 上端に貼り付く区切りで行が半分切れないよう、次の行の頭まで送る。
-/// 送る量は語の行と区切りの高さの差で、文字の大きさによらず 40。
-Future<void> _alignReviewList(WidgetTester tester, L10n l10n) async {
-  final position = tester
-      .state<ScrollableState>(
-        find
-            .descendant(
-              of: find.byType(ListView),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      )
-      .position;
-  position.jumpTo(position.pixels + 40);
   await tester.pumpAndSettle();
 }
 

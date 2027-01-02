@@ -163,11 +163,7 @@ class AppConfig {
   static const String prefKeyVocabRetestOfferPending =
       'vocab_retest_offer_pending';
 
-  /// quiz_offer(assigned)を送信済みの実験群。画面再生成での重複を防ぐ。
-  static const String prefKeyQuizOfferAssignmentLoggedV1 =
-      'quiz_offer_assignment_logged_v1';
-
-  /// 最初の例文の ID（学習の手順カード・詳細の案内カードを出す例文）。
+  /// 最初の例文の ID（次の一手の案内を出す例文）。
   /// 空文字は対象外（既存ユーザー）。
   static const String prefKeyFirstSentenceId = 'first_sentence_id';
 

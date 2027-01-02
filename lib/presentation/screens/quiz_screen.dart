@@ -37,7 +37,7 @@ import '../widgets/spelling_breakdown_view.dart';
 import '../widgets/topic_picker.dart';
 import '../widgets/vocab_cap_sheet.dart';
 import '../widgets/vocab_level.dart';
-import 'detail_screen.dart';
+import '../widgets/explanation_sheet.dart';
 import 'paywall_screen.dart';
 
 const String _summaryQuizVocabBeforeKey = 'summary_quiz_vocab_before';
@@ -1559,14 +1559,10 @@ class _QuizQuestionViewState extends ConsumerState<_QuizQuestionView>
 
   Future<void> _showSentenceDetail(ThaiSentence sentence) async {
     setState(() => _reviewedSentence = true);
-    await Navigator.of(context).push(
-      MaterialPageRoute(
-        settings: const RouteSettings(name: DetailScreen.routeName),
-        builder: (_) => DetailScreen(
-          sentence: sentence,
-          source: 'quiz_review_button',
-        ),
-      ),
+    await showExplanationSheet(
+      context,
+      sentence,
+      source: 'quiz_review_button',
     );
   }
 
@@ -3086,11 +3082,8 @@ class _SentenceDetailLink extends StatelessWidget {
       child: Center(
         child: TextButton.icon(
           key: const ValueKey('quiz_sentence_detail_link'),
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute(
-              settings: const RouteSettings(name: DetailScreen.routeName),
-              builder: (_) => DetailScreen(sentence: sentence, source: source),
-            ),
+          onPressed: () => unawaited(
+            showExplanationSheet(context, sentence, source: source),
           ),
           icon: const Icon(Icons.menu_book_outlined, size: 20),
           label: Text(L10n.of(context).quizOpenSentenceDetail),

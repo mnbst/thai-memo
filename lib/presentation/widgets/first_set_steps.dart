@@ -1,20 +1,16 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/config/app_config.dart';
-import '../../core/theme/app_colors.dart';
-import '../../l10n/app_localizations.dart';
 import '../providers/analytics_provider.dart';
 
-/// 最初の例文でだけ出す「学習の手順」（学習タブ）と、その例文の詳細で出す
-/// 案内（DetailGuideCard）の共通の状態。
+/// 最初の例文でだけ案内する手順（解説を開く → 確認クイズを解く）の状態。
 ///
 /// 1本目で止まる人が多い（prod 10月: 止まった人の6割）。読み物や暗幕の案内は
-/// 読まれても次の操作につながらなかったので、例文の上に手順を2つだけ並べる。
-/// 確認クイズは画面下端に固定した導線から始めるので、ここにボタンは置かない。
+/// 読まれても次の操作につながらなかったので、次の一手を1つずつ出す
+/// （表示は SentenceFeed）。
 enum FirstSetStep { openDetail, quiz }
 
 /// 最初の例文の ID を端末に1つだけ決めて持つ。
@@ -120,119 +116,4 @@ void markFirstStep(WidgetRef ref, String? sentenceId, FirstSetStep step) {
       }
     }),
   );
-}
-
-class FirstSetSteps extends ConsumerStatefulWidget {
-  const FirstSetSteps({super.key, required this.sentenceId});
-
-  final String? sentenceId;
-
-  @override
-  ConsumerState<FirstSetSteps> createState() => _FirstSetStepsState();
-}
-
-class _FirstSetStepsState extends ConsumerState<FirstSetSteps> {
-  bool _shownLogged = false;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!isFirstSentence(ref, widget.sentenceId)) {
-      return const SizedBox.shrink();
-    }
-    if (!_shownLogged) {
-      _shownLogged = true;
-      unawaited(ref
-          .read(analyticsServiceProvider)
-          .logCoachMark(id: 'first_steps', action: 'shown'));
-    }
-    final done = ref.watch(firstStepsDoneProvider);
-    final l10n = L10n.of(context);
-
-    (String, String) text(FirstSetStep step) => switch (step) {
-          FirstSetStep.openDetail => (
-              l10n.firstStepsOpenDetail,
-              l10n.firstStepsOpenDetailHint
-            ),
-          FirstSetStep.quiz => (l10n.firstStepsQuiz, l10n.firstStepsQuizHint),
-        };
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 14),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppConfig.cardBorderRadius),
-        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-        child: Column(
-          children: [
-            for (final (i, step) in FirstSetStep.values.indexed) ...[
-              if (i > 0) const SizedBox(height: 6),
-              _StepRow(
-                number: i + 1,
-                label: text(step).$1,
-                hint: text(step).$2,
-                done: done.contains(step),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _StepRow extends StatelessWidget {
-  const _StepRow({
-    required this.number,
-    required this.label,
-    required this.hint,
-    required this.done,
-  });
-
-  final int number;
-  final String label;
-  final String hint;
-  final bool done;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      children: [
-        CircleAvatar(
-          radius: 12,
-          backgroundColor:
-              done ? AppColors.jade : AppColors.jade.withValues(alpha: 0.12),
-          child: done
-              ? const Icon(Icons.check_rounded, size: 16, color: Colors.white)
-              : Text(
-                  '$number',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: AppColors.jade,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              Text(
-                hint,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
 }
