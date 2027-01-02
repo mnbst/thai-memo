@@ -70,6 +70,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final all = sentencesAsync.valueOrNull ?? const <ThaiSentence>[];
 
     return Scaffold(
+      // 削除ボタンの後ろまで一覧を通す。
+      extendBody: true,
       appBar: _selecting
           ? _buildSelectionAppBar(l10n)
           : AppBar(
@@ -142,6 +144,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           style: FilledButton.styleFrom(
             backgroundColor: cs.error,
             foregroundColor: cs.onError,
+            // 既定の半透明だと、後ろの一覧が透けて読みにくい。
+            disabledBackgroundColor: cs.surfaceContainerHighest,
             minimumSize: const Size.fromHeight(48),
           ),
           onPressed: _selectedIds.isEmpty ? null : _confirmDeleteSelected,
@@ -323,12 +327,10 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             // 一覧が短くても引いて更新できるようにする。
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppConfig.screenPadding,
-                  0,
-                  AppConfig.screenPadding,
-                  AppConfig.screenPadding,
+              SliverSafeArea(
+                top: false,
+                minimum: const EdgeInsets.symmetric(
+                  horizontal: AppConfig.screenPadding,
                 ),
                 sliver: DecoratedSliver(
                   decoration: BoxDecoration(
@@ -350,6 +352,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     ),
                   ),
                 ),
+              ),
+              const SliverToBoxAdapter(
+                child: SizedBox(height: AppConfig.screenPadding),
               ),
             ],
           ),

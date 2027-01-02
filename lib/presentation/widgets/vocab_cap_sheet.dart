@@ -10,6 +10,7 @@ import '../providers/analytics_provider.dart';
 import '../providers/remaining_quota_provider.dart';
 import '../screens/paywall_screen.dart';
 import 'vocab_level.dart';
+import 'floating_actions_layout.dart';
 
 // 最後に出した時刻（ms）。版ごとに持つ（初心者版を見た人にもテスト版は出す）。
 // 旧版の「出した」印（vocab_cap_sheet_shown 等）は時刻が無いので見ない。
@@ -103,129 +104,134 @@ class VocabCapSheet extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final tested = _isTested;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(22, 0, 22, 12),
-      child: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  Text(tested ? '📘' : '🎉',
-                      style: const TextStyle(fontSize: 30)),
-                  Text(
-                    l10n.vocabWords(tested ? testedVocab : freeVocabScoreLimit),
-                    style: textTheme.displayLarge?.copyWith(
-                      fontSize: 60,
-                      height: 1.1,
-                      fontWeight: FontWeight.w800,
-                      color: colorScheme.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    tested
-                        ? l10n.vocabCapTestedTitle(testedVocab)
-                        : l10n.vocabCapSheetTitle,
-                    textAlign: TextAlign.center,
-                    style: textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    tested
-                        ? l10n.vocabCapTestedBody(
-                            testedVocab, freeVocabScoreLimit)
-                        : l10n.vocabCapSheetBody,
-                    textAlign: TextAlign.center,
-                    style: textTheme.bodyMedium
-                        ?.copyWith(color: colorScheme.onSurfaceVariant),
-                  ),
-                  const SizedBox(height: 18),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 10),
-                      child: tested
-                          ? _TestedCompare(testedVocab: testedVocab)
-                          : Column(
-                              children: [
-                                _Step(
-                                  label: l10n.vocabWordsRange(
-                                      1, freeVocabScoreLimit - 1),
-                                  state: _StepState.done,
-                                ),
-                                _Step(
-                                  label: l10n.vocabWords(freeVocabScoreLimit),
-                                  state: _StepState.current,
-                                  pill: l10n.vocabCapSheetHere,
-                                ),
-                                _Step(
-                                  label: l10n.vocabWordsRange(
-                                      freeVocabScoreLimit + 1, 300),
-                                  state: _StepState.locked,
-                                  pill: l10n.vocabCapSheetPremium,
-                                ),
-                                _Step(
-                                  label: l10n.vocabWordsRange(301, 1000),
-                                  state: _StepState.locked,
-                                ),
-                                _Step(
-                                  label: l10n.vocabWordsOver(1001),
-                                  state: _StepState.locked,
-                                ),
-                              ],
-                            ),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  if (tested) ...[
-                    _Feature(text: l10n.vocabCapTestedFeatureGrow(testedVocab)),
-                    _Feature(text: l10n.vocabCapTestedFeatureLevel),
-                  ] else ...[
-                    _Feature(text: l10n.vocabCapSheetFeatureCap),
-                    _Feature(text: l10n.vocabCapSheetFeatureUnlimited),
-                  ],
-                  _Feature(text: l10n.vocabCapSheetFeatureTopic),
-                ],
+    return FloatingActionsLayout(
+      builder: (bottomInset) => SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(22, 0, 22, 12 + bottomInset),
+        child: Column(
+          children: [
+            Text(tested ? '📘' : '🎉', style: const TextStyle(fontSize: 30)),
+            Text(
+              l10n.vocabWords(tested ? testedVocab : freeVocabScoreLimit),
+              style: textTheme.displayLarge?.copyWith(
+                fontSize: 60,
+                height: 1.1,
+                fontWeight: FontWeight.w800,
+                color: colorScheme.primary,
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.gold,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
-              onPressed: () {
-                final navigator = Navigator.of(context);
-                // シートを閉じたあとも生きている context でペイウォールを開く
-                final rootContext = navigator.context;
-                navigator.pop();
-                if (onContinue != null) {
-                  onContinue!();
-                } else {
-                  PaywallScreen.show(rootContext, source: _source(tested));
-                }
-              },
-              child: Text(
-                tested
-                    ? l10n.vocabCapTestedCta(testedVocab)
-                    : l10n.vocabCapSheetCta,
-                textAlign: TextAlign.center,
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            const SizedBox(height: 8),
+            Text(
+              tested
+                  ? l10n.vocabCapTestedTitle(testedVocab)
+                  : l10n.vocabCapSheetTitle,
+              textAlign: TextAlign.center,
+              style:
+                  textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              tested
+                  ? l10n.vocabCapTestedBody(testedVocab, freeVocabScoreLimit)
+                  : l10n.vocabCapSheetBody,
+              textAlign: TextAlign.center,
+              style: textTheme.bodyMedium
+                  ?.copyWith(color: colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 18),
+            Card(
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                child: tested
+                    ? _TestedCompare(testedVocab: testedVocab)
+                    : Column(
+                        children: [
+                          _Step(
+                            label: l10n.vocabWordsRange(
+                                1, freeVocabScoreLimit - 1),
+                            state: _StepState.done,
+                          ),
+                          _Step(
+                            label: l10n.vocabWords(freeVocabScoreLimit),
+                            state: _StepState.current,
+                            pill: l10n.vocabCapSheetHere,
+                          ),
+                          _Step(
+                            label: l10n.vocabWordsRange(
+                                freeVocabScoreLimit + 1, 300),
+                            state: _StepState.locked,
+                            pill: l10n.vocabCapSheetPremium,
+                          ),
+                          _Step(
+                            label: l10n.vocabWordsRange(301, 1000),
+                            state: _StepState.locked,
+                          ),
+                          _Step(
+                            label: l10n.vocabWordsOver(1001),
+                            state: _StepState.locked,
+                          ),
+                        ],
+                      ),
               ),
             ),
+            const SizedBox(height: 14),
+            if (tested) ...[
+              _Feature(text: l10n.vocabCapTestedFeatureGrow(testedVocab)),
+              _Feature(text: l10n.vocabCapTestedFeatureLevel),
+            ] else ...[
+              _Feature(text: l10n.vocabCapSheetFeatureCap),
+              _Feature(text: l10n.vocabCapSheetFeatureUnlimited),
+            ],
+            _Feature(text: l10n.vocabCapSheetFeatureTopic),
+          ],
+        ),
+      ),
+      actions: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 0, 22, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.gold,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  onPressed: () {
+                    final navigator = Navigator.of(context);
+                    // シートを閉じたあとも生きている context でペイウォールを開く
+                    final rootContext = navigator.context;
+                    navigator.pop();
+                    if (onContinue != null) {
+                      onContinue!();
+                    } else {
+                      PaywallScreen.show(rootContext, source: _source(tested));
+                    }
+                  },
+                  child: Text(
+                    tested
+                        ? l10n.vocabCapTestedCta(testedVocab)
+                        : l10n.vocabCapSheetCta,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ),
+              TextButton(
+                style: TextButton.styleFrom(
+                  backgroundColor: colorScheme.surfaceContainerLow,
+                ),
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(l10n.vocabCapSheetLater),
+              ),
+            ],
           ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.vocabCapSheetLater),
-          ),
-        ],
+        ),
       ),
     );
   }

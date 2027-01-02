@@ -102,10 +102,7 @@ class L10nJa extends L10n {
   String get feedStepCheck => '「確認」で1問だけ解く';
 
   @override
-  String get feedReturnLearning => '学習に戻る';
-
-  @override
-  String get feedReturnQuiz => 'まとめクイズに戻る';
+  String get feedBack => '戻る';
 
   @override
   String get feedStart => 'はじめる';

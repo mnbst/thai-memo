@@ -56,20 +56,38 @@ void main() {
   testWidgets('クイズの途中で開いても、ボタンで元の画面の続きに戻る', (tester) async {
     await _open(tester, Future.value(_sentence));
     expect(find.text('お水をください。'), findsOneWidget);
-    // 下に残したクイズと状態を共用するので、確認クイズは出さない。
-    expect(find.text('確認'), findsNothing);
+    expect(find.text('確認'), findsOneWidget);
 
-    await tester.tap(find.text('まとめクイズに戻る'));
+    await tester.tap(find.text('戻る'));
     await tester.pumpAndSettle();
     expect(find.byType(NotifiedSentenceScreen), findsNothing);
     expect(find.text('途中'), findsOneWidget);
+  });
+
+  testWidgets('シートの閉じるを続けて押しても、例文の画面は残る', (tester) async {
+    await _open(tester, Future.value(_sentence));
+    final context = tester.element(find.text('お水をください。'));
+    unawaited(showModalBottomSheet<void>(
+      context: context,
+      builder: (sheet) => FilledButton(
+        onPressed: () => Navigator.pop(sheet),
+        child: const Text('シートを閉じる'),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    final button = tester.getCenter(find.text('シートを閉じる'));
+    await tester.tapAt(button);
+    await tester.pump(const Duration(milliseconds: 30));
+    await tester.tapAt(button);
+    await tester.pumpAndSettle();
+    expect(find.byType(NotifiedSentenceScreen), findsOneWidget);
   });
 
   testWidgets('端末に無い例文は、取り込みを待ってから出す', (tester) async {
     final loading = Completer<ThaiSentence?>();
     await _open(tester, loading.future, stage: LearningStage.sentence);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.text('学習に戻る'), findsOneWidget);
+    expect(find.text('戻る'), findsOneWidget);
 
     loading.complete(_sentence);
     await tester.pumpAndSettle();
@@ -80,7 +98,7 @@ void main() {
     await _open(tester, Future.value());
     await tester.pumpAndSettle();
     expect(find.text('データの読み込みに失敗しました'), findsOneWidget);
-    await tester.tap(find.text('まとめクイズに戻る'));
+    await tester.tap(find.text('戻る'));
     await tester.pumpAndSettle();
     expect(find.text('途中'), findsOneWidget);
   });

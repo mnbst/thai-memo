@@ -24,7 +24,9 @@ import '../providers/tts_provider.dart';
 import 'explanation_sheet.dart';
 import 'first_set_cycle_bar.dart';
 import 'first_set_steps.dart';
+import 'floating_actions_layout.dart';
 import 'mascot.dart';
+import 'next_arrow_button.dart';
 import 'pronunciation_sheet.dart';
 import 'thai_highlight.dart';
 import 'topic_picker.dart';
@@ -41,6 +43,8 @@ class FeedEndPage {
   });
 
   final String title;
+
+  /// 右矢印のボタンの読み上げ。
   final String buttonLabel;
 
   /// 最後の例文の下に出す「上にスワイプで…」。
@@ -64,7 +68,7 @@ class SentenceFeed extends ConsumerStatefulWidget {
     this.onPageShown,
     this.onStartQuiz,
     this.onBack,
-    this.returnLabel,
+    this.backInRail = false,
   });
 
   final List<ThaiSentence> sentences;
@@ -95,8 +99,8 @@ class SentenceFeed extends ConsumerStatefulWidget {
   /// 左上の戻る。null なら出さない。
   final VoidCallback? onBack;
 
-  /// 例文の下に出す、[onBack] で戻るボタンの文言。null なら左上の矢印だけ。
-  final String? returnLabel;
+  /// 戻るを左上でなく、右の操作の列のいちばん下に出すか。
+  final bool backInRail;
 
   @override
   ConsumerState<SentenceFeed> createState() => _SentenceFeedState();
@@ -217,7 +221,7 @@ class _SentenceFeedState extends ConsumerState<SentenceFeed> {
               bottom: false,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: widget.onBack != null && widget.returnLabel == null
+                child: widget.onBack != null && !widget.backInRail
                     ? Align(
                         alignment: AlignmentDirectional.topStart,
                         child: BackButton(
@@ -315,7 +319,10 @@ class _SentenceFeedState extends ConsumerState<SentenceFeed> {
 
   /// 次にすること。最初の例文でなければ null。
   _GuideStep? _guideStep(ThaiSentence sentence, Set<String> cleared) {
-    if (widget.onStartQuiz == null || !isFirstSentence(ref, sentence.id)) {
+    // 案内は学習タブでだけ出す（重ねて開いた画面では、次へ送れない）。
+    if (widget.onBack != null ||
+        widget.onStartQuiz == null ||
+        !isFirstSentence(ref, sentence.id)) {
       return null;
     }
     final done = ref.watch(firstStepsDoneProvider);
@@ -400,15 +407,13 @@ class _SentenceFeedState extends ConsumerState<SentenceFeed> {
                     ),
                   ),
                   const SizedBox(height: 32),
-                  FilledButton(
+                  NextArrowButton(
                     key: const ValueKey('feed_end_button'),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(56),
-                      backgroundColor: Colors.white,
-                      foregroundColor: AppColors.indigo,
-                    ),
+                    label: end.buttonLabel,
                     onPressed: end.onPressed,
-                    child: Text(end.buttonLabel),
+                    size: 72,
+                    backgroundColor: Colors.white,
+                    foregroundColor: AppColors.indigo,
                   ),
                 ],
               ),
@@ -511,19 +516,7 @@ class _SentenceFeedState extends ConsumerState<SentenceFeed> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  if (widget.returnLabel case final label?)
-                    FilledButton.icon(
-                      key: const ValueKey('feed_return_button'),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(56),
-                        backgroundColor: Colors.white,
-                        foregroundColor: AppColors.indigo,
-                      ),
-                      onPressed: widget.onBack,
-                      icon: const Icon(Icons.undo_rounded),
-                      label: Text(label),
-                    )
-                  else if (guide != null)
+                  if (guide != null)
                     _guide(guide, hint ?? l10n.feedSwipeNext)
                   else if (hint != null)
                     Text(
@@ -549,12 +542,6 @@ class _SentenceFeedState extends ConsumerState<SentenceFeed> {
   /// 確認クイズのボタンの直径。
   static const _quizSize = 80.0;
 
-  /// 確認クイズのボタンの中心の高さ（画面の高さに対する割合）。
-  ///
-  /// 片手で持ったとき、親指の腹が自然に乗るあたり。下端からの距離で置くと
-  /// 端末の大きさでずれる。
-  static const _thumbY = .62;
-
   /// 確認クイズを親指の位置に固定し、ほかをその上下に置く。
   List<Widget> _actions(
     ThaiSentence sentence,
@@ -563,9 +550,10 @@ class _SentenceFeedState extends ConsumerState<SentenceFeed> {
     _GuideStep? guide,
   ) {
     final l10n = L10n.of(context);
-    final quizTop = MediaQuery.sizeOf(context).height * _thumbY - _quizSize / 2;
+    final quizTop =
+        MediaQuery.sizeOf(context).height * ThumbSpot.centerY - _quizSize / 2;
     final favorite = watchIsFavorite(ref, sentence);
-    const right = 20.0;
+    const right = ThumbSpot.centerRight - _quizSize / 2;
     // 位置を画面の高さで決めているので、文字の拡大は収まる範囲に抑える。
     Widget clamped(Widget child) =>
         MediaQuery.withClampedTextScaling(maxScaleFactor: 1.2, child: child);
@@ -619,16 +607,26 @@ class _SentenceFeedState extends ConsumerState<SentenceFeed> {
         right: right,
         width: _quizSize,
         top: quizTop + (widget.onStartQuiz != null ? _quizSize + 8 : 0),
-        child: clamped(ListenableBuilder(
-          listenable: _listen,
-          builder: (_, __) => _RailButton(
-            icon: _listen.isPlaying(sentence)
-                ? Icons.stop_rounded
-                : Icons.volume_up_rounded,
-            label: l10n.feedListen,
-            loading: _listen.isLoading(sentence),
-            onTap: () => unawaited(_listen.toggle(sentence)),
-          ),
+        child: clamped(Column(
+          children: [
+            ListenableBuilder(
+              listenable: _listen,
+              builder: (_, __) => _RailButton(
+                icon: _listen.isPlaying(sentence)
+                    ? Icons.stop_rounded
+                    : Icons.volume_up_rounded,
+                label: l10n.feedListen,
+                loading: _listen.isLoading(sentence),
+                onTap: () => unawaited(_listen.toggle(sentence)),
+              ),
+            ),
+            if (widget.onBack case final back? when widget.backInRail)
+              _RailButton(
+                icon: Icons.undo_rounded,
+                label: l10n.feedBack,
+                onTap: back,
+              ),
+          ],
         )),
       ),
     ];

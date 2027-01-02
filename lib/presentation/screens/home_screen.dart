@@ -221,6 +221,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   /// 配信された今日の例文を取り込む。
   ///
+  /// 通知をタップせずに開いたとき（[sentenceId] なし）も、未読の配信があれば
+  /// 通知の例文の画面を開く。
+  ///
   /// 複数日ぶん溜まっていても取りこぼさない。結果は取り込んだ全セットの
   /// 論理和で返す（[DeliveredOutcome] を参照）。
   Future<DeliveredOutcome> _showDeliveredIfAny({
@@ -240,7 +243,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         await _acceptDeliveredSet(delivered),
       );
     }
+    if (sentenceId == null && mounted) _openUnreadDelivery(synced.sets);
     return result;
+  }
+
+  /// 新しく届いていた未読の例文を、通知をタップしたときと同じ画面で開く。
+  ///
+  /// ほかの画面やシート（課金・発音練習など）が重なっているときは割り込まない。
+  /// その例文は学習タブのセットか待機列に入っている。
+  void _openUnreadDelivery(List<DailySentenceSet> sets) {
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    final state = ref.read(sentenceControllerProvider);
+    final sentence = unreadDeliveryToOpen(
+      sets,
+      handledIds: _handledNotifiedIds,
+      visibleId: _currentIndex == 0 &&
+              _isOnLearningSentenceStage &&
+              state is SentenceStateSuccess
+          ? state.sentence.id
+          : null,
+    );
+    if (sentence == null) return;
+    _handledNotifiedIds.add(sentence.id!);
+    unawaited(ref.read(ttsServiceProvider).stopAll());
+    _pushNotifiedSentence(Future.value(sentence), id: sentence.id!);
   }
 
   Future<DeliveredOutcome> _acceptDeliveredSet(
@@ -525,6 +551,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   /// 通知で開いた例文の画面。続けて別の通知を開いたら入れ替える。
   Route<void>? _notifiedRoute;
+  String? _notifiedId;
+
+  /// この起動で開いた通知の例文。タップと復帰時の取り込みは同時に走るので、
+  /// 閉じたあとに同じ例文をもう一度開かないために覚えておく。
+  final _handledNotifiedIds = <String>{};
 
   /// 通知の例文を、いまの画面の上に重ねて開く。
   ///
@@ -544,6 +575,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       await _showDeliveredIfAny();
       return;
     }
+    _handledNotifiedIds.add(id);
+    // 起動時の取り込みが先に開いていれば、そのままにする。
+    if (_notifiedId == id && (_notifiedRoute?.isActive ?? false)) return;
     unawaited(ref.read(ttsServiceProvider).stopAll());
 
     final local = await _localSentence(id);
@@ -553,7 +587,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       return;
     }
     if (local != null) {
-      _pushNotifiedSentence(Future.value(local));
+      _pushNotifiedSentence(Future.value(local), id: id);
       unawaited(_showDeliveredIfAny(sentenceId: id));
       return;
     }
@@ -561,7 +595,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final onLearningTab =
         _currentIndex == 0 && ModalRoute.of(context)?.isCurrent == true;
     final loaded = Completer<ThaiSentence?>();
-    final route = _pushNotifiedSentence(loaded.future);
+    final route = _pushNotifiedSentence(loaded.future, id: id);
     ThaiSentence? sentence;
     try {
       await _showDeliveredIfAny(sentenceId: id);
@@ -584,7 +618,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
   }
 
-  Route<void> _pushNotifiedSentence(Future<ThaiSentence?> sentence) {
+  Route<void> _pushNotifiedSentence(
+    Future<ThaiSentence?> sentence, {
+    required String id,
+  }) {
     final navigator = Navigator.of(context);
     final previous = _notifiedRoute;
     if (previous != null && previous.isActive) navigator.removeRoute(previous);
@@ -593,6 +630,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       builder: (_) => NotifiedSentenceScreen(sentence: sentence),
     );
     _notifiedRoute = route;
+    _notifiedId = id;
     unawaited(navigator.push(route));
     return route;
   }
@@ -1019,6 +1057,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 typedef DeliveredOutcome = ({bool displayed, bool imported});
 
 const DeliveredOutcome noDelivery = (displayed: false, imported: false);
+
+/// 自分でアプリを開いたときに、通知の例文の画面で見せる1本。無ければ null。
+///
+/// 何日ぶんも届いていたら、いちばん新しいものだけ。もう見たもの・いま学習タブに
+/// 出ているもの（[visibleId]）・この起動で開いたもの（[handledIds]）は除く。
+@visibleForTesting
+ThaiSentence? unreadDeliveryToOpen(
+  List<DailySentenceSet> sets, {
+  required String? visibleId,
+  required Set<String> handledIds,
+}) {
+  if (sets.isEmpty || sets.last.viewed) return null;
+  final sentence = sets.last.first;
+  final id = sentence.id;
+  if (id == null || id == visibleId || handledIds.contains(id)) return null;
+  return sentence;
+}
 
 /// ヒアリング回答が users doc に着地してから初回セットを生成する。
 ///

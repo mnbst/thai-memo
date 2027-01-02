@@ -123,6 +123,29 @@ void main() {
     expect(controller.state, isA<QuizAnswering>());
   });
 
+  test('切り離した確認クイズは、解きかけのまとめクイズを消さない', () async {
+    final store = LearningProgressStore();
+    await store.update(
+      (record) => record.copyWith(summaryQuiz: {'phase': 'answering'}),
+    );
+    final detached = QuizController(
+      api,
+      FakeAnalyticsService(),
+      () => lookupL10n(const Locale('ja')),
+      databaseHelper: _FakeDatabaseHelper(),
+      progressStore: store,
+      detached: true,
+    );
+    api.release();
+    await detached.startLearningQuiz(_sentence);
+    await detached.answerQuestion(0);
+    expect(detached.state, isA<QuizSummary>());
+
+    final record = await store.load();
+    expect(record.stage, LearningStage.summaryQuiz);
+    expect(record.confirmationQuiz, isNull);
+  });
+
   test('事前生成が失敗したときだけ、その場で生成し直す', () async {
     api.fail = true;
     unawaited(controller.prepareQuiz(_sentence));

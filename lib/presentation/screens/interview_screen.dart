@@ -11,6 +11,8 @@ import '../../services/interview_reporter.dart';
 import '../providers/analytics_provider.dart';
 import '../widgets/mascot.dart';
 import '../widgets/sign_in_sheet.dart';
+import '../widgets/floating_actions_layout.dart';
+import '../widgets/next_arrow_button.dart';
 
 /// 初回起動で最初に出す、タイ語との距離のヒアリング。
 ///
@@ -259,6 +261,8 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
           centerTitle: false,
         ),
         body: SafeArea(
+          // 前置きの画面は下端まで使い、ボタンの後ろに中身を通す。
+          bottom: _started,
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 260),
             child: switch ((_started, _finished)) {
@@ -300,56 +304,63 @@ class _IntroView extends StatelessWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: Center(
-              // 小さい画面・文字拡大でも収まるよう、溢れたらスクロールする。
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // 最初の画面でスースーに名乗らせる（クイズの反応と同じ子だと分かるように）。
-                    const MascotSpeech(
-                      mood: MascotMood.happy,
-                      line: MascotLines.interviewIntro,
-                    ),
-                    const SizedBox(height: 24),
-                    Text(
-                      l10n.interviewIntroTitle,
-                      style: theme.textTheme.headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      l10n.interviewIntroBody,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: cs.onSurfaceVariant,
-                        height: 1.6,
-                      ),
-                    ),
-                  ],
+    return FloatingActionsLayout(
+      // 小さい画面・文字拡大でも収まるよう、溢れたらスクロールする。
+      builder: (bottomInset) => Center(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(24, 16, 24, 16 + bottomInset),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 最初の画面でスースーに名乗らせる（クイズの反応と同じ子だと分かるように）。
+              const MascotSpeech(
+                mood: MascotMood.happy,
+                line: MascotLines.interviewIntro,
+              ),
+              const SizedBox(height: 24),
+              Text(
+                l10n.interviewIntroTitle,
+                style: theme.textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                l10n.interviewIntroBody,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: cs.onSurfaceVariant,
+                  height: 1.6,
                 ),
               ),
-            ),
+            ],
           ),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: onStart,
-            child: Text(l10n.interviewIntroStart),
+        ),
+      ),
+      actions: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FilledButton(
+                onPressed: onStart,
+                child: Text(l10n.interviewIntroStart),
+              ),
+              if (onHaveAccount != null) ...[
+                const SizedBox(height: 8),
+                TextButton(
+                  style: TextButton.styleFrom(
+                    backgroundColor: theme.scaffoldBackgroundColor,
+                  ),
+                  onPressed: onHaveAccount,
+                  child: Text(l10n.interviewHaveAccount),
+                ),
+              ],
+            ],
           ),
-          if (onHaveAccount != null) ...[
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: onHaveAccount,
-              child: Text(l10n.interviewHaveAccount),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }
@@ -591,9 +602,11 @@ class _PhilosophyViewState extends State<_PhilosophyView>
           if (pinMascot) ...[mascot, const SizedBox(height: 16)],
           _staggered(
             _itemCount - 1,
-            FilledButton(
-              onPressed: widget.onStart,
-              child: Text(l10n.philosophyStart),
+            Center(
+              child: NextArrowButton(
+                label: l10n.philosophyStart,
+                onPressed: widget.onStart,
+              ),
             ),
           ),
         ],

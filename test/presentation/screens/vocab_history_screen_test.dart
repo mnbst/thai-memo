@@ -121,7 +121,7 @@ void main() {
       expect(find.byType(SentenceFeed), findsNothing);
     });
 
-    testWidgets('学習タブがまとめクイズの途中なら、確認クイズは出さない', (tester) async {
+    testWidgets('学習タブがまとめクイズの途中でも、確認クイズを出す', (tester) async {
       await _pump(
         tester,
         entries: entries,
@@ -131,8 +131,7 @@ void main() {
       );
       await tester.tap(find.text('ค'));
       await tester.pumpAndSettle();
-      expect(find.text('確認'), findsNothing);
-      expect(find.text('解説'), findsOneWidget);
+      expect(find.text('確認'), findsOneWidget);
     });
   });
 

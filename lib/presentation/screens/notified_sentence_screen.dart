@@ -1,22 +1,21 @@
 // =============================================================================
 // notified_sentence_screen.dart
-// 通知をタップしたときに、いまの画面の上に重ねて開く例文の画面。
-// 下のボタンで閉じると、重ねる前の画面（クイズの途中など）がそのまま出る。
+// 通知をタップしたとき・未読の配信があるままアプリを開いたときに、いまの画面の
+// 上に重ねて開く例文の画面。
+// 「戻る」で閉じると、重ねる前の画面（クイズの途中など）がそのまま出る。
 // =============================================================================
 
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/thai_sentence.dart';
 import '../../l10n/app_localizations.dart';
-import '../../services/learning_progress_store.dart';
 import '../../services/sentence_view_marker.dart';
-import '../providers/learning_stage_provider.dart';
+import '../widgets/confirmation_quiz_sheet.dart';
 import '../widgets/sentence_feed.dart';
 
-class NotifiedSentenceScreen extends ConsumerStatefulWidget {
+class NotifiedSentenceScreen extends StatefulWidget {
   static const routeName = 'notified_sentence';
 
   const NotifiedSentenceScreen({super.key, required this.sentence});
@@ -25,12 +24,10 @@ class NotifiedSentenceScreen extends ConsumerStatefulWidget {
   final Future<ThaiSentence?> sentence;
 
   @override
-  ConsumerState<NotifiedSentenceScreen> createState() =>
-      _NotifiedSentenceScreenState();
+  State<NotifiedSentenceScreen> createState() => _NotifiedSentenceScreenState();
 }
 
-class _NotifiedSentenceScreenState
-    extends ConsumerState<NotifiedSentenceScreen> {
+class _NotifiedSentenceScreenState extends State<NotifiedSentenceScreen> {
   ThaiSentence? _sentence;
   bool _failed = false;
 
@@ -54,9 +51,6 @@ class _NotifiedSentenceScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    final inQuiz =
-        ref.watch(learningStageProvider) == LearningStage.summaryQuiz;
-    final returnLabel = inQuiz ? l10n.feedReturnQuiz : l10n.feedReturnLearning;
     final sentence = _sentence;
     if (sentence == null) {
       return Scaffold(
@@ -78,7 +72,7 @@ class _NotifiedSentenceScreenState
                   ),
                   onPressed: _close,
                   icon: const Icon(Icons.undo_rounded),
-                  label: Text(returnLabel),
+                  label: Text(l10n.feedBack),
                 ),
               ],
             ),
@@ -86,14 +80,19 @@ class _NotifiedSentenceScreenState
         ),
       );
     }
-    // 確認クイズは出さない。出題の状態を、下に残したクイズと共用しているため。
     return Scaffold(
       body: SentenceFeed(
         sentences: [sentence],
         index: 0,
         source: 'notification',
-        returnLabel: returnLabel,
         onBack: _close,
+        backInRail: true,
+        onStartQuiz: (sentence, _) => showConfirmationQuizSheet(
+          context,
+          sentence: sentence,
+          nextLabel: null,
+          detached: true,
+        ),
         // 見た例文として記録する（まとめクイズに出してよい）。
         onPageShown: (_) => SentenceViewMarker.instance.markViewed(sentence.id),
       ),

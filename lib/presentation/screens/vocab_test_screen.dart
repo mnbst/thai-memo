@@ -10,6 +10,7 @@ import '../providers/analytics_provider.dart';
 import '../providers/remaining_quota_provider.dart';
 import '../providers/settings_provider.dart';
 import '../widgets/vocab_cap_sheet.dart';
+import '../widgets/next_arrow_button.dart';
 
 /// 語彙テスト。4択でいまの語彙量を測り、estimated_vocab の出発点を決める。
 ///
@@ -325,9 +326,8 @@ class _VocabTestScreenState extends ConsumerState<VocabTestScreen> {
     final theme = Theme.of(context);
     // 何問目かも通し。段の中の番号だと 1〜6 を何度も繰り返すことになる。
     // 段が飛ぶので、サーバーが数えた「これまでに答えた数」を使う。
-    final asked = (step.answered ?? step.stage * step.questions.length) +
-        _index +
-        1;
+    final asked =
+        (step.answered ?? step.stage * step.questions.length) + _index + 1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -445,10 +445,19 @@ class _VocabTestScreenState extends ConsumerState<VocabTestScreen> {
           ),
         ],
         const Spacer(),
-        FilledButton(
-          onPressed: () => _close(vocab: vocab),
-          child: Text(l10n.vocabTestResultClose),
-        ),
+        // 初回は最初の例文へ続く。設定から受けたときは元の画面に戻るだけ。
+        if (widget.source == 'onboarding')
+          Center(
+            child: NextArrowButton(
+              label: l10n.quickGuideStartLearning,
+              onPressed: () => _close(vocab: vocab),
+            ),
+          )
+        else
+          FilledButton(
+            onPressed: () => _close(vocab: vocab),
+            child: Text(l10n.vocabTestResultClose),
+          ),
       ],
     );
   }

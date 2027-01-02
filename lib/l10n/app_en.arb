@@ -36,8 +36,7 @@
   "feedLast": "This is the last one",
   "feedStepExplain": "Tap Explain for word meanings",
   "feedStepCheck": "Tap Check for one quick question",
-  "feedReturnLearning": "Back to learning",
-  "feedReturnQuiz": "Back to the quiz",
+  "feedBack": "Back",
   "feedStart": "Start",
   "feedAudioLoading": "Loading audio",
   "@learnNextSet": {

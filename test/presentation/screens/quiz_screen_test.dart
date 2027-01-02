@@ -810,7 +810,7 @@ void main() {
     expect(nextButton.hitTestable(), findsOneWidget);
   });
 
-  testWidgets('次がコツ問題でも、ボタンは「次の問題へ」になる', (tester) async {
+  testWidgets('次がコツ問題でも、ボタンは次の問題への矢印になる', (tester) async {
     for (final (choice, button) in [
       (0, 'quiz_next_button'), // 正解：その場に正誤を重ねる
       (1, 'quiz_result_next_button'), // 不正解：結果画面
@@ -828,7 +828,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(ValueKey(button)),
-          matching: find.text('次の問題へ'),
+          matching: find.byIcon(Icons.arrow_forward_rounded),
         ),
         findsOneWidget,
       );
@@ -859,7 +859,7 @@ void main() {
     expect(
       find.descendant(
         of: resultsButton,
-        matching: find.text('結果を見る'),
+        matching: find.byTooltip('結果を見る'),
       ),
       findsOneWidget,
     );
@@ -907,7 +907,7 @@ void main() {
     expect(
       find.descendant(
         of: resultsButton,
-        matching: find.text('結果を見る'),
+        matching: find.byTooltip('結果を見る'),
       ),
       findsOneWidget,
     );

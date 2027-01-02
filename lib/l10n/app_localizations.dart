@@ -285,17 +285,11 @@ abstract class L10n {
   /// **'「確認」で1問だけ解く'**
   String get feedStepCheck;
 
-  /// No description provided for @feedReturnLearning.
+  /// No description provided for @feedBack.
   ///
   /// In ja, this message translates to:
-  /// **'学習に戻る'**
-  String get feedReturnLearning;
-
-  /// No description provided for @feedReturnQuiz.
-  ///
-  /// In ja, this message translates to:
-  /// **'まとめクイズに戻る'**
-  String get feedReturnQuiz;
+  /// **'戻る'**
+  String get feedBack;
 
   /// No description provided for @feedStart.
   ///
