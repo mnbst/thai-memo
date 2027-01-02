@@ -18,6 +18,7 @@ import '../../data/models/thai_sentence.dart';
 import '../../data/models/word_breakdown.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/sentence_listen_controller.dart';
+import '../../services/tts_service.dart';
 import '../providers/analytics_provider.dart';
 import '../providers/sentence_marks_provider.dart';
 import '../providers/tts_provider.dart';
@@ -620,6 +621,13 @@ class _SentenceFeedState extends ConsumerState<SentenceFeed> {
                 onTap: () => unawaited(_listen.toggle(sentence)),
               ),
             ),
+            _SpeedButton(
+              speed: ref.watch(ttsSpeedProvider),
+              onTap: () {
+                unawaited(ref.read(ttsSpeedProvider.notifier).cycle());
+                unawaited(_listen.restartIfActive(sentence));
+              },
+            ),
             if (widget.onBack case final back? when widget.backInRail)
               _RailButton(
                 icon: Icons.undo_rounded,
@@ -752,6 +760,51 @@ class _RailButton extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+        ),
+      );
+}
+
+/// 「聞く」の速さ。押すたびに次の段へ変わる。
+class _SpeedButton extends StatelessWidget {
+  const _SpeedButton({required this.speed, required this.onTap});
+
+  final TtsSpeed speed;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: L10n.of(context).audioSpeed,
+        value: speed.label,
+        onTap: onTap,
+        excludeSemantics: true,
+        child: InkWell(
+          key: const ValueKey('feed_speed_button'),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          // 見た目は小さくし、押せる範囲は 44 以上を取る。
+          child: SizedBox(
+            width: 72,
+            height: 46,
+            child: Center(
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Text(
+                  speed.label,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
             ),
           ),
         ),

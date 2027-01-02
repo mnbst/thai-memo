@@ -170,6 +170,9 @@ class AppConfig {
   /// 学習の手順カードで済んだ手順（FirstSetStep.name の並び）。
   static const String prefKeyFirstStepsDone = 'first_steps_done';
 
+  /// お手本の再生速度（[TtsSpeed] の名前）。
+  static const String prefKeyTtsSpeed = 'tts_speed';
+
   /// クローズドテストの特典を自動で配る期間が終わった（以後問い合わせない）。
   static const String prefKeyClosedTesterClaimEnded =
       'closed_tester_claim_ended';

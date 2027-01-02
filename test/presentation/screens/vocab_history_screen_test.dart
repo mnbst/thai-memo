@@ -121,6 +121,21 @@ void main() {
       expect(find.byType(SentenceFeed), findsNothing);
     });
 
+    testWidgets('例文を右に払うと、一覧へ戻る', (tester) async {
+      await _pump(tester, entries: entries, score: 300, premium: true);
+      await tester.tap(find.text('ค'));
+      await tester.pumpAndSettle();
+
+      await tester.fling(find.byType(PageView), const Offset(-300, 0), 1500);
+      await tester.pumpAndSettle();
+      expect(find.byType(SentenceFeed), findsOneWidget);
+
+      await tester.fling(find.byType(PageView), const Offset(300, 0), 1500);
+      await tester.pumpAndSettle();
+      expect(find.byType(SentenceFeed), findsNothing);
+      expect(find.text('ค'), findsOneWidget);
+    });
+
     testWidgets('学習タブがまとめクイズの途中でも、確認クイズを出す', (tester) async {
       await _pump(
         tester,
