@@ -79,7 +79,7 @@ void main() {
           AppConfig.prefKeyVocabGuideDismissed: true,
         }));
 
-    testWidgets('クイズに出やすい語を、覚えていない順で先に出す', (tester) async {
+    testWidgets('クイズに出やすい語を覚えていない順で先に出し、覚えた語は「そのほか」に入れる', (tester) async {
       tester.view.physicalSize = const Size(402, 874);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -87,7 +87,7 @@ void main() {
       expect(find.text('クイズに出やすい単語'), findsOneWidget);
       expect(find.text('そのほか'), findsOneWidget);
       final pies = tester.widgetList<VocabPie>(find.byType(VocabPie));
-      expect([for (final p in pies) p.word.word], ['ค', 'ง', 'ข', 'ก']);
+      expect([for (final p in pies) p.word.word], ['ค', 'ง', 'ก', 'ข']);
       // 訳はいちばん新しい例文のもの。
       expect(find.text('新しい例文ค'), findsOneWidget);
     });

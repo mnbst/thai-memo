@@ -31,13 +31,13 @@ const explanationRouteName = 'detail';
 
 /// [sentence] の解説を開く。閉じるまで待つ。
 ///
-/// 例文画面の上に出すときは「聞く」「保存」が後ろにあるので [showActions] を
-/// 切る。クイズの結果など、ほかの場所から開くときは例文の横に置く。
+/// 例文画面の上に出すときは「保存」が後ろにあるので [showFavorite] を切る。
+/// クイズの結果など、ほかの場所から開くときは例文の横に置く。
 Future<void> showExplanationSheet(
   BuildContext context,
   ThaiSentence sentence, {
   required String source,
-  bool showActions = true,
+  bool showFavorite = true,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -48,7 +48,7 @@ Future<void> showExplanationSheet(
     builder: (_) => ExplanationSheet(
       sentence: sentence,
       source: source,
-      showActions: showActions,
+      showFavorite: showFavorite,
     ),
   );
 }
@@ -58,12 +58,12 @@ class ExplanationSheet extends ConsumerStatefulWidget {
     super.key,
     required this.sentence,
     required this.source,
-    this.showActions = true,
+    this.showFavorite = true,
   });
 
   final ThaiSentence sentence;
   final String source;
-  final bool showActions;
+  final bool showFavorite;
 
   @override
   ConsumerState<ExplanationSheet> createState() => _ExplanationSheetState();
@@ -150,10 +150,9 @@ class _ExplanationSheetState extends ConsumerState<ExplanationSheet> {
                   ),
                 ),
               ),
-              if (widget.showActions) ...[
-                _listenButton(l10n),
-                if (_sentence.id != null) _favoriteButton(l10n),
-              ],
+              _listenButton(l10n),
+              if (widget.showFavorite && _sentence.id != null)
+                _favoriteButton(l10n),
             ],
           ),
           Row(

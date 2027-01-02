@@ -745,6 +745,9 @@ class L10nKo extends L10n {
   String get settingsTagline => '태국어를 매일 충분히 만나 보세요';
 
   @override
+  String get settingsNotices => '공지사항';
+
+  @override
   String get settingsPrivacyPolicy => '개인정보 처리방침';
 
   @override
@@ -1312,15 +1315,15 @@ class L10nKo extends L10n {
 
   @override
   String get philosophy2None =>
-      '태국 문자를 읽지 못해도 괜찮아요. 발음이 헷갈리면 설정의 **발음 가이드**를 보세요.';
+      '태국 문자를 읽지 못해도 괜찮아요. 발음이 헷갈리면 가이드 탭의 **발음 가이드**를 보세요.';
 
   @override
   String get philosophy2Script =>
-      '설정의 **태국 문자 가이드**에서 자주 쓰는 문자와 철자 읽는 법을 배울 수 있어요.';
+      '가이드 탭의 **태국 문자 가이드**에서 자주 쓰는 문자와 철자 읽는 법을 배울 수 있어요.';
 
   @override
   String get philosophy2Tone =>
-      '**발음 연습**에서 녹음하면 어느 단어의 성조가 어긋났는지 알 수 있어요. 성조 규칙은 설정의 **성조 가이드**에 있어요.';
+      '**발음 연습**에서 녹음하면 어느 단어의 성조가 어긋났는지 알 수 있어요. 성조 규칙은 가이드 탭의 **성조 가이드**에 있어요.';
 
   @override
   String get philosophy2Vocab => '**종합 퀴즈**로 단어별 학습 정도를 확인하고, 약한 단어도 복습해요.';
@@ -1394,9 +1397,6 @@ class L10nKo extends L10n {
 
   @override
   String get quizOfferToQuiz => '확인 퀴즈로';
-
-  @override
-  String get quizOfferOneQuestion => '확인 퀴즈 풀기';
 
   @override
   String get quizOfferTryOne => '확인';
@@ -3950,10 +3950,10 @@ class L10nKo extends L10n {
   String get quickGuideStepRead => '내 수준에 맞는 예문 읽기';
 
   @override
-  String get quickGuideOptSpeak => '소리 내어 성조 확인';
+  String get quickGuideOptSpeak => '‘발음’에서 듣고 연습';
 
   @override
-  String get quickGuideOptSpelling => '단어를 눌러 철자 확인';
+  String get quickGuideOptSpelling => '‘해설’에서 단어 뜻과 철자 확인';
 
   @override
   String get quickGuideStepCheck => '예문마다 확인 퀴즈';
@@ -3991,16 +3991,7 @@ class L10nKo extends L10n {
   String get guideClose => '닫기';
 
   @override
-  String get guideLead => '기본 사용법을 정리했어요. 설정에서 언제든 다시 볼 수 있어요.';
-
-  @override
-  String get guideFigureCardThai => '태국 문자';
-
-  @override
-  String get guideFigureCardPronunciation => '읽는 법';
-
-  @override
-  String get guideFigureCardTranslation => '한국어 번역';
+  String get guideLead => '기본 사용법을 정리했어요. 가이드 탭에서 언제든 다시 볼 수 있어요.';
 
   @override
   String get guideFigureCardTranslationSample => '저는 커피를 좋아해요';
@@ -4022,7 +4013,7 @@ class L10nKo extends L10n {
 
   @override
   String get guideRoleSentenceBody =>
-      '상세 화면에서 단어 사용법을 확인할 수 있어요. 사용하는 상황과 함께 익히면 더 오래 기억할 수 있어요.';
+      '‘해설’에서 단어 사용법을 확인할 수 있어요. 사용하는 상황과 함께 익히면 더 오래 기억할 수 있어요.';
 
   @override
   String get guideRoleSoundTitle => '발음 연습';
@@ -4035,7 +4026,8 @@ class L10nKo extends L10n {
   String get guideRoleQuizTitle => '퀴즈';
 
   @override
-  String get guideRoleQuizCheck => '확인 퀴즈: 예문마다 학습 단어의 뜻을 선택해요.';
+  String get guideRoleQuizCheck =>
+      '확인 퀴즈: 예문마다 한 문제, 학습 단어의 뜻을 선택해요. 풀지 않고 다음 예문으로 넘어가도 돼요.';
 
   @override
   String get guideRoleQuizSummary => '종합 퀴즈: 예문 최대 5개마다 밑줄에 들어갈 단어를 선택해요.';
@@ -4049,7 +4041,7 @@ class L10nKo extends L10n {
 
   @override
   String get guideRoleReviewBody =>
-      '만난 단어를 얼마나 외웠는지 확인할 수 있어요. 게이지가 낮은 단어는 종합 퀴즈에서 우선 출제돼요.';
+      '만난 단어를 얼마나 외웠는지 원그래프로 확인할 수 있어요. 아직 외우지 못한 단어는 종합 퀴즈에서 우선 출제돼요.';
 
   @override
   String get guideRoleScoreTitle => '어휘 점수';
@@ -4144,30 +4136,32 @@ class L10nKo extends L10n {
 
   @override
   String get guideHowSentenceStep1 =>
-      '학습 탭에 그날의 예문이 표시돼요. 예문은 최대 5개가 한 세트예요. 위쪽에서 진도를 확인할 수 있어요.';
+      '학습 탭에 예문이 하나씩 화면 가득 나와요. 위로 밀면 다음 예문, 아래로 밀면 이전 예문이에요.';
 
   @override
-  String get guideHowSentenceStep3 => '금색 단어가 학습 단어예요. 퀴즈에서 이 단어가 출제돼요.';
+  String get guideHowSentenceStep3 => '크게 표시된 금색 단어가 학습 단어예요. 퀴즈에서 이 단어가 출제돼요.';
 
   @override
-  String get guideHowSentenceStep4 => '예문 카드를 누르면 상세 화면이 열려요.';
+  String get guideHowSentenceStep4 =>
+      '위쪽 막대는 진도예요. 한 세트는 최대 5개이고, 확인 퀴즈를 맞힌 예문은 초록색이 돼요. 깃발이 달린 금색 막대는 종합 퀴즈예요.';
 
   @override
-  String get guideHowDetailTitle => '상세 화면';
+  String get guideHowDetailTitle => '해설 보기';
 
   @override
   String get guideHowDetailLead =>
-      '상세 화면에서는 예문의 상황, 문체, 철자, 성조를 확인할 수 있어요. 여러 단서와 연결해 익히면 단어가 더 오래 기억에 남아요.';
+      '오른쪽의 ‘해설’을 누르면 사용하는 상황과 단어 뜻이 아래에서 나와요. 단어를 누르면 철자와 성조 해설이 열려요.';
 
   @override
   String get guideHowSoundTitle => '듣고 소리 내기';
 
   @override
-  String get guideHowSoundStep1 => '‘모범 발음 듣기’를 누르면 예문이 반복 재생돼요.';
+  String get guideHowSoundStep1 =>
+      '오른쪽의 ‘듣기’를 누르면 모범 발음이 나와요. 반복해서 듣거나 속도를 바꾸려면 ‘발음’을 열어요. ‘1.0x’를 누르면 0.7배까지 바꿀 수 있어요.';
 
   @override
   String get guideHowSoundStep2 =>
-      '상세 화면의 ‘발음 연습’에서 ‘누른 채 말하기’를 길게 누르고, 표시된 발음을 보며 예문을 소리 내어 말해요. 태국 문자를 아직 읽지 못해도 괜찮아요. 그 자리에서 성조를 판정할 수 있어요.';
+      '‘발음’의 ‘누른 채 말하기’를 길게 눌러, 표시된 발음을 보며 예문을 소리 내어 말해요. 태국 문자를 아직 읽지 못해도 괜찮아요. 그 자리에서 성조를 판정할 수 있어요.';
 
   @override
   String get guideHowSoundStep3 =>
@@ -4177,24 +4171,25 @@ class L10nKo extends L10n {
   String get guideHowQuizTitle => '확인 퀴즈 풀기';
 
   @override
-  String get guideHowQuizStep1 => '화면 아래의 ‘확인 퀴즈 풀기’에서 시작해요.';
+  String get guideHowQuizStep1 =>
+      '오른쪽의 둥근 ‘확인’을 누르면 한 문제만 나와요. 맞히면 초록색 체크로 바뀌어요.';
 
   @override
-  String get guideHowQuizStep2 => '바로 앞 예문에 있는 금색 단어의 뜻을 4지선다로 선택해요.';
+  String get guideHowQuizStep2 => '예문에 있는 금색 단어의 뜻을 4지선다로 선택해요.';
 
   @override
   String get guideHowQuizStep3 => '답변 후 단어의 뜻과 사용법을 확인할 수 있어요.';
 
   @override
   String get guideHowQuizStep4 =>
-      '결과 화면에서 다음 예문으로 이동해요. 세트의 마지막 예문 다음에는 ‘종합 퀴즈’가 나와요.';
+      '나중에 다시 풀 수 있어요. 풀지 않고 위로 밀어 다음 예문으로 넘어갈 수도 있어요.';
 
   @override
   String get guideHowReviewQuizTitle => '종합 퀴즈 풀기';
 
   @override
   String get guideHowReviewQuizStep1 =>
-      '한 세트(최대 5개)의 예문을 학습할 때마다 빈칸 채우기, 순서 맞추기 등의 문제가 나와요.';
+      '세트의 마지막 예문에서 위로 밀면 시작할 수 있어요. 빈칸 채우기, 순서 맞추기 등의 문제가 나와요.';
 
   @override
   String get guideHowReviewQuizStep2 =>
@@ -4203,9 +4198,6 @@ class L10nKo extends L10n {
   @override
   String get guideHowReviewQuizStep3 =>
       '힌트는 첫 번째에 발음, 두 번째에 번역이 나와요. 힌트 없이 맞히면 어휘 점수가 더 잘 올라요.';
-
-  @override
-  String get guideHowReviewQuizStep4 => '헷갈리면 ‘예문 확인’으로 예문을 다시 볼 수 있어요.';
 
   @override
   String get guideHowReviewQuizStep5 => '답변을 바탕으로 어휘 점수와 다음 예문의 난이도가 조정돼요.';
@@ -4219,17 +4211,19 @@ class L10nKo extends L10n {
 
   @override
   String get guideHowHistoryStep1 =>
-      '복습 탭에는 만난 단어가 어휘 순위가 높은 순으로 표시돼요. 어휘 점수와 퀴즈 출제 범위의 기준도 표시돼요.';
+      '복습 탭에는 만난 단어가 카드로 표시돼요. ‘퀴즈에 나오기 쉬운 단어’는 다음 종합 퀴즈에 나올 만한 단어의 기준이에요.';
 
   @override
   String get guideHowHistoryStep2 =>
-      '게이지는 암기 상태를 나타내요. 위에서 ‘보기만 함’, ‘외우는 중’, ‘외움’으로 필터링할 수 있어요.';
+      '원그래프는 암기 상태를 나타내요. 위에서 ‘보기만 함’, ‘외우는 중’, ‘외움’으로 필터링할 수 있어요.';
 
   @override
-  String get guideHowHistoryStep3 => '단어를 누르면 예문 목록이, 예문을 누르면 상세 화면이 열려요.';
+  String get guideHowHistoryStep3 =>
+      '단어를 누르면 그 단어의 예문이 열려요. 오른쪽으로 밀면 목록으로 돌아가요.';
 
   @override
-  String get guideHowHistoryStep4 => '모든 예문의 검색·즐겨찾기·삭제는 오른쪽 위 아이콘에서 할 수 있어요.';
+  String get guideHowHistoryStep4 =>
+      '오른쪽 위의 돋보기로 단어를 찾을 수 있어요. 옆 아이콘에서는 모든 예문의 검색·즐겨찾기·삭제를 할 수 있어요.';
 
   @override
   String get guideHowNotifyTitle => '알림 설정하기';
@@ -4243,7 +4237,8 @@ class L10nKo extends L10n {
       '무료 버전은 하루 1번, Premium은 하루 3번까지 설정할 수 있어요. 알림마다 새 예문 세트가 도착해요.';
 
   @override
-  String get guideHowNotifyStep3 => '알림을 열지 않아도, 앱을 열면 도착한 예문 세트가 학습 탭에 표시돼요.';
+  String get guideHowNotifyStep3 =>
+      '알림을 누르면 도착한 예문이 열려요. ‘돌아가기’로 원래 화면으로 돌아갈 수 있어요. 알림을 열지 않아도 다음에 앱을 열 때 표시돼요.';
 
   @override
   String get guideHowNotifyStep4 => '다음 알림 전까지 하나도 읽지 않은 예문 세트는 새 세트로 교체돼요.';
@@ -4253,7 +4248,7 @@ class L10nKo extends L10n {
       '알림이 오지 않으면 기기 설정에서 알림이 허용되어 있는지 확인해 주세요. 무료 버전에서는 알림 전에 그날의 예문 세트를 모두 학습한 날에는 알림이 오지 않아요.';
 
   @override
-  String get guideHowSettingsTitle => '설정에서 할 수 있는 것';
+  String get guideHowSettingsTitle => '설정과 가이드에서 할 수 있는 것';
 
   @override
   String get guideHowSettingsStep1 => '알림 시간, 표시 글꼴, 번역과 해설 언어를 변경할 수 있어요.';
@@ -4262,7 +4257,7 @@ class L10nKo extends L10n {
   String get guideHowSettingsStep2 => '다음 예문의 주제를 선택하고 랭킹을 열 수도 있어요.';
 
   @override
-  String get guideHowSettingsStep3 => '이 가이드는 설정의 ‘사용법 가이드’에서 언제든 열 수 있어요.';
+  String get guideHowSettingsStep3 => '이 가이드는 가이드 탭의 ‘사용법 가이드’에서 언제든 열 수 있어요.';
 
   @override
   String get guideChapterTips => '학습 팁';
@@ -4890,7 +4885,7 @@ class L10nKo extends L10n {
 
   @override
   String get guideHowSettingsGuides =>
-      '‘태국 문자 가이드’, ‘발음 가이드’, ‘성조 가이드’, ‘어순 가이드’에서 문자·발음·성조·어순 규칙을 다시 볼 수 있어요.';
+      '가이드 탭의 ‘태국 문자 가이드’, ‘발음 가이드’, ‘성조 가이드’, ‘어순 가이드’에서 문자·발음·성조·어순 규칙을 다시 볼 수 있어요.';
 
   @override
   String streakChipDays(int count) {
@@ -5277,29 +5272,16 @@ class L10nKo extends L10n {
   String get tipQuizS7Choices => '4개|2개|3개|5개';
 
   @override
-  String get whatsNewTitle => '업데이트 안내';
-
-  @override
-  String whatsNewVersion(String version) {
+  String noticeVersion(String version) {
     return '버전 $version';
   }
 
   @override
-  String get whatsNewKindFeature => '새 기능';
+  String get noticeKindUpdate => '업데이트';
 
   @override
-  String get whatsNewKindImprovement => '개선';
+  String get noticeUpdateButton => '업데이트하기';
 
   @override
-  String get whatsNewKindBugFix => '버그 수정';
-
-  @override
-  String get whatsNewOk => '확인';
-
-  @override
-  String get whatsNew1450StreakTitle => '연속 기록을 더 쉽게 이어가요';
-
-  @override
-  String get whatsNew1450StreakBody =>
-      '하루 쉬어도 다음 날 낮 12시까지 1문제를 풀면 연속 기록이 이어져요(7일에 1번까지).';
+  String get noticeEmpty => '아직 공지사항이 없어요';
 }

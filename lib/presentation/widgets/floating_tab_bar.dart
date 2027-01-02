@@ -22,6 +22,7 @@ class FloatingTabBar extends StatefulWidget {
     required this.index,
     required this.dark,
     required this.onSelect,
+    this.settingsBadge = false,
   });
 
   final int index;
@@ -30,13 +31,16 @@ class FloatingTabBar extends StatefulWidget {
   final bool dark;
   final ValueChanged<int> onSelect;
 
+  /// 設定タブに赤い点を付けるか（読んでいないお知らせがある）。
+  final bool settingsBadge;
+
   @override
   State<FloatingTabBar> createState() => _FloatingTabBarState();
 }
 
 class _FloatingTabBarState extends State<FloatingTabBar>
     with SingleTickerProviderStateMixin {
-  static const _count = 3;
+  static const _count = 4;
 
   /// 少しだけ行き過ぎて戻る。
   static final _spring = SpringDescription.withDampingRatio(
@@ -105,6 +109,7 @@ class _FloatingTabBarState extends State<FloatingTabBar>
     final tabs = [
       (Icons.school_outlined, Icons.school, l10n.navLearn),
       (Icons.menu_book_outlined, Icons.menu_book, l10n.navHistory),
+      (Icons.lightbulb_outline, Icons.lightbulb, l10n.settingsGuideSection),
       (Icons.settings_outlined, Icons.settings, l10n.navSettings),
     ];
     const radius = BorderRadius.all(Radius.circular(32));
@@ -234,8 +239,12 @@ class _FloatingTabBarState extends State<FloatingTabBar>
         children: [
           Transform.scale(
             scale: 1 + .08 * near,
-            child:
-                Icon(near > .5 ? selectedIcon : icon, size: 24, color: color),
+            child: Badge(
+              isLabelVisible: widget.settingsBadge && i == _count - 1,
+              smallSize: 9,
+              child:
+                  Icon(near > .5 ? selectedIcon : icon, size: 24, color: color),
+            ),
           ),
           Text(
             label,

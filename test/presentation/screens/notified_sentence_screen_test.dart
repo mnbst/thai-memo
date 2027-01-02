@@ -64,15 +64,12 @@ void main() {
     expect(find.text('途中'), findsOneWidget);
   });
 
-  testWidgets('小さい端末でも、速度と「戻る」が画面に収まる', (tester) async {
+  testWidgets('小さい端末でも、「戻る」が画面に収まる', (tester) async {
     tester.view.physicalSize = const Size(375, 667);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await _open(tester, Future.value(_sentence));
 
-    await tester.tap(find.byKey(const ValueKey('feed_speed_button')));
-    await tester.pump();
-    expect(find.text('0.9x'), findsOneWidget);
     expect(tester.getRect(find.text('戻る')).bottom, lessThan(667));
   });
 

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:thai_memo/l10n/app_localizations.dart';
 import 'package:thai_memo/presentation/providers/analytics_provider.dart';
 import 'package:thai_memo/presentation/screens/guide_screen.dart';
+import 'package:thai_memo/presentation/widgets/guide_figures.dart';
 
 import '../../helpers/fake_firebase.dart';
 
@@ -47,13 +48,14 @@ void main() {
 
     await tester.scrollUntilVisible(find.text('復習タブで単語を振り返る'), 400);
     expect(find.text('復習タブで単語を振り返る'), findsOneWidget);
-    expect(find.textContaining('クイズ出題範囲の目安'), findsOneWidget);
+    expect(find.textContaining('次のまとめクイズで出やすい語'), findsOneWidget);
     expect(find.textContaining('「見ただけ」「覚えかけ」「覚えた」'), findsOneWidget);
-    expect(find.textContaining('例文の一覧が'), findsOneWidget);
-    expect(find.textContaining('右上のアイコン'), findsOneWidget);
+    expect(find.textContaining('右にスワイプすると一覧に戻ります'), findsOneWidget);
+    expect(find.textContaining('右上の虫めがね'), findsOneWidget);
 
-    // 例文カードの図・判定の色の図まで描けている。
-    await tester.scrollUntilVisible(find.text('タイ文字'), 400);
+    // 円グラフの図・判定の色の図まで描けている。
+    expect(find.byType(GuideMasteryFigure), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('通知を設定する'), 400);
     await tester.scrollUntilVisible(find.text('惜しい'), 400);
     expect(tester.takeException(), isNull);
   });
