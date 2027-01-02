@@ -48,10 +48,10 @@ class L10nJa extends L10n {
   String get learnSentenceTitle => '例文';
 
   @override
-  String get learnQuizTitle => '確認クイズ';
+  String get learnQuizTitle => '確認';
 
   @override
-  String get learnSummaryQuizTitle => 'まとめクイズ';
+  String get learnSummaryQuizTitle => 'クイズ';
 
   @override
   String get learnNextSentence => '次の例文へ';
@@ -78,16 +78,16 @@ class L10nJa extends L10n {
   String get feedCheckAgain => 'もう一度';
 
   @override
-  String get feedCheckLabel => '確認クイズを解く';
+  String get feedCheckLabel => '確認に答える';
 
   @override
-  String get feedCheckAgainLabel => '確認クイズをもう一度解く';
+  String get feedCheckAgainLabel => 'もう一度確認に答える';
 
   @override
   String get feedSwipeNext => '上にスワイプで次の例文';
 
   @override
-  String get feedSwipeSummary => '上にスワイプでまとめクイズ';
+  String get feedSwipeSummary => '上にスワイプでクイズ';
 
   @override
   String get feedSwipeNextSet => '上にスワイプで次のセット';
@@ -111,18 +111,18 @@ class L10nJa extends L10n {
   String get feedAudioLoading => '音声を読み込み中';
 
   @override
-  String get learnGoToSummaryQuiz => 'まとめクイズへ';
+  String get learnGoToSummaryQuiz => 'クイズへ';
 
   @override
   String get learnReviewQuizRange => '先に復習する';
 
   @override
   String learnDailySetRemaining(int count) {
-    return 'あと$count本でまとめクイズ';
+    return 'あと$count本でクイズ';
   }
 
   @override
-  String get learnDailySetLast => '次はまとめクイズ';
+  String get learnDailySetLast => '次はクイズ';
 
   @override
   String learnDailySetProgress(int position, int total) {
@@ -1287,7 +1287,7 @@ class L10nJa extends L10n {
   String get philosophy1Words => '例文は**語彙スコア**に合わせて作ります。';
 
   @override
-  String get philosophy1Conv => '例文の難しさは**語彙テストとまとめクイズの結果**で決まります。';
+  String get philosophy1Conv => '例文の難しさは**語彙テストとクイズの結果**で決まります。';
 
   @override
   String get philosophyGoalTravel =>
@@ -1320,10 +1320,10 @@ class L10nJa extends L10n {
       '**発音練習**で録音すると、どの単語の声調がズレているかがわかります。声調のきまりはガイドタブの**声調ガイド**にあります。';
 
   @override
-  String get philosophy2Vocab => '**まとめクイズ**で単語ごとの覚え具合を測り、苦手な単語も復習します。';
+  String get philosophy2Vocab => '**クイズ**で単語ごとの覚え具合を測り、苦手な単語も復習します。';
 
   @override
-  String get philosophyFirstSet => '最初は**例文1つ**だけ。読んでクイズに答えたら1セット終わりです。';
+  String get philosophyFirstSet => '最初は**例文1つ**だけ。読んで、確認とクイズに答えたら1セット終わりです。';
 
   @override
   String get philosophyStart => '使い方を見る';
@@ -1390,7 +1390,7 @@ class L10nJa extends L10n {
   String get signInWithGoogle => 'Googleでサインイン';
 
   @override
-  String get quizOfferToQuiz => '確認クイズへ';
+  String get quizOfferToQuiz => '確認へ';
 
   @override
   String get quizOfferTryOne => '確認する';
@@ -2116,7 +2116,7 @@ class L10nJa extends L10n {
   String get loadingReadSentence => '例文を読む';
 
   @override
-  String get loadingStartSummaryQuiz => 'まとめクイズを解く';
+  String get loadingStartSummaryQuiz => 'クイズを解く';
 
   @override
   String get loadTip_toneSuay_head => 'タイ人に「キレイ」と言ったつもりが「ついてないね」になる話';
@@ -4074,7 +4074,7 @@ class L10nJa extends L10n {
   String get quickGuideOptSpelling => '「解説」で単語の意味と綴りを確認';
 
   @override
-  String get quickGuideStepCheck => '例文ごとに確認クイズ';
+  String get quickGuideStepCheck => '例文ごとに確認';
 
   @override
   String quickGuideOptReview(String tab) {
@@ -4082,7 +4082,7 @@ class L10nJa extends L10n {
   }
 
   @override
-  String get quickGuideStepQuiz => 'まとめクイズでスコアを更新';
+  String get quickGuideStepQuiz => 'クイズでスコアを更新';
 
   @override
   String get quickGuideNextSentences => 'スコアアップで新しい単語が登場';
@@ -4140,14 +4140,14 @@ class L10nJa extends L10n {
   String get guideRoleSoundBody => '自分の発音や声調をお手本と比べられます。タイ語は声調で意味が変わります。';
 
   @override
-  String get guideRoleQuizTitle => 'クイズ';
+  String get guideRoleQuizTitle => '確認とクイズ';
 
   @override
   String get guideRoleQuizCheck =>
-      '確認クイズ：例文ごとに1問、学習単語の意味を選びます。解かずに次の例文へ進んでもかまいません。';
+      '確認：例文ごとに1問、学習単語の意味を選びます。解かずに次の例文へ進んでもかまいません。';
 
   @override
-  String get guideRoleQuizSummary => 'まとめクイズ：例文最大5つごとに、下線部に入る単語を選びます。';
+  String get guideRoleQuizSummary => 'クイズ：例文最大5つごと、セットの最後に出ます。下線部に入る単語を選びます。';
 
   @override
   String get guideRoleQuizSpelling =>
@@ -4158,13 +4158,13 @@ class L10nJa extends L10n {
 
   @override
   String get guideRoleReviewBody =>
-      '出会った単語の覚え具合を、円グラフで確認できます。まだ覚えていない単語は、まとめクイズで優先して出題されます。';
+      '出会った単語の覚え具合を、円グラフで確認できます。まだ覚えていない単語は、クイズで優先して出題されます。';
 
   @override
   String get guideRoleScoreTitle => '語彙スコア';
 
   @override
-  String get guideRoleScoreBody => '語彙測定テストとまとめクイズの結果から推定した、現在の語彙量です。';
+  String get guideRoleScoreBody => '語彙測定テストとクイズの結果から推定した、現在の語彙量です。';
 
   @override
   String get guideRoleVocabTestTitle => '語彙測定テスト';
@@ -4255,11 +4255,11 @@ class L10nJa extends L10n {
       '学習タブに、例文が1本ずつ画面いっぱいに出ます。上にスワイプすると次の例文、下で前の例文です。';
 
   @override
-  String get guideHowSentenceStep3 => '大きい金色の語が学習単語です。クイズでここが問われます。';
+  String get guideHowSentenceStep3 => '大きい金色の語が学習単語です。確認とクイズでここが問われます。';
 
   @override
   String get guideHowSentenceStep4 =>
-      '上のバーは進み具合です。1セットは最大5本で、確認クイズに正解した例文は緑になります。旗の付いた金色のバーはまとめクイズです。';
+      '上のバーは進み具合です。1セットは最大5本で、確認に正解した例文は緑になります。旗の付いた金色のバーはクイズです。';
 
   @override
   String get guideHowDetailTitle => '解説を見る';
@@ -4284,7 +4284,7 @@ class L10nJa extends L10n {
       '各語の声調が合っていれば緑、惜しければ橙、違っていれば赤で表示されます。語をタップすると、お手本との声の高さの違いと直し方を確認できます。';
 
   @override
-  String get guideHowQuizTitle => '確認クイズを解く';
+  String get guideHowQuizTitle => '確認に答える';
 
   @override
   String get guideHowQuizStep1 => '右側の丸い「確認」を押すと、1問だけ出ます。正解すると緑のチェックに変わります。';
@@ -4299,7 +4299,7 @@ class L10nJa extends L10n {
   String get guideHowQuizStep4 => 'あとからもう一度解けます。解かずに、上にスワイプして次の例文へ進むこともできます。';
 
   @override
-  String get guideHowReviewQuizTitle => 'まとめクイズを解く';
+  String get guideHowReviewQuizTitle => 'クイズを解く';
 
   @override
   String get guideHowReviewQuizStep1 =>
@@ -4324,7 +4324,7 @@ class L10nJa extends L10n {
 
   @override
   String get guideHowHistoryStep1 =>
-      '復習タブには、出会った単語がカードで並びます。「クイズに出やすい単語」は、次のまとめクイズで出やすい語の目安です。';
+      '復習タブには、出会った単語がカードで並びます。「クイズに出やすい単語」は、次のクイズで出やすい語の目安です。';
 
   @override
   String get guideHowHistoryStep2 => '円グラフは覚え具合です。上部で「見ただけ」「覚えかけ」「覚えた」に絞り込めます。';
@@ -4378,7 +4378,7 @@ class L10nJa extends L10n {
 
   @override
   String get guideTipsRepeat =>
-      'クイズは間違えても大丈夫です。例文を丸ごと覚えなくても、学習単語を何度も見るうちに自然と語彙が増えていきます。';
+      '間違えても大丈夫です。例文を丸ごと覚えなくても、学習単語を何度も見るうちに自然と語彙が増えていきます。';
 
   @override
   String get guideTipsScript =>
@@ -4989,7 +4989,7 @@ class L10nJa extends L10n {
 
   @override
   String get guideRoleQuizWordOrder =>
-      '並び替えクイズ：まとめクイズの一部で、例文の4つの語を正しい順に並べます。解答後の「語順について詳しく学ぶ」から語順ガイドを開けます。';
+      '並び替え：クイズの一部で、例文の4つの語を正しい順に並べます。解答後の「語順について詳しく学ぶ」から語順ガイドを開けます。';
 
   @override
   String get guideHowSettingsGuides =>
@@ -5130,7 +5130,7 @@ class L10nJa extends L10n {
   String get detailGuideUsageHint => 'どんな場面で使うか、文体や文化の背景がわかる';
 
   @override
-  String get detailGuideBackToQuiz => '学習に戻って確認クイズを解く';
+  String get detailGuideBackToQuiz => '学習に戻って確認に答える';
 
   @override
   String get vocabAllSentences => 'すべての例文';
@@ -5145,7 +5145,7 @@ class L10nJa extends L10n {
   String get vocabGuideMeaningHint => 'クイズの結果で増減します';
 
   @override
-  String get vocabGuideQuiz => 'まとめクイズに向けて復習';
+  String get vocabGuideQuiz => 'クイズに向けて復習';
 
   @override
   String get vocabGuideQuizHint => 'まだ覚えていない単語から出題します';

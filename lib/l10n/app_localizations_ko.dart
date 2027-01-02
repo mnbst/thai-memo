@@ -49,10 +49,10 @@ class L10nKo extends L10n {
   String get learnSentenceTitle => '예문';
 
   @override
-  String get learnQuizTitle => '확인 퀴즈';
+  String get learnQuizTitle => '확인';
 
   @override
-  String get learnSummaryQuizTitle => '종합 퀴즈';
+  String get learnSummaryQuizTitle => '퀴즈';
 
   @override
   String get learnNextSentence => '다음 예문';
@@ -79,16 +79,16 @@ class L10nKo extends L10n {
   String get feedCheckAgain => '다시';
 
   @override
-  String get feedCheckLabel => '확인 퀴즈 풀기';
+  String get feedCheckLabel => '확인 문제 풀기';
 
   @override
-  String get feedCheckAgainLabel => '확인 퀴즈 다시 풀기';
+  String get feedCheckAgainLabel => '확인 문제 다시 풀기';
 
   @override
   String get feedSwipeNext => '위로 밀면 다음 예문';
 
   @override
-  String get feedSwipeSummary => '위로 밀면 종합 퀴즈';
+  String get feedSwipeSummary => '위로 밀면 퀴즈';
 
   @override
   String get feedSwipeNextSet => '위로 밀면 다음 세트';
@@ -112,18 +112,18 @@ class L10nKo extends L10n {
   String get feedAudioLoading => '음성을 불러오는 중';
 
   @override
-  String get learnGoToSummaryQuiz => '종합 퀴즈로';
+  String get learnGoToSummaryQuiz => '퀴즈로';
 
   @override
   String get learnReviewQuizRange => '먼저 복습하기';
 
   @override
   String learnDailySetRemaining(int count) {
-    return '$count개 더 학습하면 종합 퀴즈';
+    return '$count개 더 학습하면 퀴즈';
   }
 
   @override
-  String get learnDailySetLast => '다음은 종합 퀴즈';
+  String get learnDailySetLast => '다음은 퀴즈';
 
   @override
   String learnDailySetProgress(int position, int total) {
@@ -1292,7 +1292,7 @@ class L10nKo extends L10n {
   String get philosophy1Words => '예문은 **어휘 점수**에 맞춰 만들어요.';
 
   @override
-  String get philosophy1Conv => '예문의 난이도는 **어휘 테스트와 종합 퀴즈 결과**로 정해져요.';
+  String get philosophy1Conv => '예문의 난이도는 **어휘 테스트와 퀴즈 결과**로 정해져요.';
 
   @override
   String get philosophyGoalTravel =>
@@ -1326,10 +1326,11 @@ class L10nKo extends L10n {
       '**발음 연습**에서 녹음하면 어느 단어의 성조가 어긋났는지 알 수 있어요. 성조 규칙은 가이드 탭의 **성조 가이드**에 있어요.';
 
   @override
-  String get philosophy2Vocab => '**종합 퀴즈**로 단어별 학습 정도를 확인하고, 약한 단어도 복습해요.';
+  String get philosophy2Vocab => '**퀴즈**로 단어별 학습 정도를 확인하고, 약한 단어도 복습해요.';
 
   @override
-  String get philosophyFirstSet => '첫 세트는 **예문 하나**뿐이에요. 읽고 퀴즈에 답하면 한 세트가 끝나요.';
+  String get philosophyFirstSet =>
+      '첫 세트는 **예문 하나**뿐이에요. 읽고 확인과 퀴즈에 답하면 한 세트가 끝나요.';
 
   @override
   String get philosophyStart => '사용법 보기';
@@ -1396,7 +1397,7 @@ class L10nKo extends L10n {
   String get signInWithGoogle => 'Google로 로그인';
 
   @override
-  String get quizOfferToQuiz => '확인 퀴즈로';
+  String get quizOfferToQuiz => '확인으로';
 
   @override
   String get quizOfferTryOne => '확인';
@@ -2126,7 +2127,7 @@ class L10nKo extends L10n {
   String get loadingReadSentence => '예문 읽기';
 
   @override
-  String get loadingStartSummaryQuiz => '복습 퀴즈 풀기';
+  String get loadingStartSummaryQuiz => '퀴즈 풀기';
 
   @override
   String get loadTip_toneSuay_head => '음을 올리면 \'예쁘다\'';
@@ -3956,7 +3957,7 @@ class L10nKo extends L10n {
   String get quickGuideOptSpelling => '‘해설’에서 단어 뜻과 철자 확인';
 
   @override
-  String get quickGuideStepCheck => '예문마다 확인 퀴즈';
+  String get quickGuideStepCheck => '예문마다 확인 문제';
 
   @override
   String quickGuideOptReview(String tab) {
@@ -3964,7 +3965,7 @@ class L10nKo extends L10n {
   }
 
   @override
-  String get quickGuideStepQuiz => '종합 퀴즈로 점수 갱신';
+  String get quickGuideStepQuiz => '퀴즈로 점수 갱신';
 
   @override
   String get quickGuideNextSentences => '점수가 오르면 새로운 단어를 만날 수 있어요';
@@ -4023,14 +4024,15 @@ class L10nKo extends L10n {
       '내 발음과 성조를 모범 발음과 비교할 수 있어요. 태국어는 성조에 따라 뜻이 달라져요.';
 
   @override
-  String get guideRoleQuizTitle => '퀴즈';
+  String get guideRoleQuizTitle => '확인과 퀴즈';
 
   @override
   String get guideRoleQuizCheck =>
-      '확인 퀴즈: 예문마다 한 문제, 학습 단어의 뜻을 선택해요. 풀지 않고 다음 예문으로 넘어가도 돼요.';
+      '확인: 예문마다 한 문제, 학습 단어의 뜻을 선택해요. 풀지 않고 다음 예문으로 넘어가도 돼요.';
 
   @override
-  String get guideRoleQuizSummary => '종합 퀴즈: 예문 최대 5개마다 밑줄에 들어갈 단어를 선택해요.';
+  String get guideRoleQuizSummary =>
+      '퀴즈: 예문 최대 5개마다 세트 마지막에 나와요. 밑줄에 들어갈 단어를 선택해요.';
 
   @override
   String get guideRoleQuizSpelling =>
@@ -4041,13 +4043,13 @@ class L10nKo extends L10n {
 
   @override
   String get guideRoleReviewBody =>
-      '만난 단어를 얼마나 외웠는지 원그래프로 확인할 수 있어요. 아직 외우지 못한 단어는 종합 퀴즈에서 우선 출제돼요.';
+      '만난 단어를 얼마나 외웠는지 원그래프로 확인할 수 있어요. 아직 외우지 못한 단어는 퀴즈에서 우선 출제돼요.';
 
   @override
   String get guideRoleScoreTitle => '어휘 점수';
 
   @override
-  String get guideRoleScoreBody => '어휘 측정 테스트와 종합 퀴즈 결과로 추정한 현재 어휘량이에요.';
+  String get guideRoleScoreBody => '어휘 측정 테스트와 퀴즈 결과로 추정한 현재 어휘량이에요.';
 
   @override
   String get guideRoleVocabTestTitle => '어휘 측정 테스트';
@@ -4139,11 +4141,12 @@ class L10nKo extends L10n {
       '학습 탭에 예문이 하나씩 화면 가득 나와요. 위로 밀면 다음 예문, 아래로 밀면 이전 예문이에요.';
 
   @override
-  String get guideHowSentenceStep3 => '크게 표시된 금색 단어가 학습 단어예요. 퀴즈에서 이 단어가 출제돼요.';
+  String get guideHowSentenceStep3 =>
+      '크게 표시된 금색 단어가 학습 단어예요. 확인과 퀴즈에서 이 단어가 출제돼요.';
 
   @override
   String get guideHowSentenceStep4 =>
-      '위쪽 막대는 진도예요. 한 세트는 최대 5개이고, 확인 퀴즈를 맞힌 예문은 초록색이 돼요. 깃발이 달린 금색 막대는 종합 퀴즈예요.';
+      '위쪽 막대는 진도예요. 한 세트는 최대 5개이고, 확인 문제를 맞힌 예문은 초록색이 돼요. 깃발이 달린 금색 막대는 퀴즈예요.';
 
   @override
   String get guideHowDetailTitle => '해설 보기';
@@ -4168,7 +4171,7 @@ class L10nKo extends L10n {
       '각 단어의 성조가 맞으면 초록색, 거의 맞으면 주황색, 다르면 빨간색으로 표시돼요. 단어를 누르면 모범 발음과의 음높이 차이와 교정 방법을 확인할 수 있어요.';
 
   @override
-  String get guideHowQuizTitle => '확인 퀴즈 풀기';
+  String get guideHowQuizTitle => '확인 문제 풀기';
 
   @override
   String get guideHowQuizStep1 =>
@@ -4185,7 +4188,7 @@ class L10nKo extends L10n {
       '나중에 다시 풀 수 있어요. 풀지 않고 위로 밀어 다음 예문으로 넘어갈 수도 있어요.';
 
   @override
-  String get guideHowReviewQuizTitle => '종합 퀴즈 풀기';
+  String get guideHowReviewQuizTitle => '퀴즈 풀기';
 
   @override
   String get guideHowReviewQuizStep1 =>
@@ -4211,7 +4214,7 @@ class L10nKo extends L10n {
 
   @override
   String get guideHowHistoryStep1 =>
-      '복습 탭에는 만난 단어가 카드로 표시돼요. ‘퀴즈에 나오기 쉬운 단어’는 다음 종합 퀴즈에 나올 만한 단어의 기준이에요.';
+      '복습 탭에는 만난 단어가 카드로 표시돼요. ‘퀴즈에 나오기 쉬운 단어’는 다음 퀴즈에 나올 만한 단어의 기준이에요.';
 
   @override
   String get guideHowHistoryStep2 =>
@@ -4267,7 +4270,7 @@ class L10nKo extends L10n {
 
   @override
   String get guideTipsRepeat =>
-      '퀴즈는 틀려도 괜찮아요. 예문 전체를 외우지 않아도 학습 단어를 여러 번 보다 보면 자연스럽게 어휘가 늘어요.';
+      '틀려도 괜찮아요. 예문 전체를 외우지 않아도 학습 단어를 여러 번 보다 보면 자연스럽게 어휘가 늘어요.';
 
   @override
   String get guideTipsScript =>
@@ -4881,7 +4884,7 @@ class L10nKo extends L10n {
 
   @override
   String get guideRoleQuizWordOrder =>
-      '순서 맞추기 퀴즈: 종합 퀴즈의 일부로 예문에 있는 네 단어를 올바른 순서로 배열해요. 답변 후 ‘어순 자세히 알아보기’에서 어순 가이드를 열 수 있어요.';
+      '순서 맞추기: 퀴즈의 일부로 예문에 있는 네 단어를 올바른 순서로 배열해요. 답변 후 ‘어순 자세히 알아보기’에서 어순 가이드를 열 수 있어요.';
 
   @override
   String get guideHowSettingsGuides =>
@@ -5023,7 +5026,7 @@ class L10nKo extends L10n {
   String get detailGuideUsageHint => '어떤 상황에서 쓰는지, 문체와 문화적 배경을 알 수 있어요';
 
   @override
-  String get detailGuideBackToQuiz => '학습으로 돌아가 확인 퀴즈 풀기';
+  String get detailGuideBackToQuiz => '학습으로 돌아가 확인 문제 풀기';
 
   @override
   String get vocabAllSentences => '모든 예문';
@@ -5038,7 +5041,7 @@ class L10nKo extends L10n {
   String get vocabGuideMeaningHint => '퀴즈 결과에 따라 오르내려요';
 
   @override
-  String get vocabGuideQuiz => '종합 퀴즈에 대비해 복습해요';
+  String get vocabGuideQuiz => '퀴즈에 대비해 복습해요';
 
   @override
   String get vocabGuideQuizHint => '아직 못 외운 단어부터 출제돼요';

@@ -180,13 +180,13 @@ abstract class L10n {
   /// No description provided for @learnQuizTitle.
   ///
   /// In ja, this message translates to:
-  /// **'確認クイズ'**
+  /// **'確認'**
   String get learnQuizTitle;
 
   /// No description provided for @learnSummaryQuizTitle.
   ///
   /// In ja, this message translates to:
-  /// **'まとめクイズ'**
+  /// **'クイズ'**
   String get learnSummaryQuizTitle;
 
   /// No description provided for @learnNextSentence.
@@ -240,13 +240,13 @@ abstract class L10n {
   /// No description provided for @feedCheckLabel.
   ///
   /// In ja, this message translates to:
-  /// **'確認クイズを解く'**
+  /// **'確認に答える'**
   String get feedCheckLabel;
 
   /// No description provided for @feedCheckAgainLabel.
   ///
   /// In ja, this message translates to:
-  /// **'確認クイズをもう一度解く'**
+  /// **'もう一度確認に答える'**
   String get feedCheckAgainLabel;
 
   /// No description provided for @feedSwipeNext.
@@ -258,7 +258,7 @@ abstract class L10n {
   /// No description provided for @feedSwipeSummary.
   ///
   /// In ja, this message translates to:
-  /// **'上にスワイプでまとめクイズ'**
+  /// **'上にスワイプでクイズ'**
   String get feedSwipeSummary;
 
   /// No description provided for @feedSwipeNextSet.
@@ -306,7 +306,7 @@ abstract class L10n {
   /// セットの最後の確認クイズの後、まとめクイズへ進むボタン
   ///
   /// In ja, this message translates to:
-  /// **'まとめクイズへ'**
+  /// **'クイズへ'**
   String get learnGoToSummaryQuiz;
 
   /// まとめクイズの前に、復習タブへ切り替えて過去の例文の語を見直すリンク
@@ -318,13 +318,13 @@ abstract class L10n {
   /// セットの残り本数。セット（最大5本）を学び終えるとまとめクイズへ進む
   ///
   /// In ja, this message translates to:
-  /// **'あと{count}本でまとめクイズ'**
+  /// **'あと{count}本でクイズ'**
   String learnDailySetRemaining(int count);
 
   /// セットの最後の1本を表示しているとき（残り0本）の見出し
   ///
   /// In ja, this message translates to:
-  /// **'次はまとめクイズ'**
+  /// **'次はクイズ'**
   String get learnDailySetLast;
 
   /// 配信セットの何本目か
@@ -2358,7 +2358,7 @@ abstract class L10n {
   /// No description provided for @philosophy1Conv.
   ///
   /// In ja, this message translates to:
-  /// **'例文の難しさは**語彙テストとまとめクイズの結果**で決まります。'**
+  /// **'例文の難しさは**語彙テストとクイズの結果**で決まります。'**
   String get philosophy1Conv;
 
   /// No description provided for @philosophyGoalTravel.
@@ -2412,13 +2412,13 @@ abstract class L10n {
   /// No description provided for @philosophy2Vocab.
   ///
   /// In ja, this message translates to:
-  /// **'**まとめクイズ**で単語ごとの覚え具合を測り、苦手な単語も復習します。'**
+  /// **'**クイズ**で単語ごとの覚え具合を測り、苦手な単語も復習します。'**
   String get philosophy2Vocab;
 
   /// No description provided for @philosophyFirstSet.
   ///
   /// In ja, this message translates to:
-  /// **'最初は**例文1つ**だけ。読んでクイズに答えたら1セット終わりです。'**
+  /// **'最初は**例文1つ**だけ。読んで、確認とクイズに答えたら1セット終わりです。'**
   String get philosophyFirstSet;
 
   /// No description provided for @philosophyStart.
@@ -2544,7 +2544,7 @@ abstract class L10n {
   /// No description provided for @quizOfferToQuiz.
   ///
   /// In ja, this message translates to:
-  /// **'確認クイズへ'**
+  /// **'確認へ'**
   String get quizOfferToQuiz;
 
   /// No description provided for @quizOfferTryOne.
@@ -3775,7 +3775,7 @@ abstract class L10n {
   /// No description provided for @loadingStartSummaryQuiz.
   ///
   /// In ja, this message translates to:
-  /// **'まとめクイズを解く'**
+  /// **'クイズを解く'**
   String get loadingStartSummaryQuiz;
 
   /// No description provided for @loadTip_toneSuay_head.
@@ -7177,7 +7177,7 @@ abstract class L10n {
   /// No description provided for @quickGuideStepCheck.
   ///
   /// In ja, this message translates to:
-  /// **'例文ごとに確認クイズ'**
+  /// **'例文ごとに確認'**
   String get quickGuideStepCheck;
 
   /// 初回の簡易ガイド2段目の添え書き。tab は単語タブの名前（navHistory）
@@ -7189,7 +7189,7 @@ abstract class L10n {
   /// No description provided for @quickGuideStepQuiz.
   ///
   /// In ja, this message translates to:
-  /// **'まとめクイズでスコアを更新'**
+  /// **'クイズでスコアを更新'**
   String get quickGuideStepQuiz;
 
   /// No description provided for @quickGuideNextSentences.
@@ -7303,19 +7303,19 @@ abstract class L10n {
   /// No description provided for @guideRoleQuizTitle.
   ///
   /// In ja, this message translates to:
-  /// **'クイズ'**
+  /// **'確認とクイズ'**
   String get guideRoleQuizTitle;
 
   /// No description provided for @guideRoleQuizCheck.
   ///
   /// In ja, this message translates to:
-  /// **'確認クイズ：例文ごとに1問、学習単語の意味を選びます。解かずに次の例文へ進んでもかまいません。'**
+  /// **'確認：例文ごとに1問、学習単語の意味を選びます。解かずに次の例文へ進んでもかまいません。'**
   String get guideRoleQuizCheck;
 
   /// No description provided for @guideRoleQuizSummary.
   ///
   /// In ja, this message translates to:
-  /// **'まとめクイズ：例文最大5つごとに、下線部に入る単語を選びます。'**
+  /// **'クイズ：例文最大5つごと、セットの最後に出ます。下線部に入る単語を選びます。'**
   String get guideRoleQuizSummary;
 
   /// No description provided for @guideRoleQuizSpelling.
@@ -7333,7 +7333,7 @@ abstract class L10n {
   /// No description provided for @guideRoleReviewBody.
   ///
   /// In ja, this message translates to:
-  /// **'出会った単語の覚え具合を、円グラフで確認できます。まだ覚えていない単語は、まとめクイズで優先して出題されます。'**
+  /// **'出会った単語の覚え具合を、円グラフで確認できます。まだ覚えていない単語は、クイズで優先して出題されます。'**
   String get guideRoleReviewBody;
 
   /// No description provided for @guideRoleScoreTitle.
@@ -7345,7 +7345,7 @@ abstract class L10n {
   /// No description provided for @guideRoleScoreBody.
   ///
   /// In ja, this message translates to:
-  /// **'語彙測定テストとまとめクイズの結果から推定した、現在の語彙量です。'**
+  /// **'語彙測定テストとクイズの結果から推定した、現在の語彙量です。'**
   String get guideRoleScoreBody;
 
   /// No description provided for @guideRoleVocabTestTitle.
@@ -7507,13 +7507,13 @@ abstract class L10n {
   /// No description provided for @guideHowSentenceStep3.
   ///
   /// In ja, this message translates to:
-  /// **'大きい金色の語が学習単語です。クイズでここが問われます。'**
+  /// **'大きい金色の語が学習単語です。確認とクイズでここが問われます。'**
   String get guideHowSentenceStep3;
 
   /// No description provided for @guideHowSentenceStep4.
   ///
   /// In ja, this message translates to:
-  /// **'上のバーは進み具合です。1セットは最大5本で、確認クイズに正解した例文は緑になります。旗の付いた金色のバーはまとめクイズです。'**
+  /// **'上のバーは進み具合です。1セットは最大5本で、確認に正解した例文は緑になります。旗の付いた金色のバーはクイズです。'**
   String get guideHowSentenceStep4;
 
   /// No description provided for @guideHowDetailTitle.
@@ -7555,7 +7555,7 @@ abstract class L10n {
   /// No description provided for @guideHowQuizTitle.
   ///
   /// In ja, this message translates to:
-  /// **'確認クイズを解く'**
+  /// **'確認に答える'**
   String get guideHowQuizTitle;
 
   /// No description provided for @guideHowQuizStep1.
@@ -7585,7 +7585,7 @@ abstract class L10n {
   /// No description provided for @guideHowReviewQuizTitle.
   ///
   /// In ja, this message translates to:
-  /// **'まとめクイズを解く'**
+  /// **'クイズを解く'**
   String get guideHowReviewQuizTitle;
 
   /// No description provided for @guideHowReviewQuizStep1.
@@ -7627,7 +7627,7 @@ abstract class L10n {
   /// No description provided for @guideHowHistoryStep1.
   ///
   /// In ja, this message translates to:
-  /// **'復習タブには、出会った単語がカードで並びます。「クイズに出やすい単語」は、次のまとめクイズで出やすい語の目安です。'**
+  /// **'復習タブには、出会った単語がカードで並びます。「クイズに出やすい単語」は、次のクイズで出やすい語の目安です。'**
   String get guideHowHistoryStep1;
 
   /// No description provided for @guideHowHistoryStep2.
@@ -7723,7 +7723,7 @@ abstract class L10n {
   /// No description provided for @guideTipsRepeat.
   ///
   /// In ja, this message translates to:
-  /// **'クイズは間違えても大丈夫です。例文を丸ごと覚えなくても、学習単語を何度も見るうちに自然と語彙が増えていきます。'**
+  /// **'間違えても大丈夫です。例文を丸ごと覚えなくても、学習単語を何度も見るうちに自然と語彙が増えていきます。'**
   String get guideTipsRepeat;
 
   /// No description provided for @guideTipsScript.
@@ -8851,7 +8851,7 @@ abstract class L10n {
   /// No description provided for @guideRoleQuizWordOrder.
   ///
   /// In ja, this message translates to:
-  /// **'並び替えクイズ：まとめクイズの一部で、例文の4つの語を正しい順に並べます。解答後の「語順について詳しく学ぶ」から語順ガイドを開けます。'**
+  /// **'並び替え：クイズの一部で、例文の4つの語を正しい順に並べます。解答後の「語順について詳しく学ぶ」から語順ガイドを開けます。'**
   String get guideRoleQuizWordOrder;
 
   /// No description provided for @guideHowSettingsGuides.
@@ -9103,7 +9103,7 @@ abstract class L10n {
   /// 例文詳細を初めて開いた人への案内カード（DetailGuideCard）
   ///
   /// In ja, this message translates to:
-  /// **'学習に戻って確認クイズを解く'**
+  /// **'学習に戻って確認に答える'**
   String get detailGuideBackToQuiz;
 
   /// No description provided for @vocabAllSentences.
@@ -9133,7 +9133,7 @@ abstract class L10n {
   /// No description provided for @vocabGuideQuiz.
   ///
   /// In ja, this message translates to:
-  /// **'まとめクイズに向けて復習'**
+  /// **'クイズに向けて復習'**
   String get vocabGuideQuiz;
 
   /// No description provided for @vocabGuideQuizHint.

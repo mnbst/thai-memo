@@ -14,7 +14,7 @@
      "bg": ["#C98A2E", "#6E420F"], "ink": "#FFFFFF", "accent": "#FFF0C9",
      "ja": ["タイ文字、なぜそう読む？", "解説でわかる"], "en": ["Why is it read that way?", "See it explained"], "ko": ["태국 글자, 왜 그렇게 읽죠?", "해설로 이해"]},
     {"id": "04_quiz", "bg": ["#2F869F", "#123F52"], "ink": "#FFFFFF", "accent": "#FFD98A",
-     "ja": ["覚えたつもりを", "クイズで確認"], "en": ["Think you know it?", "Quiz yourself"], "ko": ["외운 줄 알았다면", "퀴즈로 확인"]},
+     "ja": ["覚えたつもりを", "クイズで試す"], "en": ["Think you know it?", "Quiz yourself"], "ko": ["외운 줄 알았다면", "퀴즈로 도전"]},
     {"id": "07_review", "bg": ["#4F8868", "#1F4232"], "ink": "#FFFFFF", "accent": "#FFE3A0",
      "ja": ["どこまで覚えた？", "ひと目でわかる"], "en": ["How much do you know?", "See it at a glance"], "ko": ["얼마나 외웠을까?", "한눈에 보여요"]},
     {"id": "05_topics",

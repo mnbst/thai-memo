@@ -46,7 +46,7 @@ void main() {
     await tester.pump();
   }
 
-  const label = '学習に戻って確認クイズを解く';
+  const label = '学習に戻って確認に答える';
 
   testWidgets('学習タブから開いてクイズが未完了なら戻る導線を出す', (tester) async {
     var tapped = false;
