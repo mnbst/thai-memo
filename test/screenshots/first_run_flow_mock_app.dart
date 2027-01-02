@@ -17,6 +17,7 @@
 //   set2（2セット目）/ long（長い例文・長い学習単語の見え方）/ notify（まとめクイズの途中で通知が届く）/ unread（通知を
 //   タップせず、まとめクイズの途中のアプリを開く）/ paywall（--dart-define）。
 //   PAYWALL_SET=1 で、ペイウォールを1セット目のまとめクイズのあとに出す（既定）。2 は語彙テスト100語超の人の順。
+//   VOCAB_HINT=true で、語彙テストの正解に ✓ を付ける。
 //   「最初からもう一度」はいつもヒアリングへ戻る。
 // =============================================================================
 
@@ -119,6 +120,9 @@ const _start = String.fromEnvironment('START', defaultValue: 'interview');
 
 // ペイウォールを出すセット（1 か 2）。
 const _paywallSet = int.fromEnvironment('PAYWALL_SET', defaultValue: 1);
+
+/// 語彙テストの正解に ✓ を付ける（段の進み方やバーの動きを試すとき用）。
+const _vocabHint = bool.fromEnvironment('VOCAB_HINT');
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -1074,7 +1078,6 @@ class _MemoryStreakDb implements DatabaseHelper {
 
 /// 語彙テストのサーバー役。階段の進み方と採点は本番
 /// （functions/go/internal/uvm/vocabtest.go の TestLadderV2）と同じ式。
-/// 単語の写しが3000位までなので、本番の15段のうち上の2段は無い。
 class _StubVocabTestApi implements BackendApiService {
   static const _stages = [
     (1, 50),
@@ -1090,6 +1093,8 @@ class _StubVocabTestApi implements BackendApiService {
     (1801, 2100),
     (2101, 2500),
     (2501, 3000),
+    (3001, 3500),
+    (3501, 4000),
   ];
   static const _perStage = 6;
   static const _pass = 5;
@@ -1179,7 +1184,9 @@ class _StubVocabTestApi implements BackendApiService {
             ..shuffle(_random);
           final choices = [gloss, ...others.take(3)]..shuffle(_random);
           correct.add(choices.indexOf(gloss));
-          return VocabTestQuestion(word: word, choices: choices);
+          return VocabTestQuestion(word: word, choices: [
+            for (final c in choices) _vocabHint && c == gloss ? '✓ $c' : c,
+          ]);
         }(),
     ];
     _correct = correct;
