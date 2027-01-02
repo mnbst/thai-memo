@@ -366,5 +366,36 @@ void main() {
         .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
         .value!;
     expect(after, greaterThanOrEqualTo(before));
+    // 戻りは飛ばした2段だけ。残りが8問と決まるので、8問済みの次で 9/16。
+    expect(after, closeTo(9 / 16, 0.001));
+  });
+
+  group('残りの段数', () {
+    List<int> remaining(List<int> stages, {int total = 15}) {
+      final r = VocabTestRemaining();
+      return [
+        for (final s in stages)
+          (r..update(VocabTestStep(done: false, stage: s, totalStages: total)))
+              .stages
+      ];
+    }
+
+    test('最初は最大9段（54問）', () => expect(remaining([0]), [9]));
+    test('段を飛ばすほど縮む', () {
+      final r = remaining([0, 3, 6, 9, 12, 14, 13]);
+      for (var i = 1; i < r.length; i++) {
+        expect(r[i], lessThan(r[i - 1]), reason: '$r');
+      }
+      expect(r.last, 1);
+    });
+    test('落ちて戻ると、飛ばした段の数になる', () {
+      expect(remaining([0, 3, 1, 2]).sublist(2), [2, 1]);
+    });
+    test('送り直しで同じ段が返っても変わらない', () {
+      expect(remaining([0, 3, 3, 1, 1]).sublist(3), [2, 2]);
+    });
+    test('飛ばさない階段では残りの段数そのもの', () {
+      expect(remaining([0, 1, 2], total: 11), [11, 10, 9]);
+    });
   });
 }

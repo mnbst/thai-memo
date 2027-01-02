@@ -115,6 +115,7 @@ class _VocabTestScreenState extends ConsumerState<VocabTestScreen> {
       }
       setState(() {
         _step = step;
+        if (!step.done) _remaining.update(step);
         _index = 0;
         _answers.clear();
         _phase = step.done ? _Phase.result : _Phase.question;
@@ -297,44 +298,31 @@ class _VocabTestScreenState extends ConsumerState<VocabTestScreen> {
     return _questionBody(l10n, step, step.questions[_index]);
   }
 
-  /// 進捗は段をまたいで通しで数える。
-  ///
-  /// 段の中（1〜6問目）で出すと、段が変わるたびにバーが満杯からゼロへ戻る。
-  /// 段は最大 TestStages 段あり、実力があるほど多くの段を通るので、上の層ほど
-  /// 巻き戻しを何度も見ることになる。stage と totalStages はサーバーから
-  /// 届いているので、それで全体の中の位置を出す。
-  ///
-  /// 分子を段から作るのは、通信のやり直しで段が再送されても値が戻らない
-  /// ようにするため（画面側でカウンタを持つとそこでずれる）。
-  ///
-  /// 段を飛ばしたあと落ちると、飛ばした段へ戻る。そのままだとバーが
-  /// 巻き戻るので、それまでの最大より下げない。
-  double _progress(VocabTestStep step) {
-    final perStage = step.questions.length;
-    if (perStage == 0) return 0;
-    final within = (_index + 1) / perStage;
-    if (step.totalStages <= 0) return within;
-    final value = ((step.stage + within) / step.totalStages).clamp(0.0, 1.0);
-    _maxProgress = value > _maxProgress ? value : _maxProgress;
-    return _maxProgress;
-  }
+  final _remaining = VocabTestRemaining();
 
-  double _maxProgress = 0;
+  /// 何問目か。段の中の番号だと 1〜6 を何度も繰り返すので通しで数える。
+  /// 段が飛ぶので、サーバーが数えた「これまでに答えた数」を使う。
+  int _asked(VocabTestStep step) =>
+      (step.answered ?? step.stage * step.questions.length) + _index + 1;
+
+  /// 進捗は「出しうる最大の問題数」に対する、いまの問題の位置。
+  double _progress(VocabTestStep step) {
+    final asked = _asked(step);
+    final left =
+        _remaining.stages * step.questions.length - (_index + 1);
+    return asked / (asked + (left < 0 ? 0 : left));
+  }
 
   Widget _questionBody(
       L10n l10n, VocabTestStep step, VocabTestQuestion question) {
     final theme = Theme.of(context);
-    // 何問目かも通し。段の中の番号だと 1〜6 を何度も繰り返すことになる。
-    // 段が飛ぶので、サーバーが数えた「これまでに答えた数」を使う。
-    final asked =
-        (step.answered ?? step.stage * step.questions.length) + _index + 1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         LinearProgressIndicator(value: _progress(step)),
         const SizedBox(height: 8),
         Text(
-          l10n.vocabTestProgress(asked),
+          l10n.vocabTestProgress(_asked(step)),
           style: theme.textTheme.bodySmall
               ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
