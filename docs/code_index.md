@@ -377,7 +377,7 @@ lib/presentation/widgets/tablet_width_limit.dart
 iPad など幅の広い画面で、アプリ全体を最大680ptの縦長の列にして中央に寄せる（MaterialApp.builder で適用）。
 
 lib/presentation/widgets/topic_picker.dart
-例文テーマ選択ダイアログ（設定・例文画面で共用）とラベル整形ヘルパー。
+例文テーマ選択のシート（例文の背景と同じ色のタイル。設定・まとめクイズの結果で共用）とラベル整形ヘルパー。
 
 lib/presentation/widgets/sentence_audio_player.dart
 例文全文の再生／停止＋リピート再生と、単語単位の頭出しバー。
@@ -440,7 +440,7 @@ lib/presentation/widgets/confirmation_quiz_sheet.dart
 確認クイズ1問を下から出すシート。答えて「次へ」で閉じると true を返す。
 
 lib/presentation/widgets/floating_tab_bar.dart
-下のタブ。画面に浮かせた半透明のカプセル（Scaffold の extendBody と組で使う）。
+下のタブ。画面に浮かせた半透明のカプセル（Scaffold の extendBody と組で使う）。選択の面が滑って移り、なぞっても選べる。
 
 lib/presentation/widgets/topic_style.dart
 テーマごとの背景色とアイコン（全画面の例文・復習のサムネイル）。

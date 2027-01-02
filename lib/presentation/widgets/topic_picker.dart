@@ -9,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../providers/remaining_quota_provider.dart';
 import '../providers/settings_provider.dart';
 import '../screens/paywall_screen.dart';
+import 'topic_style.dart';
 
 /// テーマ文字列から表示用の短いラベル（括弧前の名称）を返す。null は「おまかせ」。
 String topicShortLabel(L10n l10n, String? topic) {
@@ -155,74 +156,25 @@ class NextSentenceTopicLabel extends ConsumerWidget {
   }
 }
 
-/// テーマ選択ダイアログを表示し、選択結果を設定に保存する。
+/// テーマ選択のシートを表示し、選択結果を設定に保存する。
 /// Premium / トライアル中のユーザー向け。
 Future<void> showTopicPicker(BuildContext context, WidgetRef ref) async {
   final currentTopic = ref.read(generationParamsProvider)['topic'];
 
-  final selected = await showDialog<String?>(
+  final selected = await showModalBottomSheet<String>(
     context: context,
-    builder: (context) {
-      final cs = Theme.of(context).colorScheme;
-      return SimpleDialog(
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(L10n.of(context).topicPickerTitle),
-            IconButton(
-              icon: const Icon(Icons.close),
-              onPressed: () => Navigator.pop(context),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
-            ),
-          ],
-        ),
-        children: [
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(context, ''),
-            child: ListTile(
-              leading: Icon(
-                Icons.shuffle,
-                color: currentTopic == null ? cs.primary : null,
-              ),
-              title: Text(
-                L10n.of(context).settingsTopicRandom,
-                style: currentTopic == null
-                    ? TextStyle(color: cs.primary, fontWeight: FontWeight.bold)
-                    : null,
-              ),
-            ),
-          ),
-          ...GenerationConstants.pickerTopicsFor(
-                  Localizations.localeOf(context).languageCode)
-              .map((topic) {
-            final isSelected = topic == currentTopic;
-            final label = topicLabel(L10n.of(context), topic);
-            final name = label.name;
-            final sub = label.sub;
-
-            return SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, topic),
-              child: ListTile(
-                leading: Icon(
-                  Icons.circle,
-                  size: 12,
-                  color: isSelected ? cs.primary : Colors.transparent,
-                ),
-                title: Text(
-                  name,
-                  style: isSelected
-                      ? TextStyle(
-                          color: cs.primary, fontWeight: FontWeight.bold)
-                      : null,
-                ),
-                subtitle: sub.isNotEmpty ? Text(sub) : null,
-              ),
-            );
-          }),
-        ],
-      );
-    },
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (_) => DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: .9,
+      maxChildSize: 1,
+      builder: (_, controller) => _TopicGrid(
+        current: currentTopic,
+        controller: controller,
+      ),
+    ),
   );
 
   if (selected != null) {
@@ -230,5 +182,171 @@ Future<void> showTopicPicker(BuildContext context, WidgetRef ref) async {
           'topic',
           selected.isEmpty ? null : selected,
         );
+  }
+}
+
+/// 例文の背景と同じ色のタイルでテーマを並べる。押すとテーマ（おまかせは空文字）を返す。
+class _TopicGrid extends StatelessWidget {
+  const _TopicGrid({required this.current, required this.controller});
+
+  final String? current;
+  final ScrollController controller;
+
+  /// おまかせ。どのテーマも出るので、テーマの色を横に並べる。
+  static final _randomGradient = LinearGradient(
+    colors: [
+      for (final topic in const [0, 4, 13, 6, 5, 16])
+        topicStyle(GenerationConstants.topics[topic]).colors.first,
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final topics = GenerationConstants.pickerTopicsFor(
+        Localizations.localeOf(context).languageCode);
+    final textScaler = MediaQuery.textScalerOf(context);
+    return CustomScrollView(
+      controller: controller,
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+          sliver: SliverToBoxAdapter(
+            child: Text(
+              l10n.topicPickerTitle,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+          sliver: SliverToBoxAdapter(
+            child: _TopicTile(
+              gradient: _randomGradient,
+              icon: Icons.shuffle_rounded,
+              name: l10n.settingsTopicRandom,
+              selected: current == null,
+              onTap: () => Navigator.pop(context, ''),
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+              16, 0, 16, 24 + MediaQuery.paddingOf(context).bottom),
+          sliver: SliverGrid.builder(
+            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 240,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              // アイコン・名前2行・説明2行が収まる高さ。文字の拡大に合わせて伸ばす。
+              mainAxisExtent: 62 + textScaler.scale(82),
+            ),
+            itemCount: topics.length,
+            itemBuilder: (context, i) {
+              final topic = topics[i];
+              final label = topicLabel(l10n, topic);
+              return _TopicTile(
+                gradient: topicDecoration(topic).gradient!,
+                icon: topicStyle(topic).icon,
+                name: label.name,
+                sub: label.sub,
+                selected: topic == current,
+                onTap: () => Navigator.pop(context, topic),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TopicTile extends StatelessWidget {
+  const _TopicTile({
+    required this.gradient,
+    required this.icon,
+    required this.name,
+    required this.selected,
+    required this.onTap,
+    this.sub = '',
+  });
+
+  final Gradient gradient;
+  final IconData icon;
+  final String name;
+  final String sub;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    const radius = BorderRadius.all(Radius.circular(16));
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: BoxDecoration(gradient: gradient, borderRadius: radius),
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              // 枠は中身の上に描き、選んでも大きさを変えない。
+              foregroundDecoration: selected
+                  ? BoxDecoration(
+                      borderRadius: radius,
+                      border: Border.all(color: AppColors.goldBright, width: 3),
+                    )
+                  : null,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Icon(icon, size: 24, color: Colors.white),
+                      const Spacer(),
+                      if (selected)
+                        const Icon(Icons.check_circle_rounded,
+                            size: 24, color: AppColors.goldBright),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      height: 1.25,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                  if (sub.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Flexible(
+                      child: Text(
+                        sub,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          height: 1.35,
+                          color: Colors.white70,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

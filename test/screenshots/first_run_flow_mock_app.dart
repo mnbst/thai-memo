@@ -5,7 +5,7 @@
 //   → ペイウォール → 通知の案内 → 2セット目（5例文、綴り問題あり）
 // 画面と文言はすべて本物（InterviewScreen / QuickGuideScreen / TodayScreen /
 // QuizScreen / PaywallScreen / VocabHistoryScreen）で、データだけ差し替える。
-// 下のタブの「復習」も押せる（設定は空）。発音練習は録音せず、点は見せかけ。
+// 下のタブの「復習」「設定」も押せる（設定はテーマの選択だけ反映する）。発音練習は録音せず、点は見せかけ。
 // 語彙テストの出題・階段・採点は本番と同じ式を手元で動かす。まとめクイズでの
 // スコアの伸びは見せかけの値。
 // 保存はメモリ上だけで、起動し直すと最初に戻る。
@@ -13,6 +13,7 @@
 //   scripts/run_mock.sh test/screenshots/first_run_flow_mock_app.dart
 //   （保存するたびにホットリロードされる）
 //   START= で途中から始める: guide（使い方）/ vocab（語彙テスト）/ learn（例文）/
+//   settings（設定タブ。プレミアム扱いでテーマも選べる）/
 //   set2（2セット目）/ long（長い例文・長い学習単語の見え方）/ notify（まとめクイズの途中で通知が届く）/ unread（通知を
 //   タップせず、まとめクイズの途中のアプリを開く）/ paywall（--dart-define）。
 //   PAYWALL_SET=1 で、ペイウォールを1セット目のまとめクイズのあとに出す（既定）。2 は語彙テスト100語超の人の順。
@@ -33,6 +34,8 @@ import 'package:thai_memo/core/pronunciation/pronunciation_analyzer.dart';
 import 'package:thai_memo/core/pronunciation/transcript_match.dart';
 import 'package:thai_memo/core/thai_tone_analyzer.dart';
 import 'package:thai_memo/core/theme/app_theme.dart';
+import 'package:thai_memo/presentation/screens/settings_screen.dart';
+import 'package:thai_memo/presentation/providers/leaderboard_provider.dart';
 import 'package:thai_memo/data/datasources/backend_api_service.dart';
 import 'package:thai_memo/data/datasources/local/database_helper.dart';
 import 'package:thai_memo/data/models/quiz_question.dart';
@@ -374,7 +377,8 @@ List<QuizQuestion> get _summary2 => [
 // アプリ
 // ---------------------------------------------------------------------------
 
-final _vocabProvider = StateProvider<int>((ref) => 0);
+final _vocabProvider =
+    StateProvider<int>((ref) => _start == 'settings' ? 320 : 0);
 
 /// 確認クイズに正解した例文。
 final _clearedProvider = StateProvider<Set<String>>((ref) => const {});
@@ -398,12 +402,14 @@ class _MockAppState extends State<_MockApp> {
         ttsServiceProvider.overrideWithValue(_DeviceTts()),
         reviewPromptServiceProvider.overrideWithValue(_NoopReviewPrompt()),
         authControllerProvider.overrideWith((ref) => _StubAuth()),
-        effectivePremiumProvider.overrideWithValue(false),
-        planStatusProvider
-            .overrideWithValue(const AsyncValue.data(PlanStatus.free)),
+        effectivePremiumProvider.overrideWithValue(_start == 'settings'),
+        planStatusProvider.overrideWithValue(AsyncValue.data(
+            _start == 'settings' ? PlanStatus.premium : PlanStatus.free)),
+        settingsControllerProvider.overrideWith((ref) => _StubSettings()),
+        lifetimeMigrationOfferedProvider.overrideWith((ref) async => false),
+        myNicknameProvider.overrideWith((ref) => Stream.value('ソムチャイ')),
         userDocSnapshotProvider.overrideWith((ref) => Stream.value(
             const UserDocSnapshot(data: null, isFromCache: false))),
-        generationParamsProvider.overrideWithValue(const {}),
         quizStatsProvider.overrideWith((ref) async => const QuizStatsData()),
         vocabStatsProvider.overrideWith((ref) => Stream.value(
             VocabStats(estimatedVocab: ref.watch(_vocabProvider)))),
@@ -488,7 +494,7 @@ class _FlowState extends ConsumerState<_Flow> {
   /// 何セット目か（1 / 2）。
   int _set = 1;
   bool _busy = false;
-  int _tab = 0;
+  int _tab = _start == 'settings' ? 2 : 0;
 
   /// 通知の見本を出しているか。
   bool _notified = false;
@@ -505,7 +511,10 @@ class _FlowState extends ConsumerState<_Flow> {
   void initState() {
     super.initState();
     final start = widget.start;
-    if (start == 'learn' || start == 'set2' || start == 'long') {
+    if (start == 'learn' ||
+        start == 'set2' ||
+        start == 'long' ||
+        start == 'settings') {
       _stage = _Stage.sentence;
       WidgetsBinding.instance
           .addPostFrameCallback((_) => _openSet(start == 'learn' ? 1 : 2));
@@ -721,7 +730,7 @@ class _FlowState extends ConsumerState<_Flow> {
               child: StreakCelebrator(child: learn),
             ),
             const VocabHistoryScreen(),
-            const Scaffold(body: Center(child: Text('設定（モックでは空）'))),
+            const SettingsScreen(),
           ],
         ),
         bottomNavigationBar: FloatingTabBar(
@@ -1247,6 +1256,22 @@ class _NoopReviewPrompt implements ReviewPromptService {
 }
 
 class _NoopAnalytics implements AnalyticsService {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}
+
+/// 設定。テーマの選択だけを覚え、ほかの操作は何もしない。
+class _StubSettings extends StateNotifier<SettingsState>
+    implements SettingsController {
+  _StubSettings()
+      : super(SettingsState.initial().copyWith(isFirstLaunch: false));
+
+  @override
+  Future<void> setGenerationParam(String key, String? value,
+          {bool logChange = true}) async =>
+      state = state
+          .copyWith(generationParams: {...state.generationParams, key: value});
+
   @override
   dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
 }
