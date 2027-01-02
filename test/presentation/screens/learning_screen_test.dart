@@ -349,7 +349,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(container.read(dailySetProvider).setId, 'set-a');
-    expect(find.text('まとめクイズ'), findsWidgets);
+    expect(find.text('クイズ'), findsWidgets);
     expect(backend.generateQuizCalls, 0);
   });
 
@@ -361,7 +361,7 @@ void main() {
     await container.read(dailySetProvider.notifier).restore();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('まとめクイズ'), findsWidgets);
+    expect(find.text('クイズ'), findsWidgets);
     expect(container.read(quizControllerProvider), isA<QuizSummary>());
     expect(backend.generateQuizCalls, 0);
   });
@@ -467,7 +467,7 @@ void main() {
     await swipeUp(tester);
     await swipeUp(tester);
     expect(container.read(dailySetProvider).index, 2);
-    expect(find.text('上にスワイプでまとめクイズ'), findsOneWidget);
+    expect(find.text('上にスワイプでクイズ'), findsOneWidget);
 
     await tester.fling(find.byType(PageView), const Offset(0, 300), 1500);
     await tester.pumpAndSettle();
@@ -485,7 +485,7 @@ void main() {
     await swipeUp(tester);
     expect(find.byTooltip('はじめる'), findsNothing);
     await swipeUp(tester);
-    expect(find.text('まとめクイズ'), findsOneWidget);
+    expect(find.text('クイズ'), findsOneWidget);
     await tester.tap(find.byTooltip('はじめる'));
     await tester.pump(const Duration(milliseconds: 100));
 

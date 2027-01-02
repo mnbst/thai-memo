@@ -49,10 +49,10 @@ class L10nEn extends L10n {
   String get learnSentenceTitle => 'Sentence';
 
   @override
-  String get learnQuizTitle => 'Check quiz';
+  String get learnQuizTitle => 'Check';
 
   @override
-  String get learnSummaryQuizTitle => 'Summary quiz';
+  String get learnSummaryQuizTitle => 'Quiz';
 
   @override
   String get learnNextSentence => 'Next sentence';
@@ -79,16 +79,16 @@ class L10nEn extends L10n {
   String get feedCheckAgain => 'Again';
 
   @override
-  String get feedCheckLabel => 'Take the check quiz';
+  String get feedCheckLabel => 'Take the check';
 
   @override
-  String get feedCheckAgainLabel => 'Take the check quiz again';
+  String get feedCheckAgainLabel => 'Take the check again';
 
   @override
   String get feedSwipeNext => 'Swipe up for the next sentence';
 
   @override
-  String get feedSwipeSummary => 'Swipe up for the summary quiz';
+  String get feedSwipeSummary => 'Swipe up for the quiz';
 
   @override
   String get feedSwipeNextSet => 'Swipe up for the next set';
@@ -112,7 +112,7 @@ class L10nEn extends L10n {
   String get feedAudioLoading => 'Loading audio';
 
   @override
-  String get learnGoToSummaryQuiz => 'Start summary quiz';
+  String get learnGoToSummaryQuiz => 'Start quiz';
 
   @override
   String get learnReviewQuizRange => 'Review first';
@@ -122,14 +122,14 @@ class L10nEn extends L10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sentences to summary quiz',
-      one: '1 sentence to summary quiz',
+      other: '$count sentences to the quiz',
+      one: '1 sentence to the quiz',
     );
     return '$_temp0';
   }
 
   @override
-  String get learnDailySetLast => 'Summary quiz up next';
+  String get learnDailySetLast => 'Quiz up next';
 
   @override
   String learnDailySetProgress(int position, int total) {
@@ -1363,7 +1363,7 @@ class L10nEn extends L10n {
 
   @override
   String get philosophy1Conv =>
-      'Sentence difficulty comes from your **vocabulary test and summary quiz results**.';
+      'Sentence difficulty comes from your **vocabulary test and quiz results**.';
 
   @override
   String get philosophyGoalTravel =>
@@ -1398,11 +1398,11 @@ class L10nEn extends L10n {
 
   @override
   String get philosophy2Vocab =>
-      'The **summary quiz** tracks how well you know each word and also reviews weak words.';
+      'The **quiz** tracks how well you know each word and also reviews weak words.';
 
   @override
   String get philosophyFirstSet =>
-      'Your first set is **just one sentence**. Read it, answer the quiz, and the set is done.';
+      'Your first set is **just one sentence**. Read it, answer the check and the quiz, and the set is done.';
 
   @override
   String get philosophyStart => 'See how it works';
@@ -2233,7 +2233,7 @@ class L10nEn extends L10n {
   String get loadingReadSentence => 'Read the sentence';
 
   @override
-  String get loadingStartSummaryQuiz => 'Start the review quiz';
+  String get loadingStartSummaryQuiz => 'Start the quiz';
 
   @override
   String get loadTip_toneSuay_head =>
@@ -4405,7 +4405,7 @@ class L10nEn extends L10n {
   String get quickGuideOptSpelling => 'Tap Explain for meanings and spelling';
 
   @override
-  String get quickGuideStepCheck => 'Quick quiz after each sentence';
+  String get quickGuideStepCheck => 'Quick check after each sentence';
 
   @override
   String quickGuideOptReview(String tab) {
@@ -4413,7 +4413,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get quickGuideStepQuiz => 'Summary quizzes update your score';
+  String get quickGuideStepQuiz => 'Quizzes update your score';
 
   @override
   String get quickGuideNextSentences => 'Raise your score to unlock new words';
@@ -4473,15 +4473,15 @@ class L10nEn extends L10n {
       'Compare your sounds and tones with the model; tones change meaning in Thai.';
 
   @override
-  String get guideRoleQuizTitle => 'Quizzes';
+  String get guideRoleQuizTitle => 'Check and quiz';
 
   @override
   String get guideRoleQuizCheck =>
-      'Check quiz: one question per sentence on the target word\'s meaning. It\'s optional.';
+      'Check: one question per sentence on the target word\'s meaning. It\'s optional.';
 
   @override
   String get guideRoleQuizSummary =>
-      'Summary quiz: choose missing words after each set.';
+      'Quiz: comes at the end of each set of up to five sentences. Choose the missing words.';
 
   @override
   String get guideRoleQuizSpelling =>
@@ -4492,14 +4492,14 @@ class L10nEn extends L10n {
 
   @override
   String get guideRoleReviewBody =>
-      'Pie charts show how well you remember each word you\'ve seen. Words you haven\'t learned yet come first in summary quizzes.';
+      'Pie charts show how well you remember each word you\'ve seen. Words you haven\'t learned yet come first in quizzes.';
 
   @override
   String get guideRoleScoreTitle => 'Vocabulary score';
 
   @override
   String get guideRoleScoreBody =>
-      'An estimate based on your vocabulary test and summary quizzes.';
+      'An estimate based on your vocabulary test and quizzes.';
 
   @override
   String get guideRoleVocabTestTitle => 'Vocabulary test';
@@ -4593,11 +4593,11 @@ class L10nEn extends L10n {
 
   @override
   String get guideHowSentenceStep3 =>
-      'The large gold word is the target word. Quizzes ask about it.';
+      'The large gold word is the target word. The check and the quiz ask about it.';
 
   @override
   String get guideHowSentenceStep4 =>
-      'The bars at the top show your progress. A set has up to five sentences, and a bar turns green when you pass its check quiz. The gold bar with a flag is the summary quiz.';
+      'The bars at the top show your progress. A set has up to five sentences, and a bar turns green when you pass its check. The gold bar with a flag is the quiz.';
 
   @override
   String get guideHowDetailTitle => 'See the explanation';
@@ -4622,7 +4622,7 @@ class L10nEn extends L10n {
       'Words turn green, amber, or red by tone accuracy. Tap one to compare your pitch with the model.';
 
   @override
-  String get guideHowQuizTitle => 'Take the check quiz';
+  String get guideHowQuizTitle => 'Take the check';
 
   @override
   String get guideHowQuizStep1 =>
@@ -4640,7 +4640,7 @@ class L10nEn extends L10n {
       'You can take it again later, or skip it and swipe up to the next sentence.';
 
   @override
-  String get guideHowReviewQuizTitle => 'Take the summary quiz';
+  String get guideHowReviewQuizTitle => 'Take the quiz';
 
   @override
   String get guideHowReviewQuizStep1 =>
@@ -4667,7 +4667,7 @@ class L10nEn extends L10n {
 
   @override
   String get guideHowHistoryStep1 =>
-      'The Words tab shows the words you\'ve seen as cards. “Likely in the quiz” is a rough guide to what the next summary quiz may ask.';
+      'The Words tab shows the words you\'ve seen as cards. “Likely in the quiz” is a rough guide to what the next quiz may ask.';
 
   @override
   String get guideHowHistoryStep2 =>
@@ -4727,7 +4727,7 @@ class L10nEn extends L10n {
 
   @override
   String get guideTipsRepeat =>
-      'Quiz mistakes are fine; repeated target words build vocabulary without memorizing whole sentences.';
+      'Mistakes are fine; repeated target words build vocabulary without memorizing whole sentences.';
 
   @override
   String get guideTipsScript =>
@@ -5354,7 +5354,7 @@ class L10nEn extends L10n {
 
   @override
   String get guideRoleQuizWordOrder =>
-      'Word-order quiz: some summary quiz questions ask you to put four words from the sentence in the right order. After answering, tap \"Learn more about word order\" to open the word order guide.';
+      'Word order: some quiz questions ask you to put four words from the sentence in the right order. After answering, tap \"Learn more about word order\" to open the word order guide.';
 
   @override
   String get guideHowSettingsGuides =>
@@ -5510,7 +5510,7 @@ class L10nEn extends L10n {
       'When to say it, its style, and cultural notes';
 
   @override
-  String get detailGuideBackToQuiz => 'Back to Learn for the check quiz';
+  String get detailGuideBackToQuiz => 'Back to Learn for the check';
 
   @override
   String get vocabAllSentences => 'All sentences';
@@ -5525,7 +5525,7 @@ class L10nEn extends L10n {
   String get vocabGuideMeaningHint => 'They change with quiz results';
 
   @override
-  String get vocabGuideQuiz => 'Review for the summary quiz';
+  String get vocabGuideQuiz => 'Review for the quiz';
 
   @override
   String get vocabGuideQuizHint => 'Words you know least come first';

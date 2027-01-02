@@ -24,8 +24,8 @@
   "learnOpenDetail": "詳細",
 
   "learnSentenceTitle": "例文",
-  "learnQuizTitle": "確認クイズ",
-  "learnSummaryQuizTitle": "まとめクイズ",
+  "learnQuizTitle": "確認",
+  "learnSummaryQuizTitle": "クイズ",
   "learnNextSentence": "次の例文へ",
   "learnNextSet": "次のセットへ",
   "feedExplain": "解説",
@@ -34,10 +34,10 @@
   "feedListen": "聞く",
   "feedCheck": "確認",
   "feedCheckAgain": "もう一度",
-  "feedCheckLabel": "確認クイズを解く",
-  "feedCheckAgainLabel": "確認クイズをもう一度解く",
+  "feedCheckLabel": "確認に答える",
+  "feedCheckAgainLabel": "もう一度確認に答える",
   "feedSwipeNext": "上にスワイプで次の例文",
-  "feedSwipeSummary": "上にスワイプでまとめクイズ",
+  "feedSwipeSummary": "上にスワイプでクイズ",
   "feedSwipeNextSet": "上にスワイプで次のセット",
   "feedLast": "これで最後です",
   "feedStepExplain": "「解説」で単語の意味を見る",
@@ -48,7 +48,7 @@
   "@learnNextSet": {
     "description": "まとめクイズを終えて、新しいセット（最大5本）を始めるボタン"
   },
-  "learnGoToSummaryQuiz": "まとめクイズへ",
+  "learnGoToSummaryQuiz": "クイズへ",
   "@learnGoToSummaryQuiz": {
     "description": "セットの最後の確認クイズの後、まとめクイズへ進むボタン"
   },
@@ -56,12 +56,12 @@
   "@learnReviewQuizRange": {
     "description": "まとめクイズの前に、復習タブへ切り替えて過去の例文の語を見直すリンク"
   },
-  "learnDailySetRemaining": "あと{count}本でまとめクイズ",
+  "learnDailySetRemaining": "あと{count}本でクイズ",
   "@learnDailySetRemaining": {
     "description": "セットの残り本数。セット（最大5本）を学び終えるとまとめクイズへ進む",
     "placeholders": { "count": { "type": "int" } }
   },
-  "learnDailySetLast": "次はまとめクイズ",
+  "learnDailySetLast": "次はクイズ",
   "@learnDailySetLast": {
     "description": "セットの最後の1本を表示しているとき（残り0本）の見出し"
   },
@@ -770,7 +770,7 @@
   "philosophy1None": "まずは例文の**音と意味**から覚えます。タイ文字は少しずつ慣れていきます。",
   "philosophy1Chars": "例文は**1単語ずつ分解**して、意味と発音を表示します。",
   "philosophy1Words": "例文は**語彙スコア**に合わせて作ります。",
-  "philosophy1Conv": "例文の難しさは**語彙テストとまとめクイズの結果**で決まります。",
+  "philosophy1Conv": "例文の難しさは**語彙テストとクイズの結果**で決まります。",
   "philosophyGoalTravel": "**旅行の場面**の例文を優先して届けます。プレミアムでは**テーマ選択**で旅行に絞れます。",
   "philosophyGoalWork": "**仕事の場面**の例文を優先して届けます。プレミアムでは**テーマ選択**で仕事に絞れます。",
   "philosophyGoalLive": "**暮らしの場面**の例文を優先して届けます。プレミアムでは**テーマ選択**で暮らしに絞れます。",
@@ -781,9 +781,9 @@
   "philosophy2None": "タイ文字が読めなくても大丈夫です。発音に迷ったら、ガイドタブの**発音ガイド**を見てください。",
   "philosophy2Script": "ガイドタブの**タイ文字ガイド**で、よく使う文字と綴りの読み方を学べます。",
   "philosophy2Tone": "**発音練習**で録音すると、どの単語の声調がズレているかがわかります。声調のきまりはガイドタブの**声調ガイド**にあります。",
-  "philosophy2Vocab": "**まとめクイズ**で単語ごとの覚え具合を測り、苦手な単語も復習します。",
+  "philosophy2Vocab": "**クイズ**で単語ごとの覚え具合を測り、苦手な単語も復習します。",
 
-  "philosophyFirstSet": "最初は**例文1つ**だけ。読んでクイズに答えたら1セット終わりです。",
+  "philosophyFirstSet": "最初は**例文1つ**だけ。読んで、確認とクイズに答えたら1セット終わりです。",
 
   "philosophyStart": "使い方を見る",
 
@@ -817,7 +817,7 @@
   "signInWithApple": "Appleでサインイン",
   "signInWithGoogle": "Googleでサインイン",
 
-  "quizOfferToQuiz": "確認クイズへ",
+  "quizOfferToQuiz": "確認へ",
   "quizOfferTryOne": "確認する",
 
   "audioRepeat": "リピート",
@@ -1299,7 +1299,7 @@
   "toneMarkMaiChattawaDesc": "第4声調記号。中子音で使用。低子音・高子音では例外的です。",
   "loadingNextTip": "次の Tips",
   "loadingReadSentence": "例文を読む",
-  "loadingStartSummaryQuiz": "まとめクイズを解く",
+  "loadingStartSummaryQuiz": "クイズを解く",
   "loadTip_toneSuay_head": "タイ人に「キレイ」と言ったつもりが「ついてないね」になる話",
   "loadTip_toneSuay_thai": "สวย sǔai（上がる）＝美しい\nซวย suai（平ら）＝ついてない",
   "loadTip_toneSuay_point": "違いは声調だけ。褒めるときは語尾をくいっと上げて。",
@@ -1986,13 +1986,13 @@
   "quickGuideStepRead": "レベルに合った例文を読む",
   "quickGuideOptSpeak": "「発音」でお手本を聞いて練習",
   "quickGuideOptSpelling": "「解説」で単語の意味と綴りを確認",
-  "quickGuideStepCheck": "例文ごとに確認クイズ",
+  "quickGuideStepCheck": "例文ごとに確認",
   "quickGuideOptReview": "出会った単語は「{tab}」タブで見返せる",
   "@quickGuideOptReview": {
     "description": "初回の簡易ガイド2段目の添え書き。tab は単語タブの名前（navHistory）",
     "placeholders": {"tab": {"type": "String"}}
   },
-  "quickGuideStepQuiz": "まとめクイズでスコアを更新",
+  "quickGuideStepQuiz": "クイズでスコアを更新",
   "quickGuideNextSentences": "スコアアップで新しい単語が登場",
   "quickGuideOptSummaryEvery": "数文読むごとに出てくる",
   "guideTitle": "使い方ガイド",
@@ -2014,14 +2014,14 @@
   "guideRoleSentenceBody": "「解説」で単語の使い方を確認できます。使う場面と一緒に覚えると、記憶に残りやすくなります。",
   "guideRoleSoundTitle": "発音練習",
   "guideRoleSoundBody": "自分の発音や声調をお手本と比べられます。タイ語は声調で意味が変わります。",
-  "guideRoleQuizTitle": "クイズ",
-  "guideRoleQuizCheck": "確認クイズ：例文ごとに1問、学習単語の意味を選びます。解かずに次の例文へ進んでもかまいません。",
-  "guideRoleQuizSummary": "まとめクイズ：例文最大5つごとに、下線部に入る単語を選びます。",
+  "guideRoleQuizTitle": "確認とクイズ",
+  "guideRoleQuizCheck": "確認：例文ごとに1問、学習単語の意味を選びます。解かずに次の例文へ進んでもかまいません。",
+  "guideRoleQuizSummary": "クイズ：例文最大5つごと、セットの最後に出ます。下線部に入る単語を選びます。",
   "guideRoleQuizSpelling": "綴りクイズ：語彙測定の結果が100語未満の場合に出ます。学習単語の読みと意味から正しい綴りを選びます。一度正解した単語は、以後は穴埋めや並び替えなど別の形式で出題されます。間違えたときは「タイ文字について詳しく学ぶ」からタイ文字ガイドを開けます。",
   "guideRoleReviewTitle": "復習",
-  "guideRoleReviewBody": "出会った単語の覚え具合を、円グラフで確認できます。まだ覚えていない単語は、まとめクイズで優先して出題されます。",
+  "guideRoleReviewBody": "出会った単語の覚え具合を、円グラフで確認できます。まだ覚えていない単語は、クイズで優先して出題されます。",
   "guideRoleScoreTitle": "語彙スコア",
-  "guideRoleScoreBody": "語彙測定テストとまとめクイズの結果から推定した、現在の語彙量です。",
+  "guideRoleScoreBody": "語彙測定テストとクイズの結果から推定した、現在の語彙量です。",
   "guideRoleVocabTestTitle": "語彙測定テスト",
   "guideRoleVocabTestBody": "4択で現在の語彙量を測り、例文とクイズの難易度を決めます。設定から月1回まで受け直せます。",
   "guideRoleRankingTitle": "ランキング",
@@ -2072,27 +2072,27 @@
   "guidePlanPronunciationUnlimited": "無制限",
   "guideHowSentenceTitle": "今日の例文を読む",
   "guideHowSentenceStep1": "学習タブに、例文が1本ずつ画面いっぱいに出ます。上にスワイプすると次の例文、下で前の例文です。",
-  "guideHowSentenceStep3": "大きい金色の語が学習単語です。クイズでここが問われます。",
-  "guideHowSentenceStep4": "上のバーは進み具合です。1セットは最大5本で、確認クイズに正解した例文は緑になります。旗の付いた金色のバーはまとめクイズです。",
+  "guideHowSentenceStep3": "大きい金色の語が学習単語です。確認とクイズでここが問われます。",
+  "guideHowSentenceStep4": "上のバーは進み具合です。1セットは最大5本で、確認に正解した例文は緑になります。旗の付いた金色のバーはクイズです。",
   "guideHowDetailTitle": "解説を見る",
   "guideHowDetailLead": "右側の「解説」を押すと、使う場面と単語の意味が下から出ます。単語を押すと、綴りと声調の解説が開きます。",
   "guideHowSoundTitle": "聞く・声に出す",
   "guideHowSoundStep1": "右側の「聞く」でお手本が流れます。くり返し聞くときや、読む速さを変えるときは「発音」を開きます。速さは「1.0x」を押すと0.7倍まで変えられます。",
   "guideHowSoundStep2": "「発音」の「押したまま話す」を長押しして、表示された読み方を見ながら例文を声に出します。タイ文字がまだ読めなくても大丈夫です。その場で声調を判定できます。",
   "guideHowSoundStep3": "各語の声調が合っていれば緑、惜しければ橙、違っていれば赤で表示されます。語をタップすると、お手本との声の高さの違いと直し方を確認できます。",
-  "guideHowQuizTitle": "確認クイズを解く",
+  "guideHowQuizTitle": "確認に答える",
   "guideHowQuizStep1": "右側の丸い「確認」を押すと、1問だけ出ます。正解すると緑のチェックに変わります。",
   "guideHowQuizStep2": "例文にある金色の語の意味を、4択で選びます。",
   "guideHowQuizStep3": "回答後に、単語の意味と使い方を確認できます。",
   "guideHowQuizStep4": "あとからもう一度解けます。解かずに、上にスワイプして次の例文へ進むこともできます。",
-  "guideHowReviewQuizTitle": "まとめクイズを解く",
+  "guideHowReviewQuizTitle": "クイズを解く",
   "guideHowReviewQuizStep1": "セットの最後の例文で上にスワイプすると始められます。穴埋めや並び替えなどの問題が出ます。",
   "guideHowReviewQuizStep2": "語彙スコア前後の単語を中心に、前日・3日前・1週間前などに学んだ単語や苦手な単語も出ます。",
   "guideHowReviewQuizStep3": "ヒントは1回目に発音、2回目に訳が出ます。使わずに正解すると、語彙スコアが伸びやすくなります。",
   "guideHowReviewQuizStep5": "答えをもとに、語彙スコアと次の例文の難しさが調整されます。",
   "guideHowReviewQuizStep6": "単語が「覚えた」に入るとカードでお知らせします。復習タブで確認できます。",
   "guideHowHistoryTitle": "復習タブで単語を振り返る",
-  "guideHowHistoryStep1": "復習タブには、出会った単語がカードで並びます。「クイズに出やすい単語」は、次のまとめクイズで出やすい語の目安です。",
+  "guideHowHistoryStep1": "復習タブには、出会った単語がカードで並びます。「クイズに出やすい単語」は、次のクイズで出やすい語の目安です。",
   "guideHowHistoryStep2": "円グラフは覚え具合です。上部で「見ただけ」「覚えかけ」「覚えた」に絞り込めます。",
   "guideHowHistoryStep3": "単語をタップすると、その単語の例文が開きます。右にスワイプすると一覧に戻ります。",
   "guideHowHistoryStep4": "右上の虫めがねで単語を探せます。隣のアイコンからは、全例文の検索・お気に入り・削除ができます。",
@@ -2108,7 +2108,7 @@
   "guideHowSettingsStep3": "このガイドはガイドタブの「使い方ガイド」からいつでも開けます。",
   "guideChapterTips": "学習のコツ",
   "guideTipsTitle": "続けるためのコツ",
-  "guideTipsRepeat": "クイズは間違えても大丈夫です。例文を丸ごと覚えなくても、学習単語を何度も見るうちに自然と語彙が増えていきます。",
+  "guideTipsRepeat": "間違えても大丈夫です。例文を丸ごと覚えなくても、学習単語を何度も見るうちに自然と語彙が増えていきます。",
   "guideTipsScript": "タイ文字は、まず単語全体の形をつかめれば十分です。見慣れてきたら、子音・母音・声調記号を少しずつ見分けていきましょう。",
   "guideTipsSpeak": "覚えた単語や例文を、会話で使ってみましょう。声に出すほど身につきます。",
   "settingsWordOrderGuide": "語順ガイド",
@@ -2302,7 +2302,7 @@
   "pronCasualBody": "会話では読みどおりに言わないことがよくあります。r が l になる、子音が2つ続くと後ろが落ちる、声調が変わる、などです。",
   "pronCasualMeanings": "愛する|丁寧（男性）|〜か？|私（女性）",
   "pronCasualNote": "聞いて分かれば十分です。無理に真似する必要はありません。",
-  "guideRoleQuizWordOrder": "並び替えクイズ：まとめクイズの一部で、例文の4つの語を正しい順に並べます。解答後の「語順について詳しく学ぶ」から語順ガイドを開けます。",
+  "guideRoleQuizWordOrder": "並び替え：クイズの一部で、例文の4つの語を正しい順に並べます。解答後の「語順について詳しく学ぶ」から語順ガイドを開けます。",
   "guideHowSettingsGuides": "ガイドタブの「タイ文字ガイド」「発音ガイド」「声調ガイド」「語順ガイド」で、文字・読み・声調・語順のきまりを読み返せます。",
   "streakChipDays": "{count}日",
   "@streakChipDays": {
@@ -2388,7 +2388,7 @@
   "@detailGuideUsageHint": {
     "description": "例文詳細を初めて開いた人への案内カード（DetailGuideCard）"
   },
-  "detailGuideBackToQuiz": "学習に戻って確認クイズを解く",
+  "detailGuideBackToQuiz": "学習に戻って確認に答える",
   "@detailGuideBackToQuiz": {
     "description": "例文詳細を初めて開いた人への案内カード（DetailGuideCard）"
   },
@@ -2396,7 +2396,7 @@
   "vocabGuideTitle": "復習のしかた",
   "vocabGuideMeaning": "各円グラフは単語の覚え具合",
   "vocabGuideMeaningHint": "クイズの結果で増減します",
-  "vocabGuideQuiz": "まとめクイズに向けて復習",
+  "vocabGuideQuiz": "クイズに向けて復習",
   "vocabGuideQuizHint": "まだ覚えていない単語から出題します",
   "vocabGuideRangeHint": "「クイズに出やすい単語」は目安です",
   "vocabQuizLikely": "クイズに出やすい単語",
