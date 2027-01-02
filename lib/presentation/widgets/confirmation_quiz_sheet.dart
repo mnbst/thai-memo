@@ -23,16 +23,22 @@ import '../providers/analytics_provider.dart';
 import '../providers/quiz_provider.dart';
 import '../providers/remaining_quota_provider.dart' show nextResetText;
 import '../providers/sentence_marks_provider.dart';
+import '../providers/streak_provider.dart';
 import '../screens/quiz_screen.dart' show buildQuizBlankSpan;
 import 'first_set_steps.dart';
 import 'mascot.dart';
+import 'next_arrow_button.dart';
 
 /// 確認クイズを開く。答えたあと「次へ」で閉じたときだけ true。
+///
+/// 学習タブの流れの外で開いた例文では [detached] にする
+/// （[detachedQuizControllerProvider] を参照）。
 Future<bool> showConfirmationQuizSheet(
   BuildContext context, {
   required ThaiSentence sentence,
-  required String nextLabel,
+  required String? nextLabel,
   String? offerSource,
+  bool detached = false,
 }) async {
   final next = await showModalBottomSheet<bool>(
     context: context,
@@ -44,6 +50,7 @@ Future<bool> showConfirmationQuizSheet(
       sentence: sentence,
       nextLabel: nextLabel,
       offerSource: offerSource,
+      detached: detached,
     ),
   );
   return next ?? false;
@@ -55,11 +62,15 @@ class ConfirmationQuizSheet extends ConsumerStatefulWidget {
     required this.sentence,
     required this.nextLabel,
     this.offerSource,
+    this.detached = false,
   });
 
   final ThaiSentence sentence;
-  final String nextLabel;
+
+  /// 先の行き先。null なら先は無く、「閉じる」を出す。
+  final String? nextLabel;
   final String? offerSource;
+  final bool detached;
 
   @override
   ConsumerState<ConfirmationQuizSheet> createState() =>
@@ -68,6 +79,9 @@ class ConfirmationQuizSheet extends ConsumerStatefulWidget {
 
 class _ConfirmationQuizSheetState extends ConsumerState<ConfirmationQuizSheet> {
   late final AnalyticsService _analytics;
+
+  StateNotifierProvider<QuizController, QuizState> get _quiz =>
+      widget.detached ? detachedQuizControllerProvider : quizControllerProvider;
 
   /// このシートで始めた問題が届いたか。クイズの状態は共用なので、それまでは
   /// 前の例文の問題が残っている。
@@ -84,7 +98,7 @@ class _ConfirmationQuizSheetState extends ConsumerState<ConfirmationQuizSheet> {
   void initState() {
     super.initState();
     _analytics = ref.read(analyticsServiceProvider);
-    ref.listenManual(quizControllerProvider, (_, next) {
+    ref.listenManual(_quiz, (_, next) {
       if (!mounted) return;
       if (!_started) setState(() => _started = true);
       if (next is QuizAnswering) {
@@ -113,14 +127,14 @@ class _ConfirmationQuizSheetState extends ConsumerState<ConfirmationQuizSheet> {
 
   Future<void> _start() async {
     if (!mounted) return;
-    final quiz = ref.read(quizControllerProvider.notifier);
+    final quiz = ref.read(_quiz.notifier);
     await quiz.startLearningQuiz(
       widget.sentence,
       offerSource: widget.offerSource,
     );
     if (!mounted) return;
     // 前に答えた1問が残っていれば、同じ問題をもう一度解く。
-    if (ref.read(quizControllerProvider) is QuizSummary && _selected == null) {
+    if (ref.read(_quiz) is QuizSummary && _selected == null) {
       quiz.retryQuiz();
     }
   }
@@ -147,7 +161,7 @@ class _ConfirmationQuizSheetState extends ConsumerState<ConfirmationQuizSheet> {
       correct: question.choices[index] == question.correctChoice,
     ));
     unawaited(
-      ref.read(quizControllerProvider.notifier).answerQuestion(index),
+      ref.read(_quiz.notifier).answerQuestion(index),
     );
   }
 
@@ -156,6 +170,10 @@ class _ConfirmationQuizSheetState extends ConsumerState<ConfirmationQuizSheet> {
     if (summary.totalCorrect == summary.questions.length) {
       unawaited(SystemSound.play(SystemSoundType.alert));
     }
+    // 連続日数は学習タブのクイズだけを見ているので、ここで記録する。
+    if (widget.detached) {
+      unawaited(ref.read(streakProvider.notifier).markToday());
+    }
     markFirstStep(ref, widget.sentence.id, FirstSetStep.quiz);
     ref.invalidate(quizStatsProvider);
     ref.invalidate(clearedSentenceIdsProvider);
@@ -163,7 +181,7 @@ class _ConfirmationQuizSheetState extends ConsumerState<ConfirmationQuizSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(quizControllerProvider);
+    final state = ref.watch(_quiz);
     final question = switch (state) {
       QuizAnswering s when _started => s.questions.first,
       QuizSummary s when _started && _selected != null => s.questions.first,
@@ -201,7 +219,7 @@ class _ConfirmationQuizSheetState extends ConsumerState<ConfirmationQuizSheet> {
             else
               FilledButton.icon(
                 onPressed: () => unawaited(ref
-                    .read(quizControllerProvider.notifier)
+                    .read(_quiz.notifier)
                     .retryLearningQuiz(widget.sentence)),
                 icon: const Icon(Icons.refresh),
                 label: Text(l10n.commonTryAgain),
@@ -295,16 +313,26 @@ class _ConfirmationQuizSheetState extends ConsumerState<ConfirmationQuizSheet> {
               ),
             ),
           ),
+        // 記録が済むまで待つ。先に進むと、次の問題の準備と重なる。
         if (selected != null)
-          FilledButton(
-            key: const ValueKey('confirmation_quiz_next'),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
+          if (widget.nextLabel case final label?)
+            Center(
+              child: NextArrowButton(
+                key: const ValueKey('confirmation_quiz_next'),
+                label: label,
+                down: true,
+                onPressed: recorded ? () => Navigator.pop(context, true) : null,
+              ),
+            )
+          else
+            FilledButton(
+              key: const ValueKey('confirmation_quiz_next'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
+              onPressed: recorded ? () => Navigator.pop(context, true) : null,
+              child: Text(L10n.of(context).commonClose),
             ),
-            // 記録が済むまで待つ。先に進むと、次の問題の準備と重なる。
-            onPressed: recorded ? () => Navigator.pop(context, true) : null,
-            child: Text(widget.nextLabel),
-          ),
       ],
     );
   }

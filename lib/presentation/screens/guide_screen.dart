@@ -23,6 +23,7 @@ import '../providers/analytics_provider.dart';
 import '../widgets/guide_figures.dart';
 import '../widgets/learning_flow_steps.dart';
 import '../widgets/plan_compare_table.dart';
+import '../widgets/next_arrow_button.dart';
 
 /// 説明書の1節。見出し＋本文の行。
 class _GuideSection {
@@ -139,9 +140,11 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
             ],
             const SizedBox(height: 24),
             if (widget.isFirstLaunch)
-              FilledButton(
-                onPressed: () => _close(context, skipped: false),
-                child: Text(l10n.guideStart),
+              Center(
+                child: NextArrowButton(
+                  label: l10n.guideStart,
+                  onPressed: () => _close(context, skipped: false),
+                ),
               )
             else
               OutlinedButton(

@@ -238,9 +238,10 @@ class LearningScreenState extends ConsumerState<LearningScreen> {
                   automaticallyImplyLeading: false,
                   actions: const [QuizProgressCounter(holdAfterLoading: true)],
                 ),
-          // 下のタブは画面に重ねてあるので、その高さを空ける。
+          // 下のタブの高さは QuizScreen が空ける。
           body: SafeArea(
             top: summaryLoading,
+            bottom: false,
             child: QuizScreen(
               showAppBar: false,
               title: l10n.learnSummaryQuizTitle,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/loading_tips.dart';
 import '../../core/loading_tip_deck.dart';
 import '../../l10n/app_localizations.dart';
+import 'next_arrow_button.dart';
 import 'tone_shift_tip_table.dart';
 
 /// 生成待ちの面。待っている画面はどれもこの1枚に揃える。
@@ -63,14 +64,9 @@ class LoadingCard extends StatelessWidget {
                     child: onContinue != null
                         ? Center(
                             key: const ValueKey('done'),
-                            child: IconButton.filled(
+                            child: NextArrowButton(
+                              label: continueLabel,
                               onPressed: onContinue,
-                              tooltip: continueLabel,
-                              iconSize: 28,
-                              style: IconButton.styleFrom(
-                                minimumSize: const Size(56, 56),
-                              ),
-                              icon: const Icon(Icons.arrow_forward_rounded),
                             ),
                           )
                         : Row(

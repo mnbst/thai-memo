@@ -102,6 +102,35 @@ void main() {
     });
   });
 
+  group('unreadDeliveryToOpen', () {
+    DailySentenceSet set(String id, {bool viewed = false}) => DailySentenceSet(
+          setId: id,
+          sentences: [_sentence(id), _sentence('$id-2')],
+          viewed: viewed,
+        );
+    String? open(
+      List<DailySentenceSet> sets, {
+      String? visibleId,
+      Set<String> handledIds = const {},
+    }) =>
+        unreadDeliveryToOpen(
+          sets,
+          visibleId: visibleId,
+          handledIds: handledIds,
+        )?.id;
+
+    test('何日ぶんも届いていたら、いちばん新しい1本目を開く', () {
+      expect(open([set('old'), set('new')], visibleId: 'reading'), 'new');
+    });
+
+    test('届いていない・もう見た・いま出ている・開いたばかりなら開かない', () {
+      expect(open(const []), isNull);
+      expect(open([set('a', viewed: true)]), isNull);
+      expect(open([set('a')], visibleId: 'a'), isNull);
+      expect(open([set('a')], handledIds: {'a'}), isNull);
+    });
+  });
+
   group('mergeDeliveredOutcome', () {
     test('1セットでも表示できていれば表示扱いにする', () {
       expect(

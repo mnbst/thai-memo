@@ -196,7 +196,7 @@ lib/presentation/screens/today_screen.dart
 今日の例文。SentenceFeed に今日のセットを渡し、読み進めた位置の保存・確認クイズの先読み・計測をする。エラーや例文が無いときの画面もここ。
 
 lib/presentation/screens/notified_sentence_screen.dart
-通知をタップしたとき、いまの画面の上に重ねて開く例文の画面。閉じると元の画面（クイズの途中など）に戻る。
+通知をタップしたとき・未読の配信があるままアプリを開いたとき、いまの画面の上に重ねて開く例文の画面。閉じると元の画面（クイズの途中など）に戻る。
 
 lib/presentation/screens/detail_screen.dart
 例文詳細の旧画面。アプリでは explanation_sheet.dart に置き換え済みで、ストア画像・投稿用動画の書き出しだけが使う。
@@ -342,6 +342,12 @@ lib/presentation/widgets/mascot.dart
 
 lib/presentation/widgets/tone_shift_tip_table.dart
 子音クラスごとの声調変化の Tips を「記号・例・声調」の表にする部品と行の読み取り。読み込み中の Tips と TikTok・YouTube のカード画像で共用。
+
+lib/presentation/widgets/floating_actions_layout.dart
+ボタンを中身の上に浮かせる枠。親指の位置に1つ置く ThumbActionLayout（クイズの矢印。例文の「確認」と同じ位置）と、下端に置く FloatingActionsLayout（初回の前置き・使い方・語彙上限のシート）。
+
+lib/presentation/widgets/next_arrow_button.dart
+先へ進むボタン（丸い矢印。縦に送る確認クイズだけ下向き）。読み込み・フィードの最後・確認クイズ・まとめクイズで共用。
 
 lib/presentation/widgets/loading_tip_carousel.dart
 読み込み中の Tips（タップで次へ、3行をふわっと出す）と、それを載せる生成待ちのカード（LoadingCard。読み込み後は右矢印のボタンに替えられる）。例文・クイズの読み込みで共用。

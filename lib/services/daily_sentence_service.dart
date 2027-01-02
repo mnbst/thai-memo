@@ -49,13 +49,20 @@ class SentenceSyncResult {
 }
 
 class DailySentenceSet {
-  const DailySentenceSet({required this.setId, required this.sentences});
+  const DailySentenceSet({
+    required this.setId,
+    required this.sentences,
+    this.viewed = false,
+  });
 
   /// 配信ごとの識別子。サーバーは1本目の doc ID を流用する。
   final String setId;
 
   /// daily_set_index の昇順。旧形式の配信は1本だけ入る。
   final List<ThaiSentence> sentences;
+
+  /// 1本目をもう見たか（ほかの端末で見たぶんも含む）。
+  final bool viewed;
 
   ThaiSentence get first => sentences.first;
 }
@@ -373,7 +380,11 @@ class DailySentenceService {
       }
     }
     if (sentences.isEmpty) return null;
-    return DailySentenceSet(setId: setId, sentences: sentences);
+    return DailySentenceSet(
+      setId: setId,
+      sentences: sentences,
+      viewed: members.first.value['viewed'] == true,
+    );
   }
 
   /// setId に属するドキュメントを配信順（daily_set_index の昇順）に並べる。

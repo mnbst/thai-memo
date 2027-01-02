@@ -58,7 +58,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('初回はスキップと「はじめる」で閉じられる', (tester) async {
+  testWidgets('初回はスキップと矢印で閉じられる', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     var done = 0;
@@ -72,10 +72,10 @@ void main() {
     await tester.pump();
     expect(done, 1);
 
-    await tester.scrollUntilVisible(find.text('語彙力を測る'), 400);
-    await tester.ensureVisible(find.text('語彙力を測る'));
+    await tester.scrollUntilVisible(find.byTooltip('語彙力を測る'), 400);
+    await tester.ensureVisible(find.byTooltip('語彙力を測る'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('語彙力を測る'));
+    await tester.tap(find.byTooltip('語彙力を測る'));
     await tester.pump();
     expect(done, 2);
   });

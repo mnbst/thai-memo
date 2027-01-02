@@ -483,10 +483,10 @@ void main() {
     await showSet(tester, container, ['a', 'b']);
 
     await swipeUp(tester);
-    expect(find.text('はじめる'), findsNothing);
+    expect(find.byTooltip('はじめる'), findsNothing);
     await swipeUp(tester);
     expect(find.text('まとめクイズ'), findsOneWidget);
-    await tester.tap(find.text('はじめる'));
+    await tester.tap(find.byTooltip('はじめる'));
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(backend.generateQuizCalls, 1);
@@ -512,7 +512,7 @@ void main() {
     await tester.tap(find.widgetWithText(OutlinedButton, 'ภาษาไทย'));
     await tester.pumpAndSettle();
     expect(container.read(quizControllerProvider), isA<QuizSummary>());
-    await tester.tap(find.text('次の例文へ'));
+    await tester.tap(find.byTooltip('次の例文へ'));
     await tester.pumpAndSettle();
 
     expect(state.isOnSentenceStage, isTrue);
@@ -541,7 +541,7 @@ void main() {
 
     expect(find.byType(FirstSetCycleBar), findsOneWidget);
     await swipeUp(tester);
-    expect(find.text('はじめる'), findsOneWidget);
+    expect(find.byTooltip('はじめる'), findsOneWidget);
   });
 
   testWidgets('まとめクイズ中はセットの進み具合を出さない', (tester) async {

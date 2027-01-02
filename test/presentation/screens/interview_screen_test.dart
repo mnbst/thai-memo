@@ -8,6 +8,7 @@ import 'package:thai_memo/l10n/app_localizations.dart';
 import 'package:thai_memo/presentation/providers/analytics_provider.dart';
 import 'package:thai_memo/presentation/providers/auth_provider.dart';
 import 'package:thai_memo/presentation/screens/interview_screen.dart';
+import 'package:thai_memo/presentation/widgets/next_arrow_button.dart';
 import 'package:thai_memo/presentation/widgets/mascot.dart';
 
 import '../../helpers/fake_firebase.dart';
@@ -143,7 +144,7 @@ void main() {
     // 強調マーカーは描画されない（パースされて色と太さになる）。
     expect(find.textContaining('**'), findsNothing);
 
-    await tester.tap(find.text('使い方を見る'));
+    await tester.tap(find.byTooltip('使い方を見る'));
     await tester.pumpAndSettle();
     expect(completed, isTrue);
 
@@ -200,7 +201,7 @@ void main() {
     await _answer(tester, '文字が読めない');
 
     final mascot = tester.getRect(find.byType(MascotSpeech));
-    final button = tester.getRect(find.byType(FilledButton));
+    final button = tester.getRect(find.byType(NextArrowButton));
     expect(button.top - mascot.bottom, 16);
     // 箇条書きと一緒にスクロールしない。
     await tester.drag(find.byType(ListView), const Offset(0, -200));

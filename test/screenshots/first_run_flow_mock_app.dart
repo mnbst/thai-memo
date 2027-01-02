@@ -13,7 +13,8 @@
 //   scripts/run_mock.sh test/screenshots/first_run_flow_mock_app.dart
 //   （保存するたびにホットリロードされる）
 //   START= で途中から始める: guide（使い方）/ vocab（語彙テスト）/ learn（例文）/
-//   set2（2セット目）/ notify（まとめクイズの途中で通知が届く）/ paywall（--dart-define）。
+//   set2（2セット目）/ notify（まとめクイズの途中で通知が届く）/ unread（通知を
+//   タップせず、まとめクイズの途中のアプリを開く）/ paywall（--dart-define）。
 //   PAYWALL_SET=1 で、ペイウォールを1セット目のまとめクイズのあとに出す（既定）。2 は語彙テスト100語超の人の順。
 //   「最初からもう一度」はいつもヒアリングへ戻る。
 // =============================================================================
@@ -367,6 +368,13 @@ class _MockAppState extends State<_MockApp> {
                 .update((ids) => {...ids, id}),
           ),
         ),
+        detachedQuizControllerProvider.overrideWith(
+          (ref) => _StubQuiz(
+            onCleared: (id) => ref
+                .read(_clearedProvider.notifier)
+                .update((ids) => {...ids, id}),
+          ),
+        ),
         subscriptionControllerProvider.overrideWith((ref) => _StubStore()),
         pronunciationTodayCountProvider.overrideWith((ref) async => 0),
         pronunciationControllerProvider
@@ -427,14 +435,19 @@ class _FlowState extends ConsumerState<_Flow> {
       _stage = _Stage.sentence;
       WidgetsBinding.instance
           .addPostFrameCallback((_) => _openSet(start == 'set2' ? 2 : 1));
-    } else if (start == 'notify') {
+    } else if (start == 'notify' || start == 'unread') {
       _stage = _Stage.summary;
       _set = 2;
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         _syncSet();
         await _startSummary();
         await Future<void>.delayed(const Duration(seconds: 2));
-        if (mounted) setState(() => _notified = true);
+        if (!mounted) return;
+        if (start == 'unread') {
+          _openNotified();
+        } else {
+          setState(() => _notified = true);
+        }
       });
     } else if (start == 'guide') {
       _stage = _Stage.guide;
@@ -448,6 +461,10 @@ class _FlowState extends ConsumerState<_Flow> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _afterSummary());
     }
   }
+
+  void _openNotified() => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => NotifiedSentenceScreen(sentence: Future.value(_s4)),
+      ));
 
   Future<void> _afterInterview() async {
     final prefs = await SharedPreferences.getInstance();
@@ -587,6 +604,7 @@ class _FlowState extends ConsumerState<_Flow> {
                 ),
           body: SafeArea(
             top: summaryLoading,
+            bottom: false,
             child: QuizScreen(
               key: ValueKey('summary-$_set'),
               showAppBar: false,
@@ -611,10 +629,7 @@ class _FlowState extends ConsumerState<_Flow> {
           sentence: _s4,
           onTap: () {
             setState(() => _notified = false);
-            Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) =>
-                  NotifiedSentenceScreen(sentence: Future.value(_s4)),
-            ));
+            _openNotified();
           },
         ),
     ]);
