@@ -1483,6 +1483,9 @@ scripts/check.sh
 scripts/deploy_go_functions.sh
 Go の Cloud Functions を環境ごとのブランチ（tester は origin/tester、prod は origin/main）の worktree からデプロイする。
 
+scripts/distribute_ios_prod.sh
+iOS 本番版を origin/main からビルドして TestFlight へ上げる（版を引数で渡す。番号は自動）。
+
 scripts/distribute_ios_tester.sh
 iOS テスター版を origin/tester の worktree から手元の Mac でビルドし、TestFlight へ上げる。`--no-upload` でビルドだけ試せる。
 
