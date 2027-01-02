@@ -162,6 +162,12 @@ service cloud.firestore {
           && request.resource.data.rescued_dates.size() <= 400;
       }
 
+      // 本人だけに宛てたお知らせ。送信・取り消しは scripts/notice.py だけ。
+      match /notices/{noticeId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow write: if false;
+      }
+
       // UVM (User Vocabulary Model): read only, writes by Cloud Functions only
       match /uvm/{word} {
         allow read: if request.auth != null && request.auth.uid == userId;

@@ -2,7 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 enum NoticeKind { update, info }
 
-/// 手動で配信するお知らせ1件（Firestore の notices/{id}）。
+/// 手動で配信するお知らせ1件。全員宛ては Firestore の notices/{id}、1人宛ては
+/// users/{uid}/notices/{id}。
 ///
 /// 送信は scripts/notice.py。文面は日・英・韓をまとめて持つ。
 class Notice {

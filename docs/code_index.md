@@ -71,7 +71,7 @@ lib/core/constants/tips_quiz.dart
 コツ問題（ガイド出典の4択）のデータと出題の選び方。まとめクイズが5問に満たないとき端末で1問だけ足し（最初の例文1つのセットには足さない）、出した問題は一巡するまで重ねない。一覧は docs/tips_quiz_questions.md。
 
 lib/data/models/notice.dart
-手動で配信するお知らせ1件（Firestore の notices）。文面の言語選びと、更新が要る版かの判定を持つ。
+手動で配信するお知らせ1件（Firestore の notices、1人宛ては users/{uid}/notices）。文面の言語選びと、更新が要る版かの判定を持つ。
 
 lib/core/constants/guide_sections.dart
 ガイド画面の節の名前（声調・タイ文字）と発音ガイドの「読みの記号」の番号。コツ問題から出典の節を開くのに使う。
@@ -170,7 +170,7 @@ lib/presentation/providers/tts_provider.dart
 タイ語発音再生のText-to-Speechサービスと、端末に覚えておく再生速度。
 
 lib/presentation/providers/notice_provider.dart
-お知らせの購読（送信した瞬間に届く）と、一覧でどこまで読んだかの記録。赤い点の有無もここで決める。
+お知らせ（全員宛て＋本人宛て）の購読（送信した瞬間に届く）と、一覧でどこまで読んだかの記録。赤い点の有無もここで決める。
 
 lib/presentation/providers/leaderboard_provider.dart
 語彙スコアランキング（leaderboard コレクション）。上位100人のストリームと、自分の順位（count集計。一覧の外でも出せる）。同点は同順位。
@@ -1559,7 +1559,7 @@ public/notif/
 ## Scripts
 
 scripts/notice.py
-アプリ内のお知らせ（種別・タイトル・バージョン・本文）を送信・一覧・取り消しする（tester / prod）。`--send` を付けるまでは文面を見せるだけ。
+アプリ内のお知らせ（種別・タイトル・バージョン・本文）を送信・一覧・取り消しする（tester / prod）。`--uid` で人を選べる。`--send` を付けるまでは文面を見せるだけ。
 
 scripts/play_release.py
 Google Play Developer API でトラック一覧・draft公開・トラック昇格・段階公開の操作をする。skill: play-release。

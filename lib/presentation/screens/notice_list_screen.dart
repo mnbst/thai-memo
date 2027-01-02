@@ -24,9 +24,9 @@ class _NoticeListScreenState extends ConsumerState<NoticeListScreen> {
     // 開いている間に届いたぶんも、見たことにする。
     ref.listenManual(noticesProvider, (_, notices) {
       if (notices.isEmpty) return;
-      final newest = notices.first.publishedAt;
+      final ids = [for (final n in notices) n.id];
       Future.microtask(() {
-        if (mounted) ref.read(noticeReadProvider.notifier).markOpened(newest);
+        if (mounted) ref.read(noticeReadProvider.notifier).markOpened(ids);
       });
     }, fireImmediately: true);
   }

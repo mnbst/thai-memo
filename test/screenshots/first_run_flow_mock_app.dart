@@ -430,6 +430,8 @@ class _MockAppState extends State<_MockApp> {
       overrides: [
         analyticsServiceProvider.overrideWithValue(_NoopAnalytics()),
         noticeFeedProvider.overrideWith((ref) => Stream.value(_notices)),
+        personalNoticeFeedProvider
+            .overrideWith((ref) => Stream.value(const [])),
         appVersionProvider.overrideWith((ref) async => '1.4.51'),
         ttsServiceProvider.overrideWithValue(_DeviceTts()),
         reviewPromptServiceProvider.overrideWithValue(_NoopReviewPrompt()),
