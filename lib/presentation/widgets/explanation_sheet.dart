@@ -389,7 +389,7 @@ class _ExplanationSheetState extends ConsumerState<ExplanationSheet> {
                       ),
                       Text(word.pronunciation, style: _muted),
                       if (word.grammaticalRole != null)
-                        Text(word.grammaticalRole!, style: _muted),
+                        _RoleTag(word.grammaticalRole!),
                     ],
                   ),
                   Text(
@@ -422,6 +422,33 @@ class _ExplanationSheetState extends ConsumerState<ExplanationSheet> {
             const Icon(Icons.chevron_right, size: 20),
             const SizedBox(width: 8),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 品詞。英語では読みと同じラテン文字が並んで見分けにくいので、色の付いた札にする。
+class _RoleTag extends StatelessWidget {
+  const _RoleTag(this.role);
+
+  final String role;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: cs.primaryContainer,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        role,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+          color: cs.onPrimaryContainer,
         ),
       ),
     );

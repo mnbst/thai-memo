@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:thai_memo/core/thai_tone_analyzer.dart';
 import 'package:thai_memo/data/datasources/local/database_helper.dart';
 import 'package:thai_memo/data/models/syllable.dart';
+import 'package:thai_memo/data/models/thai_sentence.dart';
 import 'package:thai_memo/data/models/word_breakdown.dart';
 import 'package:thai_memo/domain/sentence_tone_spans.dart';
 import 'package:thai_memo/l10n/app_localizations.dart';
@@ -15,6 +16,7 @@ import 'package:thai_memo/presentation/providers/remaining_quota_provider.dart';
 import 'package:thai_memo/presentation/providers/review_prompt_provider.dart';
 import 'package:thai_memo/presentation/providers/tts_provider.dart';
 import 'package:thai_memo/presentation/widgets/pronunciation_practice.dart';
+import 'package:thai_memo/presentation/widgets/pronunciation_sheet.dart';
 import 'package:thai_memo/services/analytics_service.dart';
 import 'package:thai_memo/services/pitch_recorder_service.dart';
 import 'package:thai_memo/services/review_prompt_service.dart';
@@ -41,13 +43,11 @@ final _words = [
 void main() {
   final l10n = lookupL10n(const Locale('ja'));
 
-  Future<void> speak(
-    WidgetTester tester, {
-    Map<int, ThaiTone> substitutions = const {},
-    String transcript = _thai,
-  }) async {
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
+  List<Override> overrides(
+    Map<int, ThaiTone> substitutions,
+    String transcript,
+  ) =>
+      [
         ttsServiceProvider.overrideWithValue(_SilentTts()),
         effectivePremiumProvider.overrideWithValue(true),
         pronunciationTodayCountProvider.overrideWith((ref) async => 0),
@@ -64,7 +64,15 @@ void main() {
             scope: key.scope,
           ),
         ),
-      ],
+      ];
+
+  Future<void> speak(
+    WidgetTester tester, {
+    Map<int, ThaiTone> substitutions = const {},
+    String transcript = _thai,
+  }) async {
+    await tester.pumpWidget(ProviderScope(
+      overrides: overrides(substitutions, transcript),
       child: MaterialApp(
         locale: const Locale('ja'),
         localizationsDelegates: L10n.localizationsDelegates,
@@ -92,6 +100,42 @@ void main() {
     // その待ちを済ませておかないと、テストの終わりにタイマーが残る。
     await tester.pump(const Duration(seconds: 2));
   }
+
+  testWidgets('シートが画面いっぱいに伸びても、×は上端の安全領域にかからない', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(402, 260);
+    tester.view.padding = const FakeViewPadding(top: 62);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: overrides(const {}, _thai),
+      child: MaterialApp(
+        locale: const Locale('ja'),
+        localizationsDelegates: L10n.localizationsDelegates,
+        supportedLocales: L10n.supportedLocales,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showPronunciationSheet(
+              context,
+              ThaiSentence(
+                id: 's',
+                thaiText: _thai,
+                pronunciation: '',
+                japaneseTranslation: '',
+                wordBreakdowns: _words,
+              ),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.byIcon(Icons.close)).dy, greaterThan(62));
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.close), findsNothing);
+  });
 
   testWidgets('全部合っていれば何も開かず、押した語だけ開く', (tester) async {
     await speak(tester);
