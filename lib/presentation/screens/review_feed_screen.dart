@@ -10,6 +10,7 @@ import '../../data/models/vocab_word.dart';
 import '../../l10n/app_localizations.dart';
 import '../widgets/confirmation_quiz_sheet.dart';
 import '../widgets/sentence_feed.dart';
+import '../widgets/swipe_back.dart';
 
 class ReviewFeedScreen extends StatelessWidget {
   /// 語の画面だった頃からの計測を途切れさせないため、名前は変えない。
@@ -30,12 +31,14 @@ class ReviewFeedScreen extends StatelessWidget {
           detached: true,
         );
     return Scaffold(
-      body: SentenceFeed(
-        sentences: entry.sentences,
-        index: 0,
-        source: 'review',
-        onStartQuiz: startQuiz,
-        onBack: () => Navigator.of(context).pop(),
+      body: SwipeBack(
+        child: SentenceFeed(
+          sentences: entry.sentences,
+          index: 0,
+          source: 'review',
+          onStartQuiz: startQuiz,
+          onBack: () => Navigator.of(context).pop(),
+        ),
       ),
     );
   }
