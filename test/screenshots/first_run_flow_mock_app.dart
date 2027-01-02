@@ -13,7 +13,7 @@
 //   scripts/run_mock.sh test/screenshots/first_run_flow_mock_app.dart
 //   （保存するたびにホットリロードされる）
 //   START= で途中から始める: guide（使い方）/ vocab（語彙テスト）/ learn（例文）/
-//   set2（2セット目）/ notify（まとめクイズの途中で通知が届く）/ unread（通知を
+//   set2（2セット目）/ long（長い例文・長い学習単語の見え方）/ notify（まとめクイズの途中で通知が届く）/ unread（通知を
 //   タップせず、まとめクイズの途中のアプリを開く）/ paywall（--dart-define）。
 //   PAYWALL_SET=1 で、ペイウォールを1セット目のまとめクイズのあとに出す（既定）。2 は語彙テスト100語超の人の順。
 //   「最初からもう一度」はいつもヒアリングへ戻る。
@@ -230,6 +230,77 @@ ThaiSentence get _s6 => _sentence(
       usage: '離れている相手に気持ちを伝えるとき。',
     );
 
+/// 長い例文・長い学習単語の折り返しを見るための見本（START=long）。
+List<ThaiSentence> get _longSentences => [
+      _sentence(
+        'mock-long-1',
+        topic: 'タイ旅行',
+        thai: 'พี่สาวของฉันเรียนอยู่ที่มหาวิทยาลัยใกล้สถานีรถไฟฟ้า',
+        pron: 'phîi-sǎao khɔ̌ɔng chǎn rian yùu thîi '
+            'má-hǎa-wít-thá-yaa-lai klâi sà-thǎa-nii rót-fai-fáa',
+        ja: '私の姉は電車の駅の近くの大学に通っています。',
+        keyWord: 'มหาวิทยาลัย',
+        words: [
+          _w('พี่สาว', 'phîi-sǎao', '姉', '名詞', '', ['พี่', 'สาว']),
+          _w('ของ', 'khɔ̌ɔng', '〜の', '前置詞'),
+          _w('ฉัน', 'chǎn', '私', '代名詞'),
+          _w('เรียน', 'rian', '学ぶ', '動詞'),
+          _w('อยู่', 'yùu', '〜している', '助動詞'),
+          _w('ที่', 'thîi', '〜で', '前置詞'),
+          _w('มหาวิทยาลัย', 'má-hǎa-wít-thá-yaa-lai', '大学', '名詞', '',
+              ['ม', 'หา', 'วิท', 'ยา', 'ลัย']),
+          _w('ใกล้', 'klâi', '近い', '形容詞'),
+          _w('สถานี', 'sà-thǎa-nii', '駅', '名詞', '', ['ส', 'ถา', 'นี']),
+          _w('รถไฟฟ้า', 'rót-fai-fáa', '電車', '名詞', '', ['รถ', 'ไฟ', 'ฟ้า']),
+        ],
+        usage: '家族のことを話すとき。',
+      ),
+      _sentence(
+        'mock-long-2',
+        topic: '日常生活',
+        thai: 'ช่วยปิดเครื่องปรับอากาศก่อนออกจากห้องด้วยนะครับ '
+            'เพราะค่าไฟเดือนนี้แพงมาก',
+        pron: 'chûai pìt khrʉ̂ang-pràp-aa-kàat kɔ̀ɔn ɔ̀ɔk càak hɔ̂ng dûai '
+            'ná khráp phrɔ́ khâa-fai dʉan níi phɛɛng mâak',
+        ja: '今月は電気代がとても高いので、部屋を出る前にエアコンを消してくださいね。',
+        keyWord: 'เครื่องปรับอากาศ',
+        words: [
+          _w('ช่วย', 'chûai', '〜してください', '動詞'),
+          _w('ปิด', 'pìt', '消す', '動詞'),
+          _w('เครื่องปรับอากาศ', 'khrʉ̂ang-pràp-aa-kàat', 'エアコン（空気を調整する機械）',
+              '名詞', '', ['เครื่อง', 'ปรับ', 'อา', 'กาศ']),
+          _w('ก่อน', 'kɔ̀ɔn', '〜の前に', '前置詞'),
+          _w('ออกจาก', 'ɔ̀ɔk càak', '〜を出る', '動詞', '', ['ออก', 'จาก']),
+          _w('ห้อง', 'hɔ̂ng', '部屋', '名詞'),
+          _w('ด้วย', 'dûai', '〜も', '副詞'),
+          _w('นะ', 'ná', '〜ね', '文末詞'),
+          _w('ครับ', 'khráp', '〜です（男性の丁寧語）', '文末詞'),
+          _w('เพราะ', 'phrɔ́', '〜なので', '接続詞'),
+          _w('ค่าไฟ', 'khâa-fai', '電気代', '名詞', '', ['ค่า', 'ไฟ']),
+          _w('เดือน', 'dʉan', '月', '名詞'),
+          _w('นี้', 'níi', 'この', '限定詞'),
+          _w('แพง', 'phɛɛng', '（値段が）高い', '形容詞'),
+          _w('มาก', 'mâak', 'とても', '副詞'),
+        ],
+        usage: '一緒に住む人に頼むとき。',
+      ),
+      _sentence(
+        'mock-long-3',
+        thai: 'แวะซูเปอร์มาร์เก็ตก่อนกลับบ้าน',
+        pron: 'wɛ́ suu-pə̂ə-maa-kèt kɔ̀ɔn klàp bâan',
+        ja: '家に帰る前にスーパーに寄ります。',
+        keyWord: 'ซูเปอร์มาร์เก็ต',
+        words: [
+          _w('แวะ', 'wɛ́', '立ち寄る', '動詞'),
+          _w('ซูเปอร์มาร์เก็ต', 'suu-pə̂ə-maa-kèt', 'スーパーマーケット', '名詞', '',
+              ['ซู', 'เปอร์', 'มาร์', 'เก็ต']),
+          _w('ก่อน', 'kɔ̀ɔn', '〜の前に', '前置詞'),
+          _w('กลับบ้าน', 'klàp bâan', '家に帰る', '動詞', '', ['กลับ', 'บ้าน']),
+        ],
+        usage: '帰りの予定を伝えるとき。',
+      ),
+    ];
+
 /// 復習タブの語。P と回答の有無は見た目の確認用の値。
 List<VocabEntry> get _reviewEntries => VocabEntry.build(
       const [
@@ -422,8 +493,11 @@ class _FlowState extends ConsumerState<_Flow> {
   /// 通知の見本を出しているか。
   bool _notified = false;
 
-  List<ThaiSentence> get _sentences =>
-      _set == 1 ? [_s1] : [_s2, _s3, _s4, _s5, _s6];
+  List<ThaiSentence> get _sentences => _start == 'long'
+      ? _longSentences
+      : _set == 1
+          ? [_s1]
+          : [_s2, _s3, _s4, _s5, _s6];
 
   _StubQuiz get _quiz => ref.read(quizControllerProvider.notifier) as _StubQuiz;
 
@@ -431,10 +505,10 @@ class _FlowState extends ConsumerState<_Flow> {
   void initState() {
     super.initState();
     final start = widget.start;
-    if (start == 'learn' || start == 'set2') {
+    if (start == 'learn' || start == 'set2' || start == 'long') {
       _stage = _Stage.sentence;
       WidgetsBinding.instance
-          .addPostFrameCallback((_) => _openSet(start == 'set2' ? 2 : 1));
+          .addPostFrameCallback((_) => _openSet(start == 'learn' ? 1 : 2));
     } else if (start == 'notify' || start == 'unread') {
       _stage = _Stage.summary;
       _set = 2;

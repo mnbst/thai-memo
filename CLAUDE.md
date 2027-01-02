@@ -67,6 +67,9 @@ cd functions/go && go test ./...
 scripts/deploy_go_functions.sh tester deliverDailySentence   # 先に tester ブランチへマージする
 scripts/deploy_go_functions.sh prod deliverDailySentence dailyBatch
 
+# iOS テスター版（手元の Mac でビルドして TestFlight へ。先に tester ブランチへマージして push する）
+scripts/distribute_ios_tester.sh              # --no-upload でビルドだけ
+
 # Firestore Rules デプロイ
 firebase deploy --only firestore:rules
 
