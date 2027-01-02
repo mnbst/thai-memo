@@ -5,6 +5,9 @@
 // 文脈情報（場面・文体・感情・使用シーン・文化的背景）、作成日を表示する。
 // 各単語をタップすると声調解説ダイアログが開き、声調ルールを学べる。
 // TTS（テキスト読み上げ）で全文・個別単語の発音を再生できる。
+//
+// アプリの中では解説シート（explanation_sheet.dart）に置き換えた。いまは
+// ストア画像と投稿用動画の書き出し（test/screenshots/）だけが使う。
 // =============================================================================
 
 import 'dart:async';
@@ -68,7 +71,6 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
   late bool _isFavorite = widget.sentence.isFavorite;
 
   /// 案内カードの項目から寄せる先。
-  final _audioKey = GlobalKey<SentenceAudioSectionState>();
   final _usageKey = GlobalKey();
   final _wordsKey = GlobalKey();
 
@@ -90,13 +92,9 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
   /// 案内カードの項目を押したら、その場所まで寄せる。発音は練習も開く。
   void _scrollToGuideItem(DetailGuideItem item) {
     final key = switch (item) {
-      DetailGuideItem.practice => _audioKey,
       DetailGuideItem.usage => _usageKey,
       DetailGuideItem.words => _wordsKey,
     };
-    if (item == DetailGuideItem.practice) {
-      _audioKey.currentState?.openPractice();
-    }
     final target = key.currentContext;
     if (target == null) return;
     unawaited(Scrollable.ensureVisible(
@@ -160,7 +158,6 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
               const SizedBox(height: 14),
               // 聞く／話すはカードの外。学習タブと同じ並び。
               SentenceAudioSection(
-                key: _audioKey,
                 sentence: widget.sentence,
                 analyticsSource: 'detail_sentence',
                 practiceScope: 'detail',

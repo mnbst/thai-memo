@@ -49,7 +49,7 @@ class VocabGuideCard extends StatelessWidget {
         ),
       ),
       (
-        Icons.linear_scale_rounded,
+        Icons.pie_chart_outline_rounded,
         l10n.vocabGuideMeaning,
         Text(l10n.vocabGuideMeaningHint, style: hintStyle),
       ),

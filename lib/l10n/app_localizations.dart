@@ -201,6 +201,102 @@ abstract class L10n {
   /// **'次のセットへ'**
   String get learnNextSet;
 
+  /// No description provided for @feedExplain.
+  ///
+  /// In ja, this message translates to:
+  /// **'解説'**
+  String get feedExplain;
+
+  /// No description provided for @feedSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存'**
+  String get feedSave;
+
+  /// No description provided for @feedSpeak.
+  ///
+  /// In ja, this message translates to:
+  /// **'発音'**
+  String get feedSpeak;
+
+  /// No description provided for @feedListen.
+  ///
+  /// In ja, this message translates to:
+  /// **'聞く'**
+  String get feedListen;
+
+  /// No description provided for @feedCheck.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認'**
+  String get feedCheck;
+
+  /// No description provided for @feedCheckAgain.
+  ///
+  /// In ja, this message translates to:
+  /// **'もう一度'**
+  String get feedCheckAgain;
+
+  /// No description provided for @feedCheckLabel.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認クイズを解く'**
+  String get feedCheckLabel;
+
+  /// No description provided for @feedCheckAgainLabel.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認クイズをもう一度解く'**
+  String get feedCheckAgainLabel;
+
+  /// No description provided for @feedSwipeNext.
+  ///
+  /// In ja, this message translates to:
+  /// **'上にスワイプで次の例文'**
+  String get feedSwipeNext;
+
+  /// No description provided for @feedSwipeSummary.
+  ///
+  /// In ja, this message translates to:
+  /// **'上にスワイプでまとめクイズ'**
+  String get feedSwipeSummary;
+
+  /// No description provided for @feedSwipeNextSet.
+  ///
+  /// In ja, this message translates to:
+  /// **'上にスワイプで次のセット'**
+  String get feedSwipeNextSet;
+
+  /// No description provided for @feedLast.
+  ///
+  /// In ja, this message translates to:
+  /// **'これで最後です'**
+  String get feedLast;
+
+  /// No description provided for @feedStepExplain.
+  ///
+  /// In ja, this message translates to:
+  /// **'「解説」で単語の意味を見る'**
+  String get feedStepExplain;
+
+  /// No description provided for @feedStepCheck.
+  ///
+  /// In ja, this message translates to:
+  /// **'「確認」で1問だけ解く'**
+  String get feedStepCheck;
+
+  /// No description provided for @feedStart.
+  ///
+  /// In ja, this message translates to:
+  /// **'はじめる'**
+  String get feedStart;
+
+  /// No description provided for @feedAudioLoading.
+  ///
+  /// In ja, this message translates to:
+  /// **'音声を読み込み中'**
+  String get feedAudioLoading;
+
   /// セットの最後の確認クイズの後、まとめクイズへ進むボタン
   ///
   /// In ja, this message translates to:
@@ -468,7 +564,7 @@ abstract class L10n {
   /// No description provided for @quizOpenSentenceDetail.
   ///
   /// In ja, this message translates to:
-  /// **'例文の詳細を見る'**
+  /// **'解説を見る'**
   String get quizOpenSentenceDetail;
 
   /// No description provided for @quizHint.
@@ -7477,7 +7573,7 @@ abstract class L10n {
   /// No description provided for @guideHowQuizStep1.
   ///
   /// In ja, this message translates to:
-  /// **'例文の下の「確認クイズを解く」から進みます。'**
+  /// **'画面下の「確認クイズを解く」から進みます。'**
   String get guideHowQuizStep1;
 
   /// No description provided for @guideHowQuizStep2.
@@ -8992,47 +9088,11 @@ abstract class L10n {
   /// **'月火水木金土日'**
   String get streakWeekdayLetters;
 
-  /// 初級者の初回セット1本目の手順カード（FirstSetSteps）
-  ///
-  /// In ja, this message translates to:
-  /// **'例文カードをタップ'**
-  String get firstStepsOpenDetail;
-
-  /// No description provided for @firstStepsOpenDetailHint.
-  ///
-  /// In ja, this message translates to:
-  /// **'単語ごとの意味と、発音練習'**
-  String get firstStepsOpenDetailHint;
-
-  /// 初級者の初回セット1本目の手順カード（FirstSetSteps）
-  ///
-  /// In ja, this message translates to:
-  /// **'確認クイズを解く'**
-  String get firstStepsQuiz;
-
-  /// 初級者の初回セット1本目の手順カード（FirstSetSteps）
-  ///
-  /// In ja, this message translates to:
-  /// **'例文の下のボタンから、1問だけ'**
-  String get firstStepsQuizHint;
-
   /// 例文詳細を初めて開いた人への案内カード（DetailGuideCard）
   ///
   /// In ja, this message translates to:
   /// **'この画面でできること'**
   String get detailGuideTitle;
-
-  /// 例文詳細を初めて開いた人への案内カード（DetailGuideCard）
-  ///
-  /// In ja, this message translates to:
-  /// **'発音を練習する'**
-  String get detailGuidePractice;
-
-  /// 例文詳細を初めて開いた人への案内カード（DetailGuideCard）
-  ///
-  /// In ja, this message translates to:
-  /// **'お手本を聞いて録音すると、声調と発音が合っているか判定'**
-  String get detailGuidePracticeHint;
 
   /// 例文詳細を初めて開いた人への案内カード（DetailGuideCard）
   ///
@@ -9079,7 +9139,7 @@ abstract class L10n {
   /// No description provided for @vocabGuideMeaning.
   ///
   /// In ja, this message translates to:
-  /// **'各ゲージは単語の覚え具合'**
+  /// **'各円グラフは単語の覚え具合'**
   String get vocabGuideMeaning;
 
   /// No description provided for @vocabGuideMeaningHint.
@@ -9097,20 +9157,26 @@ abstract class L10n {
   /// No description provided for @vocabGuideQuizHint.
   ///
   /// In ja, this message translates to:
-  /// **'ゲージが少ない単語から出題します'**
+  /// **'まだ覚えていない単語から出題します'**
   String get vocabGuideQuizHint;
 
   /// No description provided for @vocabGuideRangeHint.
   ///
   /// In ja, this message translates to:
-  /// **'クイズ出題範囲は目安です'**
+  /// **'「クイズに出やすい単語」は目安です'**
   String get vocabGuideRangeHint;
 
-  /// No description provided for @vocabQuizRange.
+  /// No description provided for @vocabQuizLikely.
   ///
   /// In ja, this message translates to:
-  /// **'クイズ出題範囲'**
-  String get vocabQuizRange;
+  /// **'クイズに出やすい単語'**
+  String get vocabQuizLikely;
+
+  /// No description provided for @vocabQuizOthers.
+  ///
+  /// In ja, this message translates to:
+  /// **'そのほか'**
+  String get vocabQuizOthers;
 
   /// No description provided for @vocabGuideTapWord.
   ///
@@ -9135,12 +9201,6 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'語彙スコア {score}'**
   String vocabScoreValue(int score);
-
-  /// No description provided for @vocabRankHeader.
-  ///
-  /// In ja, this message translates to:
-  /// **'語彙ランク'**
-  String get vocabRankHeader;
 
   /// No description provided for @vocabRankValue.
   ///

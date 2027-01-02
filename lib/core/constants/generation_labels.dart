@@ -72,6 +72,48 @@ const _topicKeysEN = {
   'Religion and faith': 'religion',
 };
 
+/// 英語・韓国語ラベルの括弧前 → キー。[topicKey] だけで使う（表示は素の名称のまま）。
+const _topicKeysTranslated = {
+  'Greetings': 'greetings',
+  'Food': 'food',
+  'Travel': 'travel',
+  'Work': 'work',
+  'Family': 'family',
+  'Shopping': 'shopping',
+  'Getting around': 'transport',
+  'Health': 'health',
+  'Weather': 'weather',
+  'Hobbies': 'hobbies',
+  'School': 'school',
+  'Traditions and festivals': 'festivals',
+  'Etiquette': 'etiquette',
+  'Fan life': 'oshi',
+  '인사': 'greetings',
+  '음식': 'food',
+  '여행': 'travel',
+  '업무': 'work',
+  '가족': 'family',
+  '쇼핑': 'shopping',
+  '교통': 'transport',
+  '건강': 'health',
+  '날씨': 'weather',
+  '취미': 'hobbies',
+  '학교': 'school',
+  '종교·신앙': 'religion',
+  '전통·축제': 'festivals',
+  '예절': 'etiquette',
+  '연애': 'romance',
+  '태국 BL 드라마': 'blDrama',
+  '덕질': 'oshi',
+};
+
+/// テーマ識別子を、言語によらない短いキー（`work`・`food` など）にする。
+/// 知らないテーマは null。
+String? topicKey(String topic) {
+  final name = _rawLabel(topic).name;
+  return _topicKeys[name] ?? _topicKeysEN[name] ?? _topicKeysTranslated[name];
+}
+
 /// テーマ識別子を表示用ラベルに変換する。
 ///
 /// サーバーが返す `context.topic` は生成時の識別子なので、未知の値が来たら

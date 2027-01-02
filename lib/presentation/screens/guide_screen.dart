@@ -388,7 +388,7 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
               l10n.guideHowQuizStep4,
             ],
             figure: const GuideQuizOfferFigure(),
-            // 指しているのは1行目の「例文の下の導線」。最後に置くと、
+            // 指しているのは1行目の「画面下の導線」。最後に置くと、
             // どの話の図なのか分からなくなる。
             figureAfterLine: 0,
           ),

@@ -1,4 +1,3 @@
-import '../../data/models/vocab_word.dart';
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -18,13 +17,16 @@ import '../../data/datasources/backend_api_service.dart';
 import '../providers/auth_provider.dart';
 import '../../services/app_version_reporter.dart';
 import '../../services/daily_sentence_service.dart';
+import '../../services/firebase_auth_service.dart';
 import '../../services/interview_reporter.dart';
 import '../../services/onboarding_paywall.dart';
 import '../../services/onboarding_progress_reporter.dart';
+import '../../services/reinstall_detector.dart';
 import '../../services/sentence_view_marker.dart';
 import '../../services/streak_rescue_notifier.dart';
 import '../../services/uvm_update_queue.dart';
 import '../providers/daily_set_provider.dart';
+import '../providers/learning_stage_provider.dart';
 import '../providers/streak_provider.dart';
 import '../providers/analytics_provider.dart';
 import '../providers/sentence_provider.dart';
@@ -33,6 +35,7 @@ import '../providers/settings_provider.dart';
 import '../providers/subscription_provider.dart';
 import '../providers/tts_provider.dart';
 import '../providers/remaining_quota_provider.dart';
+import '../widgets/floating_tab_bar.dart';
 import '../widgets/premium_lifetime_migration_dialog.dart';
 import '../widgets/premium_trial_ended_dialog.dart';
 import '../widgets/premium_trial_started_dialog.dart';
@@ -612,6 +615,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
   }
 
+  /// 入れ直し・機種変更なら記録する。初回導線の離脱と見分けるため。
+  Future<void> _logReinstall({required bool isFirstLaunch}) async {
+    final analytics = ref.read(analyticsServiceProvider);
+    final value = await detectReinstall(
+      prefs: await SharedPreferences.getInstance(),
+      instanceId: await analytics.appInstanceId(),
+      isFirstLaunch: isFirstLaunch,
+      signedInThisLaunch:
+          FirebaseAuthService.instance.signedInAnonymouslyThisLaunch,
+    );
+    if (value == null) return;
+    await analytics.logStartup(action: 'reinstall', value: value);
+  }
+
   /// Check if first launch and load sentence
   Future<void> _checkFirstLaunchAndLoadSentence() async {
     // 設定の読み込み完了を待ってから判定する
@@ -622,6 +639,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           action: 'home',
           value: isFirstLaunch ? 'first_launch' : 'returning',
         ));
+    unawaited(_logReinstall(isFirstLaunch: isFirstLaunch));
 
     if (isFirstLaunch) {
       var existingAccount = false;
@@ -867,16 +885,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   @override
   Widget build(BuildContext context) {
-    final l10n = L10n.of(context);
     final screens = [
       LearningScreen(
         key: _learningKey,
         onReload: _reloadToday,
-        // まとめクイズに出るのは、まだ覚えていない語。
-        onOpenQuizRange: () => _selectTab(
-          1,
-          filters: const {VocabMastery.seen, VocabMastery.learning},
-        ),
       ),
       const VocabHistoryScreen(),
       const SettingsScreen(),
@@ -901,38 +913,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               TickerMode(enabled: i == _currentIndex, child: screen),
           ],
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _currentIndex,
-          onDestinationSelected: _selectTab,
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.school_outlined),
-              selectedIcon: const Icon(Icons.school),
-              label: l10n.navLearn,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.menu_book_outlined),
-              selectedIcon: const Icon(Icons.menu_book),
-              label: l10n.navHistory,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.settings_outlined),
-              selectedIcon: const Icon(Icons.settings),
-              label: l10n.navSettings,
-            ),
-          ],
+        // 下のタブは画面に浮かせる。後ろまで描かせて、透けて見せる。
+        extendBody: true,
+        bottomNavigationBar: FloatingTabBar(
+          index: _currentIndex,
+          dark: _currentIndex == 0 && ref.watch(learnFeedVisibleProvider),
+          onSelect: _selectTab,
         ),
       ),
     );
   }
 
-  void _selectTab(int index, {Set<VocabMastery>? filters}) {
+  void _selectTab(int index) {
     // クイズで変わった習熟度を、履歴を開くたびに取り直す。
     if (index == 1 && _currentIndex != 1) {
       ref.invalidate(vocabProgressProvider);
-      // 切り替えのたびに語彙スコアを一覧の真ん中へ送り直す。
-      final req = ref.read(vocabTabRequestProvider.notifier);
-      req.state = VocabTabRequest(req.state.seq + 1, filters: filters);
     }
     // IndexedStack は他タブを破棄しないため、再生中の例文が
     // 鳴り続けてしまう。タブを離れたら明示的に止める。

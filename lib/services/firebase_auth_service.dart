@@ -54,6 +54,10 @@ class FirebaseAuthService {
   /// 正規アカウント（匿名でない）でサインイン済みか
   bool get isLinkedAccount => currentUser != null && !currentUser!.isAnonymous;
 
+  /// この起動で匿名ユーザーを作ったか。false なら前回からのサインインが残っている。
+  bool get signedInAnonymouslyThisLaunch => _signedInAnonymouslyThisLaunch;
+  bool _signedInAnonymouslyThisLaunch = false;
+
   /// Ensure user is authenticated (anonymous も許可)
   Future<User> ensureAuthenticated() async {
     final user = currentUser;
@@ -67,6 +71,7 @@ class FirebaseAuthService {
   Future<User?> signInAnonymously() async {
     try {
       final result = await _auth.signInAnonymously();
+      _signedInAnonymouslyThisLaunch = true;
       return result.user;
     } on FirebaseAuthException catch (e) {
       throw FirebaseAuthServiceException('認証に失敗しました: ${e.message}');

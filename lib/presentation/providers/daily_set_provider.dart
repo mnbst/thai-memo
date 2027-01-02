@@ -363,6 +363,26 @@ class DailySetController extends StateNotifier<DailySetState> {
     return state.current;
   }
 
+  /// [setId] のセットの [index] 本目（0 始まり）まで読んだことにする。
+  ///
+  /// 例文を縦スワイプで送る画面から呼ぶ。続けて送られても1本ずつ数えずに
+  /// 済むよう、行き先の番号で受け取る。戻る方向には動かさず、別のセットに
+  /// 替わっていたら何もしない。
+  Future<void> advanceTo(String setId, int index) => _serialized(() async {
+        if (state.setId != setId ||
+            index <= state.index ||
+            index >= state.sentences.length) {
+          return;
+        }
+        state = DailySetState(
+          setId: setId,
+          sentences: state.sentences,
+          index: index,
+          pendingSets: state.pendingSets,
+        );
+        await _persist();
+      });
+
   Future<void> clear() => _serialized(_clear);
 
   /// リセット中に古い進捗をサーバーへ書き戻さない。開始済みの同期は先に完了させる。

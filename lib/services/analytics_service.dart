@@ -54,6 +54,16 @@ class AnalyticsService {
     }
   }
 
+  /// この端末の Analytics のインスタンスID。取れなければ null。
+  Future<String?> appInstanceId() async {
+    try {
+      return await _analytics.appInstanceId;
+    } catch (error, stackTrace) {
+      _logPlatformFailure('appInstanceId', error, stackTrace);
+      return null;
+    }
+  }
+
   Future<void> setUserId(String? userId) async {
     if (_lastUserId == userId) return;
     try {
@@ -339,6 +349,7 @@ class AnalyticsService {
   ///                value はエラー文。失敗は3秒ごとに再試行するので毎回は送らない）
   ///   home       — ホームに入り初回起動かを判定した
   ///                （value: first_launch / returning）
+  ///   reinstall  — 入れ直し・機種変更だった（value は detectReinstall を参照）
   Future<void> logStartup({required String action, String? value}) async {
     await _logEvent('startup', {'action': action, 'value': value});
   }
@@ -360,6 +371,8 @@ class AnalyticsService {
 
   /// 初回導線のヒアリング。
   /// action: start / answer / skip / complete
+  ///   have_account    — 前置きの「アカウントをお持ちの方」を押した
+  ///   have_account_ok — そこから既存アカウントで入れた（設問へは進まない）
   ///
   /// [question] / [answer] は action='answer' のときだけ入る。complete の
   /// 回答数は既存の `value` ディメンションへ文字列で送る。answer と兼用すると

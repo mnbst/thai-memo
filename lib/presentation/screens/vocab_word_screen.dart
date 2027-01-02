@@ -3,6 +3,9 @@
 // 語の詳細。発音・意味・語彙ランク・覚え具合・綴りの分解と、その語を含む例文の
 // 一覧を出す。
 // 例文をタップすると例文の詳細画面（DetailScreen）へ。
+//
+// アプリの中では語の例文の画面（review_feed_screen.dart）に置き換えた。いまは
+// ストア画像の書き出し（test/screenshots/）だけが使う。
 // =============================================================================
 
 import 'dart:async';
@@ -21,7 +24,7 @@ import '../providers/tts_provider.dart';
 import '../providers/vocab_progress_provider.dart';
 import '../widgets/spelling_breakdown_view.dart';
 import '../widgets/vocab_gauge.dart';
-import 'detail_screen.dart';
+import '../widgets/explanation_sheet.dart';
 
 class VocabWordScreen extends ConsumerWidget {
   static const routeName = 'vocab_word';
@@ -219,18 +222,7 @@ class VocabWordScreen extends ConsumerWidget {
       ),
       onTap: () async {
         logReview('sentence_open');
-        await Navigator.push(
-          context,
-          MaterialPageRoute(
-            settings: const RouteSettings(
-              name: DetailScreen.routeName,
-            ),
-            builder: (_) => DetailScreen(
-              sentence: sentence,
-              source: 'history',
-            ),
-          ),
-        );
+        await showExplanationSheet(context, sentence, source: 'history');
         ref.invalidate(allSentencesProvider);
       },
     );

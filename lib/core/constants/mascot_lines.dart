@@ -63,6 +63,18 @@ abstract final class MascotLines {
     ko: '마이뻰라이!\n다음엔 더 잘할 수 있어',
   );
 
+  /// 確認クイズの出題。意味を選ぶ問題と、穴埋め。
+  static const quizAskMeaning = MascotLine(
+    ja: 'この単語の意味は？',
+    en: 'What does this word mean?',
+    ko: '이 단어의 뜻은?',
+  );
+  static const quizAskBlank = MascotLine(
+    ja: '空欄に入るのは？',
+    en: 'Which word fits the blank?',
+    ko: '빈칸에 들어갈 말은?',
+  );
+
   static const quizCorrect = MascotLine(
     ja: 'スースー！\nこの調子でいこ',
     en: 'Su-su!\nKeep it up',
@@ -94,8 +106,8 @@ abstract final class MascotLines {
   /// 通知をオンにする案内（NotificationCoachDialog）。吹き出しは1行10字ほどで
   /// 折り返すので、行が途中で切れないよう改行を入れておく。
   static const notifCoach = MascotLine(
-    ja: '通知設定してみない？\n自動で1セット届くよ',
-    en: 'Want to turn on notifications?\nA new set arrives on its own',
-    ko: '알림 설정해 볼래?\n자동으로 1세트가 와',
+    ja: '通知設定してみない？\n自動で1例文届くよ',
+    en: 'Want to turn on notifications?\nA new sentence arrives on its own',
+    ko: '알림 설정해 볼래?\n자동으로 예문 1개가 와',
   );
 }

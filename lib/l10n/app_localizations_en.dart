@@ -61,6 +61,54 @@ class L10nEn extends L10n {
   String get learnNextSet => 'Next set';
 
   @override
+  String get feedExplain => 'Explain';
+
+  @override
+  String get feedSave => 'Save';
+
+  @override
+  String get feedSpeak => 'Speak';
+
+  @override
+  String get feedListen => 'Listen';
+
+  @override
+  String get feedCheck => 'Check';
+
+  @override
+  String get feedCheckAgain => 'Again';
+
+  @override
+  String get feedCheckLabel => 'Take the check quiz';
+
+  @override
+  String get feedCheckAgainLabel => 'Take the check quiz again';
+
+  @override
+  String get feedSwipeNext => 'Swipe up for the next sentence';
+
+  @override
+  String get feedSwipeSummary => 'Swipe up for the summary quiz';
+
+  @override
+  String get feedSwipeNextSet => 'Swipe up for the next set';
+
+  @override
+  String get feedLast => 'This is the last one';
+
+  @override
+  String get feedStepExplain => 'Tap Explain for word meanings';
+
+  @override
+  String get feedStepCheck => 'Tap Check for one quick question';
+
+  @override
+  String get feedStart => 'Start';
+
+  @override
+  String get feedAudioLoading => 'Loading audio';
+
+  @override
   String get learnGoToSummaryQuiz => 'Start summary quiz';
 
   @override
@@ -218,7 +266,7 @@ class L10nEn extends L10n {
   String get quizReviewSentence => 'Review sentence';
 
   @override
-  String get quizOpenSentenceDetail => 'View details';
+  String get quizOpenSentenceDetail => 'View explanation';
 
   @override
   String get quizHint => 'Hint';
@@ -4583,7 +4631,7 @@ class L10nEn extends L10n {
 
   @override
   String get guideHowQuizStep1 =>
-      'Tap “Take the check quiz” below the sentence to start.';
+      'Tap “Take the check quiz” at the bottom of the screen to start.';
 
   @override
   String get guideHowQuizStep2 => 'Choose the gold word\'s meaning.';
@@ -5454,28 +5502,7 @@ class L10nEn extends L10n {
   String get streakWeekdayLetters => 'MTWTFSS';
 
   @override
-  String get firstStepsOpenDetail => 'Tap the sentence card';
-
-  @override
-  String get firstStepsOpenDetailHint =>
-      'Word meanings and pronunciation practice';
-
-  @override
-  String get firstStepsQuiz => 'Take the check quiz';
-
-  @override
-  String get firstStepsQuizHint =>
-      'Just one question, from the button below the sentence';
-
-  @override
   String get detailGuideTitle => 'What you can do here';
-
-  @override
-  String get detailGuidePractice => 'Practice pronunciation';
-
-  @override
-  String get detailGuidePracticeHint =>
-      'Listen, record, and check your tones and sounds';
 
   @override
   String get detailGuideWords => 'Tap a word for its tone rule';
@@ -5500,7 +5527,7 @@ class L10nEn extends L10n {
   String get vocabGuideTitle => 'How to use Words';
 
   @override
-  String get vocabGuideMeaning => 'Gauges show word mastery';
+  String get vocabGuideMeaning => 'Pie charts show word mastery';
 
   @override
   String get vocabGuideMeaningHint => 'They change with quiz results';
@@ -5509,13 +5536,16 @@ class L10nEn extends L10n {
   String get vocabGuideQuiz => 'Review for the summary quiz';
 
   @override
-  String get vocabGuideQuizHint => 'Low-gauge words come first';
+  String get vocabGuideQuizHint => 'Words you know least come first';
 
   @override
-  String get vocabGuideRangeHint => 'Quiz range is approximate';
+  String get vocabGuideRangeHint => '“Likely in the quiz” is approximate';
 
   @override
-  String get vocabQuizRange => 'Quiz range';
+  String get vocabQuizLikely => 'Likely in the quiz';
+
+  @override
+  String get vocabQuizOthers => 'Others';
 
   @override
   String get vocabGuideTapWord => 'Tap a word for examples';
@@ -5532,9 +5562,6 @@ class L10nEn extends L10n {
   String vocabScoreValue(int score) {
     return 'Score $score';
   }
-
-  @override
-  String get vocabRankHeader => 'Rank';
 
   @override
   String vocabRankValue(int rank) {

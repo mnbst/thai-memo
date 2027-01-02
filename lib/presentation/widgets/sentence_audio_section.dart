@@ -37,18 +37,18 @@ class SentenceAudioSection extends ConsumerStatefulWidget {
   /// 発音練習の判定を持ち回す単位。画面ごとに分けて持ち越さない。
   final String practiceScope;
 
-  /// 「発音練習」を出すか。学習タブでは出さない（false）。
+  /// 「発音練習」を出すか。学習タブ・詳細画面とも出す（true）。
   ///
-  /// 録音は押しっぱなし・判定の読み込みまで含めて縦を大きく取る操作なので、
-  /// 詳細画面に一本化する。学習タブは 読む → 確認クイズを解く の一本道に保つ。
+  /// 学習タブでは確認クイズの導線を画面下端に固定しているので、練習を並べても
+  /// 次の一手は見えたまま。発音練習できない例文では自動で出さない。
   final bool showPractice;
 
   @override
   ConsumerState<SentenceAudioSection> createState() =>
-      SentenceAudioSectionState();
+      _SentenceAudioSectionState();
 }
 
-class SentenceAudioSectionState extends ConsumerState<SentenceAudioSection> {
+class _SentenceAudioSectionState extends ConsumerState<SentenceAudioSection> {
   bool _expanded = false;
   bool _playerOpen = false;
 
@@ -63,15 +63,6 @@ class SentenceAudioSectionState extends ConsumerState<SentenceAudioSection> {
         _playerOpen = false;
       });
     }
-  }
-
-  /// 練習セクションを開く。既に開いていれば何もしない。
-  ///
-  /// 初回ガイドが録音ボタンを指す前に呼ぶ。畳んだままだと指す対象が無く、
-  /// 「発音してみる」を押させる段を挟むと、開いた先で案内が消えてしまう。
-  void openPractice() {
-    if (_expanded) return;
-    _toggle();
   }
 
   void _toggle() {
@@ -98,9 +89,9 @@ class SentenceAudioSectionState extends ConsumerState<SentenceAudioSection> {
   /// 「お手本を聞く」。開いている間だけ金にする。金はアプリ全体で
   /// 「いま効いているもの」の色なので、状態の色として読める。
   ///
-  /// 学習タブでは発音練習を並べないぶん全幅になる。そこで塗りのままだと
-  /// 面積が大きく、下の「確認クイズを解く」（この画面の主導線）より重く見える。
-  /// 単独で置く回は枠のボタンに落として、主役を譲る。
+  /// 発音練習を並べない回（練習できない例文・showPractice が false）は全幅に
+  /// なる。塗りのままだと面積が大きく、学習タブでは下端の「確認クイズを解く」
+  /// （この画面の主導線）より重く見える。単独で置く回は枠のボタンに落とす。
   Widget _listenButton(String label) {
     if (!widget.showPractice) return _blendedListenButton(label);
     if (_playerOpen) {

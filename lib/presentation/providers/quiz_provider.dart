@@ -325,12 +325,29 @@ class QuizController extends StateNotifier<QuizState> {
     return run;
   }
 
+  /// 確認クイズの生成を1本ずつ順に走らせる。
+  ///
+  /// 例文はスワイプで次々に送れるので、前の1本を作っている間に次を頼むことが
+  /// ある。同時に頼むと、サーバーの生成ロックに弾かれて 409 になる。
+  Future<void> _learningGenerationTail = Future.value();
+
+  Future<List<QuizQuestion>> _generateLearningQuestions(ThaiSentence sentence) {
+    final run = _learningGenerationTail
+        .then((_) => _apiService.generateLearningQuiz(sentence));
+    _learningGenerationTail = run.then((_) {}, onError: (_) {});
+    return run;
+  }
+
+  /// 何回目の開始か。生成を待つあいだに別の例文やまとめクイズが始まったら、
+  /// 遅れて届いた問題を画面に出さない。
+  int _startGeneration = 0;
+
   /// 実行中の事前生成。開始側（startLearningQuiz）が待ち合わせるために持つ。
   Future<void>? _prepareInFlight;
 
   Future<void> _runPrepareQuiz(ThaiSentence sentence, String sentenceId) async {
     try {
-      final questions = await _apiService.generateLearningQuiz(sentence);
+      final questions = await _generateLearningQuestions(sentence);
       // 学習クイズは1問のみ。バリデーション通過かつ、生成中に対象が変わっていなければ採用
       if (questions.length == 1 &&
           !_hasInvalidQuizChoices(questions) &&
@@ -375,6 +392,7 @@ class QuizController extends StateNotifier<QuizState> {
     ThaiSentence sentence, {
     String? offerSource,
   }) async {
+    final generation = ++_startGeneration;
     _isLearningQuiz = true;
     _quizOfferSource = offerSource;
     _quizOfferStartedLogged = false;
@@ -385,6 +403,7 @@ class QuizController extends StateNotifier<QuizState> {
     // 1. SP保存済み状態を復元（途中回答やサマリー完了状態も含む）
     final savedState =
         await _loadQuizState(_QuizSlot.confirmation, sentenceId: sentenceId);
+    if (generation != _startGeneration) return;
     if (savedState != null) {
       _preparedSentenceId = sentenceId;
       state = savedState;
@@ -421,6 +440,7 @@ class QuizController extends StateNotifier<QuizState> {
     if (isPreparingFor(sentenceId)) {
       state = const QuizGenerating();
       await _prepareInFlight;
+      if (generation != _startGeneration) return;
       if (hasQuizFor(sentenceId)) {
         _enterAnswering(_preparedQuestions!);
         return;
@@ -432,7 +452,8 @@ class QuizController extends StateNotifier<QuizState> {
     state = const QuizGenerating();
 
     try {
-      final questions = await _apiService.generateLearningQuiz(sentence);
+      final questions = await _generateLearningQuestions(sentence);
+      if (generation != _startGeneration) return;
       if (questions.length != 1 || _hasInvalidQuizChoices(questions)) {
         state = QuizError(_l10n().errQuizGenerationFailed);
         _logQuizOfferError();
@@ -443,9 +464,11 @@ class QuizController extends StateNotifier<QuizState> {
       _preparedQuestions = questions;
       _enterAnswering(questions);
     } on BackendApiRateLimitException {
+      if (generation != _startGeneration) return;
       state = QuizError(_l10n().quotaQuizReached);
       _logQuizOfferError();
     } catch (e) {
+      if (generation != _startGeneration) return;
       debugPrint('学習クイズ生成エラー: $e');
       state = QuizError(_l10n().errQuizGenerationFailed);
       _logQuizOfferError();
@@ -466,6 +489,7 @@ class QuizController extends StateNotifier<QuizState> {
       _pending.track(_generateAndStartQuiz());
 
   Future<void> _generateAndStartQuiz() async {
+    _startGeneration++;
     _isLearningQuiz = false;
     _quizOfferSource = null;
     _quizOfferStartedLogged = false;
@@ -473,6 +497,8 @@ class QuizController extends StateNotifier<QuizState> {
 
     try {
       state = const QuizGenerating();
+      // 確認クイズの生成が残っていれば待つ（サーバーの生成ロックは共通）。
+      await _learningGenerationTail;
       final generated = await _apiService.generateQuiz();
       if (generated.isEmpty || _hasInvalidQuizChoices(generated)) {
         _reportSummaryQuizFailure(
@@ -545,6 +571,7 @@ class QuizController extends StateNotifier<QuizState> {
   /// 全状態をリセットしてQuizInitialに戻す。
   /// メモリ上の事前生成データ・SP保存データ・UVM更新キューをすべてクリアする。
   void reset() {
+    _startGeneration++;
     _preparedQuestions = null;
     _preparedSentenceId = null;
     _isLearningQuiz = false;

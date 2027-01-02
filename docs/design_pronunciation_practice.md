@@ -2,7 +2,7 @@
 
 ## 目的
 
-「声調が難しい」という声への回答。例文詳細画面で、お手本を聞いたあとに自分で発声し、
+「声調が難しい」という声への回答。学習タブの例文と例文詳細画面で、お手本を聞いたあとに自分で発声し、
 音節ごとに声調が合っているかを視覚的に返す。
 
 既存の資産（`ThaiToneAnalyzer` による音節ごとの声調判定、`SentenceAudioPlayer` の
@@ -14,7 +14,7 @@
 | フェーズ | 対象 | 置き場所 |
 |---|---|---|
 | 0 | 判定ロジックの検証（デバッグ画面） | 本番UIには出さない |
-| 1 | **例文単位**の発音練習 | `detail_screen.dart` の `SentenceAudioPlayer` 直下 |
+| 1 | **例文単位**の発音練習 | `sentence_audio_section.dart`（学習タブ `today_screen.dart` と詳細 `detail_screen.dart` で共用） |
 | 2 | 単語単位の発音練習 | `ToneExplanationDialog` 内 |
 | 3 | 声調別の弱点レポート | 設定 or 学習状況 |
 

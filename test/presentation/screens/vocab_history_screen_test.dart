@@ -3,23 +3,37 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thai_memo/core/config/app_config.dart';
+import 'package:thai_memo/data/models/thai_sentence.dart';
 import 'package:thai_memo/data/models/vocab_word.dart';
 import 'package:thai_memo/l10n/app_localizations.dart';
+import 'package:thai_memo/presentation/providers/analytics_provider.dart';
+import 'package:thai_memo/presentation/providers/learning_stage_provider.dart';
 import 'package:thai_memo/presentation/providers/remaining_quota_provider.dart';
+import 'package:thai_memo/presentation/providers/sentence_marks_provider.dart';
 import 'package:thai_memo/presentation/providers/vocab_progress_provider.dart';
 import 'package:thai_memo/presentation/providers/vocab_stats_provider.dart';
 import 'package:thai_memo/presentation/screens/vocab_history_screen.dart';
+import 'package:thai_memo/presentation/widgets/sentence_feed.dart';
+import 'package:thai_memo/presentation/widgets/vocab_gauge.dart';
 import 'package:thai_memo/presentation/widgets/vocab_guide_card.dart';
+import 'package:thai_memo/services/learning_progress_store.dart';
+
+import '../../helpers/fake_firebase.dart';
 
 Future<void> _pump(
   WidgetTester tester, {
   List<VocabEntry> entries = const [],
   int score = 0,
   bool premium = false,
+  LearningStage stage = LearningStage.sentence,
 }) async {
   await tester.pumpWidget(ProviderScope(
     overrides: [
       effectivePremiumProvider.overrideWithValue(premium),
+      analyticsServiceProvider.overrideWithValue(FakeAnalyticsService()),
+      learningStageProvider.overrideWith((ref) => stage),
+      clearedSentenceIdsProvider.overrideWith((ref) async => const {}),
+      quizBandProvider.overrideWith((ref) async => null),
       vocabEntriesProvider.overrideWith((ref) async => entries),
       vocabStatsProvider.overrideWith(
         (ref) => Stream.value(VocabStats(estimatedVocab: score)),
@@ -36,66 +50,89 @@ Future<void> _pump(
 }
 
 void main() {
-  group('出題範囲の貼り付け', () {
-    // 500, 495, … 5 語。スコア 300 の範囲は 250〜308。
+  VocabEntry entry(String word, int rank, double p, {bool answered = true}) =>
+      VocabEntry(
+        progress: VocabWord(word: word, rank: rank, p: p, answered: answered),
+        meaning: '意味$word',
+        sentences: [
+          for (final n in ['新しい', '古い'])
+            ThaiSentence(
+              id: '$n$word',
+              thaiText: 'ภาษา$word$n',
+              pronunciation: 'phaa-sǎa',
+              japaneseTranslation: '$n例文$word',
+              wordBreakdowns: const [],
+              createdAt: DateTime(2026),
+            ),
+        ],
+      );
+
+  group('一覧', () {
     final entries = [
-      for (var i = 0; i < 100; i++)
-        VocabEntry(
-          progress: VocabWord(
-            word: 'w$i',
-            rank: 500 - i * 5,
-            p: 0.4,
-            answered: false,
-          ),
-        ),
+      entry('ก', 500, 0.2),
+      entry('ข', 300, 0.8),
+      entry('ค', 290, 0.3),
+      entry('ง', 280, 0.4, answered: false),
     ];
 
-    Future<void> open(WidgetTester tester) async {
-      tester.view.physicalSize = const Size(800, 1000);
+    setUp(() => SharedPreferences.setMockInitialValues({
+          AppConfig.prefKeyVocabGuideDismissed: true,
+        }));
+
+    testWidgets('クイズに出やすい語を、覚えていない順で先に出す', (tester) async {
+      tester.view.physicalSize = const Size(402, 874);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      SharedPreferences.setMockInitialValues({
-        AppConfig.prefKeyVocabGuideDismissed: true,
-      });
       await _pump(tester, entries: entries, score: 300, premium: true);
-    }
-
-    double topOf(WidgetTester tester, Finder icon) =>
-        tester.getTopLeft(icon).dy - tester.getTopLeft(find.byType(ListView)).dy;
-
-    testWidgets('範囲の中では下向きを上端に貼る', (tester) async {
-      await open(tester);
-      await tester.drag(find.byType(ListView), const Offset(0, -200));
-      await tester.pumpAndSettle();
-      final down = find.byIcon(Icons.arrow_downward);
-      expect(down, findsOneWidget);
-      expect(topOf(tester, down), lessThan(30));
+      expect(find.text('クイズに出やすい単語'), findsOneWidget);
+      expect(find.text('そのほか'), findsOneWidget);
+      final pies = tester.widgetList<VocabPie>(find.byType(VocabPie));
+      expect([for (final p in pies) p.word.word], ['ค', 'ง', 'ข', 'ก']);
+      // 訳はいちばん新しい例文のもの。
+      expect(find.text('新しい例文ค'), findsOneWidget);
     });
 
-    testWidgets('範囲の中では上向きを一覧の一番下で止める', (tester) async {
-      // 開いた直後は範囲の中で、下端の区切りはまだ一覧の外にある。
-      await open(tester);
-      final up = find.byIcon(Icons.arrow_upward).hitTestable();
-      expect(up, findsOneWidget);
-      final listBottom = tester.getBottomLeft(find.byType(ListView)).dy;
-      expect((listBottom - tester.getBottomLeft(up).dy).abs(), lessThan(30));
+    testWidgets('絞り込みは1つずつ切り替わる', (tester) async {
+      await _pump(tester, entries: entries, score: 300, premium: true);
+      await tester.tap(find.text('覚えた'));
+      await tester.pumpAndSettle();
+      expect(find.text('ข'), findsOneWidget);
+      expect(find.byType(VocabPie), findsOneWidget);
+      await tester.tap(find.text('見ただけ'));
+      await tester.pumpAndSettle();
+      expect(find.text('ง'), findsOneWidget);
+      expect(find.byType(VocabPie), findsOneWidget);
     });
 
-    testWidgets('範囲より上では上向きを止めない', (tester) async {
-      await open(tester);
-      await tester.drag(find.byType(ListView), const Offset(0, 5000));
+    testWidgets('語を押すと、その語の例文を縦に送って見られる', (tester) async {
+      await _pump(tester, entries: entries, score: 300, premium: true);
+      await tester.tap(find.text('ค'));
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.arrow_upward).hitTestable(), findsNothing);
+      expect(find.byType(SentenceFeed), findsOneWidget);
+      expect(find.text('新しい例文ค'), findsOneWidget);
+      expect(find.text('確認'), findsOneWidget);
+
+      await tester.fling(find.byType(PageView), const Offset(0, -300), 1500);
+      await tester.pumpAndSettle();
+      expect(find.text('古い例文ค'), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(SentenceFeed), findsNothing);
     });
 
-    testWidgets('範囲を過ぎたら上向きだけを上端に貼る', (tester) async {
-      await open(tester);
-      await tester.drag(find.byType(ListView), const Offset(0, -2500));
+    testWidgets('学習タブがまとめクイズの途中なら、確認クイズは出さない', (tester) async {
+      await _pump(
+        tester,
+        entries: entries,
+        score: 300,
+        premium: true,
+        stage: LearningStage.summaryQuiz,
+      );
+      await tester.tap(find.text('ค'));
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.arrow_downward), findsNothing);
-      final up = find.byIcon(Icons.arrow_upward);
-      expect(up, findsOneWidget);
-      expect(topOf(tester, up), lessThan(30));
+      expect(find.text('確認'), findsNothing);
+      expect(find.text('解説'), findsOneWidget);
     });
   });
 

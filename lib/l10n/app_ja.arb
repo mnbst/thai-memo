@@ -28,6 +28,22 @@
   "learnSummaryQuizTitle": "まとめクイズ",
   "learnNextSentence": "次の例文へ",
   "learnNextSet": "次のセットへ",
+  "feedExplain": "解説",
+  "feedSave": "保存",
+  "feedSpeak": "発音",
+  "feedListen": "聞く",
+  "feedCheck": "確認",
+  "feedCheckAgain": "もう一度",
+  "feedCheckLabel": "確認クイズを解く",
+  "feedCheckAgainLabel": "確認クイズをもう一度解く",
+  "feedSwipeNext": "上にスワイプで次の例文",
+  "feedSwipeSummary": "上にスワイプでまとめクイズ",
+  "feedSwipeNextSet": "上にスワイプで次のセット",
+  "feedLast": "これで最後です",
+  "feedStepExplain": "「解説」で単語の意味を見る",
+  "feedStepCheck": "「確認」で1問だけ解く",
+  "feedStart": "はじめる",
+  "feedAudioLoading": "音声を読み込み中",
   "@learnNextSet": {
     "description": "まとめクイズを終えて、新しいセット（最大5本）を始めるボタン"
   },
@@ -134,7 +150,7 @@
   },
   "quizSentenceReviewed": "例文を復習済み",
   "quizReviewSentence": "例文を復習する",
-  "quizOpenSentenceDetail": "例文の詳細を見る",
+  "quizOpenSentenceDetail": "解説を見る",
   "quizHint": "ヒント",
   "quizHintPronunciation": "ヒント1: 発音を見る",
   "quizHintTranslation": "ヒント2: 日本語訳を見る",
@@ -2067,7 +2083,7 @@
   "guideHowSoundStep2": "詳細画面の「発音練習」で「押したまま話す」を長押しし、表示された読み方を見ながら例文を声に出します。タイ文字がまだ読めなくても大丈夫です。その場で声調を判定できます。",
   "guideHowSoundStep3": "各語の声調が合っていれば緑、惜しければ橙、違っていれば赤で表示されます。語をタップすると、お手本との声の高さの違いと直し方を確認できます。",
   "guideHowQuizTitle": "確認クイズを解く",
-  "guideHowQuizStep1": "例文の下の「確認クイズを解く」から進みます。",
+  "guideHowQuizStep1": "画面下の「確認クイズを解く」から進みます。",
   "guideHowQuizStep2": "直前の例文にある金色の語の意味を、4択で選びます。",
   "guideHowQuizStep3": "回答後に、単語の意味と使い方を確認できます。",
   "guideHowQuizStep4": "結果画面から次の例文へ進みます。セットの最後の例文のあとは「まとめクイズ」です。",
@@ -2355,29 +2371,8 @@
   "@streakWeekdayLetters": {
     "description": "月曜始まりの曜日1文字×7。1文字ずつ切って使う。"
   },
-  "firstStepsOpenDetail": "例文カードをタップ",
-  "@firstStepsOpenDetail": {
-    "description": "初級者の初回セット1本目の手順カード（FirstSetSteps）"
-  },
-  "firstStepsOpenDetailHint": "単語ごとの意味と、発音練習",
-  "firstStepsQuiz": "確認クイズを解く",
-  "@firstStepsQuiz": {
-    "description": "初級者の初回セット1本目の手順カード（FirstSetSteps）"
-  },
-  "firstStepsQuizHint": "例文の下のボタンから、1問だけ",
-  "@firstStepsQuizHint": {
-    "description": "初級者の初回セット1本目の手順カード（FirstSetSteps）"
-  },
   "detailGuideTitle": "この画面でできること",
   "@detailGuideTitle": {
-    "description": "例文詳細を初めて開いた人への案内カード（DetailGuideCard）"
-  },
-  "detailGuidePractice": "発音を練習する",
-  "@detailGuidePractice": {
-    "description": "例文詳細を初めて開いた人への案内カード（DetailGuideCard）"
-  },
-  "detailGuidePracticeHint": "お手本を聞いて録音すると、声調と発音が合っているか判定",
-  "@detailGuidePracticeHint": {
     "description": "例文詳細を初めて開いた人への案内カード（DetailGuideCard）"
   },
   "detailGuideWords": "単語をタップして声調ルールを見る",
@@ -2402,12 +2397,13 @@
   },
   "vocabAllSentences": "すべての例文",
   "vocabGuideTitle": "復習のしかた",
-  "vocabGuideMeaning": "各ゲージは単語の覚え具合",
+  "vocabGuideMeaning": "各円グラフは単語の覚え具合",
   "vocabGuideMeaningHint": "クイズの結果で増減します",
   "vocabGuideQuiz": "まとめクイズに向けて復習",
-  "vocabGuideQuizHint": "ゲージが少ない単語から出題します",
-  "vocabGuideRangeHint": "クイズ出題範囲は目安です",
-  "vocabQuizRange": "クイズ出題範囲",
+  "vocabGuideQuizHint": "まだ覚えていない単語から出題します",
+  "vocabGuideRangeHint": "「クイズに出やすい単語」は目安です",
+  "vocabQuizLikely": "クイズに出やすい単語",
+  "vocabQuizOthers": "そのほか",
   "vocabGuideTapWord": "単語をタップして例文を確認",
   "vocabGuideTapWordHint": "右上の{icon}で例文一覧も見れます",
   "@vocabGuideTapWordHint": {
@@ -2427,7 +2423,6 @@
       }
     }
   },
-  "vocabRankHeader": "語彙ランク",
   "vocabRankValue": "語彙ランク {rank}",
   "@vocabRankValue": {
     "placeholders": {

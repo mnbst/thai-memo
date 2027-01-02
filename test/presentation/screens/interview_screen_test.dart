@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thai_memo/core/config/app_config.dart';
 import 'package:thai_memo/l10n/app_localizations.dart';
 import 'package:thai_memo/presentation/providers/analytics_provider.dart';
+import 'package:thai_memo/presentation/providers/auth_provider.dart';
 import 'package:thai_memo/presentation/screens/interview_screen.dart';
 import 'package:thai_memo/presentation/widgets/mascot.dart';
 
@@ -14,9 +15,13 @@ import '../../helpers/fake_firebase.dart';
 Widget _app({
   required VoidCallback onComplete,
   required FakeAnalyticsService analytics,
+  VoidCallback? onExistingAccount,
 }) {
   return ProviderScope(
-    overrides: [analyticsServiceProvider.overrideWithValue(analytics)],
+    overrides: [
+      analyticsServiceProvider.overrideWithValue(analytics),
+      authControllerProvider.overrideWith((ref) => _StubAuth()),
+    ],
     child: MaterialApp(
       localizationsDelegates: const [
         L10n.delegate,
@@ -26,9 +31,24 @@ Widget _app({
       ],
       supportedLocales: L10n.supportedLocales,
       locale: const Locale('ja'),
-      home: InterviewScreen(onComplete: onComplete),
+      home: InterviewScreen(
+        onComplete: onComplete,
+        onExistingAccount: onExistingAccount,
+      ),
     ),
   );
+}
+
+/// 既存アカウントで必ず入れる認証。
+class _StubAuth extends StateNotifier<AuthState> implements AuthController {
+  _StubAuth() : super(const AuthState());
+
+  @override
+  Future<ExistingSignInResult> signInExisting({required bool apple}) async =>
+      ExistingSignInResult.signedIn;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 /// 前置きを読み終えて設問へ入る。
@@ -61,6 +81,34 @@ void main() {
     expect(find.text('タイ語を使いたいのはどんな場面ですか？'), findsOneWidget);
     expect(find.text('2 / 3'), findsOneWidget);
     expect(find.text('次へ'), findsNothing);
+  });
+
+  testWidgets('「アカウントをお持ちの方」は、押したことと入れたことを別々に記録する', (tester) async {
+    var entered = false;
+    final analytics = FakeAnalyticsService();
+    await tester.pumpWidget(_app(
+      onComplete: () {},
+      analytics: analytics,
+      onExistingAccount: () => entered = true,
+    ));
+    Iterable<Object?> actions() =>
+        analytics.interviewEvents.map((e) => e['action']);
+
+    // 閉じただけなら、入れた扱いにしない。
+    await tester.tap(find.text('アカウントをお持ちの方はこちら'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(actions(), ['start', 'have_account']);
+    expect(entered, isFalse);
+
+    await tester.tap(find.text('アカウントをお持ちの方はこちら'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(OutlinedButton));
+    await tester.pumpAndSettle();
+    expect(actions(),
+        ['start', 'have_account', 'have_account', 'have_account_ok']);
+    expect(entered, isTrue);
   });
 
   testWidgets('3問に答えると回答に沿った考え方が出る', (tester) async {
@@ -113,7 +161,8 @@ void main() {
   });
 
   testWidgets('考え方は上から1項目ずつ現れる', (tester) async {
-    await tester.pumpWidget(_app(onComplete: () {}, analytics: FakeAnalyticsService()));
+    await tester
+        .pumpWidget(_app(onComplete: () {}, analytics: FakeAnalyticsService()));
     await _enterQuestions(tester);
     await _answer(tester, 'まったく初めて');
     await _answer(tester, '旅行で使いたい');
@@ -122,7 +171,8 @@ void main() {
     await tester.pump();
 
     double opacityOf(int index) => tester
-        .widget<FadeTransition>(find.byKey(ValueKey('philosophy_stagger_$index')))
+        .widget<FadeTransition>(
+            find.byKey(ValueKey('philosophy_stagger_$index')))
         .opacity
         .value;
 

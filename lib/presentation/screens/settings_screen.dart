@@ -88,11 +88,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
         controller: _scrollController,
-        padding: const EdgeInsets.fromLTRB(
+        padding: EdgeInsets.fromLTRB(
           AppConfig.screenPadding,
           4,
           AppConfig.screenPadding,
-          AppConfig.screenPadding,
+          // 下のタブは画面に重ねてあるので、その高さを空ける。
+          AppConfig.screenPadding + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
           // 語彙スコアは設定ではなく成果なので、設定の並びの外に置く。

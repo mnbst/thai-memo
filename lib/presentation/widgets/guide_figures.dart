@@ -184,8 +184,8 @@ class GuideVerdictFigure extends StatelessWidget {
   }
 }
 
-/// 例文の下に出る確認クイズの導線を、実物と同じ翡翠の枠で見せる図。
-/// 「例文の下の導線」がどれを指すのか、文だけでは分からない。
+/// 画面下端に固定した確認クイズの導線を、実物と同じ翡翠の枠で見せる図。
+/// 「画面下の導線」がどれを指すのか、文だけでは分からない。
 class GuideQuizOfferFigure extends StatelessWidget {
   const GuideQuizOfferFigure({super.key});
 
