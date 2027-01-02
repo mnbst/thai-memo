@@ -9,17 +9,15 @@ import 'tts_service.dart';
 /// 「聞く」ボタン1つでお手本を鳴らす。
 ///
 /// 押すと鳴り、読み込み中か再生中にもう一度押すと止まる。頭出しや
-/// リピートが要る場面では SentenceAudioPlayer を使う。
+/// リピートが要る場面では SentenceAudioPlayer を使う。速さを変えるボタンが無いので、
+/// 発音練習で選んだ速さ（ttsSpeedProvider）によらず、いつも1倍で鳴らす。
 class SentenceListenController extends ChangeNotifier {
   SentenceListenController({
     required TtsService tts,
-    required TtsSpeed Function() speed,
     this.onPlay,
-  })  : _tts = tts,
-        _speed = speed;
+  }) : _tts = tts;
 
   final TtsService _tts;
-  final TtsSpeed Function() _speed;
 
   /// 再生を始めたとき（計測用）。
   final void Function(ThaiSentence sentence)? onPlay;
@@ -51,7 +49,6 @@ class SentenceListenController extends ChangeNotifier {
     try {
       await _tts.speakSentence(
         SentenceAudioSource.of(sentence),
-        speed: _speed(),
         stillWanted: () => request == _request,
         onLoading: (loading) {
           if (request == _request) _set(sentence.thaiText, loading: loading);

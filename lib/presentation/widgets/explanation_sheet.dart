@@ -85,7 +85,6 @@ class _ExplanationSheetState extends ConsumerState<ExplanationSheet> {
     final analytics = ref.read(analyticsServiceProvider);
     _listen = SentenceListenController(
       tts: ref.read(ttsServiceProvider),
-      speed: () => ref.read(ttsSpeedProvider),
       onPlay: (sentence) => unawaited(analytics.logPlayTts(
         contentType: 'sentence',
         text: sentence.thaiText,

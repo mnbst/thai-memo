@@ -49,6 +49,16 @@ def phone(src, w, left, top, device, rotate=0.0, z=1):
             f'transform:rotate({rotate}deg);z-index:{z}"><img src="{src.as_uri()}" style="border-radius:{radius-pad}px">{pill}</div>')
 
 
+def crop(src, box, w, left, top, radius, style):
+    """素材の一部（左・上・幅・高さを素材に対する割合で）を、幅 w に拡大して置く。"""
+    iw, ih = Image.open(src).size
+    x, y, bw, bh = box
+    full = w / bw
+    return (f'<div style="position:absolute;z-index:4;overflow:hidden;left:{left}px;top:{top}px;width:{w}px;'
+            f'height:{full*ih/iw*bh}px;border-radius:{radius}px;box-shadow:0 40px 110px rgba(0,0,0,.45);{style}">'
+            f'<img src="{src.as_uri()}" style="position:absolute;width:{full}px;left:{-full*x}px;top:{-full*ih/iw*y}px"></div>')
+
+
 def page(shot, device, lang):
     d = DEVICES[device]
     w, h = d["size"]
@@ -62,13 +72,21 @@ def page(shot, device, lang):
     top = d["top"] + sub * 1.35 + font * 1.2 + d["gap"]
     body = caption
     if "fan" in shot:
-        side, main = w * d["phone"] * 0.72, w * d["phone"] * 0.78
-        body += phone(raw / f'{shot["fan"][0]}.png', side, -side * 0.34, top + h * 0.10, device, -7)
-        body += phone(raw / f'{shot["fan"][1]}.png', side, w - side * 0.66, top + h * 0.10, device, 7)
+        side, main = w * d["phone"] * 0.68, w * d["phone"] * 0.70
+        body += phone(raw / f'{shot["fan"][0]}.png', side, -side * 0.10, top + h * 0.13, device, -6)
+        body += phone(raw / f'{shot["fan"][1]}.png', side, w - side * 0.90, top + h * 0.13, device, 6)
         body += phone(raw / f'{shot["id"]}.png', main, (w - main) / 2, top, device, 0, 2)
+    elif "sheet" in shot:
+        cw = w * 0.9
+        body += crop(raw / f'{shot["id"]}.png', shot["sheet"][device], cw, (w - cw) / 2, top, cw * 0.06, "")
     else:
         pw = w * d["phone"]
         body += phone(raw / f'{shot["id"]}.png', pw, (w - pw) / 2, top, device)
+        if "zoom" in shot:
+            z = shot["zoom"][device]
+            zw = w * z["width"]
+            body += crop(raw / f'{shot["zoom"]["src"]}.png', z["crop"], zw, (w - zw) / 2, top + h * z["down"], zw * 0.05,
+                         f'border:{w*.007}px solid {shot["accent"]};')
     if "mascot" in shot:
         m = shot["mascot"]
         size = w * 0.27
