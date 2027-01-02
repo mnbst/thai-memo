@@ -195,6 +195,9 @@ lib/presentation/screens/learning_screen.dart
 lib/presentation/screens/today_screen.dart
 今日の例文。SentenceFeed に今日のセットを渡し、読み進めた位置の保存・確認クイズの先読み・計測をする。エラーや例文が無いときの画面もここ。
 
+lib/presentation/screens/notified_sentence_screen.dart
+通知をタップしたとき、いまの画面の上に重ねて開く例文の画面。閉じると元の画面（クイズの途中など）に戻る。
+
 lib/presentation/screens/detail_screen.dart
 例文詳細の旧画面。アプリでは explanation_sheet.dart に置き換え済みで、ストア画像・投稿用動画の書き出しだけが使う。
 

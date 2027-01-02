@@ -103,6 +103,12 @@ class L10nKo extends L10n {
   String get feedStepCheck => '‘확인’에서 딱 한 문제 풀기';
 
   @override
+  String get feedReturnLearning => '학습으로 돌아가기';
+
+  @override
+  String get feedReturnQuiz => '종합 퀴즈로 돌아가기';
+
+  @override
   String get feedStart => '시작하기';
 
   @override

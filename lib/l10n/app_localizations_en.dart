@@ -103,6 +103,12 @@ class L10nEn extends L10n {
   String get feedStepCheck => 'Tap Check for one quick question';
 
   @override
+  String get feedReturnLearning => 'Back to learning';
+
+  @override
+  String get feedReturnQuiz => 'Back to the quiz';
+
+  @override
   String get feedStart => 'Start';
 
   @override

@@ -42,6 +42,7 @@ import '../widgets/premium_trial_started_dialog.dart';
 import '../widgets/whats_new_dialog.dart';
 import 'vocab_history_screen.dart';
 import 'interview_screen.dart';
+import 'notified_sentence_screen.dart';
 import 'quick_guide_screen.dart';
 import 'vocab_test_screen.dart';
 import 'paywall_screen.dart';
@@ -224,7 +225,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// 論理和で返す（[DeliveredOutcome] を参照）。
   Future<DeliveredOutcome> _showDeliveredIfAny({
     String? sentenceId,
-    bool force = false,
   }) async {
     // 自分で生成した例文・ほかの端末でのお気に入りと削除もここで反映される。
     final synced = await _dailySentenceService.syncAll(sentenceId: sentenceId);
@@ -237,21 +237,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       if (!mounted) break;
       result = mergeDeliveredOutcome(
         result,
-        await _acceptDeliveredSet(delivered, force: force),
+        await _acceptDeliveredSet(delivered),
       );
     }
     return result;
   }
 
   Future<DeliveredOutcome> _acceptDeliveredSet(
-    DailySentenceSet delivered, {
-    bool force = false,
-  }) async {
+    DailySentenceSet delivered,
+  ) async {
     final activeSet = ref.read(dailySetProvider);
     // 同じ通知をもう一度開いても、途中まで進めたカーソルを先頭へ戻さない。
     if (isSameDailySet(activeSet, delivered)) {
       return (
-        displayed: _showIfNotVisible(activeSet.current!, force: force),
+        displayed: _showIfNotVisible(activeSet.current!),
         imported: true,
       );
     }
@@ -272,7 +271,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
     final shown = ref.read(dailySetProvider).current ?? delivered.first;
     return (
-      displayed: _showIfNotVisible(shown, force: force),
+      displayed: _showIfNotVisible(shown),
       imported: true,
     );
   }
@@ -280,15 +279,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// 表示中の例文と違うときだけ差し替える。同じものを入れ直すと画面が瞬く。
   ///
   /// クイズを解いている最中は差し替えない。裏の例文だけ変わると、いま答えて
-  /// いる問題と本文がずれる。通知タップのように本人が開いたとき（force）だけ
-  /// 例文ステージへ戻して差し替える。
+  /// いる問題と本文がずれる。
   ///
   /// 戻り値は、その例文が画面に出ているか。差し替えを見送ったのに「出した」と
   /// 答えると、呼び出し側は何も表示されていない画面のまま先へ進んでしまう。
-  bool _showIfNotVisible(ThaiSentence sentence, {bool force = false}) {
-    if (!force && !(_learningKey.currentState?.isOnSentenceStage ?? true)) {
-      return false;
-    }
+  bool _showIfNotVisible(ThaiSentence sentence) {
+    if (!(_learningKey.currentState?.isOnSentenceStage ?? true)) return false;
     final current = ref.read(sentenceControllerProvider);
     if (current is SentenceStateSuccess && current.sentence.id == sentence.id) {
       return true;
@@ -527,12 +523,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
   }
 
-  /// 通知タップ時は配信例文を取得できた場合だけ画面を切り替える。
-  /// 取得前に切り替えると、オフライン等で失敗したときにクイズの進行だけが失われる。
+  /// 通知で開いた例文の画面。続けて別の通知を開いたら入れ替える。
+  Route<void>? _notifiedRoute;
+
+  /// 通知の例文を、いまの画面の上に重ねて開く。
   ///
-  /// クイズ中は表示を差し替えず、学習タブへ戻すだけにする。切り替えると
-  /// reset() でまとめクイズの途中経過が消える（圏外から戻った直後に、溜まって
-  /// いた通知を開くと起きる）。配信は取り込んであるので、クイズのあとに出る。
+  /// 下の画面（クイズの途中など）には触らないので、閉じれば元の所へ戻る。
+  /// 端末にまだ無い例文は、開いた画面で取り込みを待つ。
   Future<void> _handleNotificationOpen(
     RemoteMessage message, {
     required String launch,
@@ -542,21 +539,78 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           launch: launch,
           bodyArm: message.data['body_arm']?.toString() ?? 'none',
         ));
-    final sentenceId = message.data['sentence_id']?.toString();
-    final delivered = await _showDeliveredIfAny(
-      sentenceId: sentenceId,
-      force: _isOnLearningSentenceStage,
-    );
-    if (!mounted) return;
-    // 取り込みを待つあいだにクイズへ進んでいることもあるので、ここで見直す。
-    if (!_isOnLearningSentenceStage) {
-      _openLearningTab();
+    final id = message.data['sentence_id']?.toString() ?? '';
+    if (id.isEmpty) {
+      await _showDeliveredIfAny();
       return;
     }
-    if (!delivered.displayed) return;
-    _openLearningTab();
-    _learningKey.currentState?.showSentenceStage();
+    unawaited(ref.read(ttsServiceProvider).stopAll());
+
+    final local = await _localSentence(id);
+    if (!mounted) return;
+    if (_isShowingSentence(id)) {
+      unawaited(_showDeliveredIfAny(sentenceId: id));
+      return;
+    }
+    if (local != null) {
+      _pushNotifiedSentence(Future.value(local));
+      unawaited(_showDeliveredIfAny(sentenceId: id));
+      return;
+    }
+
+    final onLearningTab =
+        _currentIndex == 0 && ModalRoute.of(context)?.isCurrent == true;
+    final loaded = Completer<ThaiSentence?>();
+    final route = _pushNotifiedSentence(loaded.future);
+    ThaiSentence? sentence;
+    try {
+      await _showDeliveredIfAny(sentenceId: id);
+      sentence = await _localSentence(id);
+    } catch (e) {
+      debugPrint('HomeScreen: notified sentence failed: $e');
+    }
+    // 取り込んだ例文がそのまま今日の1本目になったなら、重ねる意味がない。
+    if (mounted && onLearningTab && route.isActive && _isSentenceInFeed(id)) {
+      Navigator.of(context).removeRoute(route);
+    }
+    loaded.complete(sentence);
   }
+
+  Future<ThaiSentence?> _localSentence(String id) async {
+    try {
+      return await ref.read(sentenceRepositoryProvider).getSentenceById(id);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Route<void> _pushNotifiedSentence(Future<ThaiSentence?> sentence) {
+    final navigator = Navigator.of(context);
+    final previous = _notifiedRoute;
+    if (previous != null && previous.isActive) navigator.removeRoute(previous);
+    final route = MaterialPageRoute<void>(
+      settings: const RouteSettings(name: NotifiedSentenceScreen.routeName),
+      builder: (_) => NotifiedSentenceScreen(sentence: sentence),
+    );
+    _notifiedRoute = route;
+    unawaited(navigator.push(route));
+    return route;
+  }
+
+  /// その例文が、学習タブの全画面の例文に出ているか（タブや重なりは見ない）。
+  bool _isSentenceInFeed(String id) {
+    final state = ref.read(sentenceControllerProvider);
+    return _isOnLearningSentenceStage &&
+        ref.read(learnFeedVisibleProvider) &&
+        state is SentenceStateSuccess &&
+        state.sentence.id == id;
+  }
+
+  /// その例文が、いま目の前に出ているか。
+  bool _isShowingSentence(String id) =>
+      _currentIndex == 0 &&
+      ModalRoute.of(context)?.isCurrent == true &&
+      _isSentenceInFeed(id);
 
   bool get _isOnLearningSentenceStage =>
       _learningKey.currentState?.isOnSentenceStage ?? true;
