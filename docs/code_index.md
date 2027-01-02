@@ -1477,6 +1477,9 @@ scripts/check.sh
 scripts/deploy_go_functions.sh
 Go の Cloud Functions を環境ごとのブランチ（tester は origin/tester、prod は origin/main）の worktree からデプロイする。
 
+scripts/distribute_ios_tester.sh
+iOS テスター版を origin/tester の worktree から手元の Mac でビルドし、TestFlight へ上げる。`--no-upload` でビルドだけ試せる。
+
 scripts/yt_th_subs.sh
 YouTube 動画のタイ語字幕の有無を1本ずつ待機を入れて確かめ、vtt を落とす（並列禁止、429 で止まる）。
 
