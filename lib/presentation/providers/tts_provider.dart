@@ -13,7 +13,8 @@ final ttsServiceProvider = Provider<TtsService>((ref) {
   return service;
 });
 
-/// お手本の再生速度。例文をまたいで引き継ぎ、端末に覚えておく。
+/// 発音練習のお手本の再生速度。例文をまたいで引き継ぎ、端末に覚えておく。
+/// 例文画面・解説の「聞く」には効かせない（いつも1倍）。
 final ttsSpeedProvider =
     NotifierProvider<TtsSpeedNotifier, TtsSpeed>(TtsSpeedNotifier.new);
 
