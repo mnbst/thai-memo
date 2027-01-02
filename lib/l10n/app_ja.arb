@@ -42,6 +42,8 @@
   "feedLast": "これで最後です",
   "feedStepExplain": "「解説」で単語の意味を見る",
   "feedStepCheck": "「確認」で1問だけ解く",
+  "feedReturnLearning": "学習に戻る",
+  "feedReturnQuiz": "まとめクイズに戻る",
   "feedStart": "はじめる",
   "feedAudioLoading": "音声を読み込み中",
   "@learnNextSet": {

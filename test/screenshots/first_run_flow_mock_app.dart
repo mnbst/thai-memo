@@ -13,7 +13,7 @@
 //   scripts/run_mock.sh test/screenshots/first_run_flow_mock_app.dart
 //   （保存するたびにホットリロードされる）
 //   START= で途中から始める: guide（使い方）/ vocab（語彙テスト）/ learn（例文）/
-//   set2（2セット目）/ paywall（--dart-define）。
+//   set2（2セット目）/ notify（まとめクイズの途中で通知が届く）/ paywall（--dart-define）。
 //   PAYWALL_SET=1 で、ペイウォールを1セット目のまとめクイズのあとに出す（既定）。2 は語彙テスト100語超の人の順。
 //   「最初からもう一度」はいつもヒアリングへ戻る。
 // =============================================================================
@@ -58,6 +58,7 @@ import 'package:thai_memo/presentation/providers/tts_provider.dart';
 import 'package:thai_memo/presentation/providers/vocab_progress_provider.dart';
 import 'package:thai_memo/presentation/providers/vocab_stats_provider.dart';
 import 'package:thai_memo/presentation/screens/interview_screen.dart';
+import 'package:thai_memo/presentation/screens/notified_sentence_screen.dart';
 import 'package:thai_memo/presentation/screens/paywall_screen.dart';
 import 'package:thai_memo/presentation/screens/quick_guide_screen.dart';
 import 'package:thai_memo/presentation/screens/quiz_screen.dart';
@@ -410,6 +411,9 @@ class _FlowState extends ConsumerState<_Flow> {
   bool _busy = false;
   int _tab = 0;
 
+  /// 通知の見本を出しているか。
+  bool _notified = false;
+
   List<ThaiSentence> get _sentences =>
       _set == 1 ? [_s1] : [_s2, _s3, _s4, _s5, _s6];
 
@@ -423,6 +427,15 @@ class _FlowState extends ConsumerState<_Flow> {
       _stage = _Stage.sentence;
       WidgetsBinding.instance
           .addPostFrameCallback((_) => _openSet(start == 'set2' ? 2 : 1));
+    } else if (start == 'notify') {
+      _stage = _Stage.summary;
+      _set = 2;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        _syncSet();
+        await _startSummary();
+        await Future<void>.delayed(const Duration(seconds: 2));
+        if (mounted) setState(() => _notified = true);
+      });
     } else if (start == 'guide') {
       _stage = _Stage.guide;
     } else if (start == 'vocab') {
@@ -546,7 +559,7 @@ class _FlowState extends ConsumerState<_Flow> {
     final l10n = L10n.of(context);
     final summaryLoading = summaryQuizTipsShowing(
         ref.watch(tipsHoldProvider), ref.watch(quizControllerProvider));
-    return switch (_stage) {
+    final page = switch (_stage) {
       _Stage.interview => InterviewScreen(
           onComplete: _afterInterview,
           onExistingAccount: () {},
@@ -591,6 +604,20 @@ class _FlowState extends ConsumerState<_Flow> {
           onPressed: widget.onRestart,
         ),
     };
+    return Stack(children: [
+      page,
+      if (_notified)
+        _NotificationBanner(
+          sentence: _s4,
+          onTap: () {
+            setState(() => _notified = false);
+            Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) =>
+                  NotifiedSentenceScreen(sentence: Future.value(_s4)),
+            ));
+          },
+        ),
+    ]);
   }
 
   /// 本番の HomeScreen と同じ、下のタブの枠。
@@ -612,6 +639,36 @@ class _FlowState extends ConsumerState<_Flow> {
           index: _tab,
           dark: _tab == 0 && ref.watch(learnFeedVisibleProvider),
           onSelect: (i) => setState(() => _tab = i),
+        ),
+      );
+}
+
+/// 端末の通知の見本（本物は OS が出す）。
+class _NotificationBanner extends StatelessWidget {
+  const _NotificationBanner({required this.sentence, required this.onTap});
+
+  final ThaiSentence sentence;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Card(
+              elevation: 12,
+              color: const Color(0xFFF2F2F7),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22)),
+              child: ListTile(
+                onTap: onTap,
+                leading: const Icon(Icons.notifications_rounded, size: 34),
+                title: Text(sentence.thaiText),
+                subtitle: Text(sentence.japaneseTranslation),
+              ),
+            ),
+          ),
         ),
       );
 }

@@ -145,16 +145,6 @@ class LearningScreenState extends ConsumerState<LearningScreen> {
     );
   }
 
-  void showSentenceStage() {
-    unawaited(
-      ref
-          .read(learningProgressStoreProvider)
-          .update((record) => record.copyWith(clearConfirmation: true)),
-    );
-    ref.read(quizControllerProvider.notifier).reset();
-    _setStage(LearningStage.sentence);
-  }
-
   /// まとめクイズへ進む。セットの締めなので、ここは飛ばせない導線にする。
   Future<void> _startSummaryQuiz() async {
     // 確認クイズを1問も解かずに来ることもあるので、ここでも控える。

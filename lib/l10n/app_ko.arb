@@ -37,6 +37,8 @@
   "feedLast": "마지막 예문이에요",
   "feedStepExplain": "‘해설’에서 단어 뜻 보기",
   "feedStepCheck": "‘확인’에서 딱 한 문제 풀기",
+  "feedReturnLearning": "학습으로 돌아가기",
+  "feedReturnQuiz": "종합 퀴즈로 돌아가기",
   "feedStart": "시작하기",
   "feedAudioLoading": "음성을 불러오는 중",
   "@learnNextSet": {

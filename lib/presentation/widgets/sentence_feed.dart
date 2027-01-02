@@ -64,6 +64,7 @@ class SentenceFeed extends ConsumerStatefulWidget {
     this.onPageShown,
     this.onStartQuiz,
     this.onBack,
+    this.returnLabel,
   });
 
   final List<ThaiSentence> sentences;
@@ -93,6 +94,9 @@ class SentenceFeed extends ConsumerStatefulWidget {
 
   /// 左上の戻る。null なら出さない。
   final VoidCallback? onBack;
+
+  /// 例文の下に出す、[onBack] で戻るボタンの文言。null なら左上の矢印だけ。
+  final String? returnLabel;
 
   @override
   ConsumerState<SentenceFeed> createState() => _SentenceFeedState();
@@ -213,7 +217,7 @@ class _SentenceFeedState extends ConsumerState<SentenceFeed> {
               bottom: false,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: widget.onBack != null
+                child: widget.onBack != null && widget.returnLabel == null
                     ? Align(
                         alignment: AlignmentDirectional.topStart,
                         child: BackButton(
@@ -507,7 +511,19 @@ class _SentenceFeedState extends ConsumerState<SentenceFeed> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  if (guide != null)
+                  if (widget.returnLabel case final label?)
+                    FilledButton.icon(
+                      key: const ValueKey('feed_return_button'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(56),
+                        backgroundColor: Colors.white,
+                        foregroundColor: AppColors.indigo,
+                      ),
+                      onPressed: widget.onBack,
+                      icon: const Icon(Icons.undo_rounded),
+                      label: Text(label),
+                    )
+                  else if (guide != null)
                     _guide(guide, hint ?? l10n.feedSwipeNext)
                   else if (hint != null)
                     Text(
