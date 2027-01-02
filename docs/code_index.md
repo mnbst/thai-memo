@@ -167,7 +167,7 @@ lib/presentation/providers/settings_provider.dart
 ユーザー設定（初回起動フラグ、テーマ、生成パラメータ、フォント、アプリ言語）。
 
 lib/presentation/providers/tts_provider.dart
-タイ語発音再生のText-to-Speechサービス。
+タイ語発音再生のText-to-Speechサービスと、端末に覚えておく再生速度。
 
 lib/presentation/providers/leaderboard_provider.dart
 語彙スコアランキング（leaderboard コレクション）。上位100人のストリームと、自分の順位（count集計。一覧の外でも出せる）。同点は同順位。
