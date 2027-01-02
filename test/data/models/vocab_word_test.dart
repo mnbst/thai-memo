@@ -95,13 +95,13 @@ void main() {
         ];
     List<int> ranks(List<VocabEntry> l) => [for (final e in l) e.progress.rank];
 
-    test('範囲内は覚え具合の低い順、範囲外は元の並びのまま', () {
+    test('範囲内は覚え具合の低い順。範囲外と覚えた語は元の並びのまま', () {
       final (likely, others) = splitByQuizBand(
         list([(342, .2), (308, .9), (296, .3), (250, .5), (240, .1), (0, .2)]),
         (250, 308),
       );
-      expect(ranks(likely), [296, 250, 308]);
-      expect(ranks(others), [342, 240, 0]);
+      expect(ranks(likely), [296, 250]);
+      expect(ranks(others), [342, 308, 240, 0]);
     });
     test('範囲が分からなければ分けない', () {
       final (likely, others) = splitByQuizBand(list([(3, .2)]), null);

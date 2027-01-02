@@ -58,7 +58,8 @@ import 'review_feed_screen.dart';
 
 /// 一覧を「クイズに出やすい単語」と「そのほか」に分ける。
 ///
-/// 出やすい語は覚え具合の低い順（クイズもその順に選ぶ）。そのほかは元の並びのまま。
+/// 出やすい語は覚え具合の低い順（クイズもその順に選ぶ）。覚えた語は、ほかの語が
+/// 足りないときにしか出ないので「そのほか」に入れる。そのほかは元の並びのまま。
 @visibleForTesting
 (List<VocabEntry> likely, List<VocabEntry> others) splitByQuizBand(
   List<VocabEntry> entries,
@@ -67,9 +68,12 @@ import 'review_feed_screen.dart';
   final likely = <VocabEntry>[], others = <VocabEntry>[];
   for (final e in entries) {
     final rank = e.progress.rank;
-    final inBand =
-        band != null && rank > 0 && rank >= band.$1 && rank <= band.$2;
-    (inBand ? likely : others).add(e);
+    final isLikely = band != null &&
+        rank > 0 &&
+        rank >= band.$1 &&
+        rank <= band.$2 &&
+        e.progress.mastery != VocabMastery.learned;
+    (isLikely ? likely : others).add(e);
   }
   likely.sort((a, b) => a.progress.p.compareTo(b.progress.p));
   return (likely, others);
