@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 /// 語彙テストの1往復ぶんの応答（startVocabTest / submitVocabTest）。
 ///
 /// 出題は1段ずつ返り、答えを送ると次の段か最終結果が返る。
@@ -56,6 +58,55 @@ class VocabTestStep {
       answered: (json['answered'] as num?)?.toInt(),
       measured: json['measured'] as bool? ?? true,
     );
+  }
+}
+
+/// 語彙テストがあと最大で何段続くかを、届いた段の並びから数える。進捗バー用。
+///
+/// 段の位置（stage / totalStages）をバーにすると、段を飛ばして上がった人は
+/// すぐ満杯近くになり、飛ばした段へ戻っている間ずっと動かない。残りの最大で
+/// 測れば、上がるほど・戻りに入るほど縮み、巻き戻ることもない。
+///
+/// 段の進み方はサーバーの uvm.TestLadder と同じ。
+class VocabTestRemaining {
+  /// 階段 V2 の段数。V1（11段）は段を飛ばさない。
+  static const _skippingLadderStages = 15;
+
+  int _top = -1;
+  int? _current;
+
+  /// いまの段を含めて、残りうる段数の最大。
+  int stages = 0;
+
+  void update(VocabTestStep step) {
+    final stage = step.stage;
+    if (stage == 0) {
+      _top = -1;
+    } else if (stage == _current) {
+      return; // 送り直しで同じ段が返った
+    }
+    _current = stage;
+    if (stage < _top) {
+      // 飛んだ先で落ち、飛ばした段を下から出し直している。
+      stages = _top - stage;
+      return;
+    }
+    stages = _max(stage, stage - _top - 1, step.totalStages);
+    _top = stage;
+  }
+
+  /// [stage] を出すときの残りの最大。[skipped] は直前に飛ばした段数で、
+  /// 落ちるとその数だけ戻る。
+  static int _max(int stage, int skipped, int total) {
+    var rest = skipped;
+    final skips = total == _skippingLadderStages ? const [1, 2] : const [0];
+    for (final skip in skips) {
+      // 最上段を越えるぶんは飛ばさない。
+      final actual = skip.clamp(0, math.max(0, total - stage - 2)).toInt();
+      final next = stage + 1 + actual;
+      if (next < total) rest = math.max(rest, _max(next, actual, total));
+    }
+    return 1 + rest;
   }
 }
 
