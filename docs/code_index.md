@@ -235,7 +235,7 @@ test/screenshots/first_run_flow_mock_app.dart
 初回動線（ヒアリング → 1例文 → まとめクイズ → ペイウォール → 通知の案内 → 2セット目）と復習タブを、本物の画面で Firebase なしに触れるモック（flutter run -t、START=learn / set2 で途中から）。
 
 test/screenshots/vocab_test_mock_items.dart
-初回動線モックの語彙テストに出す単語（順位・単語・訳）。scripts/bank_out の写し。
+初回動線モックの語彙テストに出す単語（順位・単語・訳）。本番の出題データの写し。
 
 test/screenshots/pronunciation_result_mock_app.dart
 発音採点の結果画面（本物の PronunciationPractice）をシミュレーターに出すモック（flutter run -t、点数・例文・外し方・言語を切替）。
